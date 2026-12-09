@@ -51,13 +51,19 @@ learn() {
     if (r.placeholder) return `${back}<h1 style="margin-top:14px">${V.units[Math.floor(i/10)]}: ${V.kinds[i%10]}</h1>${note()}<div class="card"><p>This lesson has not been written yet. Moving past it earns no XP and does not count as learning.</p><button class="btn alt" data-a="passOver">Move to the next lesson</button></div>`;
     const l=r.lesson, n=V.quizRule;
     return `${back}<p class="eyebrow" style="margin-top:14px">Unit ${Math.floor(i/10)+1}, lesson ${i%10+1} · ${l.level} · about ${l.minutes} minutes</p><h1>${l.title}</h1>${note()}${LessonView.render(l)}
-    <div class="card cta"><h3>Ready to check what you learned?</h3><p>The quiz draws ${n.size} questions at random from a bank of ${l.quizBank}. Pass with ${n.pass} of ${n.size}. Explanations appear after you submit.${r.best?` Your best score so far: ${r.best.best}/${n.size}.`:''}</p><button class="btn" data-a="quiz">Take the quiz</button></div>`; }
-  if (page?.type==='quiz' || page?.type==='exam' && page.r.questions) { const ex=page.type==='exam', r=page.r.rule;
-    return `${back}<h1 style="margin-top:14px">${ex?'Unit exam: '+V.units[page.u]:V.lessonTitles[Math.floor(page.i/10)][page.i%10]+': quiz'}</h1><p class="mut">${r.size} questions. Pass with ${r.pass}. ${ex?'The exam covers all ten lessons.':'Questions are drawn at random from the lesson’s bank.'}</p>${note()}${page.r.questions.map((q,j)=>`<div class="card"><div class="row sp"><h3>${j+1}. ${q.q}</h3><span class="tag">${LEVEL[q.level]}</span></div>${radios('q'+j,q.options)}</div>`).join('')}<button class="btn" data-a="${ex?'examSubmit':'quizSubmit'}">Submit answers</button>`; }
+    <div class="card cta"><h3>Ready to check what you learned?</h3><p>The quiz draws ${n.size} questions at random from a bank of ${l.quizBank}. Pass with ${n.pass} of ${n.size}. You answer one question at a time and see the explanation right after each one.${r.best?` Your best score so far: ${r.best.best}/${n.size}.`:''}</p><button class="btn" data-a="quiz">Take the quiz</button></div>`; }
+  if (page?.type==='quiz') { const r=page.r.rule, j=page.idx||0, q=page.r.questions[j], fb=page.fb;
+    const title=V.lessonTitles[Math.floor(page.i/10)][page.i%10];
+    return `${back}<p class="eyebrow" style="margin-top:14px"><span class="tag">QUIZ</span> One attempt per question</p><h1>${title}: quiz</h1><p class="mut">Question ${j+1} of ${r.size}. Pass with ${r.pass}. You answer once, then the right answer and the explanation appear. Questions are drawn at random from the lesson’s bank.</p>${note()}
+    <div class="card"><div class="row sp"><h3>${q.q}</h3><span class="tag">${LEVEL[q.level]}</span></div>
+    ${fb ? q.options.map(o=>`<div class="q ${o===fb.correct?'right':o===fb.chosen?'wrong':'plain'}">${o===fb.correct?'✓ ':o===fb.chosen?'✗ ':''}${o}</div>`).join('') : radios('q',q.options)}
+    ${fb ? `<p class="fb ${fb.ok?'up':'down'}"><b>${fb.ok?'Correct.':'Not correct.'}</b> ${fb.ok?'':`The right answer is: <b>${fb.correct}</b>. `}${fb.why}</p><button class="btn" data-a="quizNext">${fb.final?'See your result':'Next question'}</button>` : `<button class="btn" data-a="quizAnswer">Lock in answer</button>`}</div>`; }
+  if (page?.type==='exam' && page.r.questions) { const r=page.r.rule;
+    return `${back}<p class="eyebrow" style="margin-top:14px"><span class="tag">UNIT EXAM</span> One attempt per sitting. No answers until you submit.</p><h1>Unit exam: ${V.units[page.u]}</h1><p class="mut">${r.size} questions. Pass with ${r.pass}. The exam covers all ten lessons. You will see your score and the explanations for any questions you miss after you submit. If you do not pass, a new sitting gives you a fresh set.</p>${note()}${page.r.questions.map((q,j)=>`<div class="card"><div class="row sp"><h3>${j+1}. ${q.q}</h3><span class="tag">${LEVEL[q.level]}</span></div>${radios('q'+j,q.options)}</div>`).join('')}<button class="btn" data-a="examSubmit">Submit exam</button>`; }
   if (page?.type==='result') { const {kind,r}=page, ex=kind==='exam';
     return `${back}<h1 style="margin-top:14px">${r.passed?'Passed':'Not passed yet'}: ${r.score} of ${r.total}</h1><p>${r.passed?(ex?'Unit exam passed, +50 XP the first time.':'Lesson complete, +20 XP the first time.'):`You need ${r.pass}. Read the explanations, review the lesson, and try again. You will get a fresh set of questions.`}</p>
     <div class="row" style="margin:12px 0">${r.passed?(!ex&&page.i<799?'<button class="btn" data-a="nextLesson">Next lesson</button>':''):`<button class="btn" data-a="${ex?'exam':'quiz'}" data-v="${ex?page.u:''}">Try again</button>`}${ex?'':'<button class="btn alt" data-a="lessonAgain">Review the lesson</button>'}</div>
-    ${r.review.map((x,j)=>`<div class="card ${x.ok?'right':'wrong'}"><div class="row sp"><b>${j+1}. ${x.ok?'✓ Correct':'✗ Incorrect'}</b><span class="tag">${LEVEL[x.level]}</span></div><p>${x.q}</p><p class="mut">Your answer: ${x.chosen===null?'none':x.chosen}</p>${x.ok?'':`<p>Correct answer: <b>${x.correct}</b></p>`}<p class="why">${x.why}</p></div>`).join('')}`; }
+    ${r.review.map((x,j)=>`<div class="card ${x.ok?'right':'wrong'}"><div class="row sp"><b>${j+1}. ${x.ok?'✓ Correct':'✗ Incorrect'}</b><span class="tag">${LEVEL[x.level]}</span></div><p>${x.q}</p><p class="mut">Your answer: ${x.chosen===null?'none':x.chosen}</p>${x.ok?'':`<p>Correct answer: <b>${x.correct}</b></p><p class="why">${x.why}</p>`}</div>`).join('')}`; }
   if (page?.type==='exam') return `${back}<h1 style="margin-top:14px">Exam: ${V.units[page.u]}</h1>${note()}<div class="card"><h3>${page.r.q}</h3>${radios('ex',page.r.options)}<button class="btn" data-a="examSubmitOld">Submit</button></div>`;
   if (page?.type==='skip') return `${back}<h1 style="margin-top:14px">Skip test: ${V.courses[page.r.course]}</h1><p>Get ${V.passMark} of 10 right to skip this course. You can still open its lessons later.</p>${note()}${page.r.questions.map((q,j)=>`<div class="card"><h3>${j+1}. ${q.q}</h3>${radios('s'+j,q.options)}</div>`).join('')}<button class="btn" data-a="skipSubmit">Submit test</button>`;
   const f=V.frontier, n=V.done.length, cur=Math.min(Math.floor(f/100),7);
@@ -140,10 +146,20 @@ document.addEventListener('click', async e => {
   else if (a==='drill') { const r=await call('drillStart',{kind:v}); if (r) { page={type:'drill',r}; toLearn(); } }
   else if (a==='passOver') { const {i}=page; if (await call('passOver',{i})) { page=null; if (i<799) await openLesson(i+1); } }
   else if (a==='quiz') { const i=page.i; const r=await call('quizStart',{i}); if (r) { page={type:'quiz',i,r}; scrollTo(0,0); } }
-  else if (a==='quizSubmit' || a==='examSubmit') {
-    const ex=a==='examSubmit', answers=page.r.questions.map((q,j)=>({id:q.id, answer:picked('q'+j)??null}));
+  else if (a==='quizAnswer') {
+    const q=page.r.questions[page.idx||0], ans=picked('q');
+    if (ans===undefined) msg='Choose an answer first. You only get one attempt on a quiz question.';
+    else { msg=''; const r=await call('quizAnswer',{i:page.i,id:q.id,answer:ans}); if (r) { page.fb={...r}; if (r.final) page.final=r.final; } }
+  }
+  else if (a==='quizNext') {
+    if (page.final) page={type:'result',kind:'quiz',i:page.i,r:page.final};
+    else { page.idx=(page.idx||0)+1; page.fb=null; }
+    scrollTo(0,0);
+  }
+  else if (a==='examSubmit') {
+    const answers=page.r.questions.map((q,j)=>({id:q.id, answer:picked('q'+j)??null}));
     if (answers.some(x=>x.answer===null)) { msg=`Answer all ${answers.length} questions, then submit.`; }
-    else { const r=await call(a,ex?{u:page.u,answers}:{i:page.i,answers}); if (r) { page={type:'result',kind:ex?'exam':'quiz',i:page.i,u:page.u,r}; scrollTo(0,0); } }
+    else { const r=await call(a,{u:page.u,answers}); if (r) { page={type:'result',kind:'exam',i:page.i,u:page.u,r}; scrollTo(0,0); } }
   }
   else if (a==='lessonAgain') await openLesson(page.i);
   else if (a==='nextLesson') await openLesson(page.i+1);

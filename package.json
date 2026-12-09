@@ -1,2 +1,16 @@
-{"name":"tradequest","version":"0.1.0","private":true,"engines":{"node":">=22.13"},
-"scripts":{"start":"node server.js","test":"node --test","build:model":"node build-model.js"}}
+{
+  "name": "tradequest",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test",
+    "build:model": "node build-model.js",
+    "curriculum:validate": "node tools/curriculum.js validate",
+    "curriculum:report": "node tools/curriculum.js report",
+    "build-model": "node build-model.js"
+  }
+}

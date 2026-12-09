@@ -69,3 +69,8 @@ one correct answer plus three plausible wrong answers, and an explanation.
   worked-example arithmetic, rendering, server-side quiz issuance and progress migration.
 
 Only Unit 1 is built. Other units are not marked complete.
+
+## Curriculum production system
+
+See `docs/CURRICULUM_ARCHITECTURE.md` (design, attempt rules, how to add a unit) and `docs/CURRICULUM_MAP.md` (the 80-unit map and proposed changes).
+Commands: `npm run curriculum:validate`, `npm run curriculum:report`, `node tools/curriculum.js new <n>`, `npm test`.

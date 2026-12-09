@@ -73,3 +73,10 @@ dl{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:6px 14px
 .cta{border-color:var(--em);margin-top:24px}
 .card.right{border-color:#1f7a57}.card.wrong{border-color:#8a3a3a}.why{background:#0e1a33;border-radius:8px;padding:8px 10px;margin:8px 0 0}
 .thesis{margin:6px 0}
+
+.kcheck{border-left:3px solid var(--em)}.kcheck .tag,.eyebrow .tag{margin-right:6px}
+.opts .btn.right,.q.right{border-color:var(--em);background:var(--emd);color:var(--em)}
+.opts .btn.wrong,.q.wrong{border-color:#c9506a;opacity:.85}
+.q.right,.q.wrong{display:block;padding:10px 12px;border:1px solid;border-radius:10px;margin:6px 0}
+.fb.up{color:var(--em)}.fb.down{color:#f0a5b4}
+.q.plain{display:block;padding:10px 12px;border:1px solid #26324d;border-radius:10px;margin:6px 0;opacity:.7}

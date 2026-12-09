@@ -1,16 +1,9 @@
 /* TradeQuest content and rules. Used by the server and by the clickable model. */
 (function (root) {
-const COURSES = {
-'Money Basics':'Introduction to Investing|Earning income|Budgeting|Saving goals|Banks and accounts|Interest|Credit|Debt|Taxes|Avoiding scams',
-'Investing Foundations':'Why invest|Risk and return|Compound growth|Inflation|Stocks|Bonds|Funds|Diversification|Time horizon|Fees',
-'How Markets Work':'Exchanges|Buyers and sellers|Bid and ask|Order types|Market indexes|Liquidity|Volatility|Market cycles|IPOs|Regulation',
-'Reading Companies':'Business models|Income statement|Balance sheet|Cash flow|Profit margins|Return on equity|Debt ratios|Annual reports|Competitive advantage|Management quality',
-'Valuation':'Price versus value|Earnings per share|Price to earnings|Price to sales|Price to book|Dividends|Discounting|Cash flow models|Comparing peers|Margin of safety',
-'Portfolio Building':'Setting objectives|Asset allocation|Rebalancing|Correlation|Index strategies|Dollar-cost averaging|Benchmarks|Measuring return|Drawdowns|Review habits',
-'Behavior and Risk':'Emotions and money|Loss aversion|Herd behavior|Overconfidence|Anchoring|Hype and bubbles|Position sizing|Leverage dangers|Keeping a journal|Having a plan',
-'Economy':'Supply and demand|Growth and GDP|Employment|Central banks|Interest rate policy|Government budgets|Currencies|Global trade|Recessions|Reading economic news'};
-const NAMES = Object.keys(COURSES);
-const UNITS = Object.values(COURSES).flatMap(s => s.split('|'));
+/* Unit titles and course (phase) names come from the curriculum map, the single source of truth. */
+const MAP = typeof require==='function' ? require('./curriculum/map') : root.TQ_MAP;
+const NAMES = MAP.PHASES;
+const UNITS = MAP.units.map(u => u.title);
 const KINDS = ['Big idea','Key terms','How it works','Worked example','Real-life scenario','Common mistakes','Practice','Compare choices','Apply it','Recap'];
 
 /* One question per unit: question|right answer|wrong|wrong */
@@ -152,6 +145,17 @@ function grade(bank, ids, answers) {
   return {score:review.filter(r=>r.ok).length, total:ids.length, review};
 }
 const answersOk = (a, ids) => Array.isArray(a) && a.length<=ids.length && a.every(x=>x && typeof x.id==='string' && ids.includes(x.id) && (x.answer===null || typeof x.answer==='string'));
+function finishQuiz(s, i, l, p, answers, day) {
+  s.pending = null;
+  const r = grade(l.quiz, p.ids, answers), passed = r.score>=QUIZ_PASS;
+  const q = s.quiz[i] = {best:Math.max(r.score, (s.quiz[i]||{}).best||0), attempts:((s.quiz[i]||{}).attempts||0)+1};
+  if (passed) {
+    if (!s.done.includes(i)) { s.done.push(i); s.xp+=20; }
+    s.passed = s.passed.filter(x=>x!==i);
+    log(s,day,d=>d.lessons++);
+  }
+  return {...r, passed, pass:QUIZ_PASS, attempts:q.attempts};
+}
 /* Exam: one question from each lesson, then the rest at random from the remaining bank. */
 function examPick(bank) {
   const first = [1,2,3,4,5,6,7,8,9,10].flatMap(l => shuffle(bank.filter(x=>x.l===l)).slice(0,1));
@@ -205,7 +209,7 @@ function view(s, now, tz) {
     drillKinds:Object.entries(DRILLS).map(([k,v])=>[k,v.title]),
     written:Object.keys(LESSONS).map(Number), examUnits:Object.keys(EXAMS).map(Number),
     lessonTitles:Object.fromEntries(Object.values(CUR.units).map(u=>[u.unit,u.lessons.map(l=>l.title)])),
-    quizRule:{size:QUIZ_N, pass:QUIZ_PASS}, examRule:{size:EXAM_N, pass:EXAM_PASS},
+    quizRule:{size:QUIZ_N, pass:QUIZ_PASS, attemptsPerQuestion:1}, examRule:{size:EXAM_N, pass:EXAM_PASS, attemptsPerSitting:1},
     courses:NAMES, units:UNITS, kinds:KINDS, companies:COMPANIES, passMark:PASS};
 }
 
@@ -234,19 +238,29 @@ function change(s, name, a, ctx, day) {
     s.pending = {kind:'quiz', i, ids:picked.map(x=>x.id)};
     return {questions:picked.map(deliver), rule:{size:QUIZ_N, pass:QUIZ_PASS}};
   }
+  if (name==='quizAnswer') {
+    /* Formal quiz: one attempt per question. The answer is recorded and the right answer revealed in the same reply;
+       a second answer to the same question is refused, so there is no retry. */
+    const p = s.pending, l = LESSONS[i];
+    if (!p || p.kind!=='quiz' || p.i!==i || !l) return err('That quiz is out of date. Start it again.');
+    if (typeof a.id!=='string' || !p.ids.includes(a.id)) return err('That question is not part of this quiz.');
+    if (!(a.answer===null || typeof a.answer==='string')) return err('The answer was not understood.');
+    p.given = p.given || {};
+    if (Object.hasOwn(p.given, a.id)) return err('That question was already answered. Quiz questions have one attempt.');
+    const x = l.quiz.find(q=>q.id===a.id);
+    p.given[a.id] = a.answer;
+    const out = {ok:a.answer===x.o[0], chosen:a.answer, correct:x.o[0], why:x.why, answered:Object.keys(p.given).length, total:p.ids.length};
+    if (out.answered===p.ids.length) out.final = finishQuiz(s, i, l, p, p.ids.map(id=>({id, answer:p.given[id]})), day);
+    return out;
+  }
   if (name==='quizSubmit') {
     const p = s.pending, l = LESSONS[i];
     if (!p || p.kind!=='quiz' || p.i!==i || !l) return err('That quiz is out of date. Start it again.');
     if (!answersOk(a.answers, p.ids)) return err('The answers were not understood.');
-    s.pending = null;
-    const r = grade(l.quiz, p.ids, a.answers), passed = r.score>=QUIZ_PASS;
-    const q = s.quiz[i] = {best:Math.max(r.score, (s.quiz[i]||{}).best||0), attempts:((s.quiz[i]||{}).attempts||0)+1};
-    if (passed) {
-      if (!s.done.includes(i)) { s.done.push(i); s.xp+=20; }
-      s.passed = s.passed.filter(x=>x!==i);
-      log(s,day,d=>d.lessons++);
-    }
-    return {...r, passed, pass:QUIZ_PASS, attempts:q.attempts};
+    const given = p.given || {};
+    /* Anything already answered one question at a time stays as recorded. */
+    const merged = p.ids.map(id => ({id, answer: Object.hasOwn(given,id) ? given[id] : ((a.answers.find(x=>x.id===id)||{}).answer ?? null)}));
+    return finishQuiz(s, i, l, p, merged, day);
   }
   if (name==='passOver') {
     if (!unlocked(s,i) || LESSONS[i]) return err(LESSONS[i] ? 'This lesson is written. Read it and pass its quiz to move on.' : locked);
@@ -293,7 +307,8 @@ function change(s, name, a, ctx, day) {
       s.pending = null;
       const r = grade(EXAMS[u], p.ids, a.answers), passed = r.score>=EXAM_PASS;
       if (passed && !s.exams.includes(u)) { s.exams.push(u); s.xp+=50; log(s,day,d=>d.exams++); }
-      return {...r, passed, pass:EXAM_PASS};
+      /* Answers and explanations are shown only after submission, and only for the questions that were missed. */
+      return {...r, passed, pass:EXAM_PASS, review:r.review.map(x => x.ok ? {id:x.id, q:x.q, level:x.level, type:x.type, chosen:x.chosen, ok:true} : x)};
     }
     if (name==='examStart') return ask(u);
     const passed = a.answer===Q[u][1];
@@ -318,6 +333,6 @@ function change(s, name, a, ctx, day) {
   }
   return err('Unknown action.');
 }
-const TQ = {fresh, migrate, view, act, age, entitlement, frontier, career, Q, COMPANIES, DRILLS, DAY, LESSONS, EXAMS, QUIZ_N, QUIZ_PASS, EXAM_N, EXAM_PASS};
+const TQ = {MAP, fresh, migrate, view, act, age, entitlement, frontier, career, Q, COMPANIES, DRILLS, DAY, LESSONS, EXAMS, QUIZ_N, QUIZ_PASS, EXAM_N, EXAM_PASS};
 if (typeof module!=='undefined') module.exports = TQ; else root.TQ = TQ;
 })(this);

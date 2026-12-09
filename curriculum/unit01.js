@@ -193,7 +193,7 @@ const lessons = [
   {h:'Nominal versus real returns', blocks:[
     {p:'A **nominal** return is what the account shows. A **real** return is the change in purchasing power. The exact conversion is real = (1 + nominal) ÷ (1 + inflation) − 1. Subtracting the two rates is a good approximation when they are small.'},
     {calc:{title:'Worked example: real return', given:['A savings account pays 1% while inflation is 3%.','An investment earns 6% while inflation is 2.5%.'], steps:['Savings: 1.01 ÷ 1.03 − 1 = −1.94%.','Investment: 1.06 ÷ 1.025 − 1 = 3.41%.'], result:'The savings account loses about 1.9% of purchasing power each year even though the balance grows. The investment adds about 3.4%.'}},
-    {check:{q:'Your investment earns 5% in a year when inflation is 3%. Your real return is closest to…', o:['1.9%','8.0%','2.0% loss','5.0%'], why:'1.05 ÷ 1.03 − 1 = 1.94%. Adding the rates is a common mistake; the real return shrinks the nominal one.'}},
+    {check:{q:'Your investment earns 5% in a year when inflation is 3%. What is your real return, closest to?', o:['1.9%','8.0%','2.0% loss','5.0%'], why:'1.05 ÷ 1.03 − 1 = 1.94%. Adding the rates is a common mistake; the real return shrinks the nominal one.'}},
     {tool:'inflation'}
   ]},
   {h:'Cash, bonds and inflation protection', blocks:[
@@ -303,4 +303,21 @@ const lessons = [
 ];
 
 lessons.forEach((l,i) => { l.quiz = quizzes.lessons[i]; });
-module.exports = {unit:0, title:'Introduction to Investing', lessons, exam:quizzes.exam, sources:SRC};
+/* Why each wrong option of a knowledge check is wrong, in the order the options are listed after the correct answer.
+   Learners see the reason for the option they chose after a first wrong attempt. */
+const WHY_WRONG = {
+  'Your brokerage firm stays healthy': ['SIPC does not replace market losses. It protects customers when a member firm fails and assets are missing, up to its limits.', 'SIPC makes no distinction like this: it does not cover a fall in price for stocks or for bonds.', 'The purchase date plays no part. A price decline is a market loss whenever the stock was bought.'],
+  'You pay $2,000 for an investment': ['7.5% counts the price gain of $150 but leaves out the $30 of income the investment paid.', '1.5% counts only the $30 of income and ignores the $150 price gain.', '10.5% adds the gain and the income to the starting price instead of dividing the total gain by the starting price.'],
+  'A company earns $4 per share': ['240 multiplies price and earnings instead of dividing price by earnings.', '0.07 inverts the ratio: that is earnings divided by price, the earnings yield.', '56 subtracts earnings from price. P/E is a ratio, so it divides.'],
+  'An investment falls 20%': ['20% is the gain on the original base. After the fall the base is smaller, so the same dollar gain is a larger percentage.', '30% overshoots: 30% of 80 is 24, which takes 80 past the starting 100.', '12.5% would only recover 10 of the 20 lost, so the balance would still be below its start.'],
+  'Which asset class pays no income': ['Bonds pay interest, so their return does not depend only on a price rise.', 'Dividend-paying stocks pay dividends in addition to any price change.', 'Treasury bills pay interest at maturity, which is a return other than price change.'],
+  'Market interest rates rise sharply': ['A rise in rates makes older, lower-paying bonds less attractive, so their prices do not rise.', 'Price only equals face value if the bond’s rate matches the market rate. After a sharp rise it does not.', 'A bond’s price does not become equal to its coupon payment. Price and coupon are different amounts.'],
+  'Your investment earns 5%': ['8.0% adds the two rates. Inflation reduces what money buys, so it is subtracted, not added.', '2.0% loss gets the direction wrong: 5% nominal is above 3% inflation, so purchasing power grew.', '5.0% is the nominal return. The real return adjusts it for the rise in prices.'],
+  'At a steady 9% a year': ['9 years would double money at 8%; at 9% the Rule of 72 gives 72 ÷ 9.', '12 years is the Rule of 72 answer at 6%, a lower rate that takes longer.', '16 years is the answer at about 4.5%, half the rate, so it takes about twice as long.'],
+  'Harbor Foods': ['Keeping the price at $40 ignores that price equals EPS times the P/E, and EPS fell.', '$34 is not what the formula gives: a 20% EPS fall at a constant P/E means a 20% price fall.', 'An unchanged multiple does not protect the price. It passes the fall in earnings straight through.']
+};
+for (const l of lessons) for (const sec of l.sections) for (const b of sec.blocks) if (b.check) {
+  const key = Object.keys(WHY_WRONG).find(k => b.check.q.startsWith(k)); if (key) b.check.wrong = WHY_WRONG[key];
+}
+
+module.exports = {unit:0, status:'complete', title:'Introduction to Investing', lessons, exam:quizzes.exam, sources:SRC};
