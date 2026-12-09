@@ -8,6 +8,14 @@ const shuffle = a => a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v
 const num = (el, k, lo, hi, dflt) => { const v = parseFloat(el.querySelector(`[data-k="${k}"]`)?.value); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : dflt; };
 const field = (k, label, v, step='any') => `<label>${label}<input data-k="${k}" type="number" inputmode="decimal" step="${step}" value="${v}"></label>`;
 let V = null;
+/* Knowledge checks inside lessons allow exactly two attempts. tries = attempts already used before this answer.
+   (Formal quizzes and unit exams are server-side and allow one attempt per question; see core.js.) */
+const MAX_CHECK_TRIES = 2;
+function checkStep(tries, correct) {
+  const n = tries + 1;
+  if (correct) return {tries:n, done:true, outcome:'correct'};
+  return n >= MAX_CHECK_TRIES ? {tries:n, done:true, outcome:'reveal'} : {tries:n, done:false, outcome:'retry'};
+}
 
 const TOOLS = {
   compound: {
@@ -77,8 +85,9 @@ function block(b) {
   if (b.table) return `<div class="scroll"><table><tr>${b.table.head.map(h=>`<th>${fmt(h)}</th>`).join('')}</tr>${b.table.rows.map(r=>`<tr>${r.map(c=>`<td>${fmt(c)}</td>`).join('')}</tr>`).join('')}</table></div>`;
   if (b.calc) { const c=b.calc; return `<div class="calc"><h4>${esc(c.title)}</h4><p class="mut">Given</p><ul>${c.given.map(x=>`<li>${fmt(x)}</li>`).join('')}</ul><p class="mut">Steps</p><ol>${c.steps.map(x=>`<li>${fmt(x)}</li>`).join('')}</ol><p class="result">${fmt(c.result)}</p></div>`; }
   if (b.think) return `<details class="think"><summary>Think about it: ${fmt(b.think.prompt)}</summary><p>${fmt(b.think.reveal)}</p></details>`;
-  if (b.check) { const c=b.check; return `<div class="inline" data-check><p><b>Quick check.</b> ${fmt(c.q)}</p><div class="opts">${shuffle(c.o.map((t,i)=>[t,i===0])).map(([t,ok])=>`<button type="button" class="btn alt sm" data-lv="check" data-ok="${ok?1:0}">${fmt(t)}</button>`).join('')}</div><p class="fb" hidden data-why="${esc(c.why)}"></p></div>`; }
-  if (b.classify) { const c=b.classify; return `<div class="inline"><p><b>${esc(c.prompt)}</b></p>${c.items.map(([t,ans,why])=>`<div class="item" data-ans="${ans}"><p>${fmt(t)}</p><div class="opts">${c.labels.map((l,i)=>`<button type="button" class="btn alt sm" data-lv="cls" data-i="${i}">${esc(l)}</button>`).join('')}</div><p class="fb" hidden data-why="${esc(why)}" data-label="${esc(c.labels[ans])}"></p></div>`).join('')}</div>`; }
+  if (b.check) { const c=b.check;
+    return `<div class="inline kcheck" data-check data-tries="0" data-why="${esc(c.why)}"><p><span class="tag">KNOWLEDGE CHECK</span> <span class="mut">Two tries. Not graded.</span></p><p>${fmt(c.q)}</p><div class="opts">${shuffle(c.o.map((t,i)=>[t,i===0,i===0?'':(c.wrong&&c.wrong[i-1])||''])).map(([t,ok,r])=>`<button type="button" class="btn alt sm" data-lv="check" data-ok="${ok?1:0}" data-reason="${esc(r)}">${fmt(t)}</button>`).join('')}</div><p class="fb" hidden></p></div>`; }
+  if (b.classify) { const c=b.classify; return `<div class="inline kcheck"><p><span class="tag">KNOWLEDGE CHECK</span> <span class="mut">Two tries per item. Not graded.</span></p><p><b>${esc(c.prompt)}</b></p>${c.items.map(([t,ans,why])=>`<div class="item" data-ans="${ans}" data-tries="0"><p>${fmt(t)}</p><div class="opts">${c.labels.map((l,i)=>`<button type="button" class="btn alt sm" data-lv="cls" data-i="${i}">${esc(l)}</button>`).join('')}</div><p class="fb" hidden data-why="${esc(why)}" data-label="${esc(c.labels[ans])}"></p></div>`).join('')}</div>`; }
   if (b.tool) return `<div class="tool" data-tool="${b.tool}">${TOOLS[b.tool].html()}</div>`;
   return '';
 }
@@ -96,12 +105,24 @@ function init(container, view) {
 if (typeof document !== 'undefined') {
   document.addEventListener('input', e => { const el=e.target.closest('[data-tool]'); if (el && V) TOOLS[el.dataset.tool].run(el); });
   document.addEventListener('click', e => {
-    const b=e.target.closest('[data-lv]'); if (!b) return;
-    const fb = b.dataset.lv==='check' ? b.closest('[data-check]').querySelector('.fb') : b.closest('.item').querySelector('.fb');
-    const ok = b.dataset.lv==='check' ? b.dataset.ok==='1' : b.dataset.i===b.closest('.item').dataset.ans;
-    fb.hidden=false; fb.className='fb '+(ok?'up':'down');
-    fb.textContent = (ok?'Correct. ':b.dataset.lv==='cls'?`Not quite: it is ${fb.dataset.label}. `:'Not quite. ')+fb.dataset.why;
+    const b=e.target.closest('[data-lv]'); if (!b || b.disabled) return;
+    const isCheck = b.dataset.lv==='check', box = isCheck ? b.closest('[data-check]') : b.closest('.item');
+    if (!box || box.dataset.done) return;
+    const fb = isCheck ? box.querySelector('.fb') : box.querySelector('.fb');
+    const ok = isCheck ? b.dataset.ok==='1' : b.dataset.i===box.dataset.ans;
+    const step = checkStep(+box.dataset.tries, ok); box.dataset.tries = step.tries;
+    const why = isCheck ? box.dataset.why : fb.dataset.why, label = fb.dataset.label;
+    fb.hidden=false;
+    if (step.outcome==='correct') { fb.className='fb up'; fb.textContent = 'Correct. ' + why; b.classList.add('right'); }
+    else if (step.outcome==='retry') { fb.className='fb down'; b.disabled=true; b.classList.add('wrong');
+      const reason = isCheck ? b.dataset.reason : `This one is not ${b.textContent}.`;
+      fb.textContent = `Not quite. ${reason} ${why} You have one more try.`; }
+    else { fb.className='fb down'; b.disabled=true; b.classList.add('wrong');
+      const right = isCheck ? [...box.querySelectorAll('[data-ok="1"]')][0] : [...box.querySelectorAll('[data-i]')][+box.dataset.ans];
+      if (right) right.classList.add('right');
+      fb.textContent = `Not this time. The correct answer is: ${isCheck ? right.textContent : label}. ${why}`; }
+    if (step.done) { box.dataset.done='1'; box.querySelectorAll('button').forEach(x=>x.disabled=true); }
   });
 }
-root.LessonView = {render, init, setView: v => { V = v; }};
+root.LessonView = {render, init, setView: v => { V = v; }, checkStep, MAX_CHECK_TRIES};
 })(this);

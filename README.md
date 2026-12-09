@@ -1,71 +1,232 @@
-# TradeQuest (web foundation)
+TradeQuest
 
-## Run it on your computer
-1. Install Node.js 22.13 or newer (nodejs.org).
-2. In this folder run `npm start`.
-3. Open http://localhost:3000
+Learn investing. Understand markets. Practice with confidence.
 
-No other packages are needed. `npm test` runs the checks.
+TradeQuest is an investing education platform designed to make financial concepts easier to understand through structured lessons, interactive activities, and simulated portfolio practice.
 
-## Files
-- `core.js` content and rules: lesson order, skip tests, exams, drills, ranks, achievements, trading
-- `server.js` accounts, sessions, database
-- `market.js` market data providers
-- `charts.js` chart helpers
-- `app.js`, `styles.css`, `index.html` what people see
-- `build-model.js` makes the single-file clickable model
+The experience combines a guided learning curriculum with market and portfolio tools. Its goal is to help learners understand how investing works before making real-world financial decisions.
 
-## Configuration (environment variables)
-See `.env.example`. Never commit `.env` or the `.db` file.
+Important: TradeQuest is an educational platform. All portfolio balances, holdings, prices, and trading activity are simulated. TradeQuest does not execute real trades, connect to brokerages, or accept deposits or withdrawals.
 
-| Variable | Meaning |
-|---|---|
-| `PORT`, `DB_FILE` | Where the server listens and stores data |
-| `NODE_ENV=production` | Marks cookies Secure (needs HTTPS) |
-| `MARKET_PROVIDER` | `demo` (default) or `marketdata` |
-| `MARKETDATA_TOKEN` | Provider key, server only |
-| `MARKET_LICENSE_CONFIRMED` | `yes` only when your plan permits display to your users |
-| `MARKET_DATA_MODE` | `delayed` (default) or `live` |
+⸻
 
-## Market data provider
-`marketdata` follows marketdata.app's public API documentation and is tested only against simulated
-responses, not a real account. As of December 2026 their commercial plan, which includes display to app
-users, starts at $333/month billed quarterly, then $666 (months 7-12) and $999 (from month 13). Real-time
-prices there are derived prices, not exchange feeds. Check the terms before buying:
-https://www.marketdata.app/docs/account/plans/commercial/
-Not yet done: real symbols (Phase 3), company profiles, market cap, market status. No other providers compared yet.
+Project Status
 
-## Roadmap
-1. Visual redesign (done)
-2. Market data adapter (done, no live provider connected)
-3. Real companies and ETFs, search, time ranges, volume, transaction history, average cost
-4. SEC EDGAR financials
-5. Curriculum and sourced question bank
-6. Analyst Desk
-7. Weekly challenges and more achievements
-8. Security, documentation, launch readiness
+TradeQuest is under active development. The current repository contains a working web application foundation, a structured curriculum system, and an initial completed curriculum unit.
 
-## Known gaps
-- Only 3 short sample lessons are written; 797 are not. Unit exams have one question with no explanation or source.
-- No email verification or password reset
-- Needs HTTPS hosting, database backups, privacy policy, terms and legal review
-- No payments. Plus is not on sale.
-- The login rate limit is per IP address and held in memory
+Area	Current status
+Web application foundation	Implemented
+Visual redesign	Implemented
+Account and session foundation	Implemented
+Curriculum infrastructure	Implemented
+Unit 1 curriculum	10 lessons built
+Unit 2 curriculum	1 sample lesson built
+Units 3–80	Not yet completed
+Market data adapter	Implemented, demo by default
+Live market data	Not connected
+Real-money trading	Not supported
+Payments and subscriptions	Not available
+Public production release	Not ready
 
-## Curriculum structure (Unit 1 quality standard)
+Features should only be described as complete after implementation and appropriate testing.
 
-Curriculum is data under `curriculum/`. `curriculum/unit01.js` holds the ten lessons (objectives, introduction,
-sections of blocks: text, lists, callouts, worked calculations, tables, inline checks, classify activities,
-reflection prompts, and interactive tools, plus terms, recap and sources). `curriculum/unit01-quizzes.js` holds
-the question banks: 16–17 questions per lesson and a 40-question unit exam that does not reuse lesson-quiz questions.
-Each question has a level (Foundational, Applied, Analytical), a type (concept, calc, scenario, data, reasoning),
-one correct answer plus three plausible wrong answers, and an explanation.
+Core Experience
 
-- Lesson quiz: 8 random questions, issued by the server; pass with 6.
-- Unit exam: 20 questions drawn across all ten lessons plus integrative items; pass with 15.
-- XP comes only from learning (20 per lesson once, 50 per exam once). Portfolio results never award XP or rank.
-- Interactive tools use DEMO or SIMULATED data and are labeled as such.
-- `npm test` checks lesson completeness, question quality (no duplicate options, explanations, answer-length bias),
-  worked-example arithmetic, rendering, server-side quiz issuance and progress migration.
+TradeQuest is being developed around several main areas:
 
-Only Unit 1 is built. Other units are not marked complete.
+* Home: A central dashboard for learning progress and platform activity.
+* Learn: Structured investing lessons, knowledge checks, activities, and unit exams.
+* Markets: Market information and educational market exploration.
+* Portfolio: A simulated portfolio for practicing investment concepts.
+* Compete: Planned learning-based challenges and achievements.
+* Profile: Account and learning progress information.
+
+The long-term design direction is a polished, financial-platform experience with a dark navy and emerald visual identity, designed for phones, tablets, and desktop screens.
+
+Curriculum
+
+The planned curriculum contains 80 units, organized into a progressive learning path.
+
+Unit 1: Completed curriculum unit
+
+Unit 1 contains ten lessons:
+
+1. What Is Investing?
+2. How Investing Creates Wealth
+3. Risk, Return, and Time
+4. Investing Versus Speculating
+5. Understanding Asset Classes
+6. Stocks, Bonds, ETFs, and Mutual Funds
+7. Inflation and Purchasing Power
+8. Compound Growth
+9. Building an Investment Mindset
+10. Your First Investment Analysis
+
+Each lesson includes structured instructional content, learning objectives, activities, and a question bank.
+
+Unit 1 assessment structure:
+
+* Lesson quizzes draw 8 random questions from their question banks.
+* A learner needs 6 correct answers to pass a lesson quiz.
+* The unit exam draws 20 questions from a 40-question bank.
+* A learner needs 15 correct answers to pass the unit exam.
+* Questions include explanations and multiple difficulty levels.
+
+Unit 2: In progress
+
+Unit 2 currently contains one sample lesson: Cash Flow and Net Worth.
+
+It is not yet a complete ten-lesson unit and remains hidden from learners until the unit is ready.
+
+Units 3–80: Planned
+
+The remaining units are part of the curriculum map but have not been completed.
+
+See:
+
+* docs/CURRICULUM_MAP.md
+* docs/CURRICULUM_ARCHITECTURE.md
+
+Learning and Progression
+
+TradeQuest uses learning-based progression rather than rewarding financial performance.
+
+Current curriculum progression includes:
+
+* Experience points for completing lessons and unit exams.
+* Lesson quizzes and unit exams.
+* Learning activities and interactive tools.
+* Achievement and rank foundations.
+
+Portfolio performance does not award XP or determine learning rank.
+
+Additional engagement features, including expanded missions, streaks, and a larger learning journey experience, remain under development.
+
+Simulated Markets and Portfolio
+
+TradeQuest is designed to provide a safe educational environment for practicing investing concepts.
+
+The application includes a market data adapter with demo data as its default configuration.
+
+The optional MarketData.app integration has been tested against simulated provider responses, not a live provider account. A suitable commercial license must be confirmed before displaying licensed market data to users.
+
+Live market data is not currently connected.
+
+All financial activity within TradeQuest must remain simulated. No brokerage integration, real-money execution, deposits, or withdrawals are supported.
+
+Technology and Project Structure
+
+The project uses a Node.js web application foundation.
+
+Important files and folders:
+
+File or folder	Purpose
+index.html	Main application entry point
+app.js	Application interface and behavior
+styles.css	Application styling
+core.js	Core learning and platform rules
+server.js	Accounts, sessions, and database operations
+market.js	Market data providers
+charts.js	Chart helpers
+curriculum/	Structured curriculum content
+tools/	Curriculum validation and reporting utilities
+docs/	Architecture, curriculum, and project documentation
+build-model.js	Generates the single-file clickable model
+
+Running TradeQuest Locally
+
+Requirements
+
+* Node.js version 22.13 or newer.
+* Git or GitHub Codespaces.
+
+Start the application
+
+npm start
+
+Then open:
+
+http://localhost:3000
+
+The application does not require additional package installation according to the current project setup.
+
+Run tests
+
+npm test
+
+Validate the curriculum
+
+npm run curriculum:validate
+
+Generate a curriculum report
+
+npm run curriculum:report
+
+Create a new curriculum unit draft
+
+node tools/curriculum.js new <unit-number>
+
+New units are created as drafts and should not be published until they meet the curriculum quality requirements.
+
+Configuration
+
+See .env.example for the available environment variables.
+
+Variable	Purpose
+PORT	Server listening port
+DB_FILE	Database file location
+NODE_ENV	Application environment
+MARKET_PROVIDER	Market data provider, demo by default
+MARKETDATA_TOKEN	Private provider API token
+MARKET_LICENSE_CONFIRMED	Confirms the required market data display license
+MARKET_DATA_MODE	Market data mode, delayed by default
+
+Never commit .env files, database files, API tokens, or other secrets to the repository.
+
+Security and Privacy
+
+Security and privacy work is ongoing.
+
+Existing foundations include:
+
+* Password hashing using scrypt.
+* Cryptographically random session tokens.
+* HttpOnly and SameSite session cookie protections.
+* API request validation and response caching protections.
+* An account deletion route.
+
+Remaining work includes production cookie verification, persistent rate limiting, email verification, password recovery, database backups, privacy documentation, and additional security testing.
+
+Because TradeQuest is intended to be accessible to younger learners, privacy and applicable legal requirements must be reviewed before public release.
+
+See docs/SECURITY_PRIVACY_RELEASE_CHECKLIST.md for the release checklist.
+
+Development Roadmap
+
+The project is being developed in stages:
+
+1. Web application foundation and visual redesign.
+2. Curriculum infrastructure and initial completed unit.
+3. Expanded market exploration and portfolio functionality.
+4. Additional financial data and research capabilities.
+5. Completion of the 80-unit curriculum.
+6. Analyst Desk and advanced educational research tools.
+7. Expanded challenges, achievements, and learning progression.
+8. Security, privacy, accessibility, and public-release readiness.
+
+Roadmap items are goals, not claims that the features are already available.
+
+Project Principles
+
+TradeQuest is being built around several principles:
+
+1. Education first: Help learners understand financial concepts rather than encouraging speculation.
+2. Accessible learning: Keep the core curriculum free.
+3. Simulated practice: Never confuse simulated activity with real financial transactions.
+4. Responsible progression: Reward learning and understanding, not portfolio gains.
+5. Transparency: Clearly communicate what is implemented, what is planned, and what remains incomplete.
+6. Privacy and safety: Minimize learner data collection and prioritize appropriate protections.
+
+⸻
+
+TradeQuest is a work in progress. The goal is to build a complete, polished investing education platform, with a reliable curriculum and realistic simulated practice.

@@ -1,0 +1,21 @@
+/* Shared definitions for what a unit must contain. Used by the validator, the scaffold tool and the tests. */
+module.exports = {
+  LESSONS_PER_UNIT: 10,
+  QUIZ_MIN: 16,            // questions in each lesson's quiz bank
+  EXAM_SIZE: 40,           // questions in each unit's exam bank
+  MIN_WORDS: 450,          // teaching content per lesson (words of section text)
+  MIN_EXPLANATION: 40,     // characters in an answer explanation
+  LEVELS: ['F', 'A', 'N'], // Foundational, Applied, Analytical
+  LEVEL_NAMES: {F: 'Foundational', A: 'Applied', N: 'Analytical'},
+  TYPES: ['concept', 'calc', 'scenario', 'data', 'reasoning'],
+  BLOCKS: ['p', 'list', 'callout', 'calc', 'table', 'check', 'classify', 'think', 'tool'],
+  STATUSES: ['complete', 'sample', 'draft'], // only "complete" units are served to learners
+  /* A unit module exports: {unit (0-79), title, status, lessons:[10], exam:[40], sources:{key:[publisher,title,url]}}.
+     A lesson: {title, level, minutes, objectives[>=3], intro, sections[>=3 of {h, blocks[]}], terms[>=4 of [term, definition]],
+                recap[>=3], sources[>=2 entries from unit.sources], quiz[>=16]}.
+     A question: {level, type, q, o:[correct, wrong, wrong, wrong], why, calc?}.
+       calc (optional, for numeric questions): {fn, args} so tools can recompute the answer from FORMULAS in tools/formulas.js.
+     An exam question also has l: the lesson number 1-10 it covers, or 0 for integrative questions.
+     A knowledge check block: {check:{q, o:[correct, wrong, wrong, wrong], wrong:[why wrong 1, why wrong 2, why wrong 3], why}}.
+       Learners get two attempts; wrong[] explains each distractor in the order listed after the correct answer. */
+};

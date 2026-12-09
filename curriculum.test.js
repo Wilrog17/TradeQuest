@@ -1,0 +1,229 @@
+/* Tests for the curriculum system: the map, registry, validators, generators, and the attempt rules
+   (knowledge checks: two tries; quizzes: one attempt per question; exams: one attempt per sitting). */
+const test = require('node:test'), assert = require('node:assert'), fs = require('node:fs'), os = require('node:os'), path = require('node:path');
+const TQ = require('./core'), MAP = require('./curriculum/map'), registry = require('./curriculum/registry'), S = require('./curriculum/schema');
+const V = require('./tools/validate'), {compute, FORMULAS} = require('./tools/formulas'), gen = require('./curriculum/gen'), tool = require('./tools/curriculum');
+const ACT = require('./curriculum/activities'), {LessonView} = require('./lessons');
+
+const records = registry.all(), built = records.filter(r => r.unit);
+const bank = i => TQ.LESSONS[i].quiz, correct = (list, id) => list.find(x => x.id === id).o[0];
+const wrongOf = (list, id) => list.find(x => x.id === id).o[1];
+
+/* ---------- the map ---------- */
+test('the map has 80 units in 8 phases of 10, numbered 1-80 with unique titles', () => {
+  assert.equal(MAP.units.length, 80); assert.equal(MAP.PHASES.length, 8);
+  MAP.units.forEach((u, i) => { assert.equal(u.n, i + 1); assert.equal(u.phase, Math.floor(i / 10)); assert.ok(u.title.length > 5); assert.ok(u.teaches.length >= 1); });
+  assert.equal(new Set(MAP.units.map(u => u.title)).size, 80);
+  assert.equal(MAP.units[0].title, 'Introduction to Investing'); assert.equal(MAP.units[79].title, 'The TradeQuest Investment Capstone');
+});
+test('prerequisites: every concept a unit assumes is taught in an earlier unit', () => {
+  assert.deepEqual(V.validateAll(records).errors.filter(e => /assumes/.test(e)), []);
+  const taught = new Set(); for (const u of MAP.units) { u.uses.forEach(c => assert.ok(taught.has(c), `Unit ${u.n} assumes ${c}`)); u.teaches.forEach(c => taught.add(c)); }
+});
+test('the prerequisite check really catches a concept taught too late or never', () => {
+  const bad = records.map(r => ({...r, map: {...r.map}})); bad[1].map.uses = ['never-taught']; bad[2].map.uses = ['taught-later']; bad[5].map.teaches = [...bad[5].map.teaches, 'taught-later'];
+  const errs = V.validateAll(bad).errors.filter(e => /assumes/.test(e)); assert.equal(errs.length, 2);
+});
+test('the app reads unit and phase names from the map', () => {
+  const v = TQ.view(TQ.fresh(), Date.now());
+  assert.deepEqual(v.courses, MAP.PHASES); assert.equal(v.units.length, 80); assert.equal(v.units[1], 'Financial Literacy and Money Management');
+});
+
+/* ---------- registry ---------- */
+test('registry: only units marked complete are published; samples and drafts stay out of the app', () => {
+  const pub = registry.published();
+  for (const r of records) assert.equal(r.status === 'complete', r.unit ? r.unit.unit in pub : false);
+  assert.ok(0 in pub); assert.ok(!(1 in pub), 'the Unit 2 sample must not be served');
+  assert.equal(Object.keys(TQ.LESSONS).length, 10); assert.ok(!(10 in TQ.LESSONS));
+  const sample = records[1]; assert.equal(sample.status, 'sample'); assert.equal(sample.unit.lessons.length, 1);
+});
+test('every unit module matches its place in the map', () => {
+  for (const r of built) { assert.equal(r.unit.unit, r.map.index); assert.equal(r.unit.title, r.map.title); }
+});
+
+/* ---------- validation of real content ---------- */
+test('every unit file passes validation with no errors (Unit 1 complete; Unit 2 sample)', () => {
+  for (const r of built) { const res = V.validateUnit(r); assert.deepEqual(res.errors, [], `Unit ${r.map.n}`); }
+  assert.deepEqual(V.validateAll(records).errors, []);
+});
+test('all published units have exactly 10 lessons, 16+ questions per lesson and a 40-question exam', () => {
+  for (const r of built.filter(x => x.status === 'complete')) {
+    assert.equal(r.unit.lessons.length, 10); assert.equal(r.unit.exam.length, 40);
+    r.unit.lessons.forEach(l => assert.ok(l.quiz.length >= 16));
+  }
+});
+test('calculation answer keys are recomputed from formulas for every question that declares calc', () => {
+  let n = 0;
+  for (const r of built) for (const x of [...r.unit.lessons.flatMap(l => l.quiz), ...r.unit.exam]) if (x.calc) { n++; assert.equal(compute(x.calc), x.o[0], x.q); }
+  assert.ok(n >= 5, 'at least the sample unit’s generated questions');
+});
+test('Unit 1 calculation questions without a formula tag are counted so they can be migrated', () => {
+  const res = V.validateUnit(records[0]); assert.ok(res.stats.uncheckedCalc > 0);
+});
+test('completeness report is generated and matches the validator', () => {
+  const r = tool.report(); const md = fs.readFileSync(path.join(__dirname, 'reports/completeness.md'), 'utf8');
+  assert.equal(r.errors.length, 0); assert.match(md, /Lessons complete: 10 of 800/); assert.match(md, /\| 2 \| Financial Literacy and Money Management \| sample \| 1\/10/);
+});
+
+/* ---------- the validator must catch bad content ---------- */
+const clone = x => JSON.parse(JSON.stringify(x));
+const mk = unit => ({map: MAP.units[0], unit, status: 'complete'});
+test('validator rejects: wrong lesson count, short quiz bank, short exam, missing exam lesson', () => {
+  const u = clone(records[0].unit); u.lessons.pop(); u.lessons[0].quiz.pop(); u.exam.pop(); u.exam.forEach(x => { if (x.l === 3) x.l = 4; });
+  const errs = V.validateUnit(mk(u)).errors.join('\n');
+  assert.match(errs, /has 9 lessons/); assert.match(errs, /quiz bank has 15/); assert.match(errs, /exam bank has 39/); assert.match(errs, /no question from lesson 3/);
+});
+test('validator rejects: duplicate options, wrong answer key, bad explanation, bad level, unfinished stem', () => {
+  const u = clone(records[0].unit), q = u.lessons[0].quiz;
+  q[0].o[1] = q[0].o[0]; q[1].why = 'short'; q[2].level = 'Z'; q[3].q = 'Which of these is the right answer, trailing off…';
+  q[4] = gen.cashFlow('F', 3000, [1000, 500]); q[4].o[0] = '$9';
+  const errs = V.validateUnit(mk(u)).errors.join('\n');
+  assert.match(errs, /duplicate options/); assert.match(errs, /explanation shorter/); assert.match(errs, /level must be/); assert.match(errs, /ellipsis/); assert.match(errs, /does not match recomputed/);
+});
+test('validator rejects: unregistered activity, check without wrong-answer reasons, missing sources, thin lesson', () => {
+  const u = clone(records[0].unit);
+  u.lessons[0].sections[0].blocks.push({tool: 'nonexistent'});
+  const chk = u.lessons[1].sections.flatMap(s => s.blocks).find(b => b.check); delete chk.check.wrong;
+  u.lessons[2].sources = [u.lessons[2].sources[0]]; u.lessons[3].sections = u.lessons[3].sections.slice(0, 3).map(s => ({...s, blocks: s.blocks.slice(0, 1)}));
+  const errs = V.validateUnit(mk(u)).errors.join('\n');
+  assert.match(errs, /not registered/); assert.match(errs, /wrong\[\]/); assert.match(errs, /at least 2 sources/); assert.match(errs, /words of teaching content/);
+});
+test('validator flags an answer-length giveaway', () => {
+  const u = clone(records[0].unit);
+  for (const l of u.lessons) for (const x of l.quiz) if (x.o.every(o => o.length > 28)) x.o = [x.o[0] + ' and also a long extra clause that makes it stand out', ...x.o.slice(1).map(o => o.slice(0, 29))];
+  assert.match(V.validateUnit(mk(u)).errors.join('\n'), /longest option/);
+});
+test('duplicate and near-duplicate questions across units are detected', () => {
+  const a = records[0], b = {map: MAP.units[1], status: 'complete', unit: clone(records[1].unit)};
+  b.unit.lessons[0].quiz[0] = clone(a.unit.lessons[0].quiz[0]);
+  assert.match(V.validateAll([a, b]).errors.join('\n'), /duplicate question/);
+  const c = {map: MAP.units[1], status: 'complete', unit: clone(records[1].unit)}; const x = clone(a.unit.lessons[0].quiz[0]); x.q = x.q.replace(/\?$/, '') + ' exactly?'; c.unit.lessons[0].quiz[0] = x;
+  assert.match(V.validateAll([a, c]).errors.join('\n'), /near-duplicate/);
+});
+test('repeated lesson content across lessons is detected', () => {
+  const a = records[0], b = {map: MAP.units[1], status: 'complete', unit: clone(records[1].unit)};
+  b.unit.lessons[0].sections = clone(a.unit.lessons[0].sections);
+  assert.match(V.validateAll([a, b]).errors.join('\n'), /repeated lesson content/);
+  assert.equal(V.validateAll(records).errors.filter(e => /repeated lesson content/.test(e)).length, 0);
+});
+test('difficulty classifier gives a level and Unit 1 labels mostly agree with it', () => {
+  const st = V.validateUnit(records[0]).stats; assert.ok(['F', 'A', 'N'].includes(V.suggestLevel({q: 'What is a bond?', type: 'concept'})));
+  assert.equal(V.suggestLevel({q: 'What is a bond?', type: 'concept'}), 'F'); assert.equal(V.suggestLevel({type: 'calc', q: 'Why would a scenario with a long stem ' + 'x'.repeat(150) + ' which statement'}), 'N');
+  assert.ok(st.suggestedTotal > 100);
+});
+
+/* ---------- generators and scaffold ---------- */
+test('question generators: correct answer matches the formula and the options are distinct, over many inputs', () => {
+  let n = 0;
+  for (let k = 0; k < 150; k++) {
+    const qs = [gen.growth('A', 1000 + 500 * (k % 9), 0.03 + 0.01 * (k % 7), 5 + (k % 20)), gen.pe('F', 20 + (k % 90), 2 + (k % 6)), gen.real('A', 4 + (k % 8), 1 + (k % 4) * 0.5),
+      gen.feeCost('F', 5000 * (1 + k % 10), 0.1 * (1 + k % 9)), gen.cashFlow('F', 3000 + 25 * k, [1200, 400 + k, 300]), gen.savingsRate('A', 4000 + 10 * k, 3000 + 5 * k), gen.netWorth('F', 20000 + 100 * k, 9000)];
+    for (const x of qs) { n++; assert.equal(new Set(x.o).size, 4); assert.equal(compute(x.calc), x.o[0]); assert.ok(x.why.includes(x.o[0])); }
+  }
+  assert.equal(n, 1050);
+});
+test('formulas match hand calculations', () => {
+  assert.equal(compute({fn: 'fv', args: [1000, 0.1, 2], fmt: 'usd'}), '$1,210'); assert.equal(compute({fn: 'pe', args: [60, 4], fmt: 'num1'}), '15.0');
+  assert.equal(compute({fn: 'realReturn', args: [5, 3], fmt: 'pct2'}), '1.94%'); assert.equal(compute({fn: 'cashFlow', args: [3200, 2840], fmt: 'usd'}), '$360');
+  assert.equal(compute({fn: 'netWorth', args: [11700, 6250], fmt: 'usd'}), '$5,450'); assert.throws(() => compute({fn: 'nope', args: [], fmt: 'usd'}));
+});
+test('scaffold creates a draft that the validator flags as incomplete and the app does not serve', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tq-')); const f = tool.scaffold(5, dir);
+  const u = require(f); assert.equal(u.status, 'draft'); assert.equal(u.unit, 4); assert.equal(u.lessons.length, 10); assert.equal(u.title, MAP.units[4].title);
+  const res = V.validateUnit({map: MAP.units[4], unit: u, status: 'draft'}); assert.ok(res.errors.length > 10);
+  assert.throws(() => tool.scaffold(5, dir), /already exists/); assert.throws(() => tool.scaffold(81, dir));
+  assert.ok(!(4 in registry.published()));
+});
+test('every registered activity has an implementation, and every tool used in lessons is registered', () => {
+  const html = LessonView.render; assert.ok(html);
+  const src = fs.readFileSync(path.join(__dirname, 'lessons.js'), 'utf8');
+  for (const id of Object.keys(ACT)) assert.match(src, new RegExp(`\\b${id}\\s*:\\s*\\{`), id);
+  for (const r of built) for (const l of r.unit.lessons) for (const s of l.sections) for (const b of s.blocks) if (b.tool) assert.ok(ACT[b.tool], b.tool);
+});
+
+/* ---------- attempt rules ---------- */
+test('knowledge checks: exactly two attempts, then the answer is revealed', () => {
+  const step = LessonView.checkStep; assert.equal(LessonView.MAX_CHECK_TRIES, 2);
+  assert.deepEqual(step(0, true), {tries: 1, done: true, outcome: 'correct'});
+  assert.deepEqual(step(0, false), {tries: 1, done: false, outcome: 'retry'});
+  assert.deepEqual(step(1, true), {tries: 2, done: true, outcome: 'correct'});
+  assert.deepEqual(step(1, false), {tries: 2, done: true, outcome: 'reveal'});
+  let t = 0, out = []; for (const ok of [false, false]) { const r = step(t, ok); out.push(r.outcome); t = r.tries; } assert.deepEqual(out, ['retry', 'reveal']);
+});
+test('knowledge checks render with a label, a reason for each wrong option, and a state for the two-try flow', () => {
+  LessonView.setView({companies: TQ.COMPANIES, quotes: []});
+  const html = LessonView.render(records[0].unit.lessons[0]);
+  assert.match(html, /KNOWLEDGE CHECK/); assert.match(html, /data-tries="0"/); assert.match(html, /data-reason="[^"]{20,}"/); assert.ok(!/QUIZ|UNIT EXAM/.test(html), 'lessons must not use the quiz or exam labels');
+  const checks = html.match(/data-check /g) || []; assert.ok(checks.length >= 1);
+});
+test('formal quiz: one attempt per question, answer revealed at once, no retry or change', () => {
+  const s = TQ.fresh(), r = TQ.act(s, 'quizStart', {i: 0}), list = bank(0), q0 = r.questions[0];
+  const first = TQ.act(s, 'quizAnswer', {i: 0, id: q0.id, answer: wrongOf(list, q0.id)});
+  assert.equal(first.ok, false); assert.equal(first.correct, correct(list, q0.id)); assert.ok(first.why.length > 40); assert.equal(first.answered, 1);
+  const retry = TQ.act(s, 'quizAnswer', {i: 0, id: q0.id, answer: correct(list, q0.id)});
+  assert.ok(retry.error, 'cannot answer the same question twice');
+  const merged = TQ.act(s, 'quizSubmit', {i: 0, answers: r.questions.map(q => ({id: q.id, answer: correct(list, q.id)}))});
+  assert.equal(merged.review[0].chosen, wrongOf(list, q0.id), 'bulk submit cannot overwrite a recorded answer'); assert.equal(merged.review[0].ok, false);
+  assert.equal(merged.score, 7);
+});
+test('formal quiz: answering all questions one by one finishes it, records the result, and cannot be replayed', () => {
+  const s = TQ.fresh(), r = TQ.act(s, 'quizStart', {i: 0}), list = bank(0); let last;
+  r.questions.forEach((q, k) => { last = TQ.act(s, 'quizAnswer', {i: 0, id: q.id, answer: k < 6 ? correct(list, q.id) : wrongOf(list, q.id)}); assert.equal(last.answered, k + 1); assert.equal(!!last.final, k === 7); });
+  assert.equal(last.final.score, 6); assert.equal(last.final.passed, true); assert.deepEqual(s.done, [0]); assert.equal(s.xp, 20); assert.deepEqual(s.quiz[0], {best: 6, attempts: 1});
+  assert.ok(TQ.act(s, 'quizAnswer', {i: 0, id: r.questions[0].id, answer: correct(list, r.questions[0].id)}).error, 'finished quiz cannot be replayed');
+  assert.equal(s.xp, 20);
+});
+test('formal quiz: a question that is not part of the quiz, or an invalid answer, is refused', () => {
+  const s = TQ.fresh(), r = TQ.act(s, 'quizStart', {i: 0});
+  assert.ok(TQ.act(s, 'quizAnswer', {i: 0, id: '9.99', answer: 'x'}).error); assert.ok(TQ.act(s, 'quizAnswer', {i: 0, id: r.questions[0].id, answer: 5}).error);
+  assert.ok(TQ.act(TQ.fresh(), 'quizAnswer', {i: 0, id: '0.1', answer: 'x'}).error, 'no quiz started');
+});
+test('formal quiz progress survives saving between questions (as the server stores it)', () => {
+  let s = TQ.fresh(); const r = TQ.act(s, 'quizStart', {i: 0}), list = bank(0);
+  TQ.act(s, 'quizAnswer', {i: 0, id: r.questions[0].id, answer: wrongOf(list, r.questions[0].id)});
+  s = TQ.migrate(JSON.parse(JSON.stringify(s)));
+  assert.ok(TQ.act(s, 'quizAnswer', {i: 0, id: r.questions[0].id, answer: correct(list, r.questions[0].id)}).error, 'still one attempt after a reload');
+  const next = TQ.act(s, 'quizAnswer', {i: 0, id: r.questions[1].id, answer: correct(list, r.questions[1].id)}); assert.equal(next.answered, 2);
+});
+test('a failed quiz is recorded, awards nothing, and a new quiz is a fresh set', () => {
+  const s = TQ.fresh(); let r = TQ.act(s, 'quizStart', {i: 0}), list = bank(0), fin;
+  for (const q of r.questions) fin = TQ.act(s, 'quizAnswer', {i: 0, id: q.id, answer: wrongOf(list, q.id)}).final;
+  assert.equal(fin.passed, false); assert.equal(s.xp, 0); assert.deepEqual(s.done, []); assert.deepEqual(s.quiz[0], {best: 0, attempts: 1});
+  r = TQ.act(s, 'quizStart', {i: 0}); assert.equal(r.questions.length, 8);
+});
+function toExam(s) { for (let i = 0; i < 10; i++) { const r = TQ.act(s, 'quizStart', {i}); const out = TQ.act(s, 'quizSubmit', {i, answers: r.questions.map(q => ({id: q.id, answer: correct(bank(i), q.id)}))}); assert.equal(out.passed, true); } }
+const exam = () => TQ.EXAMS[0];
+test('unit exam: one attempt per sitting; answers and explanations only after submitting, and only for missed questions', () => {
+  const s = TQ.fresh(); toExam(s); const r = TQ.act(s, 'examStart', {u: 0});
+  assert.equal(r.questions.length, 20); for (const q of r.questions) { assert.ok(!('correct' in q) && !('why' in q), 'no answers during the exam'); assert.equal(q.options.length, 4); }
+  const answers = r.questions.map((q, k) => ({id: q.id, answer: k < 16 ? correct(exam(), q.id) : wrongOf(exam(), q.id)}));
+  const res = TQ.act(s, 'examSubmit', {u: 0, answers});
+  assert.equal(res.score, 16); assert.equal(res.passed, true);
+  for (const x of res.review) { if (x.ok) assert.ok(!('why' in x) && !('correct' in x), 'correct answers carry no explanation'); else { assert.ok(x.why.length > 40); assert.equal(x.correct, correct(exam(), x.id)); } }
+  assert.equal(res.review.filter(x => !x.ok).length, 4);
+  assert.ok(TQ.act(s, 'examSubmit', {u: 0, answers}).error, 'a sitting cannot be submitted twice');
+  assert.equal(s.xp, 10 * 20 + 50);
+});
+test('unit exam: failing, then a new sitting gives a fresh set; the failed sitting cannot be resubmitted', () => {
+  const s = TQ.fresh(); toExam(s); const r1 = TQ.act(s, 'examStart', {u: 0});
+  const bad = r1.questions.map(q => ({id: q.id, answer: wrongOf(exam(), q.id)})), res = TQ.act(s, 'examSubmit', {u: 0, answers: bad});
+  assert.equal(res.passed, false); assert.equal(res.score, 0); assert.ok(res.review.every(x => x.why));
+  assert.ok(TQ.act(s, 'examSubmit', {u: 0, answers: r1.questions.map(q => ({id: q.id, answer: correct(exam(), q.id)}))}).error, 'no second try on the same sitting');
+  assert.equal(s.exams.length, 0);
+  const r2 = TQ.act(s, 'examStart', {u: 0}); assert.equal(r2.questions.length, 20);
+  const res2 = TQ.act(s, 'examSubmit', {u: 0, answers: r2.questions.map(q => ({id: q.id, answer: correct(exam(), q.id)}))});
+  assert.equal(res2.passed, true); assert.deepEqual(s.exams, [0]);
+});
+test('unit exam: starting a new sitting replaces an unfinished one, so the old sitting cannot be graded', () => {
+  const s = TQ.fresh(); toExam(s); const r1 = TQ.act(s, 'examStart', {u: 0}), r2 = TQ.act(s, 'examStart', {u: 0});
+  const ids2 = new Set(r2.questions.map(q => q.id)), onlyOld = r1.questions.find(q => !ids2.has(q.id));
+  if (onlyOld) assert.ok(TQ.act(s, 'examSubmit', {u: 0, answers: [{id: onlyOld.id, answer: correct(exam(), onlyOld.id)}]}).error);
+});
+test('quiz and exam rules are published to the interface', () => {
+  const v = TQ.view(TQ.fresh(), Date.now()); assert.equal(v.quizRule.attemptsPerQuestion, 1); assert.equal(v.examRule.attemptsPerSitting, 1);
+});
+test('validation stays fast at full scale (800 lessons, 12,800+ questions)', () => {
+  const rnd = () => Math.random().toString(36).slice(2, 8), words = n => Array.from({length: n}, rnd).join(' ');
+  const recs = MAP.units.map(m => ({map: m, status: 'complete', unit: {unit: m.index, title: m.title, sources: {}, lessons: Array.from({length: 10}, () => ({sections: [{h: 'x', blocks: [{p: words(600)}]}], quiz: Array.from({length: 16}, () => ({q: words(18), o: ['a', 'b', 'c', 'd'], why: 'x'}))})), exam: Array.from({length: 40}, () => ({q: words(18), o: ['a', 'b', 'c', 'd'], why: 'x'}))}}));
+  const t = Date.now(), r = V.validateAll(recs); assert.equal(r.errors.length, 0); assert.ok(Date.now() - t < 30000, 'took ' + (Date.now() - t) + ' ms');
+});

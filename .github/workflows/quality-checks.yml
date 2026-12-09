@@ -1,0 +1,35 @@
+name: TradeQuest Quality Checks
+
+on:
+  push:
+    branches:
+      - main
+      - curriculum-infrastructure
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-validate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.13"
+
+      - name: Run automated tests
+        run: npm test
+
+      - name: Validate curriculum
+        run: npm run curriculum:validate
+
+      - name: Generate curriculum report
+        run: npm run curriculum:report
