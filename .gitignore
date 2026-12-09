@@ -1,0 +1,8 @@
+*.db
+*.db-journal
+*.db-wal
+.env
+.env.*
+!.env.example
+node_modules/
+tradequest.html

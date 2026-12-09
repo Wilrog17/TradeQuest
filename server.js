@@ -2,10 +2,11 @@ const http = require('node:http'), fs = require('node:fs'), path = require('node
 const {promisify} = require('node:util');
 const {DatabaseSync} = require('node:sqlite');
 const TQ = require('./core');
+const {createMarket} = require('./market');
 const scrypt = promisify(crypto.scrypt);
 const WEEK = 7*TQ.DAY;
 
-function createServer(dbFile = process.env.DB_FILE || path.join(__dirname,'tradequest.db')) {
+function createServer(dbFile = process.env.DB_FILE || path.join(__dirname,'tradequest.db'), market = createMarket()) {
   const db = new DatabaseSync(dbFile);
   db.exec(`PRAGMA foreign_keys=ON;
     CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY, email TEXT UNIQUE NOT NULL, salt BLOB NOT NULL, hash BLOB NOT NULL,
@@ -16,7 +17,7 @@ function createServer(dbFile = process.env.DB_FILE || path.join(__dirname,'trade
   const limited = ip => { const now=Date.now(), h=(hits.get(ip)||[]).filter(t=>now-t<600000); h.push(now); hits.set(ip,h); return h.length>20; };
   const secure = process.env.NODE_ENV==='production' ? '; Secure' : '';
   const cookie = (name,val,maxAge) => `${name}=${val}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${maxAge}${secure}`;
-  const files = {'/':['index.html','text/html'], '/app.js':['app.js','text/javascript'], '/styles.css':['styles.css','text/css']};
+  const files = {'/':['index.html','text/html'], '/app.js':['app.js','text/javascript'], '/charts.js':['charts.js','text/javascript'], '/lessons.js':['lessons.js','text/javascript'], '/styles.css':['styles.css','text/css']};
 
   return http.createServer(async (req,res) => {
     const send = (code, body, headers={}) => { res.writeHead(code,{'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...headers}); res.end(JSON.stringify(body)); };
@@ -24,7 +25,8 @@ function createServer(dbFile = process.env.DB_FILE || path.join(__dirname,'trade
       const url = req.url.split('?')[0];
       if (req.method==='GET' && Object.hasOwn(files,url)) {
         const [f,type] = files[url];
-        res.writeHead(200,{'Content-Type':type+'; charset=utf-8','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY'});
+        res.writeHead(200,{'Content-Type':type+'; charset=utf-8','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer',
+          'Content-Security-Policy':"default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"});
         return res.end(fs.readFileSync(path.join(__dirname,f)));
       }
       if (req.method!=='POST' || !url.startsWith('/api/')) return send(404,{error:'Not found.'});
@@ -36,10 +38,14 @@ function createServer(dbFile = process.env.DB_FILE || path.join(__dirname,'trade
       const name = url.slice(5), now = Date.now();
       const cookies = Object.fromEntries((req.headers.cookie||'').split(';').map(c=>c.trim().split('=')));
 
-      const login = (id, state) => {
+      const symbols = TQ.COMPANIES.map(c=>c.k);
+      const viewOf = (state, quotes) => ({...TQ.view(state,now,body.tz), quotes});
+      const login = async (id, state) => {
+        const quotes = await market.quotes(symbols);
+        db.prepare('DELETE FROM sessions WHERE expires<=?').run(now);
         const token = crypto.randomBytes(32).toString('hex');
         db.prepare('INSERT INTO sessions VALUES(?,?,?)').run(sha(token), id, now+WEEK);
-        send(200,{view:TQ.view(state,now)},{'Set-Cookie':cookie('tq',token,WEEK/1000)});
+        send(200,{view:viewOf(state,quotes)},{'Set-Cookie':cookie('tq',token,WEEK/1000)});
       };
       if (name==='signup' || name==='login') {
         if (limited(req.socket.remoteAddress)) return send(429,{error:'Too many tries. Wait a few minutes.'});
@@ -48,7 +54,7 @@ function createServer(dbFile = process.env.DB_FILE || path.join(__dirname,'trade
           const u = db.prepare('SELECT * FROM users WHERE email=?').get(email);
           const hash = await scrypt(pw, u ? u.salt : 'none', 64);
           if (!u || !crypto.timingSafeEqual(hash,u.hash)) return send(401,{error:'Email or password is incorrect.'});
-          return login(u.id, JSON.parse(u.state));
+          return login(u.id, TQ.migrate(JSON.parse(u.state)));
         }
         const years = TQ.age(String(body.birth||''), now);
         if (years===null) return send(400,{error:'Enter your date of birth.'});
@@ -63,21 +69,31 @@ function createServer(dbFile = process.env.DB_FILE || path.join(__dirname,'trade
         return login(id,state);
       }
 
-      const user = cookies.tq && db.prepare('SELECT u.* FROM users u JOIN sessions s ON s.user_id=u.id WHERE s.token=? AND s.expires>?').get(sha(cookies.tq), now);
-      if (!user) return send(401,{error:'Please log in.'});
+      const session = () => cookies.tq && db.prepare('SELECT u.* FROM users u JOIN sessions s ON s.user_id=u.id WHERE s.token=? AND s.expires>?').get(sha(cookies.tq), now);
+      if (!session()) return send(401,{error:'Please log in.'});
       if (name==='logout' || name==='delete') {
         if (name==='logout') db.prepare('DELETE FROM sessions WHERE token=?').run(sha(cookies.tq));
-        else db.prepare('DELETE FROM users WHERE id=?').run(user.id);
+        else db.prepare('DELETE FROM users WHERE id=?').run(session().id);
         return send(200,{},{'Set-Cookie':cookie('tq','',0)});
       }
       // No payment provider yet. Only a verified provider webhook may ever write state.sub.
       if (name==='checkout') return send(501,{error:'Payments are not available yet. You have not been charged.'});
+      if (name==='candles') {
+        if (!symbols.includes(body.k)) return send(400,{error:'Unknown symbol.'});
+        return send(200,{result:await market.candles(body.k, body.range)});
+      }
 
-      const state = JSON.parse(user.state);
-      const result = name==='state' ? {} : TQ.act(state,name,body);
-      if (result.error) return send(400,result);
+      // Wait for prices BEFORE reading the record: nothing may await between reading and saving it.
+      const quotes = await market.quotes(symbols);
+      const user = session();
+      if (!user) return send(401,{error:'Please log in.'});
+      const state = TQ.migrate(JSON.parse(user.state));
+      const q = quotes.find(x=>x.symbol===body.k);
+      const price = q && !q.error && !q.stale ? q.price : null;
+      const result = name==='state' ? {} : TQ.act(state,name,body,{now,price});
+      if (result.error) return send(400,{...result, view:viewOf(state,quotes)});
       db.prepare('UPDATE users SET state=? WHERE id=?').run(JSON.stringify(state), user.id);
-      send(200,{result, view:TQ.view(state,now)});
+      send(200,{result, view:viewOf(state,quotes)});
     } catch (e) { console.error(e); if (!res.headersSent) send(500,{error:'Something went wrong. Try again.'}); }
   });
 }
