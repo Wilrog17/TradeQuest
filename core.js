@@ -1,7 +1,7 @@
 /* TradeQuest content and rules. Used by the server and by the clickable model. */
 (function (root) {
 const COURSES = {
-'Money Basics':'What money does|Earning income|Budgeting|Saving goals|Banks and accounts|Interest|Credit|Debt|Taxes|Avoiding scams',
+'Money Basics':'Introduction to Investing|Earning income|Budgeting|Saving goals|Banks and accounts|Interest|Credit|Debt|Taxes|Avoiding scams',
 'Investing Foundations':'Why invest|Risk and return|Compound growth|Inflation|Stocks|Bonds|Funds|Diversification|Time horizon|Fees',
 'How Markets Work':'Exchanges|Buyers and sellers|Bid and ask|Order types|Market indexes|Liquidity|Volatility|Market cycles|IPOs|Regulation',
 'Reading Companies':'Business models|Income statement|Balance sheet|Cash flow|Profit margins|Return on equity|Debt ratios|Annual reports|Competitive advantage|Management quality',
@@ -14,7 +14,7 @@ const UNITS = Object.values(COURSES).flatMap(s => s.split('|'));
 const KINDS = ['Big idea','Key terms','How it works','Worked example','Real-life scenario','Common mistakes','Practice','Compare choices','Apply it','Recap'];
 
 /* One question per unit: question|right answer|wrong|wrong */
-const Q = `Which is a job of money?|Comparing prices|Guaranteeing profit|Removing all risk
+const Q = `Which best describes investing?|Committing money now to an asset expecting a return later, with a risk of loss|Placing money where the return is guaranteed|Trading frequently to profit from small price moves
 What is gross pay?|Pay before deductions|Pay after deductions|Money saved
 What does a budget do?|Plans income and spending|Raises your salary|Removes taxes
 Which savings goal is most specific?|$600 for a laptop by June|Save more someday|Be rich
@@ -95,19 +95,33 @@ A tariff is…|A tax on imports|A bank deposit|A share class
 A recession is…|A broad fall in economic activity|A stock split|A pay raise
 Reading economic news well means…|Checking sources and context|Reacting to headlines only|Trusting rumors`.split('\n').map(l => l.split('|'));
 
-const SAMPLE = {
-0:'Money does three jobs. It is a way to pay, a way to compare prices, and a way to store value for later.',
-100:'Investing means buying something you expect to earn a return over time. The value can also fall, so money you need soon usually stays in savings.',
-120:'Compound growth is earning returns on earlier returns. $100 growing 10% a year is $110 after one year and $121 after two.'};
+/* Written units live in ./curriculum. Lesson numbers run 0-799; unit u owns lessons u*10 to u*10+9. */
+const CUR = typeof require==='function' ? require('./curriculum') : root.TQ_CURRICULUM;
+const LESSONS = {}, EXAMS = {};
+for (const u of Object.values(CUR.units)) {
+  u.lessons.forEach((l,j) => { LESSONS[u.unit*10+j] = l; l.quiz.forEach((x,k) => x.id = (u.unit*10+j)+'.'+k); });
+  u.exam.forEach((x,k) => x.id = 'x'+u.unit+'.'+k);
+  EXAMS[u.unit] = u.exam;
+}
 
 const COMPANIES = [['SOLR','Sunfield Solar','Energy',42.5],['BYTE','Bytewave Labs','Technology',128.4],['FARM','Greenacre Foods','Consumer',23.1],['MEDI','Cedar Health','Health',76.8],['RAIL','Northline Freight','Industrial',54.2],['PLAY','Tinker Games','Technology',31.7]]
 .map(([k,n,sec,p], i) => { const h=[p]; for (let d=1; d<30; d++) h.unshift(+(h[0]/(1+Math.sin(d*(i+2)*1.7)*.021+Math.cos(d*.4+i)*.006)).toFixed(2)); return {k,n,sec,p,h}; });
 
-const DAY = 864e5, PASS = 8;
-const fresh = () => ({xp:0, done:[], skipped:[], exams:[], failed:{}, cash:10000, hold:{}, watch:[], trades:0, sub:null});
+const DAY = 864e5, PASS = 8, GOAL = 3;
+const QUIZ_N = 8, QUIZ_PASS = 6, EXAM_N = 20, EXAM_PASS = 15;
+const fresh = () => ({xp:0, done:[], passed:[], skipped:[], exams:[], failed:{}, quiz:{}, cash:10000, hold:{}, watch:[], trades:0, sub:null, days:{}, activeDays:0, drills:0, drill:null, pending:null, earned:{}});
+
+/* Brings a saved record up to date. Progress and XP are kept. Lessons marked complete that have
+   no written content are moved to "passed" so they do not count as learning. */
+function migrate(old) {
+  const s = Object.assign(fresh(), old);
+  const unwritten = s.done.filter(i => !LESSONS[i]);
+  if (unwritten.length) { s.passed = [...new Set([...s.passed, ...unwritten])]; s.done = s.done.filter(i => LESSONS[i]); }
+  return s;
+}
 
 /* Lessons are numbered 0-799 in order. */
-const cleared = (s,i) => s.done.includes(i) || s.skipped.includes(Math.floor(i/100));
+const cleared = (s,i) => s.done.includes(i) || s.passed.includes(i) || s.skipped.includes(Math.floor(i/100));
 const frontier = s => { let i=0; while (i<800 && cleared(s,i)) i++; return i; };
 const unlocked = (s,i) => Number.isInteger(i) && i>=0 && i<800 && (cleared(s,i) || i===frontier(s));
 
@@ -127,57 +141,183 @@ const shuffle = a => a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v
 const ask = u => ({q:Q[u][0], options:shuffle(Q[u].slice(1))});
 const err = m => ({error:m});
 
-function view(s, now) {
-  return {...s, frontier:frontier(s), ent:entitlement(s.sub, now),
+/* Quiz delivery and grading. The server remembers which questions it sent (s.pending),
+   so a learner cannot choose their own questions or grade answers they were shown earlier. */
+const deliver = x => ({id:x.id, q:x.q, level:x.level, type:x.type, options:shuffle(x.o)});
+function grade(bank, ids, answers) {
+  const byId = new Map(bank.map(x=>[x.id,x]));
+  const given = new Map(answers.map(a=>[a && a.id, a && a.answer]));
+  const review = ids.map(id => { const x = byId.get(id), chosen = given.has(id) ? given.get(id) : null;
+    return {id, q:x.q, level:x.level, type:x.type, options:x.o, chosen, correct:x.o[0], ok:chosen===x.o[0], why:x.why}; });
+  return {score:review.filter(r=>r.ok).length, total:ids.length, review};
+}
+const answersOk = (a, ids) => Array.isArray(a) && a.length<=ids.length && a.every(x=>x && typeof x.id==='string' && ids.includes(x.id) && (x.answer===null || typeof x.answer==='string'));
+/* Exam: one question from each lesson, then the rest at random from the remaining bank. */
+function examPick(bank) {
+  const first = [1,2,3,4,5,6,7,8,9,10].flatMap(l => shuffle(bank.filter(x=>x.l===l)).slice(0,1));
+  const rest = shuffle(bank.filter(x=>!first.includes(x))).slice(0, EXAM_N-first.length);
+  return shuffle([...first, ...rest]);
+}
+
+/* "Today" in the learner's own time zone. tz is Date.getTimezoneOffset() in minutes. */
+const dayKey = (now, tz) => new Date(now - (Number.isInteger(tz) && Math.abs(tz)<=840 ? tz : 0)*60000).toISOString().slice(0,10);
+const today = (s,day) => ({lessons:0, exams:0, drills:{}, ...s.days[day]});
+function log(s, day, fn) {
+  if (!s.days[day]) s.activeDays++;
+  const d = today(s,day); fn(d); s.days[day] = d;
+  for (const k of Object.keys(s.days).sort().slice(0,-14)) delete s.days[k];
+}
+
+/* Calculation drills use made-up numbers, generated fresh each time. */
+const rnd = (a,b) => a + Math.floor(Math.random()*(b-a+1));
+const DRILLS = {
+  pe: {title:'Price to earnings', make() { const e=rnd(2,9), p=e*rnd(8,30); return {q:`A share costs $${p}. Earnings per share are $${e}. What is the P/E ratio?`, answer:p/e, how:`P/E = price ÷ earnings per share = ${p} ÷ ${e} = ${p/e}`}; }},
+  margin: {title:'Gross margin', make() { const rev=rnd(2,20)*100, m=rnd(4,16)*5, cost=rev*(100-m)/100; return {q:`Revenue is $${rev} million and cost of revenue is $${cost} million. What is the gross margin, in percent?`, answer:m, how:`Gross margin = (revenue − cost of revenue) ÷ revenue = (${rev} − ${cost}) ÷ ${rev} = ${m}%`}; }},
+  eps: {title:'Earnings per share', make() { const sh=rnd(2,20)*5, e=rnd(1,8), ni=sh*e; return {q:`Net income is $${ni} million and there are ${sh} million shares (no preferred stock). What is EPS, in dollars?`, answer:e, how:`EPS = net income ÷ shares = ${ni} ÷ ${sh} = $${e}`}; }},
+  ret: {title:'Simple return', make() { const a=rnd(2,20)*10, r=rnd(1,8)*5, b=a*(100+r)/100; return {q:`An investment goes from $${a} to $${b} with no income paid. What is the return, in percent?`, answer:r, how:`Return = (end − start) ÷ start = (${b} − ${a}) ÷ ${a} = ${r}%`}; }}
+};
+const missionKinds = day => { const k=Object.keys(DRILLS), n=Math.floor(Date.parse(day)/DAY); return [k[n%4], k[(n+1)%4]]; };
+function missions(s, day) {
+  const d = today(s,day);
+  return [{text:'Pass a lesson quiz (reviews count)', done:d.lessons>0},
+    ...missionKinds(day).map(k => ({text:`Solve a ${DRILLS[k].title.toLowerCase()} drill`, drill:k, done:!!d.drills[k]}))];
+}
+
+const ACHIEVEMENTS = [
+  ['lesson','First lesson passed', s=>s.done.length>0], ['exam','First exam passed', s=>s.exams.length>0], ['exams5','Five exams passed', s=>s.exams.length>=5],
+  ['drill','First calculation drill', s=>s.drills>0], ['drill25','25 drills solved', s=>s.drills>=25], ['testout','Tested out of a course', s=>s.skipped.length>0],
+  ['days5','Learned on five different days', s=>s.activeDays>=5], ['trade','First practice trade', s=>s.trades>0], ['watch3','Three companies watched', s=>s.watch.length>=3],
+  ['quiz10','Ten lesson quizzes passed', s=>s.done.length>=10]];
+
+/* Rank depends only on learning and, later, research. Never on portfolio results. */
+const RANKS = ['Investment Student','Junior Research Analyst','Equity Research Analyst','Portfolio Analyst','Senior Investment Analyst','Investment Strategist'];
+function career(s) {
+  const lessons=s.done.length, exams=s.exams.length, level = lessons>=10 && exams>=2 ? 1 : 0;
+  return {ranks:RANKS, level, next: level===0 ? `Pass 10 lesson quizzes (${Math.min(lessons,10)}/10) and 2 unit exams (${Math.min(exams,2)}/2).` : 'Higher ranks need Analyst Desk research, which is not built yet.'};
+}
+
+function view(s, now, tz) {
+  const day = dayKey(now,tz), d = today(s,day), {drill, pending, days, ...rest} = s;
+  return {...rest, frontier:frontier(s), ent:entitlement(s.sub, now),
+    goal:{target:GOAL, count:d.lessons+d.exams+Object.values(d.drills).reduce((a,b)=>a+b,0)},
+    missions:missions(s,day), career:career(s),
+    achievements:ACHIEVEMENTS.map(([id,name,test]) => ({id, name, done:id in s.earned || test(s), date:s.earned[id]||null})),
+    drillKinds:Object.entries(DRILLS).map(([k,v])=>[k,v.title]),
+    written:Object.keys(LESSONS).map(Number), examUnits:Object.keys(EXAMS).map(Number),
+    lessonTitles:Object.fromEntries(Object.values(CUR.units).map(u=>[u.unit,u.lessons.map(l=>l.title)])),
+    quizRule:{size:QUIZ_N, pass:QUIZ_PASS}, examRule:{size:EXAM_N, pass:EXAM_PASS},
     courses:NAMES, units:UNITS, kinds:KINDS, companies:COMPANIES, passMark:PASS};
 }
 
 /* Every change to a learner's record goes through here. Mutates s. */
-function act(s, name, a={}) {
-  const i = a.i;
+function act(s, name, a={}, ctx={}) {
+  const now = ctx.now || Date.now(), day = dayKey(now, a.tz);
+  const had = ACHIEVEMENTS.filter(([,,t])=>t(s)).map(([id])=>id);
+  const result = change(s, name, a, ctx, day);
+  if (!result.error) for (const [id,,t] of ACHIEVEMENTS) if (!(id in s.earned) && t(s)) s.earned[id] = had.includes(id) ? null : day;
+  return result;
+}
+function change(s, name, a, ctx, day) {
+  const i = a.i, locked = 'Finish the lessons before this one first.';
   if (name==='lesson') {
-    if (!unlocked(s,i)) return err('Finish the lessons before this one first.');
-    const u = Math.floor(i/10);
-    return SAMPLE[i] ? {text:SAMPLE[i], ...ask(u)} : {placeholder:true};
+    if (!unlocked(s,i)) return err(locked);
+    const l = LESSONS[i];
+    if (!l) return {placeholder:true};
+    const {quiz, ...content} = l;
+    return {lesson:{...content, quizBank:quiz.length}, best:s.quiz[i]||null};
   }
-  if (name==='complete') {
-    if (!unlocked(s,i)) return err('Finish the lessons before this one first.');
-    if (SAMPLE[i] && a.answer!==Q[Math.floor(i/10)][1]) return {correct:false};
-    if (!cleared(s,i)) { s.done.push(i); s.xp+=20; }
-    return {correct:true};
+  if (name==='quizStart') {
+    if (!unlocked(s,i)) return err(locked);
+    const l = LESSONS[i];
+    if (!l) return err('This lesson is not written yet, so it has no quiz.');
+    const picked = shuffle(l.quiz).slice(0,QUIZ_N);
+    s.pending = {kind:'quiz', i, ids:picked.map(x=>x.id)};
+    return {questions:picked.map(deliver), rule:{size:QUIZ_N, pass:QUIZ_PASS}};
   }
+  if (name==='quizSubmit') {
+    const p = s.pending, l = LESSONS[i];
+    if (!p || p.kind!=='quiz' || p.i!==i || !l) return err('That quiz is out of date. Start it again.');
+    if (!answersOk(a.answers, p.ids)) return err('The answers were not understood.');
+    s.pending = null;
+    const r = grade(l.quiz, p.ids, a.answers), passed = r.score>=QUIZ_PASS;
+    const q = s.quiz[i] = {best:Math.max(r.score, (s.quiz[i]||{}).best||0), attempts:((s.quiz[i]||{}).attempts||0)+1};
+    if (passed) {
+      if (!s.done.includes(i)) { s.done.push(i); s.xp+=20; }
+      s.passed = s.passed.filter(x=>x!==i);
+      log(s,day,d=>d.lessons++);
+    }
+    return {...r, passed, pass:QUIZ_PASS, attempts:q.attempts};
+  }
+  if (name==='passOver') {
+    if (!unlocked(s,i) || LESSONS[i]) return err(LESSONS[i] ? 'This lesson is written. Read it and pass its quiz to move on.' : locked);
+    if (!cleared(s,i)) s.passed.push(i);
+    return {};
+  }
+  if (name==='drillStart') {
+    if (!Object.hasOwn(DRILLS,a.kind)) return err('Unknown drill.');
+    s.drill = {kind:a.kind, ...DRILLS[a.kind].make()};
+    return {kind:a.kind, title:DRILLS[a.kind].title, q:s.drill.q};
+  }
+  if (name==='drillSubmit') {
+    if (!s.drill) return err('Start a new drill first.');
+    const text = String(a.answer ?? '').replace(/[$%,\s]/g,'');
+    if (text==='' || !Number.isFinite(Number(text))) return err('Enter a number.');
+    const {kind, answer, how} = s.drill, correct = Math.abs(Number(text)-answer) < 0.05;
+    s.drill = null;
+    if (correct) { s.drills++; s.xp+=5; log(s,day,d=>d.drills[kind]=(d.drills[kind]||0)+1); }
+    return {correct, how};
+  }
+  const count = s.done.length + s.passed.length;
   if (name==='skipStart' || name==='skipSubmit') {
     const f = frontier(s), c = Math.floor(f/100);
-    if (f>=800) return err('You have finished every lesson.');
-    if (s.failed[c]!==undefined && s.done.length<=s.failed[c]) return err('Complete one more lesson, then you can try the skip test again.');
+    if (f>=800) return err('You have reached the end of the lessons.');
+    if (s.failed[c]!==undefined && count<=s.failed[c]) return err('Move forward one more lesson, then you can try the skip test again.');
     if (name==='skipStart') return {course:c, questions:Array.from({length:10},(_,j)=>ask(c*10+j))};
     if (a.course!==c || !Array.isArray(a.answers)) return err('That test is out of date. Start it again.');
     const score = Q.slice(c*10, c*10+10).filter((q,j)=>a.answers[j]===q[1]).length;
-    if (score>=PASS) s.skipped.push(c); else s.failed[c]=s.done.length;
+    if (score>=PASS) s.skipped.push(c); else s.failed[c]=count;
     return {score, passed:score>=PASS};
   }
   if (name==='examStart' || name==='examSubmit') {
     const u = a.u;
-    if (!(Number.isInteger(u) && u>=0 && u<80) || !Array.from({length:10},(_,l)=>u*10+l).every(x=>cleared(s,x))) return err('Finish all 10 lessons in this unit first.');
+    if (!(Number.isInteger(u) && u>=0 && u<80) || !Array.from({length:10},(_,l)=>u*10+l).every(x=>cleared(s,x))) return err('Get through all 10 lessons in this unit first.');
+    if (EXAMS[u]) {
+      if (name==='examStart') {
+        const picked = examPick(EXAMS[u]);
+        s.pending = {kind:'exam', u, ids:picked.map(x=>x.id)};
+        return {questions:picked.map(deliver), rule:{size:EXAM_N, pass:EXAM_PASS}};
+      }
+      const p = s.pending;
+      if (!p || p.kind!=='exam' || p.u!==u) return err('That exam is out of date. Start it again.');
+      if (!answersOk(a.answers, p.ids)) return err('The answers were not understood.');
+      s.pending = null;
+      const r = grade(EXAMS[u], p.ids, a.answers), passed = r.score>=EXAM_PASS;
+      if (passed && !s.exams.includes(u)) { s.exams.push(u); s.xp+=50; log(s,day,d=>d.exams++); }
+      return {...r, passed, pass:EXAM_PASS};
+    }
     if (name==='examStart') return ask(u);
     const passed = a.answer===Q[u][1];
-    if (passed && !s.exams.includes(u)) { s.exams.push(u); s.xp+=50; }
+    if (passed && !s.exams.includes(u)) { s.exams.push(u); s.xp+=50; log(s,day,d=>d.exams++); }
     return {passed};
   }
   const c = COMPANIES.find(x=>x.k===a.k);
   if (!c) return err('Unknown action.');
   if (name==='watch') { s.watch = s.watch.includes(c.k) ? s.watch.filter(k=>k!==c.k) : [...s.watch,c.k]; return {}; }
-  if (name==='buy') {
-    if (s.cash<c.p) return err('Not enough virtual cash.');
-    s.hold[c.k]=(s.hold[c.k]||0)+1; s.cash=+(s.cash-c.p).toFixed(2); s.trades++; return {};
-  }
-  if (name==='sell') {
-    if (!s.hold[c.k]) return err('You do not own that stock.');
-    if (!--s.hold[c.k]) delete s.hold[c.k];
-    s.cash=+(s.cash+c.p).toFixed(2); s.trades++; return {};
+  if (name==='buy' || name==='sell') {
+    const price = ctx.price;
+    if (!(Number.isFinite(price) && price>0)) return err('No current price is available, so no trade was made.');
+    if (name==='buy') {
+      if (s.cash<price) return err('Not enough virtual cash.');
+      s.hold[c.k]=(s.hold[c.k]||0)+1; s.cash=+(s.cash-price).toFixed(2);
+    } else {
+      if (!s.hold[c.k]) return err('You do not own that stock.');
+      if (!--s.hold[c.k]) delete s.hold[c.k];
+      s.cash=+(s.cash+price).toFixed(2);
+    }
+    s.trades++; return {};
   }
   return err('Unknown action.');
 }
-const TQ = {fresh, view, act, age, entitlement, frontier, Q, DAY};
+const TQ = {fresh, migrate, view, act, age, entitlement, frontier, career, Q, COMPANIES, DRILLS, DAY, LESSONS, EXAMS, QUIZ_N, QUIZ_PASS, EXAM_N, EXAM_PASS};
 if (typeof module!=='undefined') module.exports = TQ; else root.TQ = TQ;
 })(this);

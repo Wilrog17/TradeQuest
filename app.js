@@ -1,61 +1,90 @@
 /* UI. Talks to the server, or to the in-browser stand-in (window.TQ_LOCAL) in the clickable model. */
 const local = window.TQ_LOCAL;
 async function api(name, body={}) {
+  body = {...body, tz:new Date().getTimezoneOffset()};
   if (local) return local(name, body);
   try {
     const r = await fetch('/api/'+name, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
     return {status:r.status, ...await r.json()};
   } catch { return {error:'Cannot reach TradeQuest. Check your connection.'}; }
 }
-let V=null, msg='', page=null, authMode='signup';
+let V=null, msg='', page=null, authMode='signup', drill=null;
 const money = n => '$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const date = t => new Date(t).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
 const $id = x => document.getElementById(x);
-const route = () => ['learn','market','portfolio','profile','plans'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'learn';
-const cleared = i => V.done.includes(i) || V.skipped.includes(Math.floor(i/100));
+const route = () => ['home','learn','market','portfolio','profile','plans'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home';
+const cleared = i => V.done.includes(i) || V.passed.includes(i) || V.skipped.includes(Math.floor(i/100));
 const note = () => msg ? `<div class="note" role="status">${msg}</div>` : '';
-const spark = h => { const lo=Math.min(...h), hi=Math.max(...h); return `<svg viewBox="0 0 120 32" width="120" height="32" aria-label="30-day price"><polyline fill="none" stroke="${h.at(-1)>=h[0]?'#2fd48f':'#ff7d7d'}" stroke-width="1.5" points="${h.map((v,i)=>`${i*120/29},${30-(v-lo)/(hi-lo||1)*28}`).join(' ')}"/></svg>`; };
+const quote = k => V.quotes.find(q=>q.symbol===k) || {symbol:k, error:'No quote'};
+const priceText = q => q.error && !q.price ? 'Price unavailable' : money(q.price);
+const sourceLine = q => q.error && !q.price ? `<span class="down">${q.error}</span>` :
+  `<span class="badge ${q.status.toLowerCase()}">${q.status}</span> ${q.currency}, ${q.provider}, ${q.asOf?'updated '+new Date(q.asOf).toLocaleString('en-US'):'fixed sample that never updates'}${q.stale?' <span class="down">(cached: '+q.error+')</span>':''}`;
+const holdings = () => V.companies.filter(c=>V.hold[c.k]).map(c=>{ const q=quote(c.k); return {...c, q, n:V.hold[c.k], val:q.price?V.hold[c.k]*q.price:null}; });
+const totalValue = h => h.some(x=>x.val===null) ? null : V.cash+h.reduce((a,x)=>a+x.val,0);
+const bar = (n,of) => `<div class="bar"><i style="width:${Math.min(100,n/of*100)}%"></i></div>`;
+const nextLesson = () => { const f=V.frontier, lt=V.lessonTitles[Math.floor(f/10)]; return f<800 ? (lt ? `${V.units[Math.floor(f/10)]}: ${lt[f%10]}` : `${V.units[Math.floor(f/10)]}, lesson ${f%10+1}`) : null; };
 const radios = (name, opts) => opts.map(o=>`<label class="q"><input type="radio" name="${name}" value="${o.replace(/"/g,'&quot;')}">${o}</label>`).join('');
 const picked = name => document.querySelector(`input[name="${name}"]:checked`)?.value;
 const back = '<button class="btn alt" data-a="back">Back to lessons</button>';
+const LEVEL = {F:'Foundational', A:'Applied', N:'Analytical'};
 
 const views = {
+home() {
+  const g=V.goal, c=V.career, f=V.frontier, h=holdings(), t=totalValue(h), recent=V.achievements.filter(a=>a.done).sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,3);
+  const watched=V.watch.length?V.watch:[];
+  return `${note()}<section class="hero"><div><p class="eyebrow">${c.ranks[c.level]}</p><h1>Welcome back</h1><p class="mut">Level ${1+Math.floor(V.xp/100)}, ${V.xp} XP</p>
+    ${nextLesson()?`<button class="btn" data-a="continue">Continue learning</button><p class="mut">Next: ${nextLesson()}${V.written.includes(f)?'':' (not written yet)'}</p>`:''}</div>
+    <div class="ring" style="--p:${Math.min(1,g.count/g.target)}" role="img" aria-label="Daily goal ${g.count} of ${g.target}"><b>${Math.min(g.count,g.target)}/${g.target}</b><span>daily goal</span></div></section>
+  <div class="dash">
+    <section class="card"><h3>Today’s missions</h3>${V.missions.map(m=>`<div class="line"><span>${m.done?'<b class="up">✓</b>':'○'} ${m.text}</span>${m.done?'':m.drill?`<button class="btn alt sm" data-a="drill" data-v="${m.drill}">Start</button>`:'<button class="btn alt sm" data-a="continue">Start</button>'}</div>`).join('')}</section>
+    <section class="card"><h3>Career path</h3><ol class="ladder">${c.ranks.map((r,i)=>`<li class="${i<c.level?'past':i===c.level?'now':''}">${r}</li>`).join('')}</ol><p class="mut">${c.next}</p></section>
+    <section class="card wide"><div class="row sp"><h3>Market overview</h3><a class="up" href="#market">Open markets</a></div><div class="tiles">${V.companies.slice(0,4).map(x=>{const q=quote(x.k);return `<div><b>${x.k}</b> <span>${priceText(q)}</span>${q.change===undefined?'':`<span class="${q.change<0?'down':'up'}"> ${q.change<0?'▼':'▲'} ${Math.abs(q.changePct).toFixed(2)}%</span>`}${Charts.spark(x.h)}</div>`}).join('')}</div><p class="mut">${sourceLine(quote(V.companies[0].k))}. These are made-up practice companies.</p></section>
+    <section class="card"><h3>Virtual portfolio</h3><div class="price">${t===null?'Unavailable':money(t)}</div><p class="mut">Simulated. Cash ${money(V.cash)}, ${h.length} holding${h.length===1?'':'s'}.</p><a class="up" href="#portfolio">View portfolio</a></section>
+    <section class="card"><h3>Watchlist</h3>${watched.length?watched.map(k=>`<div class="line"><b>${k}</b><span>${priceText(quote(k))} <span class="badge ${(quote(k).status||'').toLowerCase()}">${quote(k).status||''}</span></span></div>`).join(''):'<p class="mut">Star a company in Markets to follow it here.</p>'}</section>
+    <section class="card wide"><h3>Recent achievements</h3>${recent.length?`<div class="row">${recent.map(a=>`<span class="chip">★ ${a.name}</span>`).join('')}</div>`:'<p class="mut">Finish a lesson or a drill to earn your first.</p>'}</section>
+  </div>
+  <p class="mut">Not built yet: Analyst Desk, weekly research challenges, and earnings and economic events.</p>`;
+},
 learn() {
+  if (page?.type==='drill') return `${back}<h1 style="margin-top:14px">${page.r.title} drill</h1>${note()}<form class="card" id="drillForm"><p>${page.r.q}</p>${page.done?`<p class="${page.done.correct?'up':'down'}">${page.done.correct?'Correct, +5 XP.':'Not quite.'}</p><p>${page.done.how}</p><button type="button" class="btn" data-a="drill" data-v="${page.r.kind}">Another one</button>`:'<div class="row"><input id="drillAnswer" inputmode="decimal" aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></div>'}</form><p class="mut">Drill numbers are made up for practice.</p>`;
   if (page?.type==='lesson') { const {i,r}=page;
-    return `${back}<h1 style="margin-top:14px">${V.units[Math.floor(i/10)]}: ${V.kinds[i%10]}</h1>${note()}<div class="card">${
-      r.placeholder ? `<p>This lesson has not been written yet.</p><button class="btn" data-a="complete">${cleared(i)?'Next lesson':'Mark placeholder complete'}</button>`
-      : `<p>${r.text}</p><h3>${r.q}</h3>${radios('ans',r.options)}<button class="btn" data-a="complete">Check answer</button>`}</div>`; }
+    if (r.placeholder) return `${back}<h1 style="margin-top:14px">${V.units[Math.floor(i/10)]}: ${V.kinds[i%10]}</h1>${note()}<div class="card"><p>This lesson has not been written yet. Moving past it earns no XP and does not count as learning.</p><button class="btn alt" data-a="passOver">Move to the next lesson</button></div>`;
+    const l=r.lesson, n=V.quizRule;
+    return `${back}<p class="eyebrow" style="margin-top:14px">Unit ${Math.floor(i/10)+1}, lesson ${i%10+1} · ${l.level} · about ${l.minutes} minutes</p><h1>${l.title}</h1>${note()}${LessonView.render(l)}
+    <div class="card cta"><h3>Ready to check what you learned?</h3><p>The quiz draws ${n.size} questions at random from a bank of ${l.quizBank}. Pass with ${n.pass} of ${n.size}. Explanations appear after you submit.${r.best?` Your best score so far: ${r.best.best}/${n.size}.`:''}</p><button class="btn" data-a="quiz">Take the quiz</button></div>`; }
+  if (page?.type==='quiz' || page?.type==='exam' && page.r.questions) { const ex=page.type==='exam', r=page.r.rule;
+    return `${back}<h1 style="margin-top:14px">${ex?'Unit exam: '+V.units[page.u]:V.lessonTitles[Math.floor(page.i/10)][page.i%10]+': quiz'}</h1><p class="mut">${r.size} questions. Pass with ${r.pass}. ${ex?'The exam covers all ten lessons.':'Questions are drawn at random from the lesson’s bank.'}</p>${note()}${page.r.questions.map((q,j)=>`<div class="card"><div class="row sp"><h3>${j+1}. ${q.q}</h3><span class="tag">${LEVEL[q.level]}</span></div>${radios('q'+j,q.options)}</div>`).join('')}<button class="btn" data-a="${ex?'examSubmit':'quizSubmit'}">Submit answers</button>`; }
+  if (page?.type==='result') { const {kind,r}=page, ex=kind==='exam';
+    return `${back}<h1 style="margin-top:14px">${r.passed?'Passed':'Not passed yet'}: ${r.score} of ${r.total}</h1><p>${r.passed?(ex?'Unit exam passed, +50 XP the first time.':'Lesson complete, +20 XP the first time.'):`You need ${r.pass}. Read the explanations, review the lesson, and try again. You will get a fresh set of questions.`}</p>
+    <div class="row" style="margin:12px 0">${r.passed?(!ex&&page.i<799?'<button class="btn" data-a="nextLesson">Next lesson</button>':''):`<button class="btn" data-a="${ex?'exam':'quiz'}" data-v="${ex?page.u:''}">Try again</button>`}${ex?'':'<button class="btn alt" data-a="lessonAgain">Review the lesson</button>'}</div>
+    ${r.review.map((x,j)=>`<div class="card ${x.ok?'right':'wrong'}"><div class="row sp"><b>${j+1}. ${x.ok?'✓ Correct':'✗ Incorrect'}</b><span class="tag">${LEVEL[x.level]}</span></div><p>${x.q}</p><p class="mut">Your answer: ${x.chosen===null?'none':x.chosen}</p>${x.ok?'':`<p>Correct answer: <b>${x.correct}</b></p>`}<p class="why">${x.why}</p></div>`).join('')}`; }
+  if (page?.type==='exam') return `${back}<h1 style="margin-top:14px">Exam: ${V.units[page.u]}</h1>${note()}<div class="card"><h3>${page.r.q}</h3>${radios('ex',page.r.options)}<button class="btn" data-a="examSubmitOld">Submit</button></div>`;
   if (page?.type==='skip') return `${back}<h1 style="margin-top:14px">Skip test: ${V.courses[page.r.course]}</h1><p>Get ${V.passMark} of 10 right to skip this course. You can still open its lessons later.</p>${note()}${page.r.questions.map((q,j)=>`<div class="card"><h3>${j+1}. ${q.q}</h3>${radios('s'+j,q.options)}</div>`).join('')}<button class="btn" data-a="skipSubmit">Submit test</button>`;
-  if (page?.type==='exam') return `${back}<h1 style="margin-top:14px">Exam: ${V.units[page.u]}</h1>${note()}<div class="card"><h3>${page.r.q}</h3>${radios('ex',page.r.options)}<button class="btn" data-a="examSubmit">Submit</button></div>`;
   const f=V.frontier, n=V.done.length, cur=Math.min(Math.floor(f/100),7);
-  return `<h1>Learn</h1>${note()}<div class="card"><div class="row sp"><b>${V.xp} XP</b><span class="mut">${n} lessons completed</span></div><div class="bar"><i style="width:${f/8}%"></i></div>
-  ${f<800?`<div class="row" style="margin-top:12px"><button class="btn" data-a="open" data-v="${f}">Continue: ${V.units[Math.floor(f/10)]}, lesson ${f%10+1}</button><button class="btn alt" data-a="skip">Take a test to skip ahead</button></div>`:'<p>You have finished every lesson.</p>'}</div>
+  return `<h1>Learn</h1>${note()}<div class="card"><h3>Calculation drills</h3><div class="row">${V.drillKinds.map(([k,t])=>`<button class="btn alt sm" data-a="drill" data-v="${k}">${t}</button>`).join('')}</div></div><div class="card"><div class="row sp"><b>${V.xp} XP</b><span class="mut">${n} lessons completed</span></div><div class="bar"><i style="width:${n/8}%"></i></div>
+  ${f<800?`<div class="row" style="margin-top:12px"><button class="btn" data-a="open" data-v="${f}">Continue: ${nextLesson()}</button><button class="btn alt" data-a="skip">Take a test to skip ahead</button></div>`:'<p>You have reached the end of the lessons.</p>'}</div>
   ${V.courses.map((c,ci)=>`<h2>${c}${V.skipped.includes(ci)?' <span class="tag">SKIPPED BY TEST</span>':''}</h2>${V.units.slice(ci*10,ci*10+10).map((t,j)=>{
     const u=ci*10+j, ids=V.kinds.map((_,l)=>u*10+l), d=ids.filter(cleared).length, open=d>0||ids.includes(f);
     if (!open) return `<div class="card locked">🔒 Unit ${u+1}: ${t}</div>`;
-    return `<details class="card" data-u="${u}" ${ids.includes(f)&&ci===cur?'open':''}><summary>Unit ${u+1}: ${t} <span class="mut">${d}/10</span></summary><div class="row" style="margin-top:10px">${ids.map((i,l)=>`<button class="btn alt" data-a="open" data-v="${i}" ${cleared(i)||i===f?'':'disabled'}>${V.done.includes(i)?'✓ ':cleared(i)||i===f?'':'🔒 '}${l+1}. ${V.kinds[l]}</button>`).join('')}<button class="btn" data-a="exam" data-v="${u}" ${d===10?'':'disabled'}>${V.exams.includes(u)?'✓ Exam passed':'Unit exam'}</button></div></details>`;
+    return `<details class="card" data-u="${u}" ${ids.includes(f)&&ci===cur?'open':''}><summary>Unit ${u+1}: ${t} <span class="mut">${d}/10</span> ${V.lessonTitles[u]?'<span class="tag">FULL LESSONS</span>':''}</summary><div class="row" style="margin-top:10px">${ids.map((i,l)=>`<button class="btn alt" data-a="open" data-v="${i}" ${cleared(i)||i===f?'':'disabled'}>${V.done.includes(i)?'✓ ':cleared(i)||i===f?'':'🔒 '}${l+1}. ${(V.lessonTitles[u]||V.kinds)[l]}</button>`).join('')}<button class="btn" data-a="exam" data-v="${u}" ${d===10?'':'disabled'}>${V.exams.includes(u)?'✓ Exam passed':'Unit exam'}</button></div></details>`;
   }).join('')}`).join('')}`;
 },
-market() { return `<h1>Market</h1><p class="mut">Made-up companies with fixed practice prices.</p>${note()}<div class="grid">${V.companies.map(c=>`<div class="card"><div class="row sp"><b>${c.k}</b><button class="btn alt" data-a="watch" data-v="${c.k}">${V.watch.includes(c.k)?'★ Watching':'☆ Watch'}</button></div><div class="mut">${c.n}, ${c.sec}</div>${spark(c.h)}<div class="row sp"><b>${money(c.p)}</b><span class="row"><button class="btn" data-a="buy" data-v="${c.k}">Buy 1</button><button class="btn alt" data-a="sell" data-v="${c.k}" ${V.hold[c.k]?'':'disabled'}>Sell 1</button></span></div></div>`).join('')}</div>`; },
+market() { return `<h1>Markets</h1><p class="mut">Made-up practice companies. Real companies arrive once a licensed data provider is connected.</p>${note()}<div class="grid">${V.companies.map(c=>{const q=quote(c.k);return `<div class="card"><div class="row sp"><b>${c.k}</b><button class="btn alt sm" data-a="watch" data-v="${c.k}">${V.watch.includes(c.k)?'★ Watching':'☆ Watch'}</button></div><div class="mut">${c.n}, ${c.sec}</div>${Charts.line(c.h,{label:c.k+' 30-day sample prices'})}<div class="row sp"><b>${priceText(q)}</b><span class="row"><button class="btn sm" data-a="buy" data-v="${c.k}" ${q.error?'disabled':''}>Buy 1</button><button class="btn alt sm" data-a="sell" data-v="${c.k}" ${V.hold[c.k]&&!q.error?'':'disabled'}>Sell 1</button></span></div><p class="mut">${sourceLine(q)}</p></div>`}).join('')}</div>`; },
 portfolio() {
-  const h=V.companies.filter(c=>V.hold[c.k]).map(c=>({...c,q:V.hold[c.k],val:V.hold[c.k]*c.p})), t=V.cash+h.reduce((a,x)=>a+x.val,0), g=Math.round((t-10000)*100)/100;
-  const sec={}; h.forEach(x=>sec[x.sec]=(sec[x.sec]||0)+x.val);
-  return `<h1>Portfolio</h1><div class="card"><div class="price">${money(t)}</div><div class="${g<0?'down':'up'}">${g<0?'−':'+'}${money(Math.abs(g))} since start</div><div class="mut">Virtual cash ${money(V.cash)}. No real money.</div></div>
-  <div class="card scroll">${h.length?`<table><tr><th>Stock</th><th>Shares</th><th>Value</th><th>Share of total</th></tr>${h.map(x=>`<tr><td>${x.k}</td><td>${x.q}</td><td>${money(x.val)}</td><td>${(x.val/t*100).toFixed(1)}%</td></tr>`).join('')}</table>`:'No holdings yet. <a class="up" href="#market">Make a practice trade</a>.'}</div>
-  ${V.ent.plus&&h.length?`<h2>Sector mix</h2><div class="card"><ul>${Object.entries(sec).map(([k,v])=>`<li>${k}: ${(v/t*100).toFixed(1)}%</li>`).join('')}</ul></div>`:''}`;
+  const h=holdings(), t=totalValue(h), g=t===null?null:Math.round((t-10000)*100)/100;
+  const sec={}; h.forEach(x=>sec[x.sec]=(sec[x.sec]||0)+(x.val||0));
+  return `<h1>Portfolio</h1><div class="card"><div class="price">${t===null?'Value unavailable':money(t)}</div>${g===null?'':`<div class="${g<0?'down':'up'}">${g<0?'−':'+'}${money(Math.abs(g))} since start</div>`}<div class="mut">Simulated. Virtual cash ${money(V.cash)}. Paper results do not predict real investment results.</div></div>
+  <div class="card scroll">${h.length?`<table><tr><th>Stock</th><th>Shares</th><th>Value</th><th>Quote</th></tr>${h.map(x=>`<tr><td>${x.k}</td><td>${x.n}</td><td>${x.val===null?'Unavailable':money(x.val)}</td><td class="mut">${sourceLine(x.q)}</td></tr>`).join('')}</table>`:'No holdings yet. <a class="up" href="#market">Make a practice trade</a>.'}</div>
+  ${t===null?'':`<div class="grid"><div class="card"><h3>Asset allocation</h3>${Charts.shares([['Cash',V.cash],...h.map(x=>[x.k,x.val])])}</div><div class="card"><h3>Sector exposure</h3>${h.length?Charts.shares(Object.entries(sec)):'<p class="mut">Appears after your first trade.</p>'}</div></div>`}`;
 },
 profile() {
-  const a=[['First lesson',V.done.length>0],['First trade',V.trades>0],['First exam passed',V.exams.length>0],['Three companies watched',V.watch.length>=3]];
-  return `<h1>Profile</h1>${note()}<div class="card"><b>Level ${1+Math.floor(V.xp/100)}</b>, ${V.xp} XP<div class="mut">${V.done.length} lessons, ${V.exams.length} exams, ${V.trades} trades</div></div><h2>Achievements</h2><div class="grid">${a.map(([n,d])=>`<div class="card ${d?'best':''}"><h3>${n}</h3><div class="mut">${d?'Earned':'Not yet'}</div></div>`).join('')}</div>
+  return `<h1>Profile</h1>${note()}<div class="card"><p class="eyebrow">${V.career.ranks[V.career.level]}</p><b>Level ${1+Math.floor(V.xp/100)}</b>, ${V.xp} XP<div class="mut">${V.done.length} lessons, ${V.exams.length} exams, ${V.drills} drills, ${V.trades} practice trades</div></div><h2>Achievements</h2><div class="grid">${V.achievements.map(a=>`<div class="card ${a.done?'best':''}"><h3>${a.name}</h3><div class="mut">${a.done?'Earned'+(a.date?' '+a.date:''):'Not yet'}</div></div>`).join('')}</div>
   <h2>Account</h2><div class="row">${local?'<button class="foot" data-a="reset">Reset the model</button>':'<button class="foot" data-a="logout">Log out</button><button class="foot" data-a="delete">Delete account</button>'}<a class="foot" href="#plans">Subscription</a></div>`;
 },
 plans() {
-  const s=V.sub, e=V.ent;
-  const status={free:'You are on TradeQuest Free. All lessons and exams are included.',active:s&&`Plus ${s.plan} is active. Renews ${date(s.end)}.`,cancelled:s&&`Cancelled. Plus stays on until ${date(s.end)}.`,past_due:s&&`Renewal payment failed. Update payment by ${date(s.end+7*864e5)} to keep Plus.`,expired:'Your Plus plan ended. Your progress is saved.'}[e.state];
-  const card=(name,price,terms,id)=>`<div class="card"><h3>${name}</h3><div class="price">${price}</div><div class="mut">${terms}</div>${id&&!e.plus?`<button class="btn alt" data-a="checkout" data-v="${id}">Choose ${id}</button>`:''}</div>`;
-  return `<h1>Subscription</h1><p>${status}</p>${note()}<div class="grid plans">${card('Free','$0','Forever. All 80 units, 800 lessons, exams, simulated trading, watchlists, basic analytics, XP and achievements.')}${card('Plus Monthly','$4.99','per month, renews until cancelled','monthly')}${card('Plus Annual','$39.99','per year, renews until cancelled. Saves 33% over monthly.','annual')}</div>
-  <p class="mut">Plus is planned to add an AI tutor, advanced analysis, detailed portfolio analytics, financial modeling, custom learning paths, advanced challenges, performance reports and company research tools. If you are under 18, a parent or guardian must make the purchase.</p>
-  ${local?`${e.plus?`<div class="row">${s.cancel?'<button class="btn" data-a="sim" data-v="active">Resume renewal</button>':'<button class="btn alt" data-a="sim" data-v="cancelled">Cancel renewal</button>'}</div>`:''}<h2>Reviewer controls</h2><div class="note">Model only. These fake a subscription status. No payment happens.</div><div class="row">${['free','active','cancelled','past_due','expired'].map(v=>`<button class="btn alt" data-a="sim" data-v="${v}">${v.replace('_',' ')}</button>`).join('')}</div>`:''}`;
+  const card=(name,price,terms)=>`<div class="card"><h3>${name}</h3><div class="price">${price}</div><div class="mut">${terms}</div></div>`;
+  return `<h1>Subscription</h1><p>You are on TradeQuest Free. All lessons and exams are included, with no ads.</p><div class="grid plans">${card('Free','$0','Forever. All 80 units, lessons, exams, simulated trading, watchlists, basic analytics, XP and achievements.')}${card('Plus Monthly','$4.99','per month. Not on sale yet.')}${card('Plus Annual','$39.99','per year. Not on sale yet.')}</div>
+  <p class="mut">Plus is planned to add an AI tutor, advanced analysis and modeling tools, custom learning paths, extra research challenges and detailed reports. If you are under 18, a parent or guardian will need to make any purchase.</p>`;
 }
 };
 
@@ -69,10 +98,11 @@ function render() {
   }
   const r=route();
   nav.hidden=false;
-  nav.innerHTML='<div class="brand">TradeQuest</div>'+['learn','market','portfolio','profile'].map(k=>`<a href="#${k}" ${k===r?'aria-current="page"':''}>${k[0].toUpperCase()+k.slice(1)}</a>`).join('');
+  nav.innerHTML='<div class="brand">TradeQuest</div>'+[['home','Home','⌂'],['learn','Learn','▤'],['market','Markets','↗'],['portfolio','Portfolio','◔'],['profile','Profile','◉']].map(([k,t,i])=>`<a href="#${k}" ${k===r?'aria-current="page"':''}><span aria-hidden="true">${i}</span>${t}</a>`).join('');
   const was=[...m.querySelectorAll('details[open]')].map(d=>d.dataset.u);
   m.innerHTML=views[r]();
   was.forEach(u=>m.querySelector(`details[data-u="${u}"]`)?.setAttribute('open',''));
+  if (page?.type==='lesson' && page.r.lesson) LessonView.init(m, V);
 }
 async function call(name, body) {
   const r=await api(name,body);
@@ -85,8 +115,14 @@ async function openLesson(i) {
   const r=await call('lesson',{i});
   if (r) { page={type:'lesson',i,r}; scrollTo(0,0); }
 }
+function toLearn() { if (route()!=='learn') history.pushState(null,'','#learn'); scrollTo(0,0); }
 document.addEventListener('submit', async e => {
   e.preventDefault();
+  if (e.target.id==='drillForm') {
+    msg=''; const r=await call('drillSubmit',{answer:$id('drillAnswer').value});
+    if (r) page.done=r;
+    render(); return;
+  }
   await call(authMode, {email:$id('email').value, password:$id('pw').value, birth:$id('birth')?.value});
   if (V) { render(); return; }
   // Keep what was typed; only show the message.
@@ -99,13 +135,18 @@ document.addEventListener('click', async e => {
   if (a==='switch') authMode=authMode==='signup'?'login':'signup';
   else if (a==='back') page=null;
   else if (a==='open') await openLesson(+v);
-  else if (a==='complete') {
-    const {i,r}=page, answer=picked('ans');
-    if (!r.placeholder && !answer) msg='Choose an answer first.';
-    else { const x=await call('complete',{i,answer});
-      if (x?.correct===false) msg='Not yet. Read it again and try another answer.';
-      else if (x) { page=null; if (i<799) await openLesson(i+1); } }
+  else if (a==='continue') { if (V.frontier<800) { await openLesson(V.frontier); toLearn(); } }
+  else if (a==='check') { await openLesson(V.done[0] ?? 0); toLearn(); }
+  else if (a==='drill') { const r=await call('drillStart',{kind:v}); if (r) { page={type:'drill',r}; toLearn(); } }
+  else if (a==='passOver') { const {i}=page; if (await call('passOver',{i})) { page=null; if (i<799) await openLesson(i+1); } }
+  else if (a==='quiz') { const i=page.i; const r=await call('quizStart',{i}); if (r) { page={type:'quiz',i,r}; scrollTo(0,0); } }
+  else if (a==='quizSubmit' || a==='examSubmit') {
+    const ex=a==='examSubmit', answers=page.r.questions.map((q,j)=>({id:q.id, answer:picked('q'+j)??null}));
+    if (answers.some(x=>x.answer===null)) { msg=`Answer all ${answers.length} questions, then submit.`; }
+    else { const r=await call(a,ex?{u:page.u,answers}:{i:page.i,answers}); if (r) { page={type:'result',kind:ex?'exam':'quiz',i:page.i,u:page.u,r}; scrollTo(0,0); } }
   }
+  else if (a==='lessonAgain') await openLesson(page.i);
+  else if (a==='nextLesson') await openLesson(page.i+1);
   else if (a==='skip') { const r=await call('skipStart'); if (r) { page={type:'skip',r}; scrollTo(0,0); } }
   else if (a==='skipSubmit') {
     const answers=page.r.questions.map((_,j)=>picked('s'+j));
@@ -113,14 +154,14 @@ document.addEventListener('click', async e => {
     const r=await call('skipSubmit',{course:page.r.course,answers});
     if (r) { page=null; msg=r.passed?`You scored ${r.score}/10. Course skipped.`:`You scored ${r.score}/10, so starting here is the right fit. Complete one more lesson to retake the test.`; scrollTo(0,0); }
   }
-  else if (a==='exam') { const r=await call('examStart',{u:+v}); if (r) { page={type:'exam',u:+v,r}; scrollTo(0,0); } }
-  else if (a==='examSubmit') {
+  else if (a==='exam') { const u=+(v||page.u); const r=await call('examStart',{u}); if (r) { page={type:'exam',u,r}; scrollTo(0,0); } }
+  else if (a==='examSubmitOld') {
     const r=await call('examSubmit',{u:page.u,answer:picked('ex')});
     if (r) { if (r.passed) { page=null; msg='Exam passed.'; } else msg='Not yet. Try again.'; }
   }
   else if (a==='delete' && !b.dataset.sure) { b.dataset.sure=1; b.textContent='Tap again to delete everything'; return; }
   else if (a==='logout' || a==='delete') { if (await call(a)) { V=null; page=null; authMode='login'; } }
-  else await call(a, {k:v, plan:v, to:v});
+  else await call(a, {k:v});
   render();
 });
 addEventListener('hashchange', () => { msg=''; page=null; render(); scrollTo(0,0); });
