@@ -333,3 +333,39 @@ Branch `claude/markets-curriculum-milestone`, based on the Phase 6 head `ac8d119
 - Units 4–80.
 - A human review of Unit 2's lengthened distractors and of Unit 3's time-sensitive figures.
 - Everything listed under Phase 6.
+
+## Liquid Glass design language (2026-12-10)
+
+A design-system refinement. It changes no market engine code, no financial calculations, no curriculum content and no dependencies. See `docs/DESIGN_SYSTEM.md`.
+
+**What changed**
+- `styles.css`
+  - Glass, edge, depth, radius and motion tokens.
+  - Six hard-coded surface colours replaced by tokens.
+  - One raised-glass recipe.
+  - A floating blurred nav and popovers, with `@supports` fallbacks.
+  - Glossy buttons that spring when pressed.
+  - Segmented controls.
+  - The masked progress ring.
+  - Lesson and quiz states.
+  - The pass badge.
+  - Earned achievements.
+  - Fallbacks for reduced motion, reduced transparency, higher contrast and forced colours.
+- `app.js` (interface only)
+  - The nav is built once and its glass indicator slides between pages.
+  - Entry motion plays only when the view changes, never on the 30-second refresh.
+  - Chart slots fade and wipe in after a range or chart-type change.
+  - The quiz has a progress bar.
+  - Passed results get a `win` class.
+  - The tip "Got it" buttons are now named "Got it, dismiss tip: …", so the name starts with the visible text. This fixes a pre-existing axe `label-content-name-mismatch` (WCAG 2.5.3).
+
+**Verified**
+- `npm test`: 132 pass, 0 fail.
+- `npm run e2e`: smoke on 7 pages at 4 widths, and the 12-step journey.
+- `npm run curriculum:validate`: 0 errors and 0 warnings.
+- `npm run build-model`: OK.
+- axe (WCAG 2.0/2.1 A and AA): 0 violations on home, learn, markets, the stock page, portfolio, profile, a lesson and a quiz with feedback, at 390, 820 and 1280px.
+- A browser check that:
+  - the nav pill lines up with the active link (within 1px) after navigation and after a resize;
+  - entry motion does not replay on a redraw of the same view;
+  - the chart re-reveals after a range change.

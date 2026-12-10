@@ -45,3 +45,19 @@ axe-core 4 was run against WCAG 2.0 A and AA and WCAG 2.1 AA, in Chromium at 128
 - **Keyboard:** Tab reaches the chart. Left, Right, Home and End move the price readout. Every marker is a button, and Enter or Space opens its details.
 - **Touch:** markers have a 44 px hit area. A tap on the chart moves the readout.
 - **Motion:** the highlighted trade-history row uses an outline instead of an animation under `prefers-reduced-motion`.
+
+## Liquid Glass design language (2026-12-10)
+
+**Automated (axe)**
+- 0 WCAG 2.0/2.1 A and AA violations on 8 app screens at 390, 820 and 1280px.
+- Fixed: the tip buttons' accessible names now start with their visible text, "Got it" (2.5.3).
+
+**Built in**
+- Reduced motion, reduced transparency, `prefers-contrast: more` and forced colours are all handled.
+- The blurred layers keep opaque fallbacks.
+- Every surface keeps a real border.
+
+**Not yet checked by a person**
+- VoiceOver on a real iPhone and iPad.
+- Windows High Contrast on a real device.
+- Scrolling smoothness with the blurred nav on an older iPhone.
