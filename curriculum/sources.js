@@ -96,7 +96,8 @@ const LIB = {
   exDateNyse: ["New York Stock Exchange","Ex-Date Dividends","https://www.nyse.com/ex-date-dividends"],
   stockSplits: ["U.S. Securities and Exchange Commission (Investor.gov)","Stock Splits (glossary)","https://www.investor.gov/introduction-investing/investing-basics/glossary/stock-splits"],
   preferred: ["U.S. Securities and Exchange Commission (Investor.gov)","Preferred Stock (glossary)","https://www.investor.gov/introduction-investing/investing-basics/glossary/preferred-stock"],
-  voting: ["U.S. Securities and Exchange Commission (Investor.gov)","Shareholder Voting","https://www.investor.gov/introduction-investing/investing-basics/glossary/shareholder-voting"]
+  voting: ["U.S. Securities and Exchange Commission (Investor.gov)","Shareholder Voting","https://www.investor.gov/introduction-investing/investing-basics/glossary/shareholder-voting"],
+  tdMarketable: ["TreasuryDirect","Marketable Securities (Treasury bills, notes, bonds, TIPS and FRNs)","https://www.treasurydirect.gov/marketable-securities"]
 };
 const pick = (...keys) => Object.fromEntries(keys.map(k => { if (!LIB[k]) throw new Error("unknown source " + k); return [k, LIB[k]]; }));
 module.exports = {LIB, pick};
