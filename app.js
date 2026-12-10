@@ -381,9 +381,28 @@ function render() {
   hydrate(m);
 }
 const newOid = () => 'o-'+Date.now().toString(36)+'-'+[...crypto.getRandomValues(new Uint32Array(2))].map(x=>x.toString(36)).join('');
+/* Achievements are worked out on the server. When an action earns a new one, celebrate it in a toast that lives
+   outside #main (so redraws never remove it) inside a polite live region that is created once, before anything is announced. */
+const toasts = document.body.appendChild(Object.assign(document.createElement('div'), {className:'toasts', role:'status'}));
+toasts.setAttribute('aria-live','polite');
+const earnedIds = v => new Set((v?.achievements||[]).filter(a=>a.done).map(a=>a.id));
+function celebrate(list) {
+  list.forEach((a, n) => {
+    const t=document.createElement('div'); t.className='ach-toast'; t.style.setProperty('--n', n);
+    t.innerHTML=`<span class="ach-medal" aria-hidden="true">★<i></i><i></i><i></i><i></i><i></i><i></i></span><span><small>Achievement earned</small><b>${esc(a.name)}</b></span><button class="ach-x" aria-label="Dismiss achievement: ${esc(a.name)}">×</button>`;
+    let timer; const go=()=>{ t.classList.add('out'); setTimeout(()=>t.remove(), matchMedia('(prefers-reduced-motion: reduce)').matches?0:260); };
+    const arm=()=>{ clearTimeout(timer); timer=setTimeout(go, 6000); };
+    t.querySelector('.ach-x').onclick=go;
+    /* Pauses while pointed at or focused, so it never leaves before it can be read. */
+    t.addEventListener('mouseenter', ()=>clearTimeout(timer)); t.addEventListener('mouseleave', arm);
+    t.addEventListener('focusin', ()=>clearTimeout(timer)); t.addEventListener('focusout', arm);
+    toasts.append(t); arm();
+  });
+}
 async function call(name, body) {
   const r=await api(name,body);
-  if (r.view) V=r.view;
+  if (r.view) { const before=V&&earnedIds(V), now=earnedIds(r.view); V=r.view;
+    if (before) { const fresh=r.view.achievements.filter(a=>now.has(a.id)&&!before.has(a.id)); if (fresh.length) celebrate(fresh); } }
   if (r.status===401 && name!=='login') { V=null; page=null; }
   msg=r.error||''; if (r.error) msgKind='err';
   return r.error ? null : r.result||{};

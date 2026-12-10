@@ -327,6 +327,32 @@ main.enter h1.win::after{animation:pop-check .5s var(--ease-out) .35s both}
 .skeleton{background:linear-gradient(100deg,var(--well) 30%,rgba(60,90,150,.18) 50%,var(--well) 70%) 0 0/300% 100%;animation:shimmer 1.4s linear infinite}
 @keyframes shimmer{to{background-position:-150% 0}}
 
+/* New achievement: a floating glass toast whose medal springs in and throws six sparks once. Decorative motion only;
+   the toast text says what was earned and the live region announces it. */
+.toasts{position:fixed;z-index:20;top:calc(12px + env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));display:grid;gap:10px;width:min(360px,calc(100vw - 24px));pointer-events:none}
+.ach-toast{pointer-events:auto;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 10px 12px 14px;border-radius:var(--r-lg);
+  border:1px solid rgba(242,195,91,.45);background:var(--sheen),radial-gradient(220px 120px at 0 50%,rgba(242,195,91,.20),transparent 70%),#111d36;box-shadow:var(--edge),var(--shadow-2),0 0 0 1px rgba(242,195,91,.08)}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.ach-toast{background:var(--sheen),radial-gradient(220px 120px at 0 50%,rgba(242,195,91,.20),transparent 70%),var(--float);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}}
+.ach-toast small{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--amb)}
+.ach-toast b{display:block;font:700 16px var(--head)}
+.ach-medal{position:relative;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:22px;color:#3a2600;
+  background:radial-gradient(circle at 35% 30%,#ffe9a8,var(--amb) 50%,#c8901f);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 0 0 5px rgba(242,195,91,.14),0 8px 22px -6px rgba(242,195,91,.7)}
+.ach-medal i{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:var(--amb);opacity:0;transform:rotate(calc(var(--k)*60deg)) translateY(0)}
+.ach-medal i:nth-child(1){--k:0}.ach-medal i:nth-child(2){--k:1;background:var(--em)}.ach-medal i:nth-child(3){--k:2}.ach-medal i:nth-child(4){--k:3;background:var(--em)}.ach-medal i:nth-child(5){--k:4}.ach-medal i:nth-child(6){--k:5;background:var(--em)}
+.ach-x{width:44px;height:44px;border:0;border-radius:var(--r-md);background:transparent;color:var(--mut);font-size:22px;cursor:pointer}
+.ach-x:hover{color:var(--fg);background:var(--hover)}
+.ach-toast{animation:toast-in .55s var(--ease-spring) calc(var(--n,0)*.15s) both}
+.ach-toast .ach-medal{animation:medal-pop .7s var(--ease-spring) calc(var(--n,0)*.15s + .15s) both}
+.ach-toast .ach-medal i{animation:spark .8s var(--ease-out) calc(var(--n,0)*.15s + .35s) both}
+.ach-toast.out{animation:toast-out .25s var(--ease-out) both}
+@keyframes toast-in{from{opacity:0;transform:translateY(-14px) scale(.92)}}
+@keyframes toast-out{to{opacity:0;transform:translateY(-8px) scale(.97)}}
+@keyframes medal-pop{0%{transform:scale(.2) rotate(-40deg);opacity:0}70%{transform:scale(1.12) rotate(6deg);opacity:1}100%{transform:none}}
+@keyframes spark{0%{opacity:1;transform:rotate(calc(var(--k)*60deg)) translateY(0) scale(1)}100%{opacity:0;transform:rotate(calc(var(--k)*60deg)) translateY(-34px) scale(.4)}}
+@media(max-width:760px){.toasts{top:auto;bottom:calc(84px + env(safe-area-inset-bottom,0px));left:50%;right:auto;transform:translateX(-50%)}
+  @keyframes toast-in{from{opacity:0;transform:translateY(14px) scale(.92)}}@keyframes toast-out{to{opacity:0;transform:translateY(8px) scale(.97)}}}
+@media(forced-colors:active){.ach-toast{border:2px solid CanvasText}.ach-medal i{display:none}}
+
 /* Accessibility: reduced motion, reduced transparency, higher contrast, forced colours. */
 @media(prefers-reduced-motion:reduce){
   *,::before,::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important}

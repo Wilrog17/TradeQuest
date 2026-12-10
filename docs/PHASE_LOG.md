@@ -374,6 +374,30 @@ A design-system refinement. It changes no market engine code, no financial calcu
 
 **Not done or not verified**
 - "Spring modals": the app has no modal dialogs, so there was nothing to animate. The account panels still open without motion.
-- A newly earned achievement is not celebrated when it is earned. Earned achievements are lit on Profile, and passing a quiz or exam shows the badge.
 - Reduced transparency and `prefers-contrast: more` are built but not rendered, because Chromium cannot emulate them here.
 - Scroll performance with the blurred fixed nav has not been measured on a real older iPhone.
+
+## Achievement celebration (2026-12-10)
+
+**What it does**
+- When an action earns a new achievement, a floating glass toast appears. Its gold medal springs in and throws six sparks once.
+- It appears top right on desktop and tablet, and just above the bottom nav on phones.
+- It sits inside a polite live region that is created once at startup, so screen readers announce it.
+
+**Behaviour**
+- It closes by itself after 6 seconds, but pauses while the pointer is over it or it has keyboard focus.
+- It has a 44px dismiss button.
+- It never appears on sign-in, on reload or on the 30-second refresh, because only an action that changes the earned set triggers it.
+- Several new achievements at once are shown in a staggered stack.
+- With reduced motion, it appears and disappears without movement.
+
+**Where the code lives**
+- `app.js`: `call()` compares the earned achievements before and after each action, and `celebrate()` shows the toast.
+- `styles.css`: the `.toasts` and `.ach-toast` styles.
+
+**Verified**
+- `e2e/journey.js` asserts that passing lesson 1 shows "First lesson passed" and that it can be dismissed.
+- A browser check at 390px (full motion) and 1280px (reduced motion) confirmed:
+  - 0 axe violations;
+  - it stays while hovered;
+  - it does not reappear after a reload.

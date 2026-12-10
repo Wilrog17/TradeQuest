@@ -58,6 +58,7 @@ There are no new files, dependencies or images, because the CSP blocks `data:` i
   - Passed lessons have a lit check.
   - The chosen quiz option is tinted.
   - Earned achievements are lit with a star; unearned ones are dimmed.
+  - A newly earned achievement shows a glass toast with a gold medal that springs in and throws sparks (`.ach-toast`, `celebrate()` in `app.js`). It pauses while hovered or focused and closes after 6 seconds.
   - A passed quiz or exam shows a decorative check badge (`h1.win`) that springs in once. The heading text is unchanged.
 
 ## Motion

@@ -40,6 +40,9 @@ const money = x => '$' + x.toLocaleString('en-US', {minimumFractionDigits: 2, ma
       await p.locator('label', {hasText: ok}).first().click(); await p.click('[data-a=quizAnswer]'); await p.click('[data-a=quizNext]'); await p.waitForTimeout(120);
     }
     assert.match(await p.locator('h1').first().innerText(), /^Passed/);
+    /* The first pass earns an achievement: it is celebrated once in a dismissable toast. */
+    await p.waitForSelector('.ach-toast'); assert.equal(await p.locator('.ach-toast b').innerText(), 'First lesson passed');
+    await p.click('.ach-x'); await p.waitForSelector('.ach-toast', {state: 'detached'});
     v = await state(); const learned = {xp: v.xp, frontier: v.frontier, done: [...v.done]};
     assert.ok(learned.xp > 0); assert.deepEqual(learned.done, [0]); assert.equal(learned.frontier, 1);
     step(2, 'completed lesson 1 (quiz passed)'); step(3, `earned ${learned.xp} XP; next lesson is lesson 2`);
