@@ -10,7 +10,11 @@
    - Federal reserve requirement ratios: zero since March 26, 2020. The federal six-withdrawal limit on savings accounts
      was removed in April 2020; banks may keep their own limits.
    - SIPC limits: $500,000 per customer, including up to $250,000 for cash.
-   - ACH settlement timing (Nacha) and instant payment services (FedNow launched July 2023).
+   - ACH settlement timing (Nacha) and instant payment services (FedNow went live July 20, 2023).
+   - Silicon Valley Bank: about $42 billion of withdrawals on March 9, 2023; systemic risk exception invoked March 12, 2023.
+   - CFPB page locations and guidance status: several CFPB blog and newsroom pages have moved under /archive/, and
+     CFPB guidance can be withdrawn. Re-check every CFPB link and that cited guidance is still in force.
+   Source URLs were confirmed by web search on 2026-12-10; direct fetches were blocked by this environment's network policy.
    Bank names, balances, fees and rates in examples are fictional practice numbers, not current market figures. */
 const SRC = {
   fdic: ['Federal Deposit Insurance Corporation', 'Understanding Deposit Insurance', 'https://www.fdic.gov/resources/deposit-insurance/understanding-deposit-insurance'],
@@ -19,12 +23,12 @@ const SRC = {
   ncua: ['National Credit Union Administration (MyCreditUnion.gov)', 'What is Share Insurance?', 'https://mycreditunion.gov/share-insurance'],
   regE: ['Consumer Financial Protection Bureau', 'Regulation E, 12 CFR 1005.6: Liability of consumer for unauthorized transfers', 'https://www.consumerfinance.gov/rules-policy/regulations/1005/6/'],
   regZ: ['Consumer Financial Protection Bureau', 'Regulation Z, 12 CFR 1026.12: Special credit card provisions', 'https://www.consumerfinance.gov/rules-policy/regulations/1026/12/'],
-  overdraft: ['Consumer Financial Protection Bureau', 'What’s your status when it comes to overdraft coverage?', 'https://www.consumerfinance.gov/about-us/blog/whats-your-status-when-it-comes-to-overdraft-coverage/'],
+  overdraft: ['Consumer Financial Protection Bureau', 'What’s your status when it comes to overdraft coverage?', 'https://www.consumerfinance.gov/archive/blog/whats-your-status-when-it-comes-to-overdraft-coverage/'],
   apps: ['Consumer Financial Protection Bureau', 'Issue Spotlight: Analysis of Deposit Insurance Coverage on Funds Stored Through Payment Apps (2023)', 'https://www.consumerfinance.gov/data-research/research-reports/issue-spotlight-analysis-of-deposit-insurance-coverage-on-funds-stored-through-payment-apps/'],
   fed: ['Board of Governors of the Federal Reserve System', 'The Fed Explained', 'https://www.federalreserve.gov/aboutthefed/the-fed-explained.htm'],
   reserves: ['Board of Governors of the Federal Reserve System', 'Reserve Requirements', 'https://www.federalreserve.gov/monetarypolicy/reservereq.htm'],
   ach: ['Nacha', 'ACH Payments Fact Sheet', 'https://www.nacha.org/content/ach-payments-fact-sheet'],
-  fedNow: ['Federal Reserve Financial Services', 'About the FedNow Service', 'https://www.frbservices.org/financial-services/fednow/about'],
+  fedNow: ['Board of Governors of the Federal Reserve System', 'About the FedNow Service', 'https://www.federalreserve.gov/paymentsystems/fednow_about.htm'],
   sipc: ['Securities Investor Protection Corporation', 'What SIPC Protects', 'https://www.sipc.org/for-investors/what-sipc-protects']
 };
 
