@@ -206,14 +206,25 @@ function createServer(dbFile = process.env.DB_FILE || path.join(__dirname,'trade
         if (!symbols.includes(body.k)) return send(400,{error:'Unknown symbol.'});
         return send(200,{result:await market.candles(body.k, body.range)});
       }
+      if (name==='news') {
+        /* Fictional market news, newest first, never from the future. k adds that company's news to market-wide news. */
+        if (body.k!==undefined && !symbols.includes(body.k)) return send(400,{error:'Unknown symbol.'});
+        const days = Number.isInteger(body.days) && body.days>0 && body.days<=90 ? body.days : 14;
+        return send(200,{result:{news: market.news ? await market.news(body.k ?? null, days) : [], fictional:true}});
+      }
+      if (name==='company') {
+        if (!symbols.includes(body.k)) return send(400,{error:'Unknown symbol.'});
+        return send(200,{result:{risk: market.profile ? market.profile(body.k) : null}});
+      }
       if (name==='trades') {
         /* Trade history, newest first. Defaults to the current round; a symbol narrows it. */
         const u = session(), st = TQ.migrate(JSON.parse(u.state));
-        const limit = Number.isInteger(body.limit) && body.limit>0 && body.limit<=200 ? body.limit : 50;
+        const limit = Number.isInteger(body.limit) && body.limit>0 && body.limit<=(body.k!==undefined?500:200) ? body.limit : 50;
+        const since = Number.isFinite(body.since) ? body.since : 0; // chart markers ask only for the visible time window
         const offset = Number.isInteger(body.offset) && body.offset>=0 ? body.offset : 0;
         const round = Number.isInteger(body.round) ? body.round : st.round;
         const rows = body.k!==undefined
-          ? (symbols.includes(body.k) ? db.prepare(`SELECT ${tradeCols} FROM trades WHERE user_id=? AND round=? AND k=? ORDER BY id DESC LIMIT ? OFFSET ?`).all(u.id,round,body.k,limit+1,offset) : null)
+          ? (symbols.includes(body.k) ? db.prepare(`SELECT ${tradeCols} FROM trades WHERE user_id=? AND round=? AND k=? AND t>=? ORDER BY id DESC LIMIT ? OFFSET ?`).all(u.id,round,body.k,since,limit+1,offset) : null)
           : db.prepare(`SELECT ${tradeCols} FROM trades WHERE user_id=? AND round=? ORDER BY id DESC LIMIT ? OFFSET ?`).all(u.id,round,limit+1,offset);
         if (!rows) return send(400,{error:'Unknown symbol.'});
         return send(200,{result:{trades:rows.slice(0,limit), more:rows.length>limit, round}});
@@ -241,7 +252,7 @@ function createServer(dbFile = process.env.DB_FILE || path.join(__dirname,'trade
       db.exec('BEGIN');
       try {
         db.prepare('UPDATE users SET state=? WHERE id=?').run(JSON.stringify(state), user.id);
-        const x = result.trade;
+        const x = result.duplicate ? null : result.trade; // a repeated order id was already written once
         if (x) addTrade.run(user.id, x.round, x.t, x.k, x.side, x.qty, x.price, x.total, x.realized, x.cash);
         db.exec('COMMIT');
       } catch (e) { db.exec('ROLLBACK'); throw e; }

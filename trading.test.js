@@ -16,7 +16,7 @@ test('simulated prices are deterministic, move minute to minute, and stay realis
     const year = a.candles(c.k, '1Y', T0).points.map(p => p.c);
     assert.ok(Math.min(...year) > c.p*0.3 && Math.max(...year) < c.p*4, `${c.k} stays within a believable range`);
     const r = year.slice(1).map((x,i) => Math.log(x/year[i])), m = r.reduce((x,y)=>x+y)/r.length;
-    const vol = Math.sqrt(r.reduce((x,y)=>x+(y-m)**2,0)/r.length*365);
+    const vol = Math.sqrt(r.reduce((x,y)=>x+(y-m)**2,0)/r.length*52); // 1Y is weekly bars
     assert.ok(vol > 0.1 && vol < 0.7, `${c.k} yearly volatility ${vol.toFixed(2)} is realistic`);
   }
 });
@@ -36,7 +36,8 @@ test('quotes: SIM status, change from the previous close, a 30-day spark line en
 });
 test('chart ranges: every range has points in time order, ending now, with consistent bars', () => {
   const s = createSim(TQ.COMPANIES), dayStart = ANCHOR + s.dayOf(T0)*DAY;
-  const counts = {'1D':Math.ceil((T0-dayStart)/(5*MIN))+1, '1W':168, '1M':30, '3M':91, '6M':182, '1Y':365};
+  /* Bars are capped near 100 so candles stay readable: 15-minute, 2-hour, daily, 2-day, weekly and 2-week bars. */
+  const counts = {'1D':Math.ceil((T0-dayStart)/(15*MIN))+1, '1W':84, '1M':30, '3M':91, '6M':91, '1Y':52, 'ALL':Math.ceil((s.dayOf(T0)+1)/14)};
   for (const [range, n] of Object.entries(counts)) {
     const {points} = s.candles('MEDI.TQ', range, T0);
     assert.equal(points.length, n, range);

@@ -97,6 +97,15 @@ for (const u of Object.values(CUR.units)) {
   EXAMS[u.unit] = u.exam;
 }
 
+/* Fictional yearly figures for each practice company, fixed so learners can practice ratios as the price moves.
+   shares outstanding (millions), revenue and net income ($ millions), dividend per share ($), debt-to-equity, employees, founded. */
+const FACTS = {
+  'SOLR.TQ': {shares:210, revenue:4800, netIncome:380, dividend:0.40, debtToEquity:0.9, employees:9800, founded:2009},
+  'BYTE.TQ': {shares:150, revenue:3600, netIncome:640, dividend:0, debtToEquity:0.2, employees:5400, founded:2014},
+  'FARM.TQ': {shares:400, revenue:8900, netIncome:610, dividend:0.84, debtToEquity:0.7, employees:21000, founded:1962},
+  'MEDI.TQ': {shares:180, revenue:7400, netIncome:820, dividend:1.20, debtToEquity:0.6, employees:32000, founded:1988},
+  'RAIL.TQ': {shares:260, revenue:6100, netIncome:900, dividend:1.60, debtToEquity:1.3, employees:14500, founded:1931},
+  'PLAY.TQ': {shares:300, revenue:2200, netIncome:290, dividend:0, debtToEquity:0.1, employees:3100, founded:2011}};
 /* Fictional practice companies. Their tickers end in .TQ so they can never be mistaken for, or looked up as,
    a real listed symbol (plain four-letter codes such as PLAY and RAIL are used by real companies).
    p and h are the fixed DEMO sample prices that lesson tools use; live simulated prices come from sim.js. */
@@ -107,7 +116,7 @@ const COMPANIES = [
   ['MEDI.TQ','Cedar Health','Health',76.8,'Runs a network of outpatient clinics and develops at-home testing kits.'],
   ['RAIL.TQ','Northline Freight','Industrial',54.2,'Operates freight trains and warehouses that move goods between ports and cities.'],
   ['PLAY.TQ','Tinker Games','Technology',31.7,'Develops video games for phones and consoles, earning from sales and in-game purchases.']]
-.map(([k,n,sec,p,about], i) => { const h=[p]; for (let d=1; d<30; d++) h.unshift(+(h[0]/(1+Math.sin(d*(i+2)*1.7)*.021+Math.cos(d*.4+i)*.006)).toFixed(2)); return {k,n,sec,p,h,about,fictional:true}; });
+.map(([k,n,sec,p,about], i) => { const h=[p]; for (let d=1; d<30; d++) h.unshift(+(h[0]/(1+Math.sin(d*(i+2)*1.7)*.021+Math.cos(d*.4+i)*.006)).toFixed(2)); return {k,n,sec,p,h,about,fictional:true,facts:FACTS[k]}; });
 /* Tickers used before the .TQ suffix. Old records and old browser tabs still work. */
 const OLD_TICKERS = Object.fromEntries(COMPANIES.map(c=>[c.k.replace('.TQ',''), c.k]));
 const canon = k => typeof k==='string' && Object.hasOwn(OLD_TICKERS,k) ? OLD_TICKERS[k] : k;
@@ -122,7 +131,9 @@ const START_CASH = 10000, MAX_QTY = 100000;
    unit got its full lessons (Unit 1 was written before versions were tracked). A record saved under an older version
    may hold completions of a unit's placeholder lessons; migrate() turns those into "passed" (place kept, no credit). */
 const PUBLISHED_IN = {0:1, 1:2}, CV = Math.max(...Object.values(PUBLISHED_IN));
-const fresh = (now=null) => ({cv:CV, xp:0, done:[], passed:[], skipped:[], exams:[], failed:{}, quiz:{}, cash:START_CASH, hold:{}, watch:[], trades:0, sub:null, days:{}, activeDays:0, drills:0, drill:null, pending:null, earned:{},
+/* Short tips shown in Markets and Portfolio. A learner can dismiss each one; only these ids are accepted. */
+const TIPS = ['market-sim','chart-candles','order-review','portfolio-diversify','portfolio-costs','news-fictional','profile-ratios'];
+const fresh = (now=null) => ({cv:CV, tips:[], orders:[], xp:0, done:[], passed:[], skipped:[], exams:[], failed:{}, quiz:{}, cash:START_CASH, hold:{}, watch:[], trades:0, sub:null, days:{}, activeDays:0, drills:0, drill:null, pending:null, earned:{},
   basis:{}, realized:0, round:0, start:{t:now, cash:START_CASH, hold:{}}});
 const cents = x => Math.round(x*100)/100;
 const renameKeys = o => Object.fromEntries(Object.entries(o||{}).map(([k,v])=>[canon(k),v]));
@@ -265,7 +276,7 @@ function career(s) {
 }
 
 function view(s, now, tz) {
-  const day = dayKey(now,tz), d = today(s,day), {drill, pending, days, ...rest} = s;
+  const day = dayKey(now,tz), d = today(s,day), {drill, pending, days, orders, ...rest} = s;
   return {...rest, frontier:frontier(s), ent:entitlement(s.sub, now),
     goal:{target:GOAL, count:d.lessons+d.exams+Object.values(d.drills).reduce((a,b)=>a+b,0)},
     missions:missions(s,day), career:career(s), streak:streakView(s.streak||{count:0}, day),
@@ -388,7 +399,14 @@ function change(s, name, a, ctx, day) {
   const c = COMPANIES.find(x=>x.k===canon(a.k));
   if (!c) return err('Unknown action.');
   if (name==='watch') { s.watch = s.watch.includes(c.k) ? s.watch.filter(k=>k!==c.k) : [...s.watch,c.k]; return {}; }
+  if (name==='tipDismiss') { if (!TIPS.includes(a.id)) return err('Unknown tip.'); if (!s.tips.includes(a.id)) s.tips.push(a.id); return {}; }
+  if (name==='tipsReset') { s.tips = []; return {}; }
   if (name==='buy' || name==='sell') {
+    /* An order id makes a repeated submit (double tap, retry after a dropped connection) return the first result
+       instead of trading twice. The last 20 ids are kept. */
+    const oid = typeof a.oid==='string' && /^[\w-]{8,64}$/.test(a.oid) ? a.oid : null;
+    const prior = oid && (s.orders||[]).find(o=>o.oid===oid);
+    if (prior) return {trade:prior.trade, duplicate:true};
     const price = ctx.price, qty = a.qty===undefined ? 1 : a.qty;
     if (!(Number.isInteger(qty) && qty>=1 && qty<=MAX_QTY)) return err(`Enter a whole number of shares from 1 to ${MAX_QTY.toLocaleString('en-US')}.`);
     if (!(Number.isFinite(price) && price>0)) return err('No current price is available, so no trade was made.');
@@ -407,7 +425,9 @@ function change(s, name, a, ctx, day) {
       s.cash = cents(s.cash+total);
     }
     s.trades++;
-    return {trade:{t:ctx.now || Date.now(), round:s.round, k:c.k, side:name, qty, price, total, realized, cash:s.cash}};
+    const trade = {t:ctx.now || Date.now(), round:s.round, k:c.k, side:name, qty, price, total, realized, cash:s.cash};
+    if (oid) s.orders = [...(s.orders||[]), {oid, trade}].slice(-20);
+    return {trade};
   }
   return err('Unknown action.');
 }
@@ -433,6 +453,6 @@ function perfTimes(range, now, startT) {
   if (times[0]>from) times.unshift(from);
   return times;
 }
-const TQ = {MAP, fresh, migrate, CV, PUBLISHED_IN, extendStreak, streakView, REST, canon, performance, perfTimes, PERF_RANGES, START_CASH, MAX_QTY, view, act, age, entitlement, frontier, career, Q, COMPANIES, DRILLS, DAY, LESSONS, EXAMS, QUIZ_N, QUIZ_PASS, EXAM_N, EXAM_PASS};
+const TQ = {MAP, fresh, migrate, CV, PUBLISHED_IN, TIPS, extendStreak, streakView, REST, canon, performance, perfTimes, PERF_RANGES, START_CASH, MAX_QTY, view, act, age, entitlement, frontier, career, Q, COMPANIES, DRILLS, DAY, LESSONS, EXAMS, QUIZ_N, QUIZ_PASS, EXAM_N, EXAM_PASS};
 if (typeof module!=='undefined') module.exports = TQ; else root.TQ = TQ;
 })(this);
