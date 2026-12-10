@@ -10,7 +10,7 @@ body{margin:0}
 --body:Inter,system-ui,sans-serif;--head:"Space Grotesk",Inter,system-ui,sans-serif;
 /* Liquid Glass tokens (see docs/DESIGN_SYSTEM.md). Surfaces: raised glass (cards), wells (recessed areas inside cards),
    floating glass (nav, popovers: the only blurred layers). Every fill is a token so reduced transparency swaps them in one place. */
---glass-1:rgba(24,40,72,.66);--glass-2:rgba(14,26,52,.74);--well:rgba(5,12,28,.42);--pop:rgba(11,21,44,.86);--float:rgba(16,28,56,.62);
+--glass-1:rgba(24,40,72,.66);--glass-2:rgba(14,26,52,.74);--well:rgba(5,12,28,.42);--pop:rgba(11,21,44,.86);--float:rgba(16,28,56,.85);
 --hover:rgba(40,62,104,.34);--em-wash:rgba(47,212,143,.09);--info-wash:rgba(80,150,230,.10);--err-wash:rgba(255,90,110,.10);
 --stroke:rgba(150,180,235,.16);--stroke-hi:rgba(200,220,255,.28);--stroke-em:rgba(47,212,143,.45);
 --sheen:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,0) 42%);--edge:inset 0 1px 0 rgba(255,255,255,.07);
@@ -297,7 +297,7 @@ label.q:has(input:checked){background:var(--em-wash)}
 .callout{border-left-color:var(--em);background:var(--sheen),var(--em-wash)}
 .tip{border-color:rgba(111,183,255,.3);border-left-color:#6fb7ff;box-shadow:var(--edge)}
 .why{border:1px solid var(--stroke)}
-.grid.ach .card{opacity:.72}.grid.ach .card.best{opacity:1;border-color:var(--stroke-em);background:var(--sheen),radial-gradient(160px 90px at 0 0,rgba(47,212,143,.20),transparent 70%),linear-gradient(180deg,var(--glass-1),var(--glass-2))}
+.grid.ach .card:not(.best){background:var(--well);border-style:dashed;box-shadow:none}.grid.ach .card.best{opacity:1;border-color:var(--stroke-em);background:var(--sheen),radial-gradient(160px 90px at 0 0,rgba(47,212,143,.20),transparent 70%),linear-gradient(180deg,var(--glass-1),var(--glass-2))}
 .grid.ach .card.best h3::before{content:"★";content:"★"/"";color:var(--amb);margin-right:6px;text-shadow:0 0 10px rgba(242,195,91,.6)}
 
 /* Passed a quiz or exam: a check badge that springs in once. Decorative only; the heading text says what happened. */
@@ -341,5 +341,6 @@ main.enter h1.win::after{animation:pop-check .5s var(--ease-out) .35s both}
   .nav-pill,body::before,h1.win::before,h1.win::after{display:none}
   nav a[aria-current]{outline:2px solid Highlight;outline-offset:-2px}
   .ring{forced-color-adjust:none;background:Canvas;border:2px solid CanvasText}
+  .ring b,.ring span{color:CanvasText}
 }
 .bar.live{margin:12px 0}

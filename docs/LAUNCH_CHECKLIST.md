@@ -50,3 +50,9 @@ Status key:
 3. Add the unit to `PUBLISHED_IN` in `core.js`.
 4. Run `npm test` and `npm run e2e`.
 5. Update the unit and lesson counts here and in `docs/PHASE_LOG.md`.
+
+## Liquid Glass design language (human checks)
+- [ ] VoiceOver on a real iPhone and iPad: nav, lesson, quiz, order review.
+- [ ] Windows High Contrast (forced colours) on a real device.
+- [ ] Scrolling smoothness with the blurred floating nav on an older iPhone.
+- [ ] Reduced transparency and Increase Contrast turned on in iOS or macOS settings: surfaces become opaque and strokes stronger.

@@ -365,7 +365,15 @@ A design-system refinement. It changes no market engine code, no financial calcu
 - `npm run curriculum:validate`: 0 errors and 0 warnings.
 - `npm run build-model`: OK.
 - axe (WCAG 2.0/2.1 A and AA): 0 violations on home, learn, markets, the stock page, portfolio, profile, a lesson and a quiz with feedback, at 390, 820 and 1280px.
+- Pixel-measured text contrast: 1,213 visible text boxes on 7 screens at 390 and 1280px, all at least 4.5:1 (3:1 for large text). axe alone cannot judge contrast on glass; it reports these as "incomplete".
+- Forced colours emulated: borders, the outline on the active nav link and the ring text all stay visible.
 - A browser check that:
   - the nav pill lines up with the active link (within 1px) after navigation and after a resize;
   - entry motion does not replay on a redraw of the same view;
   - the chart re-reveals after a range change.
+
+**Not done or not verified**
+- "Spring modals": the app has no modal dialogs, so there was nothing to animate. The account panels still open without motion.
+- A newly earned achievement is not celebrated when it is earned. Earned achievements are lit on Profile, and passing a quiz or exam shows the badge.
+- Reduced transparency and `prefers-contrast: more` are built but not rendered, because Chromium cannot emulate them here.
+- Scroll performance with the blurred fixed nav has not been measured on a real older iPhone.

@@ -75,6 +75,13 @@ Motion is purposeful only, and every animation uses `transform`, `opacity`, `cli
 
 ## Accessibility fallbacks
 
+Status:
+- **Rendered and checked:** reduced motion (all screenshots and axe runs use it) and forced colours (emulated in Chromium with a light theme).
+- **Built but not yet rendered:** reduced transparency and higher contrast. Chromium cannot emulate either here.
+- **Text contrast:** measured from real pixels rather than by axe, because axe cannot compute contrast through gradients and translucent layers. The test was each text box against the 95th-percentile lightest background pixel behind it, on 7 screens at 390px and 1280px: 1,213 text boxes, all at least 4.5:1 (3:1 for large text).
+- **The nav fill** is dense enough (`--float` at 0.85) to keep 4.5:1 even with a bright emerald button directly behind a label.
+
+
 - `prefers-reduced-motion: reduce`: all animations and transitions are cut to almost nothing, and all lift and press transforms are removed.
 - `prefers-reduced-transparency: reduce`: the glass tokens switch to opaque colours and blur is removed.
 - `prefers-contrast: more`: stronger strokes and a lighter muted text colour.

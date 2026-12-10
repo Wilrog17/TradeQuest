@@ -53,7 +53,9 @@ axe-core 4 was run against WCAG 2.0 A and AA and WCAG 2.1 AA, in Chromium at 128
 - Fixed: the tip buttons' accessible names now start with their visible text, "Got it" (2.5.3).
 
 **Built in**
-- Reduced motion, reduced transparency, `prefers-contrast: more` and forced colours are all handled.
+- Reduced motion and forced colours: rendered and checked.
+- Reduced transparency and `prefers-contrast: more`: built, not rendered.
+- Text contrast on glass was measured from pixels: 1,213 text boxes, all at least 4.5:1. axe marks text on gradients as "incomplete", so its 0 violations do not cover contrast on its own.
 - The blurred layers keep opaque fallbacks.
 - Every surface keeps a real border.
 
