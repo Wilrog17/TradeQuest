@@ -111,7 +111,9 @@ const LIB = {
   finraStatements: ["FINRA","Using Financial Statements to Evaluate Investment Opportunities","https://www.finra.org/investors/insights/financial-statements-investment-opportunities"],
   cftcMetals: ["Commodity Futures Trading Commission","Fraud Advisory: Precious Metals Fraud","https://www.cftc.gov/LearnAndProtect/AdvisoriesAndArticles/Fraudadv_preciousmetals.html"],
   cftcMetals10: ["Commodity Futures Trading Commission","Customer Advisory: 10 Things to Ask Before Buying Physical Gold, Silver, or Other Metals","https://www.cftc.gov/LearnAndProtect/AdvisoriesAndArticles/Metals10Things.html"],
-  cftcEtp: ["Commodity Futures Trading Commission","Customer Advisory: Learn About Risks Before Investing in Commodity ETPs or Funds","https://www.cftc.gov/LearnAndProtect/AdvisoriesAndArticles/CustomerAdvisory_CommodityETPs.htm"]
+  cftcEtp: ["Commodity Futures Trading Commission","Customer Advisory: Learn About Risks Before Investing in Commodity ETPs or Funds","https://www.cftc.gov/LearnAndProtect/AdvisoriesAndArticles/CustomerAdvisory_CommodityETPs.htm"],
+  reitBasics: ["U.S. Securities and Exchange Commission (Investor.gov)","Real Estate Investment Trusts (REITs)","https://www.investor.gov/introduction-investing/investing-basics/investment-products/real-estate-investment-trusts-reits"],
+  nonTradedReits: ["U.S. Securities and Exchange Commission (Investor.gov)","Investor Bulletin: Non-Traded REITs","https://www.investor.gov/additional-resources/news-alerts/alerts-bulletins/investor-bulletin-non-traded-reits"]
 };
 const pick = (...keys) => Object.fromEntries(keys.map(k => { if (!LIB[k]) throw new Error("unknown source " + k); return [k, LIB[k]]; }));
 module.exports = {LIB, pick};

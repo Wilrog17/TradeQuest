@@ -4,10 +4,10 @@ Running record for the "complete Units 5–80" milestone. Updated with every uni
 
 ## Status
 
-- **Last completed unit:** Unit 17 — Commodities and Precious Metals
-- **Next unit to build:** Unit 18 — Real Estate and REITs
-- **Published:** Units 1–17 (170 of 800 lessons)
-- **Remaining:** Units 18–80 (still placeholders; served as "not written yet", skippable only by the skip test)
+- **Last completed unit:** Unit 18 — Real Estate and REITs
+- **Next unit to build:** Unit 19 — Cryptocurrency and Digital Assets
+- **Published:** Units 1–18 (180 of 800 lessons)
+- **Remaining:** Units 19–80 (still placeholders; served as "not written yet", skippable only by the skip test)
 
 ## Unit shape: the compact tier
 
@@ -46,6 +46,8 @@ learners' places on placeholder lessons (as "passed", no credit) and moves place
 | 14 | Bonds and Fixed Income | 1dc7cfc |
 | 15 | ETFs and Mutual Funds | 3f02e10 |
 | 16 | Index Funds and Market Benchmarks | 564dbb0 |
+| 17 | Commodities and Precious Metals | b4d4777 |
+| 18 | Real Estate and REITs | see git log |
 
 ## Remaining batches
 
