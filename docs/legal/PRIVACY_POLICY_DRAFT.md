@@ -21,7 +21,7 @@
 We do not use advertising, analytics, tracking pixels or third-party fonts. We do not sell or share personal information. [Confirm before launch that this is still true.]
 
 ## Children under 13
-TradeQuest is not for children under 13. If a birth date entered at signup shows the person is under 13, no account is created and nothing about them is stored. [If you learn that a child under 13 has an account, describe how it will be deleted.]
+TradeQuest is not for children under 13. If a birth date entered at signup shows the person is under 13, no account is created and no email, password or birth date is stored. The only record kept is the abuse-limit entry (IP address and time) that every signup attempt creates, which is deleted after 10 minutes. The browser also gets the one-day `tq_age` cookie. [If you learn that a child under 13 has an account, describe how it will be deleted.]
 
 ## Learners aged 13 to 17
 [Decide whether parental notice or consent is needed in the states you serve. TradeQuest takes no payments today. Any future paid plan must be bought by a parent or guardian.]
@@ -36,7 +36,7 @@ TradeQuest is not for children under 13. If a birth date entered at signup shows
 - Account data is kept until you delete the account.
 - Sign-in attempt records are kept for 10 minutes.
 - Expired sessions and one-time links are deleted when they are next checked.
-- [State how long backups are kept. The included backup script keeps the newest 14 copies.]
+- [State how long backups are kept. The included backup script keeps the newest 14 copies.] A backup is a full copy of the database. It includes sign-in attempt records, sessions and one-time links as they were at that moment, so these last as long as the backup does, longer than the times above. Deleted accounts also remain in backups until those backups are rotated out.
 
 ## Security
 - Passwords are hashed with scrypt.

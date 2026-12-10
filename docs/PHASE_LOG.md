@@ -111,7 +111,8 @@ Branch `claude/mvp-phase4-ui-polish`, stacked on Phase 3.
 - To save screenshots of each page and width, set `SHOTS=<dir>`.
 
 **Escaping**
-- Text inserted into the page comes from the app's own content or from server responses that `esc()` already covers, such as symbols. Learners cannot enter free text that is displayed, so no new escaping was needed.
+- Every message shown in a notice passes through `esc()`, and so do the account email and the symbols.
+- Since Phase 5, the email address a learner types is shown back on Profile and in the change-email message. Both are escaped. A test-style address like `<img…>@x.co` passes the email format check, but it is shown as text and never run as code.
 
 ## Phase 5: Account completeness
 Branch `claude/mvp-phase5-accounts`, stacked on Phase 4.
@@ -210,3 +211,8 @@ Branch `claude/mvp-phase6-release-readiness`, stacked on Phase 5.
 - A manual accessibility pass with screen readers.
 - An accuracy review of Unit 2 (see Phase 3).
 - Whether to remove the zip files from git history. That would rewrite history, so it was not done.
+- **How the rate limit counts attempts.** Every attempt counts toward the limit, including successful ones, and attempts are grouped by IP address. That causes two problems:
+  - If the app runs behind a proxy without `TRUST_PROXY=1`, every user appears to come from the proxy's address. The whole site would then get only 20 logins and signups per 10 minutes.
+  - A class signing in from one school network would be blocked after the 20th student.
+  - Recommended fix: count only failed logins, or group attempts by IP address plus email. This is unchanged from before Phase 6, but it should be decided before launch.
+- **Unit 2 source to check.** The Social Security number guidance in lesson 9 follows FTC wording from "Identity theft can happen to anyone" (consumer.ftc.gov). That page is not yet among the lesson's cited sources, so add it during the Unit 2 accuracy review.
