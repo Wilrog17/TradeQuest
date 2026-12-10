@@ -7,7 +7,7 @@ The curriculum work (Units 25–80) is paused while these are done; Unit 25 is n
 |---|---|---|---|
 | 1 | Lesson experience: one screen per topic | Done | c08418b, 12a025c |
 | 2 | Knowledge check completion requirements | Done | cf22e3d |
-| 3 | Motivation and completion rewards | Done | see git log |
+| 3 | Motivation and completion rewards | Done | 8316660 |
 | 4 | Faster, more visible simulated price movement | Next | |
 | 5 | Subscription structure (no payments) | Not started | |
 | 6 | Subtle glossy visual refinement | Not started | |
