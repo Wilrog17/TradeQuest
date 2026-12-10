@@ -194,13 +194,32 @@ function go(st, at) {
   show(st, at, true);
   if (onStep) onStep(at);
 }
-function done(box) { box.dataset.done = '1'; const st = box.closest('.lstepper'); if (st) gate(st); }
+/* Finished activities are remembered for this browser tab, so a refresh does not ask for them again. */
+let actKey = null;
+const actStore = () => { try { return JSON.parse(sessionStorage.getItem(actKey)) || {}; } catch { return {}; } };
+const actId = box => { const sec = box.closest('.lstep'); return sec ? [sec.dataset.s, [...sec.querySelectorAll('[data-req]')].indexOf(box)].join(':') : null; };
+function done(box) {
+  box.dataset.done = '1'; const st = box.closest('.lstepper'); if (st) gate(st);
+  const id = actId(box); if (actKey && id) { const d = actStore(); d[id] = 1; try { sessionStorage.setItem(actKey, JSON.stringify(d)); } catch {} }
+}
+/* Shows a remembered activity as finished, with its answer. */
+function restore(box) {
+  box.dataset.done = '1'; box.querySelectorAll('button').forEach(b => b.disabled = true);
+  const fb = box.querySelector('.fb'), note = 'Done earlier. ';
+  if (box.matches('[data-check]')) { box.querySelector('[data-ok="1"]')?.classList.add('right'); fb.hidden = false; fb.className = 'fb up'; fb.textContent = note + box.dataset.why; }
+  else if (box.matches('.item')) { box.querySelector(`[data-i="${box.dataset.ans}"]`)?.classList.add('right'); fb.hidden = false; fb.className = 'fb up'; fb.textContent = `${note}${fb.dataset.label}. ${fb.dataset.why}`; }
+  else if (box.dataset.act==='match') { box.querySelectorAll('.mt,.md').forEach(b => b.classList.add('right')); fb.hidden = false; fb.className = 'fb up'; fb.textContent = note + 'All matched.'; }
+  else if (box.dataset.act==='order') { const ol = box.querySelector('.ord-done'); [...box.querySelectorAll('[data-lv="ord"]')].sort((a,b)=>a.dataset.k-b.dataset.k).forEach(b => { ol.insertAdjacentHTML('beforeend', `<li>${b.innerHTML}</li>`); b.remove(); }); fb.hidden = false; fb.className = 'fb up'; fb.textContent = note + 'Each step uses the result of the one before it.'; }
+  else if (box.dataset.act==='work') { const inp = box.querySelector('input'); inp.value = box.dataset.ans; inp.disabled = true; inp.classList.add('right'); fb.hidden = false; fb.className = 'fb up'; fb.innerHTML = note + fmt(box.dataset.step); }
+}
 
 function init(container, view, opts={}) {
   V = view; onStep = opts.onStep || null;
   container.querySelectorAll('[data-tool]').forEach(el => TOOLS[el.dataset.tool].run(el));
   /* Quick checks and sort-it items count as activities on their screen. */
   container.querySelectorAll('.lstep [data-check], .lstep .item[data-ans]').forEach(x => x.setAttribute('data-req',''));
+  actKey = opts.key ? 'tq-acts-' + opts.key : null;
+  if (actKey) { const d = actStore(); container.querySelectorAll('.lstep [data-req]').forEach(box => { if (d[actId(box)]) restore(box); }); }
   const st = container.querySelector('.lstepper'); if (st) show(st, +st.dataset.at, false);
 }
 const near = (a, b, dp) => Math.abs(a-b) <= Math.max(Math.abs(b)*0.005, 0.5*10**-dp, 1e-9);

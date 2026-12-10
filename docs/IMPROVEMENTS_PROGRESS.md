@@ -39,6 +39,9 @@ screens automatically, because the screens are built from the lesson data, not w
   lessons already passed). A check in progress is resumed with the same questions and the answers already given after a
   refresh, after leaving, or after starting another lesson's check or a unit exam, so refreshing can no longer deal a
   fresh set.
+- Screen saves go to the server one at a time, in order; if one is lost on a bad connection, opening the knowledge
+  check replays the missing screens first, so the learner is never stuck on the last screen. Finished activities are
+  remembered for the browser tab, so a refresh does not ask for them again. Topic chips are 44px tall on touch screens.
 - Also fixed: the offline clickable model (tradequest.html) had stopped loading when the compact units were added,
   because two shared curriculum files were not bundled. The build now follows every require, and a unit test runs it.
 

@@ -10,7 +10,7 @@ const {createMarket} = require('../market');
 const {createMailer} = require('../mailer');
 const TQ = require('../core');
 const L = require('./lesson');
-const WIDTHS = [['phone', 390, 844], ['tablet', 820, 1180], ['desktop', 1440, 900]];
+const WIDTHS = [['phone', 390, 844], ['tablet', 820, 1180], ['tablet-landscape', 1024, 768], ['desktop', 1440, 900]];
 const SHOTS = process.env.SHOTS;
 
 (async () => {
@@ -22,7 +22,7 @@ const SHOTS = process.env.SHOTS;
   try {
     const ctx = await b.newContext({viewport: {width: 390, height: 844}, hasTouch: true}), p = await ctx.newPage();
     p.on('pageerror', e => problems.push(e.message));
-    p.on('console', m => m.type() === 'error' && !/40[01]/.test(m.text()) && problems.push(m.text()));
+    p.on('console', m => m.type() === 'error' && !/40[01]|ERR_FAILED/.test(m.text()) && problems.push(m.text()));
     await p.goto(B); await p.fill('#email', 'stepper@example.test'); await p.fill('#pw', 'correct horse battery'); await p.fill('#birth', '2000-01-01');
     await p.click('#auth button'); await p.waitForSelector('.hero');
 
@@ -57,13 +57,24 @@ const SHOTS = process.env.SHOTS;
         await p.locator(`.ltopics button[data-s="${k}"]`).click(); await p.waitForSelector(`.lstep[data-s="${k}"]:not([hidden])`);
       }
       await L.finishActivities(p);
+      if (k === 3) {
+        /* Finished activities stay finished after a refresh in the same tab. */
+        const req = await p.locator(`.lstep[data-s="${k}"] [data-req]`).count();
+        await p.reload(); await p.waitForSelector('.lstepper');
+        assert.equal(await p.locator(`.lstep[data-s="${k}"] [data-req][data-done]`).count(), req, 'activities remembered');
+        assert.equal(await p.locator('[data-lv=next]').getAttribute('aria-disabled'), 'false');
+      }
+      if (k === 4) {
+        /* A step save lost on the way (a dropped connection) must not trap the learner before the knowledge check. */
+        await p.route('**/api/lessonStep', r => r.abort(), {times: 1});
+      }
       await p.click('[data-lv=next]'); await p.waitForSelector(`.lstep[data-s="${k + 1}"]:not([hidden])`);
     }
     assert.ok(gated, 'at least one screen had an activity that held the learner');
     assert.match(await p.locator('.lcount').innerText(), /Knowledge check/);
     assert.equal(await p.locator('[data-lv=next]').isVisible(), false);
     assert.match(await p.locator('.kc-intro').innerText(), /8 questions[\s\S]*every question/);
-    ok('Next is held until activities are done; refresh, Back and the topic list keep the place; knowledge check is last');
+    ok('Next is held until activities are done; refresh keeps the screen and finished activities; a lost save does not block the check');
 
     /* Knowledge check: answer three, refresh, and the same check resumes at question 4. */
     await p.click('[data-a=quiz]'); await p.waitForSelector('[data-a=quizAnswer]');
@@ -105,12 +116,15 @@ const SHOTS = process.env.SHOTS;
       const q = await c.newPage(); q.on('pageerror', e => problems.push(`${name}: ${e.message}`));
       await q.goto(B + '#learn/lesson/192'); await q.waitForSelector('.lstepper');
       const {n: m} = await L.readLesson(q);
+      const small = async () => q.evaluate(() => [...document.querySelectorAll('main button, main a, main input')].filter(e => e.offsetParent && !e.closest('.lstep[hidden]')).map(e => [e.textContent.trim().slice(0, 30) || e.outerHTML.slice(0, 40), Math.round(e.getBoundingClientRect().height)]).filter(([, hh]) => hh < 44));
+      if (w < 1100) { const sm = await small(); if (sm.length) console.log(sm); assert.deepEqual(sm, [], `${name}: knowledge-check screen touch targets are at least 44px`); }
       const over = await q.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       assert.ok(over <= 1, `${name}: no sideways scroll (${over}px)`);
       if (SHOTS) await q.waitForTimeout(350), await q.screenshot({path: path.join(SHOTS, `kc-${name}.png`), fullPage: false});
       await q.click('[data-lv=prev]'); await q.waitForSelector('.lstep[data-s="' + (m - 2) + '"]:not([hidden])');
       if (SHOTS) await q.waitForTimeout(350), await q.screenshot({path: path.join(SHOTS, `recap-${name}.png`), fullPage: true});
       await q.locator('.ltopics button[data-s="' + (m - 3) + '"]').click();
+      await q.waitForTimeout(250); if (w < 1100) assert.deepEqual(await small(), [], `${name}: practice screen touch targets are at least 44px`);
       if (SHOTS) await q.waitForTimeout(350), await q.screenshot({path: path.join(SHOTS, `practice-${name}.png`), fullPage: true});
       await c.close();
     }

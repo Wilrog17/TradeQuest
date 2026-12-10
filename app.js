@@ -376,7 +376,7 @@ function render() {
   m.innerHTML=views[r]();
   if (revealCharts) { CHART_KINDS.forEach(k => m.querySelectorAll(`[data-kind="${k}"]`).forEach(e => e.classList.add('reveal'))); revealCharts=false; }
   was.forEach(u=>m.querySelector(`details[data-u="${u}"]`)?.setAttribute('open',''));
-  if (page?.type==='lesson' && page.r.lesson) { const i=page.i; LessonView.init(m, V, {onStep: at => saveStep(i, at)}); }
+  if (page?.type==='lesson' && page.r.lesson) { const i=page.i; LessonView.init(m, V, {key:i, onStep: at => saveStep(i, at)}); }
   hydrate(m);
 }
 const newOid = () => 'o-'+Date.now().toString(36)+'-'+[...crypto.getRandomValues(new Uint32Array(2))].map(x=>x.toString(36)).join('');
@@ -414,12 +414,26 @@ async function openLesson(i, push=true) {
   const r=await call('lesson',{i});
   if (r) { page={type:'lesson',i,r}; setHash(lessonHash('lesson',i), push && !/^#learn\/(lesson|check)\//.test(location.hash)); scrollTo(0,0); }
 }
+/* Screen saves go out one at a time, in order, so the server's furthest screen never falls behind the page's. */
+let stepChain=Promise.resolve(), stepWant={};
 function saveStep(i, at) {
-  if (page?.type==='lesson' && page.i===i) { const p=page.r.step||[0,0]; page.r.step=[at, Math.max(p[1], at)]; }
-  api('lessonStep',{i,at}).then(r => { if (r.result?.step && page?.type==='lesson' && page.i===i) page.r.step=r.result.step; });
+  if (page?.type==='lesson' && page.i===i) { const p=page.r.step||[0,0]; page.r.step=[at, Math.max(p[1], at)]; stepWant[i]=page.r.step[1]; }
+  stepChain=stepChain.then(() => api('lessonStep',{i,at})).then(r => { if (r.result?.step && page?.type==='lesson' && page.i===i) page.r.step=[at, Math.max(r.result.step[1], page.r.step[1])]; }, () => {});
+}
+/* If a save was lost on the way (a dropped connection), replay the screens from where the server is up to where the
+   learner really got, one at a time, as the server only moves forward one screen per save. */
+async function catchUpSteps(i) {
+  await stepChain;
+  const want=stepWant[i]; if (want===undefined) return false;
+  const l=await api('lesson',{i}); let have=l.result?.step?.[1] ?? -1;
+  if (have>=want) return false;
+  while (have<want) { const r=await api('lessonStep',{i,at:have+1}); if (!r.result?.step) return false; have=r.result.step[1]; }
+  return true;
 }
 async function startCheck(i) {
-  const r=await call('quizStart',{i});
+  await stepChain;
+  let r=await call('quizStart',{i});
+  if (!r && /every section/.test(msg) && await catchUpSteps(i)) r=await call('quizStart',{i});
   if (!r) return false;
   /* Resume at the first question not answered yet; answers already given stay as they were. */
   const given=r.given||{}, idx=r.questions.findIndex(q=>!given[q.id]);
