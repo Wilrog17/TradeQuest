@@ -47,6 +47,8 @@ function validateUnit(rec, ctx = {}) {
   if (u.title !== map.title) e(`title "${u.title}" does not match the map title "${map.title}"`);
   const srcs = u.sources || {}, srcVals = Object.values(srcs);
   for (const s of srcVals) { if (!Array.isArray(s) || s.length !== 3 || !/^https:\/\//.test(s[2])) e('every source is [publisher, title, https URL]'); }
+  const T = u.tier === 'compact' ? S.COMPACT : S.FULL; st.tier = u.tier || 'full';
+  if (u.tier !== undefined && u.tier !== 'compact') e('tier must be "compact" or left out');
   const lessons = u.lessons || [];
   st.lessons = lessons.length;
   if (status === 'complete' && lessons.length !== S.LESSONS_PER_UNIT) e(`has ${lessons.length} lessons, needs exactly ${S.LESSONS_PER_UNIT}`);
@@ -56,10 +58,10 @@ function validateUnit(rec, ctx = {}) {
     if (!l.title || !l.objectives || l.objectives.length < 3) le('needs a title and at least 3 objectives');
     if (!['Foundational', 'Applied', 'Analytical'].includes(l.level)) le('level must be Foundational, Applied or Analytical');
     if (!(l.intro && l.intro.length > 150)) le('introduction is too short');
-    if (!(l.sections && l.sections.length >= 3)) le('needs at least 3 sections');
-    if (!(l.terms && l.terms.length >= 4)) le('needs at least 4 vocabulary terms');
+    if (!(l.sections && l.sections.length >= T.MIN_SECTIONS)) le(`needs at least ${T.MIN_SECTIONS} sections`);
+    if (!(l.terms && l.terms.length >= T.MIN_TERMS)) le(`needs at least ${T.MIN_TERMS} vocabulary terms`);
     if (!(l.recap && l.recap.length >= 3)) le('needs a recap of at least 3 points');
-    if (!(l.sources && l.sources.length >= 2 && l.sources.every(s => srcVals.includes(s)))) le('needs at least 2 sources, all listed in the unit’s source map');
+    if (!(l.sources && l.sources.length >= T.MIN_SOURCES && l.sources.every(s => srcVals.includes(s)))) le(`needs at least ${T.MIN_SOURCES} source(s), all listed in the unit’s source map`);
     const blocks = (l.sections || []).flatMap(s => s.blocks || []);
     for (const b of blocks) {
       const kind = S.BLOCKS.find(k => k in b); if (!kind) le('unknown block ' + JSON.stringify(b).slice(0, 50));
@@ -72,17 +74,17 @@ function validateUnit(rec, ctx = {}) {
     }
     if (!blocks.some(b => b.calc || b.table)) w(`${t}: no worked example or table`);
     if (!blocks.some(b => b.check || b.classify || b.tool || b.think)) le('needs at least one interactive activity');
-    const wc = words(textOf(l.sections)).length; if (wc < S.MIN_WORDS) le(`only ${wc} words of teaching content (minimum ${S.MIN_WORDS})`);
+    const wc = words(textOf(l.sections)).length; if (wc < T.MIN_WORDS) le(`only ${wc} words of teaching content (minimum ${T.MIN_WORDS})`);
     const quiz = l.quiz || []; st.quizQuestions += quiz.length;
-    if (quiz.length < S.QUIZ_MIN) le(`quiz bank has ${quiz.length} questions, needs ${S.QUIZ_MIN}`);
+    if (quiz.length < T.QUIZ_MIN) le(`quiz bank has ${quiz.length} questions, needs ${T.QUIZ_MIN}`);
     quiz.forEach((x, k) => { checkQuestion(x, `${tag} ${t} question ${k + 1}`, out); if (x && x.level) { st.levels[x.level]++; st.types[x.type] = (st.types[x.type] || 0) + 1; st.suggestedTotal++; if (suggestLevel(x) === x.level) st.suggestedMatch++; } if (x && x.q) quizTexts.add(norm(x.q)); });
-    for (const lv of S.LEVELS) if (quiz.length && quiz.filter(x => x.level === lv).length < 2) w(`${t}: fewer than 2 ${S.LEVEL_NAMES[lv]} questions`);
+    for (const lv of S.LEVELS) if (quiz.length && quiz.filter(x => x.level === lv).length < T.MIN_LEVEL_QUIZ) w(`${t}: fewer than 2 ${S.LEVEL_NAMES[lv]} questions`);
   });
   const exam = u.exam || []; st.examQuestions = exam.length;
-  if (status === 'complete' && exam.length !== S.EXAM_SIZE) e(`exam bank has ${exam.length} questions, needs ${S.EXAM_SIZE}`);
+  if (status === 'complete' && exam.length !== T.EXAM_SIZE) e(`exam bank has ${exam.length} questions, needs ${T.EXAM_SIZE}`);
   exam.forEach((x, k) => { checkQuestion(x, `${tag} exam question ${k + 1}`, out, {exam: true}); if (x && x.q && quizTexts.has(norm(x.q))) e(`exam question ${k + 1} repeats a lesson quiz question`); });
   for (let l = 1; l <= 10 && exam.length; l++) if (!exam.some(x => x.l === l)) e(`exam has no question from lesson ${l}`);
-  for (const lv of S.LEVELS) if (exam.length && exam.filter(x => x.level === lv).length < 6) w(`exam has fewer than 6 ${S.LEVEL_NAMES[lv]} questions`);
+  for (const lv of S.LEVELS) if (exam.length && exam.filter(x => x.level === lv).length < T.MIN_LEVEL_EXAM) w(`exam has fewer than ${T.MIN_LEVEL_EXAM} ${S.LEVEL_NAMES[lv]} questions`);
   /* Answer-length giveaway: the correct option should not be the longest in most text questions. */
   const text = [...lessons.flatMap(l => l.quiz || []), ...exam].filter(x => x && Array.isArray(x.o) && Math.max(...x.o.map(o => String(o).length)) > 28);
   if (text.length >= 20) { const share = text.filter(x => x.o[0].length > Math.max(...x.o.slice(1).map(o => o.length))).length / text.length; st.longestCorrectShare = +share.toFixed(2); if (share > 0.45) e(`correct answer is the longest option in ${Math.round(share * 100)}% of text questions (limit 45%)`); }

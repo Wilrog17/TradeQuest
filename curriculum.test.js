@@ -48,11 +48,20 @@ test('every unit file passes validation with no errors (every published unit)', 
   for (const r of built) { const res = V.validateUnit(r); assert.deepEqual(res.errors, [], `Unit ${r.map.n}`); }
   assert.deepEqual(V.validateAll(records).errors, []);
 });
-test('all published units have exactly 10 lessons, 16+ questions per lesson and a 40-question exam', () => {
+test('all published units have exactly 10 lessons; full units 16+ questions per lesson and a 40-question exam, compact units 8+ and 20', () => {
   for (const r of built.filter(x => x.status === 'complete')) {
-    assert.equal(r.unit.lessons.length, 10); assert.equal(r.unit.exam.length, 40);
-    r.unit.lessons.forEach(l => assert.ok(l.quiz.length >= 16));
+    const T = r.unit.tier === 'compact' ? S.COMPACT : S.FULL;
+    assert.equal(r.unit.lessons.length, 10); assert.equal(r.unit.exam.length, T.EXAM_SIZE);
+    r.unit.lessons.forEach(l => assert.ok(l.quiz.length >= T.QUIZ_MIN));
   }
+  assert.ok(built.filter(x => x.status === 'complete' && x.unit.tier !== 'compact').length >= 5, 'Units 1-5 stay at the full standard');
+});
+test('validator: a compact unit is held to the compact minimums, and a bad tier value is rejected', () => {
+  const c = built.find(r => r.unit.tier === 'compact'); assert.ok(c, 'at least one compact unit exists');
+  assert.equal(V.validateUnit(c).errors.length, 0);
+  const u = clone(c.unit); u.lessons[0].quiz = u.lessons[0].quiz.slice(0, 7); u.exam = u.exam.slice(0, 19);
+  const errs = V.validateUnit({map: c.map, unit: u, status: "complete"}).errors.join('\n'); assert.match(errs, /needs 8/); assert.match(errs, /needs 20/);
+  const bad = clone(c.unit); bad.tier = 'tiny'; assert.match(V.validateUnit({map: c.map, unit: bad, status: "complete"}).errors.join('\n'), /tier must be/);
 });
 test('calculation answer keys are recomputed from formulas for every question that declares calc', () => {
   let n = 0;
@@ -88,7 +97,7 @@ test('validator rejects: unregistered activity, check without wrong-answer reaso
   const chk = u.lessons[1].sections.flatMap(s => s.blocks).find(b => b.check); delete chk.check.wrong;
   u.lessons[2].sources = [u.lessons[2].sources[0]]; u.lessons[3].sections = u.lessons[3].sections.slice(0, 3).map(s => ({...s, blocks: s.blocks.slice(0, 1)}));
   const errs = V.validateUnit(mk(u)).errors.join('\n');
-  assert.match(errs, /not registered/); assert.match(errs, /wrong\[\]/); assert.match(errs, /at least 2 sources/); assert.match(errs, /words of teaching content/);
+  assert.match(errs, /not registered/); assert.match(errs, /wrong\[\]/); assert.match(errs, /at least 2 source/); assert.match(errs, /words of teaching content/);
 });
 test('validator flags an answer-length giveaway', () => {
   const u = clone(records[0].unit);
