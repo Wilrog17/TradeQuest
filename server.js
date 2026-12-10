@@ -11,7 +11,14 @@ function createServer(dbFile = process.env.DB_FILE || path.join(__dirname,'trade
   db.exec(`PRAGMA foreign_keys=ON;
     CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY, email TEXT UNIQUE NOT NULL, salt BLOB NOT NULL, hash BLOB NOT NULL,
       adult_on TEXT NOT NULL, state TEXT NOT NULL);
-    CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, expires INTEGER NOT NULL);`);
+    CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, expires INTEGER NOT NULL);
+    CREATE TABLE IF NOT EXISTS trades(id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, round INTEGER NOT NULL,
+      t INTEGER NOT NULL, k TEXT NOT NULL, side TEXT NOT NULL, qty INTEGER NOT NULL, price REAL NOT NULL, total REAL NOT NULL, realized REAL, cash REAL NOT NULL);
+    CREATE INDEX IF NOT EXISTS trades_user ON trades(user_id, round, t);`);
+  /* Simulated trades only. Rows are written in the same transaction as the learner record that they change. */
+  const addTrade = db.prepare('INSERT INTO trades(user_id,round,t,k,side,qty,price,total,realized,cash) VALUES(?,?,?,?,?,?,?,?,?,?)');
+  const tradeCols = 'round,t,k,side,qty,price,total,realized,cash';
+  const PERF = {'1W':[7,TQ.DAY/8], '1M':[30,TQ.DAY], '3M':[91,TQ.DAY], '1Y':[365,TQ.DAY]};
   const sha = t => crypto.createHash('sha256').update(t).digest('hex');
   const hits = new Map();
   const limited = ip => { const now=Date.now(), h=(hits.get(ip)||[]).filter(t=>now-t<600000); h.push(now); hits.set(ip,h); return h.length>20; };
@@ -36,6 +43,7 @@ function createServer(dbFile = process.env.DB_FILE || path.join(__dirname,'trade
       let body; try { body = JSON.parse(raw||'{}'); } catch { return send(400,{error:'Bad request.'}); }
       if (!body || typeof body!=='object') return send(400,{error:'Bad request.'});
       const name = url.slice(5), now = Date.now();
+      body.k = TQ.canon(body.k);
       const cookies = Object.fromEntries((req.headers.cookie||'').split(';').map(c=>c.trim().split('=')));
 
       const symbols = TQ.COMPANIES.map(c=>c.k);
@@ -82,6 +90,30 @@ function createServer(dbFile = process.env.DB_FILE || path.join(__dirname,'trade
         if (!symbols.includes(body.k)) return send(400,{error:'Unknown symbol.'});
         return send(200,{result:await market.candles(body.k, body.range)});
       }
+      if (name==='trades') {
+        /* Trade history, newest first. Defaults to the current round; a symbol narrows it. */
+        const u = session(), st = TQ.migrate(JSON.parse(u.state));
+        const limit = Number.isInteger(body.limit) && body.limit>0 && body.limit<=200 ? body.limit : 50;
+        const offset = Number.isInteger(body.offset) && body.offset>=0 ? body.offset : 0;
+        const round = Number.isInteger(body.round) ? body.round : st.round;
+        const rows = body.k!==undefined
+          ? (symbols.includes(body.k) ? db.prepare(`SELECT ${tradeCols} FROM trades WHERE user_id=? AND round=? AND k=? ORDER BY id DESC LIMIT ? OFFSET ?`).all(u.id,round,body.k,limit+1,offset) : null)
+          : db.prepare(`SELECT ${tradeCols} FROM trades WHERE user_id=? AND round=? ORDER BY id DESC LIMIT ? OFFSET ?`).all(u.id,round,limit+1,offset);
+        if (!rows) return send(400,{error:'Unknown symbol.'});
+        return send(200,{result:{trades:rows.slice(0,limit), more:rows.length>limit, round}});
+      }
+      if (name==='performance') {
+        /* Simulated portfolio value over time, replayed from this round's trades. */
+        const range = Object.hasOwn(PERF,body.range) ? body.range : '1M', [days,step] = PERF[range];
+        const u = session(), st = TQ.migrate(JSON.parse(u.state));
+        const trades = db.prepare(`SELECT ${tradeCols} FROM trades WHERE user_id=? AND round=? ORDER BY id`).all(u.id, st.round);
+        const from = Math.max(now-days*TQ.DAY, st.start.t || 0), times = [];
+        for (let t=now; t>=from && times.length<400; t-=step) times.unshift(t);
+        if (times[0]>from) times.unshift(from);
+        const quotes = await market.quotes(symbols), current = k => (quotes.find(q=>q.symbol===k)||{}).price;
+        const priceAt = market.priceAt ? (k,t) => market.priceAt(k,t) : (k) => current(k);
+        return send(200,{result:{range, start:TQ.START_CASH, points:TQ.performance(st.start, trades, times, priceAt), estimated:!market.priceAt}});
+      }
 
       // Wait for prices BEFORE reading the record: nothing may await between reading and saving it.
       const quotes = await market.quotes(symbols);
@@ -92,7 +124,13 @@ function createServer(dbFile = process.env.DB_FILE || path.join(__dirname,'trade
       const price = q && !q.error && !q.stale ? q.price : null;
       const result = name==='state' ? {} : TQ.act(state,name,body,{now,price});
       if (result.error) return send(400,{...result, view:viewOf(state,quotes)});
-      db.prepare('UPDATE users SET state=? WHERE id=?').run(JSON.stringify(state), user.id);
+      db.exec('BEGIN');
+      try {
+        db.prepare('UPDATE users SET state=? WHERE id=?').run(JSON.stringify(state), user.id);
+        const x = result.trade;
+        if (x) addTrade.run(user.id, x.round, x.t, x.k, x.side, x.qty, x.price, x.total, x.realized, x.cash);
+        db.exec('COMMIT');
+      } catch (e) { db.exec('ROLLBACK'); throw e; }
       send(200,{result, view:viewOf(state,quotes)});
     } catch (e) { console.error(e); if (!res.headersSent) send(500,{error:'Something went wrong. Try again.'}); }
   });

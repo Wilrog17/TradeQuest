@@ -97,19 +97,45 @@ for (const u of Object.values(CUR.units)) {
   EXAMS[u.unit] = u.exam;
 }
 
-const COMPANIES = [['SOLR','Sunfield Solar','Energy',42.5],['BYTE','Bytewave Labs','Technology',128.4],['FARM','Greenacre Foods','Consumer',23.1],['MEDI','Cedar Health','Health',76.8],['RAIL','Northline Freight','Industrial',54.2],['PLAY','Tinker Games','Technology',31.7]]
-.map(([k,n,sec,p], i) => { const h=[p]; for (let d=1; d<30; d++) h.unshift(+(h[0]/(1+Math.sin(d*(i+2)*1.7)*.021+Math.cos(d*.4+i)*.006)).toFixed(2)); return {k,n,sec,p,h}; });
+/* Fictional practice companies. Their tickers end in .TQ so they can never be mistaken for, or looked up as,
+   a real listed symbol (plain four-letter codes such as PLAY and RAIL are used by real companies).
+   p and h are the fixed DEMO sample prices that lesson tools use; live simulated prices come from sim.js. */
+const COMPANIES = [
+  ['SOLR.TQ','Sunfield Solar','Energy',42.5,'Designs and installs rooftop and community solar systems, and sells the panels it makes.'],
+  ['BYTE.TQ','Bytewave Labs','Technology',128.4,'Sells cloud software that helps small businesses manage orders, stock and payments.'],
+  ['FARM.TQ','Greenacre Foods','Consumer',23.1,'Makes packaged breakfast foods and snacks sold in supermarkets.'],
+  ['MEDI.TQ','Cedar Health','Health',76.8,'Runs a network of outpatient clinics and develops at-home testing kits.'],
+  ['RAIL.TQ','Northline Freight','Industrial',54.2,'Operates freight trains and warehouses that move goods between ports and cities.'],
+  ['PLAY.TQ','Tinker Games','Technology',31.7,'Develops video games for phones and consoles, earning from sales and in-game purchases.']]
+.map(([k,n,sec,p,about], i) => { const h=[p]; for (let d=1; d<30; d++) h.unshift(+(h[0]/(1+Math.sin(d*(i+2)*1.7)*.021+Math.cos(d*.4+i)*.006)).toFixed(2)); return {k,n,sec,p,h,about,fictional:true}; });
+/* Tickers used before the .TQ suffix. Old records and old browser tabs still work. */
+const OLD_TICKERS = Object.fromEntries(COMPANIES.map(c=>[c.k.replace('.TQ',''), c.k]));
+const canon = k => typeof k==='string' && Object.hasOwn(OLD_TICKERS,k) ? OLD_TICKERS[k] : k;
 
 const DAY = 864e5, PASS = 8, GOAL = 3;
 const QUIZ_N = 8, QUIZ_PASS = 6, EXAM_N = 20, EXAM_PASS = 15;
-const fresh = () => ({xp:0, done:[], passed:[], skipped:[], exams:[], failed:{}, quiz:{}, cash:10000, hold:{}, watch:[], trades:0, sub:null, days:{}, activeDays:0, drills:0, drill:null, pending:null, earned:{}});
+const START_CASH = 10000, MAX_QTY = 100000;
+/* Portfolio fields: hold = shares per symbol, basis = total cost of the shares held (average-cost method),
+   realized = gains and losses locked in by selling in this round, round = how many times the learner has reset,
+   start = the position the current round began with (performance history replays trades from it). */
+const fresh = () => ({xp:0, done:[], passed:[], skipped:[], exams:[], failed:{}, quiz:{}, cash:START_CASH, hold:{}, watch:[], trades:0, sub:null, days:{}, activeDays:0, drills:0, drill:null, pending:null, earned:{},
+  basis:{}, realized:0, round:0, start:{t:null, cash:START_CASH, hold:{}}});
+const cents = x => Math.round(x*100)/100;
+const renameKeys = o => Object.fromEntries(Object.entries(o||{}).map(([k,v])=>[canon(k),v]));
 
 /* Brings a saved record up to date. Progress and XP are kept. Lessons marked complete that have
    no written content are moved to "passed" so they do not count as learning. */
 function migrate(old) {
+  const legacy = !old || !('start' in old);
   const s = Object.assign(fresh(), old);
   const unwritten = s.done.filter(i => !LESSONS[i]);
   if (unwritten.length) { s.passed = [...new Set([...s.passed, ...unwritten])]; s.done = s.done.filter(i => LESSONS[i]); }
+  /* Old tickers become .TQ tickers. Running this again changes nothing. */
+  s.hold = renameKeys(s.hold); s.basis = renameKeys(s.basis); s.watch = [...new Set(s.watch.map(canon))];
+  /* Holdings bought before cost basis was tracked: every earlier trade used the fixed DEMO sample price, so that is their cost. */
+  for (const [k,n] of Object.entries(s.hold)) if (!Object.hasOwn(s.basis,k)) { const c = COMPANIES.find(x=>x.k===k); if (c) s.basis[k] = cents(n*c.p); }
+  /* A record from before trade history: the current round starts from the position it already holds. */
+  if (legacy) s.start = {t:null, cash:s.cash, hold:{...s.hold}};
   return s;
 }
 
@@ -315,24 +341,50 @@ function change(s, name, a, ctx, day) {
     if (passed && !s.exams.includes(u)) { s.exams.push(u); s.xp+=50; log(s,day,d=>d.exams++); }
     return {passed};
   }
-  const c = COMPANIES.find(x=>x.k===a.k);
+  if (name==='portfolioReset') {
+    /* Starts a new round with fresh virtual cash. Learning progress, XP, achievements and the trade log are kept. */
+    s.cash = START_CASH; s.hold = {}; s.basis = {}; s.realized = 0; s.round++;
+    s.start = {t:ctx.now || Date.now(), cash:START_CASH, hold:{}};
+    return {round:s.round};
+  }
+  const c = COMPANIES.find(x=>x.k===canon(a.k));
   if (!c) return err('Unknown action.');
   if (name==='watch') { s.watch = s.watch.includes(c.k) ? s.watch.filter(k=>k!==c.k) : [...s.watch,c.k]; return {}; }
   if (name==='buy' || name==='sell') {
-    const price = ctx.price;
+    const price = ctx.price, qty = a.qty===undefined ? 1 : a.qty;
+    if (!(Number.isInteger(qty) && qty>=1 && qty<=MAX_QTY)) return err(`Enter a whole number of shares from 1 to ${MAX_QTY.toLocaleString('en-US')}.`);
     if (!(Number.isFinite(price) && price>0)) return err('No current price is available, so no trade was made.');
+    const total = cents(qty*price), held = s.hold[c.k]||0;
+    let realized = null;
     if (name==='buy') {
-      if (s.cash<price) return err('Not enough virtual cash.');
-      s.hold[c.k]=(s.hold[c.k]||0)+1; s.cash=+(s.cash-price).toFixed(2);
+      if (s.cash<total) return err(`Not enough virtual cash. ${qty} share${qty===1?'':'s'} would cost $${total.toFixed(2)}.`);
+      s.hold[c.k] = held+qty; s.basis[c.k] = cents((s.basis[c.k]||0)+total); s.cash = cents(s.cash-total);
     } else {
-      if (!s.hold[c.k]) return err('You do not own that stock.');
-      if (!--s.hold[c.k]) delete s.hold[c.k];
-      s.cash=+(s.cash+price).toFixed(2);
+      if (!held) return err('You do not own that stock.');
+      if (qty>held) return err(`You own ${held} share${held===1?'':'s'}, so you cannot sell ${qty}.`);
+      const cost = cents((s.basis[c.k]||0)*qty/held);
+      realized = cents(total-cost); s.realized = cents((s.realized||0)+realized);
+      s.basis[c.k] = cents((s.basis[c.k]||0)-cost); s.hold[c.k] = held-qty;
+      if (!s.hold[c.k]) { delete s.hold[c.k]; delete s.basis[c.k]; }
+      s.cash = cents(s.cash+total);
     }
-    s.trades++; return {};
+    s.trades++;
+    return {trade:{t:ctx.now || Date.now(), round:s.round, k:c.k, side:name, qty, price, total, realized, cash:s.cash}};
   }
   return err('Unknown action.');
 }
-const TQ = {MAP, fresh, migrate, view, act, age, entitlement, frontier, career, Q, COMPANIES, DRILLS, DAY, LESSONS, EXAMS, QUIZ_N, QUIZ_PASS, EXAM_N, EXAM_PASS};
+/* Portfolio value over time, replayed from the round's starting position and its trades (oldest first).
+   priceAt(symbol, t) gives a price at a moment; times are the moments to value. */
+function performance(start, trades, times, priceAt) {
+  const sorted = [...trades].sort((a,b)=>a.t-b.t);
+  return times.map(t => {
+    let cash = start.cash; const hold = {...start.hold};
+    for (const x of sorted) { if (x.t>t) break; cash = x.cash; hold[x.k] = (hold[x.k]||0) + (x.side==='buy'?x.qty:-x.qty); }
+    let value = cash, ok = true;
+    for (const [k,n] of Object.entries(hold)) if (n) { const p = priceAt(k,t); if (Number.isFinite(p)) value += n*p; else ok = false; }
+    return {t, value: ok ? cents(value) : null};
+  });
+}
+const TQ = {MAP, fresh, migrate, canon, performance, START_CASH, MAX_QTY, view, act, age, entitlement, frontier, career, Q, COMPANIES, DRILLS, DAY, LESSONS, EXAMS, QUIZ_N, QUIZ_PASS, EXAM_N, EXAM_PASS};
 if (typeof module!=='undefined') module.exports = TQ; else root.TQ = TQ;
 })(this);

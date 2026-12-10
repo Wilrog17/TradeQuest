@@ -86,7 +86,8 @@ test('the old placeholder path no longer completes written lessons', () => {
 });
 test('older saved records keep XP and place; unwritten completions stop counting', () => {
   const s = TQ.migrate({xp:260, done:[0,1,2,10,11], cash:500, hold:{SOLR:2}, watch:['SOLR']});
-  assert.deepEqual([s.xp, s.done, s.passed, TQ.frontier(s), s.cash, s.hold.SOLR], [260,[0,1,2],[10,11],3,500,2]);
+  /* Old tickers are renamed to their .TQ form (see trading.test.js for the full migration rules). */
+  assert.deepEqual([s.xp, s.done, s.passed, TQ.frontier(s), s.cash, s.hold['SOLR.TQ']], [260,[0,1,2],[10,11],3,500,2]);
   assert.deepEqual(TQ.migrate({done:[100,120]}).passed, [100,120]);
 });
 test('a lesson cleared before it was written can be re-taken to earn credit', () => {
@@ -316,7 +317,9 @@ test('licensed provider stays off unless fully configured', () => {
   assert.throws(()=>createMarket({MARKET_PROVIDER:'marketdata', MARKET_LICENSE_CONFIRMED:'yes'}), /TOKEN/);
 });
 test('quote labels: demo, delayed, live, and old is never live', async () => {
-  assert.equal((await createMarket({}).quotes(['SOLR']))[0].status, 'DEMO');
+  /* The simulated market is the default; fixed demo prices are still available. */
+  assert.equal((await createMarket({}).quotes(['SOLR.TQ']))[0].status, 'SIM');
+  assert.equal((await createMarket({MARKET_PROVIDER:'demo'}).quotes(['SOLR.TQ']))[0].status, 'DEMO');
   const now = 1e9;
   assert.equal((await provider([good(now)]).p.quotes(['AAPL']))[0].status, 'DELAYED');
   assert.equal((await provider([good(now)],{mode:'live'}).p.quotes(['AAPL']))[0].status, 'LIVE');
