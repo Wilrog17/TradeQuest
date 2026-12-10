@@ -292,7 +292,18 @@ Branch `claude/markets-curriculum-milestone`, based on the Phase 6 head `ac8d119
   - 160 quiz questions and a 40-question exam. The correct answer is the longest option in 29% of text questions and the shortest in 11%. No exam question repeats a lesson question; the exam uses new numbers or new scenarios.
   - Sources: FDIC, NCUA, CFPB (Regulations E and Z, the 2023 payment-app spotlight, overdraft opt-in), the Federal Reserve, Nacha, Federal Reserve Financial Services (FedNow) and SIPC. Facts and source URLs were checked by search on 2026-12-10 (direct fetches are blocked by this environment’s network policy, so link checks should be repeated before release). Figures that change over time are listed at the top of `curriculum/unit04.js`.
   - Content version 4: completions of Unit 4 placeholders saved earlier keep their place but give no credit (tested).
-- Published total: **4 of 80 units, 40 of 800 lessons.** Units 5–80 are planned only and give no credit.
+- **Unit 5 is complete and published**: Understanding Interest Rates.
+  - 10 lessons: what an interest rate is; simple interest and compounding frequency; APY; APR; credit card interest; fixed and variable rates; what moves rates; risk, term and the rate you pay; the yield curve; interest rates and investments.
+  - 160 quiz questions and a 40-question exam (levels F 52, A 67, N 41). The correct answer is the longest option in 23% of text questions and the shortest in 8%. Exam questions use new numbers or new scenarios rather than restating quiz questions.
+  - Wording cues were checked as well as length. Absolute words (always, never, by law, must) now appear in 0% of Unit 5 wrong answers and 0.5% of correct ones, and hedges (usually, often, may, tend) in 3.0% of wrong answers and 6.5% of correct ones. Unit 4’s padded wrong answers were cleaned the same way: absolutes 2.8% of wrong answers and 1.0% of correct ones.
+  - Lesson 10 explains that TradeQuest’s fictional market has no bonds or yield curve but does include fictional central-bank rate events (`sim.js` market events), which move simulated prices in the directions the lesson describes.
+  - axe-core (WCAG 2.0/2.1 A and AA) found 0 violations on the rendered lessons of Units 4 and 5. This checked lesson content outside the app shell.
+  - Ten new formulas in `tools/formulas.js` (`apy`, `compoundInt`, `simpleInt`, `dailyRate`, `cycleInterest`, `feeApr`, `capped`, `pv`, `bondPrice`, `rule72`) and a `pct3` format. Every calculation question passes its real inputs, so the validator recomputes each answer. Each formula is checked against a hand calculation in `curriculum.test.js`.
+  - Sources: CFPB (APR, compound interest, card agreement definitions, payday APR, ARM handbook, index and margin), Regulation DD, Investor.gov (compound interest, interest rate risk), the Federal Reserve, the St. Louis Fed and the Treasury. Checked by search on 2026-12-10; direct fetches are blocked by this environment’s network policy, so repeat link checks before release. No current rate levels are quoted; time-sensitive rules are listed at the top of `curriculum/unit05.js`.
+  - Content version 5: completions of Unit 5 placeholders saved earlier keep their place but give no credit (tested).
+  - Rendered in a browser at 390, 820 and 1280 px: no horizontal overflow and no script errors.
+  - The scaffold test now uses the first unpublished unit instead of a fixed unit number, so it keeps working as units are published.
+- Published total: **5 of 80 units, 50 of 800 lessons.** Units 6–80 are planned only and give no credit.
 
 **Tests** (all run on this branch)
 - `npm test`: 130 pass, 0 fail. New tests cover:
@@ -322,3 +333,71 @@ Branch `claude/markets-curriculum-milestone`, based on the Phase 6 head `ac8d119
 - Units 4–80.
 - A human review of Unit 2's lengthened distractors and of Unit 3's time-sensitive figures.
 - Everything listed under Phase 6.
+
+## Liquid Glass design language (2026-12-10)
+
+A design-system refinement. It changes no market engine code, no financial calculations, no curriculum content and no dependencies. See `docs/DESIGN_SYSTEM.md`.
+
+**What changed**
+- `styles.css`
+  - Glass, edge, depth, radius and motion tokens.
+  - Six hard-coded surface colours replaced by tokens.
+  - One raised-glass recipe.
+  - A floating blurred nav and popovers, with `@supports` fallbacks.
+  - Glossy buttons that spring when pressed.
+  - Segmented controls.
+  - The masked progress ring.
+  - Lesson and quiz states.
+  - The pass badge.
+  - Earned achievements.
+  - Fallbacks for reduced motion, reduced transparency, higher contrast and forced colours.
+- `app.js` (interface only)
+  - The nav is built once and its glass indicator slides between pages.
+  - Entry motion plays only when the view changes, never on the 30-second refresh.
+  - Chart slots fade and wipe in after a range or chart-type change.
+  - The quiz has a progress bar.
+  - Passed results get a `win` class.
+  - The tip "Got it" buttons are now named "Got it, dismiss tip: …", so the name starts with the visible text. This fixes a pre-existing axe `label-content-name-mismatch` (WCAG 2.5.3).
+
+**Verified**
+- `npm test`: 132 pass, 0 fail.
+- `npm run e2e`: smoke on 7 pages at 4 widths, and the 12-step journey.
+- `npm run curriculum:validate`: 0 errors and 0 warnings.
+- `npm run build-model`: OK.
+- axe (WCAG 2.0/2.1 A and AA): 0 violations on home, learn, markets, the stock page, portfolio, profile, a lesson and a quiz with feedback, at 390, 820 and 1280px.
+- Pixel-measured text contrast: 1,213 visible text boxes on 7 screens at 390 and 1280px, all at least 4.5:1 (3:1 for large text). axe alone cannot judge contrast on glass; it reports these as "incomplete".
+- Forced colours emulated: borders, the outline on the active nav link and the ring text all stay visible.
+- A browser check that:
+  - the nav pill lines up with the active link (within 1px) after navigation and after a resize;
+  - entry motion does not replay on a redraw of the same view;
+  - the chart re-reveals after a range change.
+
+**Not done or not verified**
+- "Spring modals": the app has no modal dialogs, so there was nothing to animate. The account panels still open without motion.
+- Reduced transparency and `prefers-contrast: more` are built but not rendered, because Chromium cannot emulate them here.
+- Scroll performance with the blurred fixed nav has not been measured on a real older iPhone.
+
+## Achievement celebration (2026-12-10)
+
+**What it does**
+- When an action earns a new achievement, a floating glass toast appears. Its gold medal springs in and throws six sparks once.
+- It appears top right on desktop and tablet, and just above the bottom nav on phones.
+- It sits inside a polite live region that is created once at startup, so screen readers announce it.
+
+**Behaviour**
+- It closes by itself after 6 seconds, but pauses while the pointer is over it or it has keyboard focus.
+- It has a 44px dismiss button.
+- It never appears on sign-in, on reload or on the 30-second refresh, because only an action that changes the earned set triggers it.
+- Several new achievements at once are shown in a staggered stack.
+- With reduced motion, it appears and disappears without movement.
+
+**Where the code lives**
+- `app.js`: `call()` compares the earned achievements before and after each action, and `celebrate()` shows the toast.
+- `styles.css`: the `.toasts` and `.ach-toast` styles.
+
+**Verified**
+- `e2e/journey.js` asserts that passing lesson 1 shows "First lesson passed" and that it can be dismissed.
+- A browser check at 390px (full motion) and 1280px (reduced motion) confirmed:
+  - 0 axe violations;
+  - it stays while hovered;
+  - it does not reappear after a reload.

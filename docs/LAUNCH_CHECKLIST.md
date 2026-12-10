@@ -18,7 +18,7 @@ Status key:
 | Portfolio: cost basis, realized and unrealized gains, analytics | ✅ | 12-step journey checks to the cent |
 | Watchlists, fictional news, market tips linked to lessons | ✅ | |
 | Every trading screen labelled simulated; no real money, brokerage or order routing | ✅ | No payment or brokerage code exists |
-| Curriculum: 80 units to the Unit 1 standard | ⏳ | **4 of 80 units published (40 of 800 lessons).** Next is Unit 5, Understanding Interest Rates |
+| Curriculum: 80 units to the Unit 1 standard | ⏳ | **5 of 80 units published (50 of 800 lessons).** Next is Unit 6, Inflation and the Economy |
 | Unit 2: review the distractors that were lengthened to pass the answer-length check | 👤 | About 105 options; some now read as obviously wrong |
 | Unit 2 and Unit 3: yearly check of figures that change | 👤 | Tax brackets, FICA wage base, FDIC/NCUA limits, Federal Reserve SHED figures |
 | Unit 2 lesson 9: add the FTC identity-theft page to its sources | 👤 | See Phase 6 |
@@ -50,3 +50,9 @@ Status key:
 3. Add the unit to `PUBLISHED_IN` in `core.js`.
 4. Run `npm test` and `npm run e2e`.
 5. Update the unit and lesson counts here and in `docs/PHASE_LOG.md`.
+
+## Liquid Glass design language (human checks)
+- [ ] VoiceOver on a real iPhone and iPad: nav, lesson, quiz, order review.
+- [ ] Windows High Contrast (forced colours) on a real device.
+- [ ] Scrolling smoothness with the blurred floating nav on an older iPhone.
+- [ ] Reduced transparency and Increase Contrast turned on in iOS or macOS settings: surfaces become opaque and strokes stronger.

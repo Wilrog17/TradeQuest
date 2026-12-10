@@ -79,6 +79,23 @@ test('every unit with a written exam is listed in PUBLISHED_IN, and CV is the ne
   for (const i of Object.keys(TQ.LESSONS)) assert.ok(Math.floor(i/10) in TQ.PUBLISHED_IN, `lesson ${+i+1}'s unit needs a PUBLISHED_IN entry`);
   assert.equal(TQ.CV, Math.max(...Object.values(TQ.PUBLISHED_IN)));
 });
+test('publishing Unit 5: placeholder completions saved before it keep their place but earn no credit; XP is kept', () => {
+  /* Saved under content version 4, when Unit 5 had placeholder lessons that could be moved past. */
+  const old = {cv:4, xp:1130, done:[...Array(40).keys(), 40, 41, 42], passed:[43, 44], exams:[0,1,2,3,4]};
+  const s = TQ.migrate(old);
+  assert.deepEqual(s.done, [...Array(40).keys()], 'Units 1 to 4 keep their credit');
+  assert.deepEqual([40,41,42,43,44].filter(i => s.passed.includes(i)), [40,41,42,43,44], 'Unit 5 placeholder lessons are kept as passed');
+  assert.ok(!s.exams.includes(4) && s.legacyExams.includes(4), 'a placeholder Unit 5 exam pass no longer counts');
+  assert.deepEqual(s.exams, [0,1,2,3], 'real exam passes for Units 1 to 4 are kept');
+  assert.equal(s.xp, 1130, 'no XP is taken away');
+  assert.equal(TQ.frontier(s), 45, 'the learner keeps their place');
+  assert.equal(s.cv, TQ.CV); assert.ok(TQ.CV >= 5);
+  assert.ok(TQ.LESSONS[40] && TQ.LESSONS[49] && TQ.EXAMS[4], 'Unit 5 content is published');
+  assert.equal(TQ.LESSONS[40].title, 'What an Interest Rate Is'); assert.equal(TQ.LESSONS[49].title, 'Interest Rates and Your Investments');
+  assert.equal(pass(s, 40).passed, true); assert.ok(s.done.includes(40));
+  const after = TQ.migrate({cv:5, done:[...Array(43).keys()], exams:[0,1,2,3,4]});
+  assert.deepEqual(after.done, [...Array(43).keys()]); assert.deepEqual(after.exams, [0,1,2,3,4]);
+});
 test('publishing Unit 4: placeholder completions saved before it keep their place but earn no credit; XP is kept', () => {
   /* Saved under content version 3, when Unit 4 had placeholder lessons that could be moved past. */
   const old = {cv:3, xp:810, done:[...Array(30).keys(), 30, 31], passed:[32], exams:[0,1,2,3]};

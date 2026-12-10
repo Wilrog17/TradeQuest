@@ -33,7 +33,7 @@ test('the app reads unit and phase names from the map', () => {
 test('registry: only units marked complete are published; samples and drafts stay out of the app', () => {
   const pub = registry.published();
   for (const r of records) assert.equal(r.status === 'complete', r.unit ? r.unit.unit in pub : false);
-  assert.ok(0 in pub); assert.ok(1 in pub, 'Unit 2 is complete and served'); assert.ok(2 in pub, 'Unit 3 is complete and served'); assert.ok(3 in pub, 'Unit 4 is complete and served');
+  assert.ok(0 in pub); assert.ok(1 in pub, 'Unit 2 is complete and served'); assert.ok(2 in pub, 'Unit 3 is complete and served'); assert.ok(3 in pub, 'Unit 4 is complete and served'); assert.ok(4 in pub, 'Unit 5 is complete and served');
   const n = Object.keys(pub).length, L = n*10;
   assert.deepEqual(Object.keys(pub).map(Number), [...Array(n).keys()], 'units are published in order, with no gaps');
   assert.equal(Object.keys(TQ.LESSONS).length, L); assert.ok((L-1) in TQ.LESSONS); assert.ok(!(L in TQ.LESSONS));
@@ -128,13 +128,22 @@ test('formulas match hand calculations', () => {
   assert.equal(compute({fn: 'fv', args: [1000, 0.1, 2], fmt: 'usd'}), '$1,210'); assert.equal(compute({fn: 'pe', args: [60, 4], fmt: 'num1'}), '15.0');
   assert.equal(compute({fn: 'realReturn', args: [5, 3], fmt: 'pct2'}), '1.94%'); assert.equal(compute({fn: 'cashFlow', args: [3200, 2840], fmt: 'usd'}), '$360');
   assert.equal(compute({fn: 'netWorth', args: [11700, 6250], fmt: 'usd'}), '$5,450'); assert.throws(() => compute({fn: 'nope', args: [], fmt: 'usd'}));
+  /* Unit 5 formulas, checked against hand calculations. */
+  assert.equal(compute({fn: 'apy', args: [5, 12], fmt: 'pct2'}), '5.12%'); assert.equal(compute({fn: 'apy', args: [4, 1], fmt: 'pct2'}), '4.00%');
+  assert.equal(compute({fn: 'compoundInt', args: [1000, 6, 12, 1], fmt: 'usd2'}), '$61.68'); assert.equal(compute({fn: 'simpleInt', args: [2000, 5, 3], fmt: 'usd'}), '$300');
+  assert.equal(compute({fn: 'dailyRate', args: [21.9, 365], fmt: 'pct3'}), '0.060%'); assert.equal(compute({fn: 'cycleInterest', args: [1000, 24.09, 30], fmt: 'usd2'}), '$19.80');
+  assert.equal(compute({fn: 'feeApr', args: [15, 100, 14], fmt: 'pct1'}), '391.1%'); assert.equal(compute({fn: 'capped', args: [4.5, 2.75, 7], fmt: 'pct2'}), '7.00%');
+  assert.equal(compute({fn: 'pv', args: [1000, 5, 2], fmt: 'usd2'}), '$907.03'); assert.equal(compute({fn: 'bondPrice', args: [1000, 5, 5, 10], fmt: 'usd2'}), '$1,000.00');
+  assert.equal(compute({fn: 'bondPrice', args: [1000, 3, 4, 2], fmt: 'usd2'}), '$981.14'); assert.equal(compute({fn: 'rule72', args: [6], fmt: 'num1'}), '12.0');
 });
 test('scaffold creates a draft that the validator flags as incomplete and the app does not serve', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tq-')); const f = tool.scaffold(5, dir);
-  const u = require(f); assert.equal(u.status, 'draft'); assert.equal(u.unit, 4); assert.equal(u.lessons.length, 10); assert.equal(u.title, MAP.units[4].title);
-  const res = V.validateUnit({map: MAP.units[4], unit: u, status: 'draft'}); assert.ok(res.errors.length > 10);
-  assert.throws(() => tool.scaffold(5, dir), /already exists/); assert.throws(() => tool.scaffold(81, dir));
-  assert.ok(!(4 in registry.published()));
+  /* Uses the first unit that is not yet published, so the test keeps working as units are published in order. */
+  const k = Object.keys(registry.published()).length, n = k + 1;
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tq-')); const f = tool.scaffold(n, dir);
+  const u = require(f); assert.equal(u.status, 'draft'); assert.equal(u.unit, k); assert.equal(u.lessons.length, 10); assert.equal(u.title, MAP.units[k].title);
+  const res = V.validateUnit({map: MAP.units[k], unit: u, status: 'draft'}); assert.ok(res.errors.length > 10);
+  assert.throws(() => tool.scaffold(n, dir), /already exists/); assert.throws(() => tool.scaffold(81, dir));
+  assert.ok(!(k in registry.published()));
 });
 test('every registered activity has an implementation, and every tool used in lessons is registered', () => {
   const html = LessonView.render; assert.ok(html);
