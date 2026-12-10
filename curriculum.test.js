@@ -33,16 +33,16 @@ test('the app reads unit and phase names from the map', () => {
 test('registry: only units marked complete are published; samples and drafts stay out of the app', () => {
   const pub = registry.published();
   for (const r of records) assert.equal(r.status === 'complete', r.unit ? r.unit.unit in pub : false);
-  assert.ok(0 in pub); assert.ok(!(1 in pub), 'the Unit 2 sample must not be served');
-  assert.equal(Object.keys(TQ.LESSONS).length, 10); assert.ok(!(10 in TQ.LESSONS));
-  const sample = records[1]; assert.equal(sample.status, 'sample'); assert.equal(sample.unit.lessons.length, 1);
+  assert.ok(0 in pub); assert.ok(1 in pub, 'Unit 2 is complete and served');
+  assert.equal(Object.keys(TQ.LESSONS).length, 20); assert.ok(19 in TQ.LESSONS); assert.ok(!(20 in TQ.LESSONS));
+  assert.ok(records.filter(r => r.unit).every(r => r.unit.unit < 2 ? r.status === 'complete' : !(r.unit.unit in pub)));
 });
 test('every unit module matches its place in the map', () => {
   for (const r of built) { assert.equal(r.unit.unit, r.map.index); assert.equal(r.unit.title, r.map.title); }
 });
 
 /* ---------- validation of real content ---------- */
-test('every unit file passes validation with no errors (Unit 1 complete; Unit 2 sample)', () => {
+test('every unit file passes validation with no errors (Units 1 and 2 complete)', () => {
   for (const r of built) { const res = V.validateUnit(r); assert.deepEqual(res.errors, [], `Unit ${r.map.n}`); }
   assert.deepEqual(V.validateAll(records).errors, []);
 });
@@ -55,14 +55,14 @@ test('all published units have exactly 10 lessons, 16+ questions per lesson and 
 test('calculation answer keys are recomputed from formulas for every question that declares calc', () => {
   let n = 0;
   for (const r of built) for (const x of [...r.unit.lessons.flatMap(l => l.quiz), ...r.unit.exam]) if (x.calc) { n++; assert.equal(compute(x.calc), x.o[0], x.q); }
-  assert.ok(n >= 5, 'at least the sample unit’s generated questions');
+  assert.ok(n >= 5, 'at least Unit 2’s generated questions');
 });
 test('Unit 1 calculation questions without a formula tag are counted so they can be migrated', () => {
   const res = V.validateUnit(records[0]); assert.ok(res.stats.uncheckedCalc > 0);
 });
 test('completeness report is generated and matches the validator', () => {
   const r = tool.report(); const md = fs.readFileSync(path.join(__dirname, 'reports/completeness.md'), 'utf8');
-  assert.equal(r.errors.length, 0); assert.match(md, /Lessons complete: 10 of 800/); assert.match(md, /\| 2 \| Financial Literacy and Money Management \| sample \| 1\/10/);
+  assert.equal(r.errors.length, 0); assert.match(md, /Lessons complete: 20 of 800/); assert.match(md, /\| 2 \| Financial Literacy and Money Management \| complete \| 10\/10/);
 });
 
 /* ---------- the validator must catch bad content ---------- */

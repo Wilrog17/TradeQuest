@@ -118,7 +118,11 @@ const START_CASH = 10000, MAX_QTY = 100000;
 /* Portfolio fields: hold = shares per symbol, basis = total cost of the shares held (average-cost method),
    realized = gains and losses locked in by selling in this round, round = how many times the learner has reset,
    start = the position the current round began with (performance history replays trades from it). */
-const fresh = (now=null) => ({xp:0, done:[], passed:[], skipped:[], exams:[], failed:{}, quiz:{}, cash:START_CASH, hold:{}, watch:[], trades:0, sub:null, days:{}, activeDays:0, drills:0, drill:null, pending:null, earned:{},
+/* Content version: bumped each time a unit's full lessons are published. PUBLISHED_IN says in which version each
+   unit got its full lessons (Unit 1 was written before versions were tracked). A record saved under an older version
+   may hold completions of a unit's placeholder lessons; migrate() turns those into "passed" (place kept, no credit). */
+const PUBLISHED_IN = {0:1, 1:2}, CV = Math.max(...Object.values(PUBLISHED_IN));
+const fresh = (now=null) => ({cv:CV, xp:0, done:[], passed:[], skipped:[], exams:[], failed:{}, quiz:{}, cash:START_CASH, hold:{}, watch:[], trades:0, sub:null, days:{}, activeDays:0, drills:0, drill:null, pending:null, earned:{},
   basis:{}, realized:0, round:0, start:{t:now, cash:START_CASH, hold:{}}});
 const cents = x => Math.round(x*100)/100;
 const renameKeys = o => Object.fromEntries(Object.entries(o||{}).map(([k,v])=>[canon(k),v]));
@@ -127,7 +131,17 @@ const renameKeys = o => Object.fromEntries(Object.entries(o||{}).map(([k,v])=>[c
    no written content are moved to "passed" so they do not count as learning. */
 function migrate(old) {
   const legacy = !old || !('start' in old);
-  const s = Object.assign(fresh(), old);
+  const s = Object.assign(fresh(), old), cv = (old && old.cv) || 1;
+  /* Units published after this record was last saved: completions and exam passes from their placeholder days
+     become "passed" and legacy exams, like any other unwritten completion. */
+  const newer = Object.keys(PUBLISHED_IN).map(Number).filter(u => PUBLISHED_IN[u] > cv);
+  if (newer.length) {
+    const before = s.done.filter(i => newer.includes(Math.floor(i/10)));
+    s.passed = [...new Set([...s.passed, ...before])]; s.done = s.done.filter(i => !before.includes(i));
+    const ex = s.exams.filter(u => newer.includes(u));
+    if (ex.length) { s.legacyExams = [...new Set([...(s.legacyExams||[]), ...ex])]; s.exams = s.exams.filter(u => !ex.includes(u)); }
+  }
+  s.cv = CV;
   const unwritten = s.done.filter(i => !LESSONS[i]);
   if (unwritten.length) { s.passed = [...new Set([...s.passed, ...unwritten])]; s.done = s.done.filter(i => LESSONS[i]); }
   /* Old tickers become .TQ tickers. Running this again changes nothing. */
@@ -419,6 +433,6 @@ function perfTimes(range, now, startT) {
   if (times[0]>from) times.unshift(from);
   return times;
 }
-const TQ = {MAP, fresh, migrate, extendStreak, streakView, REST, canon, performance, perfTimes, PERF_RANGES, START_CASH, MAX_QTY, view, act, age, entitlement, frontier, career, Q, COMPANIES, DRILLS, DAY, LESSONS, EXAMS, QUIZ_N, QUIZ_PASS, EXAM_N, EXAM_PASS};
+const TQ = {MAP, fresh, migrate, CV, PUBLISHED_IN, extendStreak, streakView, REST, canon, performance, perfTimes, PERF_RANGES, START_CASH, MAX_QTY, view, act, age, entitlement, frontier, career, Q, COMPANIES, DRILLS, DAY, LESSONS, EXAMS, QUIZ_N, QUIZ_PASS, EXAM_N, EXAM_PASS};
 if (typeof module!=='undefined') module.exports = TQ; else root.TQ = TQ;
 })(this);

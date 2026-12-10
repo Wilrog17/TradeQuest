@@ -14,6 +14,7 @@ function take(s, i, wrong=0) {
   return TQ.act(s,'quizSubmit',{i,answers});
 }
 const passUnit = s => { for (let i=0;i<10;i++) assert.equal(take(s,i).passed, true); };
+const passUnit2 = s => { for (let i=10;i<20;i++) assert.equal(take(s,i).passed, true); };
 
 /* ---------- lesson order, quizzes ---------- */
 test('lessons open one at a time', () => {
@@ -78,16 +79,16 @@ test('the old placeholder path no longer completes written lessons', () => {
   const s = TQ.fresh();
   assert.ok(TQ.act(s,'passOver',{i:0}).error);
   assert.ok(TQ.act(s,'complete',{i:0,answer:'x'}).error);
-  passUnit(s);
-  assert.equal(TQ.act(s,'lesson',{i:10}).placeholder, true);
-  assert.ok(TQ.act(s,'quizStart',{i:10}).error);
-  TQ.act(s,'passOver',{i:10});
-  assert.deepEqual([s.xp, s.done.length, TQ.frontier(s)], [200, 10, 11]);
+  passUnit(s); passUnit2(s);
+  assert.equal(TQ.act(s,'lesson',{i:20}).placeholder, true);
+  assert.ok(TQ.act(s,'quizStart',{i:20}).error);
+  TQ.act(s,'passOver',{i:20});
+  assert.deepEqual([s.xp, s.done.length, TQ.frontier(s)], [400, 20, 21]);
 });
 test('older saved records keep XP and place; unwritten completions stop counting', () => {
-  const s = TQ.migrate({xp:260, done:[0,1,2,10,11], cash:500, hold:{SOLR:2}, watch:['SOLR']});
+  const s = TQ.migrate({xp:260, done:[0,1,2,20,21], cash:500, hold:{SOLR:2}, watch:['SOLR']});
   /* Old tickers are renamed to their .TQ form (see trading.test.js for the full migration rules). */
-  assert.deepEqual([s.xp, s.done, s.passed, TQ.frontier(s), s.cash, s.hold['SOLR.TQ']], [260,[0,1,2],[10,11],3,500,2]);
+  assert.deepEqual([s.xp, s.done, s.passed, TQ.frontier(s), s.cash, s.hold['SOLR.TQ']], [260,[0,1,2],[20,21],3,500,2]);
   assert.deepEqual(TQ.migrate({done:[100,120]}).passed, [100,120]);
 });
 test('a lesson cleared before it was written can be re-taken to earn credit', () => {
@@ -97,12 +98,12 @@ test('a lesson cleared before it was written can be re-taken to earn credit', ()
 
 /* ---------- skip tests ---------- */
 test('skip test needs 8 of 10, and a lesson before retrying', () => {
-  /* The skip test only skips unwritten lessons, so it opens once Unit 1's full lessons are passed (see progression.test.js). */
+  /* The skip test only skips unwritten lessons, so it opens once the full lessons of Units 1 and 2 are passed (see progression.test.js). */
   const s = TQ.fresh(), right = TQ.Q.slice(0,10).map(q=>q[1]);
-  passUnit(s);
+  passUnit(s); passUnit2(s);
   assert.equal(TQ.act(s,'skipSubmit',{course:0,answers:right.map((a,i)=>i<7?a:'x')}).passed, false);
   assert.ok(TQ.act(s,'skipSubmit',{course:0,answers:right}).error);
-  assert.ok(!TQ.act(s,'passOver',{i:10}).error);
+  assert.ok(!TQ.act(s,'passOver',{i:20}).error);
   assert.ok(TQ.act(s,'skipSubmit',{course:3,answers:right}).error);
   assert.equal(TQ.act(s,'skipSubmit',{course:0,answers:right}).passed, true);
   assert.equal(TQ.frontier(s), 100);

@@ -20,7 +20,7 @@ Visual redesign	Implemented
 Account and session foundation	Implemented
 Curriculum infrastructure	Implemented
 Unit 1 curriculum	10 lessons built
-Unit 2 curriculum	1 sample lesson built
+Unit 2 curriculum	10 lessons built (needs human accuracy review before public release)
 Units 3–80	Not yet completed
 Market data adapter	Implemented, simulated market by default
 Simulated trading	Multi-share orders, cost basis, trade history, performance, reset
@@ -73,11 +73,13 @@ Unit 1 assessment structure:
 * A learner needs 15 correct answers to pass the unit exam.
 * Questions include explanations and multiple difficulty levels.
 
-Unit 2: In progress
+Unit 2: Financial Literacy and Money Management (complete, review pending)
 
-Unit 2 currently contains one sample lesson: Cash Flow and Net Worth.
+Ten lessons: cash flow and net worth, pay stubs, income sources, tax brackets, needs and wants, money habits, comparing costs, financial records, scams and identity theft, and financial well-being. Each lesson has a 16-question bank, and the unit has a 40-question exam.
 
-It is not yet a complete ten-lesson unit and remains hidden from learners until the unit is ready.
+Facts are drawn from IRS, FTC, CFPB and FINRA pages listed in each lesson's sources. Tax figures such as rates, limits and record-keeping periods change over time and must be checked by a person before public release. Tax bracket examples use simplified practice brackets, not current law.
+
+Learner records carry a content version (`cv`). When a unit's full lessons are published, older records that completed its placeholder lessons keep their place, but those lessons move to "passed" and can be retaken for credit; placeholder exam passes move to `legacyExams`.
 
 Units 3–80: Planned
 

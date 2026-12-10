@@ -1,10 +1,24 @@
-/* Unit 2: Financial Literacy and Money Management. SAMPLE: one lesson is written to demonstrate the production pipeline.
-   Status "sample" keeps this unit out of the app. Nine lessons and the exam bank are not written. */
+/* Unit 2: Financial Literacy and Money Management. Lesson 1 is here; lessons 2-10 are in unit02-lessons.js and their
+   quiz banks and the exam in unit02-quizzes.js. Figures quoted from IRS, FTC, CFPB and FINRA pages should be re-checked
+   by a person before public release, because tax rules and limits change every year. */
 const gen = require('./gen');
 const SRC = {
   netWorth: ['FINRA Investor Education Foundation', 'Know Your Net Worth', 'https://www.finra.org/investors/personal-finance/know-your-net-worth'],
   cashFlow: ['FINRA Investor Education Foundation', 'Control Your Spending: Calculate Your Cash Flow', 'https://finra.org/investors/calculate-cash-flow'],
-  wellBeing: ['Consumer Financial Protection Bureau', 'Financial well-being: The goal of financial education', 'https://files.consumerfinance.gov/f/201501_cfpb_digest_financial-well-being.pdf']
+  wellBeing: ['Consumer Financial Protection Bureau', 'Financial well-being: The goal of financial education', 'https://files.consumerfinance.gov/f/201501_cfpb_digest_financial-well-being.pdf'],
+  wellBeingReport: ['Consumer Financial Protection Bureau', 'Financial well-being: The goal of financial education (full report)', 'https://files.consumerfinance.gov/f/201501_cfpb_report_financial-well-being.pdf'],
+  wellBeingToolkit: ['Consumer Financial Protection Bureau', 'Measuring financial well-being: a guide to using the CFPB Financial Well-Being Scale', 'https://files.consumerfinance.gov/f/documents/cfpb_financial-well-being_toolkit.pdf'],
+  fica: ['Internal Revenue Service', 'Topic no. 751, Social Security and Medicare withholding rates', 'https://www.irs.gov/taxtopics/tc751'],
+  withholding: ['Internal Revenue Service', 'Publication 15-T, Federal Income Tax Withholding Methods', 'https://www.irs.gov/publications/p15t'],
+  brackets: ['Internal Revenue Service', 'Federal income tax rates and brackets', 'https://www.irs.gov/filing/federal-income-tax-rates-and-brackets'],
+  gigIncome: ['Internal Revenue Service', 'All income is taxable, including gig economy and tip income', 'https://www.irs.gov/newsroom/all-income-is-taxable-including-gig-economy-and-tip-income'],
+  gigTips: ['Internal Revenue Service', 'Tips for taxpayers who work in the gig economy', 'https://www.irs.gov/newsroom/tips-for-taxpayers-who-work-in-the-gig-economy'],
+  keepRecords: ['Internal Revenue Service', 'How long should I keep records?', 'https://www.irs.gov/businesses/small-businesses-self-employed/how-long-should-i-keep-records'],
+  recordkeeping: ['Internal Revenue Service', 'Topic no. 305, Recordkeeping', 'https://www.irs.gov/taxtopics/tc305'],
+  phishing: ['Federal Trade Commission', 'How To Recognize and Avoid Phishing Scams', 'https://consumer.ftc.gov/articles/how-recognize-avoid-phishing-scams'],
+  idTheft: ['Federal Trade Commission', 'What To Know About Identity Theft', 'https://consumer.ftc.gov/articles/what-know-about-identity-theft'],
+  protectInfo: ['Federal Trade Commission', 'Protect Your Personal Information From Hackers and Scammers', 'https://consumer.ftc.gov/articles/protect-your-personal-information-hackers-and-scammers'],
+  subscriptions: ['Federal Trade Commission', 'Getting In and Out of Free Trials, Auto-Renewals, and Negative Option Subscriptions', 'https://consumer.ftc.gov/articles/getting-and-out-free-trials-auto-renewals-and-negative-option-subscriptions']
 };
 const q = (level, type, text, ok, bad, why) => ({level, type, q: text, o: [ok, ...bad], why});
 
@@ -54,4 +68,7 @@ const lesson1 = {
     q('N', 'reasoning', 'A budget shows rising net worth, but cash flow has been negative for six months. Which explanation fits both facts?', 'Asset prices rose or an asset was revalued, even though spending exceeded income', ['Liabilities must have risen, since that is the only way net worth can increase', 'Net worth cannot rise while cash flow is negative, so one figure is mistaken', 'Negative cash flow adds to net worth because spending creates assets'], 'Net worth reflects changes in the value of what you hold as well as saving. A rise in asset prices can lift it even while spending exceeds income, which is not sustainable.')
   ]
 };
-module.exports = {unit: 1, status: 'sample', title: 'Financial Literacy and Money Management', lessons: [lesson1], exam: [], sources: SRC};
+const quizzes = require('./unit02-quizzes');
+const lessons = [lesson1, ...require('./unit02-lessons')(SRC)];
+lessons.slice(1).forEach((l, i) => { l.quiz = quizzes.lessons[i]; });
+module.exports = {unit: 1, status: 'complete', title: 'Financial Literacy and Money Management', lessons, exam: quizzes.exam, sources: SRC};

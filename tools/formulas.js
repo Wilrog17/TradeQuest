@@ -14,7 +14,16 @@ const FORMULAS = {
   cashFlow:    (income, expenses) => income - expenses,
   savingsRate: (income, expenses) => (income - expenses) / income * 100,
   netWorth:    (assets, liabilities) => assets - liabilities,
-  dividendYield: (dps, price) => dps / price * 100
+  dividendYield: (dps, price) => dps / price * 100,
+  /* Unit 2: income, taxes and everyday costs. brackets: [[upper limit, rate %], ...] in rising order. */
+  pay:         (rate, hours) => rate * hours,
+  fica:        (gross) => gross * 0.0765,                        // 6.2% Social Security + 1.45% Medicare, below the wage base
+  netPay:      (gross, deductions) => gross - deductions.reduce((a, b) => a + b, 0),
+  tax:         (income, brackets) => { let t = 0, low = 0; for (const [up, r] of brackets) { if (income > low) t += (Math.min(income, up) - low) * r / 100; low = up; } return t; },
+  avgTaxRate:  (income, brackets) => FORMULAS.tax(income, brackets) / income * 100,
+  unitPrice:   (price, qty) => price / qty,
+  perYear:     (amount, timesPerYear) => amount * timesPerYear,
+  costPerUse:  (cost, uses) => cost / uses
 };
 const group = x => x.toLocaleString('en-US', {minimumFractionDigits: 0, maximumFractionDigits: 0});
 const FORMATS = {
