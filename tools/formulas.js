@@ -46,6 +46,7 @@ const FORMULAS = {
   loanInterest:(p, aprPct, months) => FORMULAS.payment(p, aprPct, months) * months - p, // total interest over a fully repaid loan
   ratio:       (a, b) => a / b,                                  // a plain ratio, e.g. a P/E or a current ratio
   product:     (...xs) => xs.reduce((a, b) => a * b, 1),          // a plain product, e.g. shares × price
+  fvSeries:    (pmt, ratePct, years) => { const r = ratePct / 100; return r ? pmt * ((1 + r) ** years - 1) / r : pmt * years; }, // value of equal yearly deposits made at each year end
   weighted:    (pairs) => pairs.reduce((a, [w, v]) => a + w * v, 0) / pairs.reduce((a, [w]) => a + w, 0) // weighted average
 };
 const group = x => x.toLocaleString('en-US', {minimumFractionDigits: 0, maximumFractionDigits: 0});
