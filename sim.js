@@ -234,6 +234,7 @@ function simProvider(companies, now = Date.now) {
     async news(k = null, days = 30) { const t = now(); return sim.news(t - days * DAY, t, t, k); },
     priceAt: (k, t) => sim.priceAt(k, t),
     profile: k => sim.profile(k),
+    marketVol: MARKET.sigma, // the simulated market's typical yearly swing, shared by every company
     now,
     sim
   };

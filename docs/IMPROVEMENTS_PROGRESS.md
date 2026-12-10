@@ -9,10 +9,10 @@ The curriculum work (Units 25–80) is paused while these are done; Unit 25 is n
 | 2 | Knowledge check completion requirements | Done | cf22e3d |
 | 3 | Motivation and completion rewards | Done | 8316660 |
 | 4 | Faster, more visible simulated price movement | Done | 6f2efca |
-| 5 | Subscription structure (no payments) | Next | |
-| 6 | Subtle glossy visual refinement | Not started | |
+| 5 | Subscription structure (no payments) | Done | see git log |
+| 6 | Subtle glossy visual refinement | Next | |
 
-**Last completed:** Improvement 4. **Next:** Improvement 5.
+**Last completed:** Improvement 5. **Next:** Improvement 6.
 
 ## 1. Lesson experience
 
@@ -116,3 +116,35 @@ and trade price agree, movement stays small) plus the existing golden-history te
 that the price moves within seconds, the page and the chart are patched not redrawn, the newest candle closes at the
 shown price, about one prices-only request per 5 seconds, a trade executes at the shown price, the portfolio total
 equals cash plus shares at the shown price, and no price requests on Learn.
+
+## 5. Subscription structure (no payments)
+
+No payment processing was added and no billing is active. There is no checkout (the old `checkout` request still
+answers "Payments are not available yet. You have not been charged."), no price, and no payment field anywhere.
+Turning on real subscriptions needs your approval, a payment provider, and its verified webhook (the only thing that
+may ever write the paid subscription, `s.sub`).
+
+- **Free** keeps everything essential: every lesson, knowledge check and unit exam, paper trading, portfolio tracking
+  (holdings, performance, trade history and summary), XP, streaks, milestones, achievements, drills and tips.
+- **Premium** adds analysis tools, each marked with a PREMIUM tag where it appears:
+  - Portfolio insights: portfolio beta, estimated yearly swing, share invested, largest position, sectors held, and a
+    plain-language note on concentration.
+  - Scenario simulations: what a 10%, 20% or 30% fall in the whole simulated market would do to the portfolio
+    (beta × fall × value, labelled as an estimate for learning).
+  - Detailed performance statistics: return over the range, largest fall from a peak, best and worst step, steps up,
+    typical swing.
+  - Advanced charting: a 20-bar moving-average overlay on company charts.
+  - Investment challenges: listed as "Planned, not built yet".
+- One list of features (`FEATURES` in core.js) drives the comparison table, so the page cannot drift from the code.
+- Subscription states work without payment: Free; a one-time **7-day Premium preview** (no payment details, nothing
+  renews, can be ended early; stored separately from the paid subscription); and the existing paid states (active,
+  cancelled, past due, expired) for when a provider exists. Profile shows the plan; Plans shows status, the two plans,
+  the comparison and the preview button. On Free, Premium cards show what they add and link to Plans.
+- **Your decision:** whether to offer the preview to everyone at launch, and Premium's price. The preview is on now
+  so the states can be tried; it can be removed by deleting the `previewStart` action.
+
+Tests: unit tests for the preview (once per account, 7 days, ends early, never writes the paid subscription, refused
+when already paid) and that every essential feature is free; `e2e/premium.js` checks the Plans page (status,
+comparison, no way to pay, phone layout), locked cards and the MA explanation on Free, the preview unlocking insights
+(scenario numbers match beta × fall × value), statistics and the moving average (with the live candle still updating
+in place), and ending the preview.

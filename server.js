@@ -214,6 +214,8 @@ function createServer(dbFile = process.env.DB_FILE || path.join(__dirname,'trade
         const days = Number.isInteger(body.days) && body.days>0 && body.days<=90 ? body.days : 14;
         return send(200,{result:{news: market.news ? await market.news(body.k ?? null, days) : [], fictional:true}});
       }
+      /* Simulated risk profile of every company (beta and typical yearly swing), for Premium portfolio insights. */
+      if (name==='profiles') return send(200,{result:{profiles: market.profile ? Object.fromEntries(symbols.map(k=>[k, market.profile(k)])) : null, marketVol: market.marketVol ?? null}});
       if (name==='company') {
         if (!symbols.includes(body.k)) return send(400,{error:'Unknown symbol.'});
         return send(200,{result:{risk: market.profile ? market.profile(body.k) : null}});

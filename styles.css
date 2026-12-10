@@ -468,3 +468,16 @@ main.enter .reward.fresh .milestone{animation:xp-rise .45s var(--ease-out) .5s b
 @keyframes tick-up{0%{background:rgba(47,212,143,.28);color:#8ff3c8}100%{background:transparent}}
 @keyframes tick-down{0%{background:rgba(255,125,125,.26);color:#ffb3b3}100%{background:transparent}}
 [data-live^="px:"],[data-live^="chg:"]{font-variant-numeric:tabular-nums}
+/* ---------- Premium (Improvement 5) ---------- */
+.tag.prem{color:var(--amb);background:rgba(242,195,91,.12);border:1px solid rgba(242,195,91,.35)}
+.prem-card .row{align-items:center;margin-bottom:6px}.prem-card h3{margin:0}
+.prem-grid{grid-template-columns:repeat(auto-fit,minmax(300px,1fr));margin-bottom:10px}
+.locked-prem{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px;border:1px dashed rgba(242,195,91,.35);border-radius:var(--r-md);background:rgba(242,195,91,.05)}
+.locked-prem p{margin:0;flex:1 1 200px}
+.prem-plan{border-color:rgba(242,195,91,.35)}.plan-now p{margin:4px 0}
+table.compare td:not(:first-child),table.compare th:not(:first-child){white-space:nowrap}
+.lock{color:var(--amb);font-size:10px;margin-left:3px;vertical-align:1px}
+.pc-k.ma{display:inline-block;width:14px;height:0;border-top:2px solid #f2c35b;vertical-align:middle;margin:0 2px}
+.plan-line{align-items:center}
+table.compare td:first-child{width:60%}
+@media(max-width:600px){table.compare .w{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}table.compare td:not(:first-child),table.compare th:not(:first-child){text-align:center}}

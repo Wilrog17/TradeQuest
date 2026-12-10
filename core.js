@@ -178,11 +178,29 @@ const realExams = s => s.exams.filter(u => EXAMS[u]);
 const frontier = s => { let i=0; while (i<800 && cleared(s,i)) i++; return i; };
 const unlocked = (s,i) => Number.isInteger(i) && i>=0 && i<800 && (cleared(s,i) || i===frontier(s));
 
-function entitlement(sub, now) {
-  if (!sub) return {plus:false, state:'free'};
-  if (now >= sub.end + (sub.pastDue ? 7*DAY : 0)) return {plus:false, state:'expired'};
-  if (sub.pastDue) return {plus:true, state:'past_due'};
-  return {plus:true, state: sub.cancel ? 'cancelled' : 'active'};
+/* Plans. Free keeps everything essential: every lesson, quiz and exam, simulated trading, portfolio tracking,
+   XP, streaks and achievements. Premium adds analysis tools on top. No payment provider exists: a paid
+   subscription (s.sub) can only ever be written by a verified provider webhook, which is not built. A one-time,
+   7-day Premium preview needs no payment details and is the only way to see Premium today. */
+const PREVIEW_DAYS = 7;
+const FEATURES = [
+  // [id, name, free, premium, built]
+  ['lessons','Every lesson, knowledge check and unit exam','Included','Included',true],
+  ['trading','Paper trading with $10,000 of virtual cash','Included','Included',true],
+  ['tracking','Portfolio tracking: holdings, performance, trade history','Included','Included',true],
+  ['rewards','XP, streaks, milestones and achievements','Included','Included',true],
+  ['drills','Calculation drills and market tips','Included','Included',true],
+  ['insights','Portfolio insights: risk, concentration and diversification','—','Included',true],
+  ['scenarios','Scenario simulations: how a market fall would hit your portfolio','—','Included',true],
+  ['charting','Advanced charting: moving-average overlays','—','Included',true],
+  ['stats','Detailed performance statistics: drawdown, best and worst days','—','Included',true],
+  ['challenges','Investment challenges','—','Planned',false]];
+function entitlement(sub, now, preview=null) {
+  const paid = !sub ? {plus:false, state:'free'}
+    : now >= sub.end + (sub.pastDue ? 7*DAY : 0) ? {plus:false, state:'expired'}
+    : sub.pastDue ? {plus:true, state:'past_due'} : {plus:true, state: sub.cancel ? 'cancelled' : 'active'};
+  if (!paid.plus && preview && now < preview.until) return {plus:true, premium:true, state:'preview', until:preview.until};
+  return {...paid, premium:paid.plus};
 }
 function age(birth, now) {
   const b = new Date(birth+'T00:00:00Z'), n = new Date(now);
@@ -292,7 +310,8 @@ function career(s) {
 
 function view(s, now, tz) {
   const day = dayKey(now,tz), d = today(s,day), {drill, pending, days, orders, lsteps, qhold, ...rest} = s;
-  return {...rest, frontier:frontier(s), ent:entitlement(s.sub, now),
+  return {...rest, frontier:frontier(s), ent:{...entitlement(s.sub, now, s.preview), previewUsed:!!s.preview, previewDays:PREVIEW_DAYS},
+    features:FEATURES.map(([id,name,free,premium,built])=>({id,name,free,premium,built})),
     goal:{target:GOAL, count:d.lessons+d.exams+Object.values(d.drills).reduce((a,b)=>a+b,0)},
     missions:missions(s,day), career:career(s), streak:streakView(s.streak||{count:0}, day),
     achievements:ACHIEVEMENTS.map(([id,name,test,prog]) => { const done = id in s.earned || test(s); return {id, name, done, date:s.earned[id]||null, progress:!done && prog ? prog(s).map((x,k)=>k?x:Math.min(x, prog(s)[1])) : null}; }),
@@ -443,6 +462,19 @@ function change(s, name, a, ctx, day) {
     /* Units without written content have no exam: nothing can be earned from them. */
     return err('This unit’s exam is not written yet. It opens when the unit’s full lessons are published.');
   }
+  if (name==='previewStart') {
+    /* One 7-day preview per account. No payment details, nothing to cancel, it simply ends. */
+    if (entitlement(s.sub, ctx.now||Date.now()).plus) return err('You already have Premium.');
+    if (s.preview) return err('The Premium preview has already been used on this account.');
+    const now = ctx.now || Date.now();
+    s.preview = {start:now, until:now + PREVIEW_DAYS*DAY};
+    return {until:s.preview.until};
+  }
+  if (name==='previewEnd') {
+    if (!s.preview || (ctx.now||Date.now()) >= s.preview.until) return err('There is no Premium preview running.');
+    s.preview.until = ctx.now || Date.now();
+    return {};
+  }
   if (name==='portfolioReset') {
     /* Starts a new round with fresh virtual cash. Learning progress, XP, achievements and the trade log are kept. */
     s.cash = START_CASH; s.hold = {}; s.basis = {}; s.realized = 0; s.round++;
@@ -508,6 +540,6 @@ function perfTimes(range, now, startT) {
   if (times[0]>from) times.unshift(from);
   return times;
 }
-const TQ = {lessonSteps, level, unitsDone, ACHIEVEMENTS, MAP, fresh, migrate, CV, PUBLISHED_IN, TIPS, extendStreak, streakView, REST, canon, performance, perfTimes, PERF_RANGES, START_CASH, MAX_QTY, view, act, age, entitlement, frontier, career, Q, COMPANIES, DRILLS, DAY, LESSONS, EXAMS, QUIZ_N, QUIZ_PASS, EXAM_N, EXAM_PASS};
+const TQ = {FEATURES, PREVIEW_DAYS, lessonSteps, level, unitsDone, ACHIEVEMENTS, MAP, fresh, migrate, CV, PUBLISHED_IN, TIPS, extendStreak, streakView, REST, canon, performance, perfTimes, PERF_RANGES, START_CASH, MAX_QTY, view, act, age, entitlement, frontier, career, Q, COMPANIES, DRILLS, DAY, LESSONS, EXAMS, QUIZ_N, QUIZ_PASS, EXAM_N, EXAM_PASS};
 if (typeof module!=='undefined') module.exports = TQ; else root.TQ = TQ;
 })(this);

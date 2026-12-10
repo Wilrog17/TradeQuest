@@ -10,7 +10,7 @@ async function api(name, body={}) {
 }
 let V=null, msg='', msgKind='info', page=null, authMode='signup', drill=null;
 /* Markets and portfolio state that lives only in this tab. */
-let order=null, chartRange='1M', chartType='candle', marketFilter='all', perfRange='1M', tradeLimit=20, resetAsk=false;
+let order=null, chartRange='1M', chartType='candle', showMA=false, marketFilter='all', perfRange='1M', tradeLimit=20, resetAsk=false;
 const START=10000, RANGES=['1D','1W','1M','3M','6M','1Y','ALL'], PERF_RANGES=['1W','1M','3M','1Y'];
 const money = n => '$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const date = t => new Date(t).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
@@ -54,6 +54,37 @@ function profileCard(c, q) {
   ${tip('risk-volatility')}${tip('profile-ratios')}<p class="mut">Ratios use today’s simulated price, so they move with it. Compare them with companies in the same sector; no single number says whether a share is cheap.</p></div>`;
 }
 const changeChip = q => q.change===undefined ? '' : `<span class="chg ${tone(q.change)}">${q.change<0?'▼':'▲'} ${signed(q.change)} (${pct(q.changePct)})</span>`;
+/* ---------- Premium (Improvement 5). Essential learning and trading are never behind it. ---------- */
+const prem = () => !!V.ent?.premium;
+const premTag = '<span class="tag prem">PREMIUM</span>';
+const feature = id => (V.features||[]).find(f=>f.id===id) || {name:id};
+const lockedCard = id => `<div class="locked-prem"><p>${esc(feature(id).name)}. Part of Premium.</p><a class="btn alt sm" href="#plans">See Premium</a></div>`;
+const pctS = x => (x*100).toFixed(1)+'%';
+/* Risk of the simulated portfolio from each company's simulated beta and yearly swing. Cash has no market risk. */
+function insights(v) {
+  const h=holdings(), t=totalValue(h); if (!h.length || t===null) return '<p class="mut">Buy a practice position to see insights about your portfolio.</p>';
+  if (!v.profiles) return '<p class="mut">Insights need a price source with risk profiles.</p>';
+  const w=h.map(x=>({...x, w:x.val/t, p:v.profiles[x.k]})), sm=v.marketVol, invested=1-V.cash/t;
+  const beta=w.reduce((a,x)=>a+x.w*x.p.beta,0);
+  /* Market part moves together; each company's own part is independent: swing² = (beta × market)² + Σ (weight × own swing)². */
+  const own=w.reduce((a,x)=>a+(x.w**2)*Math.max(0, x.p.volatility**2-(x.p.beta*sm)**2),0), swing=Math.sqrt((beta*sm)**2+own);
+  const big=w.reduce((a,x)=>x.w>a.w?x:a), secs=new Set(w.map(x=>x.sec)).size;
+  const note = big.w>0.4 ? `${esc(big.k)} is ${pctS(big.w)} of the portfolio: one company’s news moves your whole result.` : secs<3 && h.length>1 ? `Your holdings are in ${plural(secs,'sector')}. Companies in one sector tend to move together.` : 'No single company is more than 40% of the portfolio.';
+  const scen=[-0.1,-0.2,-0.3].map(d=>[d, beta*d*t]);
+  return `<div class="kv">${stat('Portfolio beta',beta.toFixed(2))}${stat('Estimated yearly swing','±'+pctS(swing))}${stat('Invested (not cash)',pctS(invested))}${stat('Largest position',`${esc(big.k)} ${pctS(big.w)}`)}${stat('Sectors held',secs)}</div>
+  <p>${note}</p><p class="mut">Beta compares a holding’s moves with the whole simulated market: 1.2 means about 20% larger moves. The yearly swing is one standard deviation, so about two years in three land inside it.</p>
+  <h3>Scenario: if the whole simulated market fell</h3><div class="scroll"><table><tr><th>Market fall</th><th>Expected change</th><th>Value after</th></tr>${scen.map(([d,c])=>`<tr><td>${pctS(-d)}</td><td class="${tone(c)}">${signed(c)}</td><td>${money(t+c)}</td></tr>`).join('')}</table></div>
+  <p class="mut">Expected change = portfolio beta × market fall × total value. Real falls also hit companies differently; this is an estimate for learning, not a forecast.</p>`;
+}
+/* Statistics from the performance series: return, worst fall from a peak, and the best and worst step. */
+function perfStats(v) {
+  const p=v.points.filter(x=>x.value!==null); if (p.length<3) return '<p class="mut">Not enough history yet. Statistics appear as your portfolio builds a record.</p>';
+  let peak=p[0].value, dd=0; for (const x of p) { peak=Math.max(peak,x.value); dd=Math.min(dd,x.value/peak-1); }
+  const ch=p.slice(1).map((x,i)=>x.value/p[i].value-1), best=Math.max(...ch), worst=Math.min(...ch), up=ch.filter(x=>x>0).length;
+  const m=ch.reduce((a,b)=>a+b,0)/ch.length, sd=Math.sqrt(ch.reduce((a,b)=>a+(b-m)**2,0)/Math.max(1,ch.length-1));
+  return `<div class="kv">${stat('Return over the range',pct((p.at(-1).value/p[0].value-1)*100),tone(p.at(-1).value-p[0].value))}${stat('Largest fall from a peak',pctS(dd),dd<0?'down':'')}${stat('Best step',pct(best*100),tone(best))}${stat('Worst step',pct(worst*100),tone(worst))}${stat('Steps up',`${up} of ${ch.length}`)}${stat('Typical step swing','±'+pctS(sd))}</div>
+  <p class="mut">Measured on the ${v.range} performance line (${plural(p.length,'point')}). A step is the change from one point to the next.</p>`;
+}
 /* Live parts of the market pages (see LIVE). */
 function homePortfolio() { const h=holdings(), t=totalValue(h); return `<div class="price">${t===null?'Unavailable':money(t)}</div>${t===null?'':`<div class="${tone(t-START)}">${signed(t-START)} (${pct((t-START)/START*100)}) since start</div>`}<p class="mut">Simulated. Cash ${money(V.cash)}, ${plural(h.length,'holding')}.</p>`; }
 function portfolioStats() { const h=holdings(), t=totalValue(h), g=t===null?null:t-START, open=h.reduce((a,x)=>a+(x.gain||0),0);
@@ -97,7 +128,7 @@ const LEVEL = {F:'Foundational', A:'Applied', N:'Analytical'};
 /* Data loaded after a page renders (charts, trade history). A slot shows the last copy at once, so a refresh never jumps. */
 const store = {};
 const slot = (key, kind, extra='') => `<div class="slot ${kind}" data-slot="${esc(key)}" data-kind="${kind}" ${extra}>${slotHTML(kind, key, store[key]?.value)}</div>`;
-const ttlOf = key => (key.startsWith('c:') || key.startsWith('pc:')) && !key.endsWith(':1D') || key.startsWith('co:') ? 300000 : 30000;
+const ttlOf = key => (key.startsWith('c:') || key.startsWith('pc:')) && !key.endsWith(':1D') || key.startsWith('co:') || key.startsWith('pr:') ? 300000 : 30000;
 /* Days of trades and news a chart range covers (ALL: every trade in this round). News markers are kept to the shorter ranges. */
 const SPAN = {'1D':1, '1W':7, '1M':31, '3M':92, '6M':183, '1Y':366, 'ALL':null};
 const forget = prefix => Object.keys(store).forEach(k => { if (k.startsWith(prefix)) store[k].at=0; });
@@ -108,6 +139,7 @@ function request(key) {
   if (type==='t') return ['trades',{...(a==='all'?{}:{k:a}), limit:+b}];
   if (type==='pc') { const d=SPAN[b]; return [['candles',{k:a, range:b}], ['trades',{k:a, limit:500, ...(d?{since:Date.now()-d*864e5}:{})}], ...(d&&d<=92?[['news',{k:a, days:Math.min(90,d)}]]:[])]; }
   if (type==='co') return ['company',{k:a}];
+  if (type==='pr') return ['profiles',{}];
   if (type==='ta') return ['trades',{limit:+a}];
   if (type==='n') return ['news',{...(a==='all'?{}:{k:a}), days:+b}];
 }
@@ -131,11 +163,13 @@ function slotHTML(kind, key, v) {
   if (kind==='chart') { const [,k,range]=key.split(':'), [axis,tip]=AXIS[range]||AXIS['1M'];
     return Charts.time(v.points.map(p=>({t:p.t, v:p.c})), {label:`${k} simulated price, ${range}`, axis, tip}); }
   if (kind==='pricechart') { const [,k,range]=key.split(':'), [axis,tip]=AXIS[range]||AXIS['1M'];
-    return Charts.price(v.points, {label:`${k} simulated price, ${range}`, type:chartType, axis, tip, trades:v.trades, news:v.news})
-      + `<p class="mut pc-key"><span class="pc-k buy">B</span> your buys <span class="pc-k sell">S</span> your sells${v.news?.length?' <span class="pc-k news">N</span> fictional news':''}. Tap a marker for details.${SPAN[range]>92||!SPAN[range]?' News markers show on ranges up to 3M.':''}</p>`; }
+    return Charts.price(v.points, {label:`${k} simulated price, ${range}`, type:chartType, axis, tip, trades:v.trades, news:v.news, ma:showMA&&prem()?20:0})
+      + `<p class="mut pc-key"><span class="pc-k buy">B</span> your buys <span class="pc-k sell">S</span> your sells${v.news?.length?' <span class="pc-k news">N</span> fictional news':''}${showMA&&prem()?' <span class="pc-k ma"></span> 20-bar moving average':''}. Tap a marker for details.${SPAN[range]>92||!SPAN[range]?' News markers show on ranges up to 3M.':''}</p>`; }
   if (kind==='risk') { const r=v.risk; return r ? stat('Beta (simulated)', r.beta.toFixed(2)) + stat('Typical yearly swing', '±'+Math.round(r.volatility*100)+'%') : ''; }
   if (kind==='news') return v.news.length ? `<ul class="news">${v.news.slice(0,8).map(e=>`<li><span class="mut">${new Date(e.t).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})} · ${e.k?esc(e.k):'Whole market'}</span><b class="${e.direction}">${esc(e.title)}</b><span>${esc(e.why)}</span></li>`).join('')}</ul>` : '<p class="mut">No fictional news in the last two weeks. Events happen on some days, not every day.</p>';
   if (kind==='analytics') return analytics(v);
+  if (kind==='insights') return insights(v);
+  if (kind==='pstats') return perfStats(v);
   if (kind==='hilo') { const hs=v.points.map(p=>p.h), ls=v.points.map(p=>p.l);
     return hs.length ? `<div><span>52-week high</span><b>${money(Math.max(...hs))}</b></div><div><span>52-week low</span><b>${money(Math.min(...ls))}</b></div>` : ''; }
   if (kind==='perf') { const pts=v.points.filter(p=>p.value!==null), span=pts.length?pts.at(-1).t-pts[0].t:0, range=key.split(':')[1];
@@ -347,7 +381,7 @@ stock(k) {
   <div class="stock-head"><div><div class="row"><h1>${esc(k)}</h1><span class="tag">FICTIONAL</span></div><p class="mut">${esc(c.n)} · ${esc(c.sec)}</p></div>${watchBtn(k)}</div>${note()}
   <div class="stock-grid"><div class="s-chart">
     <div class="card"><div class="row sp end"><div>${live('px:'+k,'div','price')}${live('chg:'+k)} <span class="mut">today</span></div>
-      <div class="chart-tools"><div class="ranges" role="group" aria-label="Chart type">${[['candle','Candles'],['line','Line']].map(([t,n])=>`<button data-a="chartType" data-v="${t}" aria-pressed="${t===chartType}">${n}</button>`).join('')}</div>
+      <div class="chart-tools"><div class="ranges" role="group" aria-label="Chart type">${[['candle','Candles'],['line','Line']].map(([t,n])=>`<button data-a="chartType" data-v="${t}" aria-pressed="${t===chartType}">${n}</button>`).join('')}<button data-a="ma" aria-pressed="${showMA&&prem()}" title="20-bar moving average (Premium)">MA 20${prem()?'':' <span class="lock" aria-label="Premium">◆</span>'}</button></div>
       <div class="ranges" role="group" aria-label="Chart range">${RANGES.map(r=>`<button data-a="range" data-v="${r}" aria-pressed="${r===chartRange}">${r}</button>`).join('')}</div></div></div>
       ${slot(`pc:${k}:${chartRange}`,'pricechart')}${live('src:'+k,'p','mut')}${chartType==='candle'?tip('chart-candles'):''}</div></div>
   <aside class="stock-side">
@@ -369,6 +403,8 @@ portfolio() {
   ${live('pstats','div','kv stats4')}
   <div class="card"><div class="row sp"><h3>Performance</h3><div class="ranges" role="group" aria-label="Performance range">${PERF_RANGES.map(r=>`<button data-a="perfRange" data-v="${r}" aria-pressed="${r===perfRange}">${r}</button>`).join('')}</div></div>
     ${slot('p:'+perfRange,'perf')}<p class="mut">Value of your simulated portfolio. The dashed line is the ${money(START)} you started with.</p></div>
+  <div class="grid prem-grid"><div class="card prem-card"><div class="row sp"><h3>Performance statistics</h3>${premTag}</div>${prem()?slot('p:'+perfRange,'pstats'):lockedCard('stats')}</div>
+  <div class="card prem-card"><div class="row sp"><h3>Portfolio insights and scenarios</h3>${premTag}</div>${prem()?slot('pr:all','insights'):lockedCard('insights')}</div></div>
   <div class="card"><h3>Holdings</h3>${live('hlist','div')}
     <p class="mut">Realized gain or loss from sales this round: <b class="${realized?tone(realized):''}">${signed(realized)}</b></p>${h.length?tip('portfolio-costs'):''}</div>
   ${t===null||!h.length?'':`<div class="grid"><div class="card"><h3>Asset allocation</h3>${Charts.shares([['Cash',V.cash],...h.map(x=>[x.k,x.val])])}</div><div class="card"><h3>Sector exposure</h3>${Charts.shares(Object.entries(sec))}</div></div>${tip('portfolio-diversify')}`}
@@ -378,13 +414,20 @@ portfolio() {
     ${resetAsk?`<p><b>Reset your simulated portfolio now?</b></p><div class="row"><button class="btn danger" data-a="portfolioReset">Yes, reset portfolio</button><button class="btn alt" data-a="resetCancel">Keep my portfolio</button></div>`:'<button class="btn alt" data-a="resetAsk">Reset portfolio</button>'}</div>`;
 },
 profile() {
-  return `<h1>Profile</h1>${note()}<div class="card"><p class="eyebrow">${V.career.ranks[V.career.level]}</p>${xpBar(V.xp)}<div class="mut">${V.xp} XP in total. ${plural(V.done.length,'lesson')}, ${plural(V.exams.length,'exam')}, ${plural(V.drills,'drill')}, ${plural(V.trades,'practice trade')}</div><div class="mut">Learning streak: ${plural(V.streak?.count||0,'day')} now, best ${plural(V.streak?.best||0,'day')}. Up to ${V.streak?.rest??2} rest days in a row never break a streak.</div></div><h2>Achievements</h2><div class="grid ach">${V.achievements.map(a=>`<div class="card ${a.done?'best':''}"><h3>${a.name}</h3><div class="mut">${a.done?'Earned'+(a.date?' '+a.date:''):a.progress?`${a.progress[0]} of ${a.progress[1]}`:'Not yet'}</div>${!a.done&&a.progress?bar(a.progress[0],a.progress[1]):''}</div>`).join('')}</div>
+  return `<h1>Profile</h1>${note()}<div class="card"><p class="eyebrow">${V.career.ranks[V.career.level]}</p>${xpBar(V.xp)}<div class="mut">${V.xp} XP in total. ${plural(V.done.length,'lesson')}, ${plural(V.exams.length,'exam')}, ${plural(V.drills,'drill')}, ${plural(V.trades,'practice trade')}</div><div class="mut">Learning streak: ${plural(V.streak?.count||0,'day')} now, best ${plural(V.streak?.best||0,'day')}. Up to ${V.streak?.rest??2} rest days in a row never break a streak.</div></div><div class="card row sp plan-line"><span>Plan: <b>${V.ent.state==='preview'?'Premium preview':V.ent.premium?'Premium':'Free'}</b>${V.ent.state==='preview'?` <span class="mut">until ${new Date(V.ent.until).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</span>`:''}</span><a class="btn alt sm" href="#plans">Compare plans</a></div><h2>Achievements</h2><div class="grid ach">${V.achievements.map(a=>`<div class="card ${a.done?'best':''}"><h3>${a.name}</h3><div class="mut">${a.done?'Earned'+(a.date?' '+a.date:''):a.progress?`${a.progress[0]} of ${a.progress[1]}`:'Not yet'}</div>${!a.done&&a.progress?bar(a.progress[0],a.progress[1]):''}</div>`).join('')}</div>
   <h2>Account</h2>${local?'<div class="row"><button class="foot" data-a="reset">Reset the model</button><a class="foot" href="#plans">Plans</a></div>':accountView()}`;
 },
 plans() {
-  const card=(name,price,terms)=>`<div class="card"><h3>${name}</h3><div class="price">${price}</div><div class="mut">${terms}</div></div>`;
-  return `<h1>Plans</h1><p>You are on TradeQuest Free. All lessons and exams are included, with no ads. Plus is not available yet: nothing can be bought, and no payment details are ever asked for.</p><div class="grid plans">${card('Free','$0','Forever. Every published unit, lesson and exam, simulated trading, watchlists, basic analytics, XP and achievements.')}${card('Plus (planned)','Coming later','Pricing has not been set.')}</div>
-  <p class="mut">Plus is planned to add an AI tutor, advanced analysis and modeling tools, custom learning paths, extra research challenges and detailed reports. If you are under 18, a parent or guardian will need to make any purchase.</p>`;
+  const e=V.ent, until=e.until?new Date(e.until).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}):'';
+  const status = e.state==='preview' ? `<b>Premium preview</b>, until ${until}. Nothing is charged; it simply ends.` : e.premium ? '<b>Premium</b>' : '<b>Free</b>';
+  const cell = x => x==='Included' ? '<span class="up">✓<span class="w"> Included</span></span>' : x==='Planned' ? '<span class="mut">Planned<span class="w">, not built yet</span></span>' : '<span class="mut" aria-label="Not included">—</span>';
+  return `<h1>Plans</h1>${note()}<div class="card plan-now"><p>You are on ${status}</p><p class="mut">Everything you need to learn and practice is free: every lesson, knowledge check and unit exam, paper trading, portfolio tracking, XP and achievements. Premium adds analysis tools on top. No payments are taken: there is no checkout, and no payment details are ever asked for.</p></div>
+  <div class="grid plans"><div class="card"><h3>Free</h3><div class="price">$0</div><p class="mut">Forever. The complete course and the simulated market.</p>${e.premium?'':'<p class="up"><b>Your plan</b></p>'}</div>
+  <div class="card prem-plan"><div class="row sp"><h3>Premium</h3>${premTag}</div><div class="price">Price not set</div><p class="mut">Portfolio insights, scenario simulations, advanced charting and detailed statistics. Subscriptions are not available yet.</p>
+    ${e.state==='preview'?'<button class="btn alt" data-a="previewEnd">End the preview now</button>':e.premium?'<p class="up"><b>Your plan</b></p>':e.previewUsed?'<p class="mut">Your 7-day preview has ended. Premium will open when subscriptions are available.</p>':`<button class="btn" data-a="previewStart">Preview Premium free for ${e.previewDays} days</button><p class="mut">No payment details. It ends by itself; nothing renews.</p>`}
+    <button class="btn alt" disabled>Subscribe: not available yet</button></div></div>
+  <h2>Compare plans</h2><div class="scroll"><table class="compare"><tr><th>Feature</th><th>Free</th><th>Premium</th></tr>${V.features.map(f=>`<tr><td>${esc(f.name)}</td><td>${cell(f.free)}</td><td>${cell(f.premium)}</td></tr>`).join('')}</table></div>
+  <p class="mut">Premium features are marked ${premTag} where they appear: on Portfolio (statistics, insights and scenarios) and on a company’s chart (MA 20). If you are under 18, a parent or guardian will need to make any future purchase.</p>`;
 }
 };
 
@@ -560,6 +603,9 @@ document.addEventListener('click', async e => {
   else if (a==='tipLesson') await openLesson(+v);
   else if (a==='marketFilter') marketFilter=v==='watch'?'watch':'all';
   else if (a==='chartType') { chartType=v==='line'?'line':'candle'; revealCharts=true; }
+  else if (a==='ma') { if (prem()) { showMA=!showMA; revealCharts=true; } else say('Moving-average overlays are part of Premium. Open Plans to compare, or start the free 7-day preview.','info'); }
+  else if (a==='previewStart') { if (await call(a)) say(`Premium preview started. It ends on ${new Date(V.ent.until).toLocaleDateString('en-US',{month:'long',day:'numeric'})}. Nothing was charged, and no payment details were asked for.`,'ok'); }
+  else if (a==='previewEnd') { if (await call(a)) say('Premium preview ended. You are on Free: every lesson, exam and practice trade is still yours.','ok'); }
   else if (a==='perfRange') { perfRange=v; revealCharts=true; }
   else if (a==='moreTrades') tradeLimit+=20;
   else if (a==='side') { order.side=v; order.stage='edit'; }

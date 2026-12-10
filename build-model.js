@@ -29,6 +29,7 @@ window.TQ_LOCAL=async(name,a)=>{const now=Date.now();let result={};a.k=TQ.canon(
  else if(name==='performance'){const range=TQ.PERF_RANGES[a.range]?a.range:'1M';result={range,start:TQ.START_CASH,estimated:false,
    points:TQ.performance(s.start,log.filter(x=>x.round===s.round),TQ.perfTimes(range,now,s.start.t),(k,t)=>sim.priceAt(k,t))}}
  else if(name==='news'){result=a.k!==undefined&&!symbols.includes(a.k)?{error:'Unknown symbol.'}:{news:await market.news(a.k??null,Number.isInteger(a.days)&&a.days>0&&a.days<=90?a.days:14),fictional:true}}
+ else if(name==='profiles'){result={profiles:Object.fromEntries(symbols.map(k=>[k,market.profile(k)])),marketVol:market.marketVol}}
  else if(name==='company'){result=symbols.includes(a.k)?{risk:market.profile(a.k)}:{error:'Unknown symbol.'}}
  else if(name!=='state'){result=TQ.act(s,name,a,{now,price:symbols.includes(a.k)?sim.priceAt(a.k,now):null});if(result.trade&&!result.duplicate)log.push(result.trade)}
  const view={...TQ.view(s,now,a.tz),quotes:symbols.map(k=>sim.quote(k,now))};

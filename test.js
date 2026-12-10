@@ -468,3 +468,24 @@ test('rewards report a level-up and a completed unit; milestones show progress u
   assert.equal(a('unit').progress, null, 'no progress bar once earned');
   assert.ok(s.earned.unit, 'earned with a date');
 });
+
+/* ---------- plans (Improvement 5) ---------- */
+test('Premium preview: one 7-day preview per account, no payment, and it ends by itself', () => {
+  const s = TQ.fresh(), now = Date.parse('2026-12-10T12:00:00Z'), D = TQ.DAY;
+  assert.deepEqual(TQ.view(s, now).ent, {plus:false, state:'free', premium:false, previewUsed:false, previewDays:7});
+  assert.equal(TQ.act(s,'previewStart',{},{now}).until, now + 7*D);
+  assert.equal(TQ.view(s, now + D).ent.state, 'preview'); assert.equal(TQ.view(s, now + D).ent.premium, true);
+  assert.equal(TQ.view(s, now + 7*D).ent.premium, false, 'ends after 7 days');
+  assert.match(TQ.act(s,'previewStart',{},{now: now + 8*D}).error, /already been used/);
+  assert.equal(s.sub, null, 'a preview never writes the paid subscription');
+  const t = TQ.fresh(); TQ.act(t,'previewStart',{},{now}); assert.deepEqual(TQ.act(t,'previewEnd',{},{now: now + D}), {});
+  assert.equal(TQ.view(t, now + D + 1).ent.premium, false); assert.ok(TQ.act(t,'previewEnd',{},{now: now + 2*D}).error);
+  const paid = TQ.fresh(); paid.sub = {end: now + 30*D}; assert.match(TQ.act(paid,'previewStart',{},{now}).error, /already have Premium/);
+});
+test('essential learning and trading are free; Premium lists only analysis tools, and planned ones say so', () => {
+  const v = TQ.view(TQ.fresh(), Date.now()), f = id => v.features.find(x => x.id === id);
+  for (const id of ['lessons','trading','tracking','rewards','drills']) assert.equal(f(id).free, 'Included', id);
+  for (const x of v.features.filter(x => x.free !== 'Included')) assert.notEqual(x.premium, '—');
+  assert.equal(f('challenges').built, false); assert.equal(f('challenges').premium, 'Planned');
+  const s = TQ.fresh(); assert.equal(start(s,0).questions.length, 8, 'a free account takes knowledge checks');
+});
