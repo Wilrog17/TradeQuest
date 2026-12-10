@@ -1,6 +1,6 @@
 # TradeQuest curriculum map (80 units, 800 lessons)
 
-The map lives in `curriculum/map.js`. It is the single source of truth for unit numbers, titles, phases and prerequisites. The 80 titles and their order are exactly the ones in the assignment. Nothing was renamed or reordered.
+The map lives in `curriculum/map.js`. It is the single source of truth for unit numbers, titles, phases and prerequisites. The 80 titles and their order are the ones in the original assignment, except two unwritten units retitled in place in the Markets & Complete Curriculum milestone (Unit 70 "Taxes and Investing", Unit 73 "Market History and Financial Crises"); see `docs/CURRICULUM_AUDIT.md`. Unit numbers never change.
 
 | Phase | Units | Theme |
 |---|---|---|
@@ -21,7 +21,7 @@ The order works as given. These are recommendations to decide on before those un
 
 1. **Unit 1 already covers some of Units 5, 6 and 7 at an introductory level** (inflation, real return, compounding, time horizon). Units 5–7 should go deeper (rate mechanics, causes of inflation, goal-based planning) and must not repeat Unit 1’s worked examples. The similarity check will flag repeats.
 2. **Units 1 and 13–15** overlap on stocks, bonds and funds. Unit 1 stays the overview; Units 13–15 carry the detail.
-3. **Taxes on investing** (capital gains, dividends, tax-advantaged accounts) have no unit of their own. Suggest covering account types in Unit 9 and tax treatment of gains and dividends inside Units 36 and 59.
+3. **Taxes on investing**: now Unit 70, "Taxes and Investing" (applied; see `docs/CURRICULUM_AUDIT.md`).
 4. **Investor protection, fraud and regulation** is not a unit. Suggest a lesson in Unit 11 and one in Unit 29.
 5. **Unit 19 (digital assets) comes before Unit 24 (financial statements).** That is fine for teaching, but its comparison lessons should not assume statement analysis.
 6. **Unit 76 (options)** assumes volatility and risk measures (Units 53–54). The map records that dependency.
