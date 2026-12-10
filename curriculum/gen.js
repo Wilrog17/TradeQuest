@@ -10,6 +10,8 @@ function build(level, text, calc, wrongValues, why) {
 }
 const usd = x => FORMATS.usd(x);
 module.exports = {
+  /* Any numeric question: the answer is computed from tools/formulas.js, wrong answers are the given mistaken values. */
+  custom(level, text, calc, wrongValues, why) { return build(level, text, calc, wrongValues, typeof why === 'function' ? why : () => why); },
   /* Compound growth of a lump sum. Wrong answers: simple interest, one year too few, one year too many. */
   growth(level, p, r, n) {
     const calc = {fn: 'fv', args: [p, r, n], fmt: 'usd'};

@@ -76,10 +76,10 @@ Breakouts and Reversals | breakouts | support-resistance
 Trading Plans and Rules | trading-plan | position-sizing,trading-styles
 Backtesting and Strategy Evaluation | backtesting | trading-plan
 Trading Psychology and Discipline | trading-psychology | behavioral-finance,trading-plan
-Evaluating Trading Performance | trading-performance | backtesting
-Macroeconomics and Financial Markets | macro | inflation-causes,interest-rates
+Taxes and Investing | capital-gains-tax,tax-lots,wash-sale,tax-drag | tax-advantaged,dividends,trading-plan
+Macroeconomics and Financial Markets | macro,fiscal-policy | inflation-causes,interest-rates
 Federal Reserve Policy and Monetary Economics | monetary-policy | macro
-Fiscal Policy and Government Spending | fiscal-policy | macro
+Market History and Financial Crises | market-history,financial-crises | macro,monetary-policy
 Global Markets and Currency Exchange | fx | macro
 International Investing | international-investing | fx,allocation
 Options and Derivatives: Concepts and Risks | options | volatility,risk-measures

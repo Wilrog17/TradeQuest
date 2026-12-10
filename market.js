@@ -3,6 +3,7 @@
      candles(symbol, range) -> {symbol, provider, status, points:[{t,o,h,l,c,v}]}
    status is LIVE, DELAYED, EOD or DEMO. Failures are reported, never filled in. */
 const TQ = require('./core');
+const {simProvider} = require('./sim');
 const RANGES = {'1D':['5',1], '1M':['D',31], '6M':['D',183], '1Y':['D',365]};
 
 function demoQuote(c) {
@@ -94,13 +95,17 @@ function marketDataProvider({token, mode='delayed', fetch=globalThis.fetch, now=
   };
 }
 
-/* Chooses the provider from environment variables. Demo unless a licensed one is explicitly enabled. */
+/* Chooses the provider from environment variables. The simulated market unless another is explicitly chosen:
+   sim (default, moving simulated prices), demo (fixed sample prices), or marketdata (licensed, real symbols only). */
 function createMarket(env=process.env, options={}) {
-  const name = env.MARKET_PROVIDER || 'demo';
+  const name = env.MARKET_PROVIDER || 'sim';
+  if (name==='sim') return simProvider(TQ.COMPANIES, options.now);
   if (name==='demo') return demoProvider;
   if (name!=='marketdata') throw new Error('Unknown MARKET_PROVIDER: '+name);
   if (env.MARKET_LICENSE_CONFIRMED!=='yes') throw new Error('Set MARKET_LICENSE_CONFIRMED=yes only once your plan permits showing this data to the users of a public app.');
   if (!env.MARKETDATA_TOKEN) throw new Error('MARKETDATA_TOKEN is missing.');
+  /* Real quotes must never be shown against made-up companies. */
+  if (TQ.COMPANIES.some(c=>c.fictional)) throw new Error('The licensed provider cannot be used while the practice companies are fictional. Use MARKET_PROVIDER=sim.');
   const mode = env.MARKET_DATA_MODE || 'delayed';
   if (!['delayed','live'].includes(mode)) throw new Error('MARKET_DATA_MODE must be delayed or live.');
   return marketDataProvider({token:env.MARKETDATA_TOKEN, mode, ...options});

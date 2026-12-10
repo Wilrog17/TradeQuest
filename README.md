@@ -20,9 +20,10 @@ Visual redesign	Implemented
 Account and session foundation	Implemented
 Curriculum infrastructure	Implemented
 Unit 1 curriculum	10 lessons built
-Unit 2 curriculum	1 sample lesson built
+Unit 2 curriculum	10 lessons built (needs human accuracy review before public release)
 Units 3–80	Not yet completed
-Market data adapter	Implemented, demo by default
+Market data adapter	Implemented, simulated market by default
+Simulated trading	Multi-share orders, cost basis, trade history, performance, reset
 Live market data	Not connected
 Real-money trading	Not supported
 Payments and subscriptions	Not available
@@ -72,11 +73,13 @@ Unit 1 assessment structure:
 * A learner needs 15 correct answers to pass the unit exam.
 * Questions include explanations and multiple difficulty levels.
 
-Unit 2: In progress
+Unit 2: Financial Literacy and Money Management (complete, review pending)
 
-Unit 2 currently contains one sample lesson: Cash Flow and Net Worth.
+Ten lessons: cash flow and net worth, pay stubs, income sources, tax brackets, needs and wants, money habits, comparing costs, financial records, scams and identity theft, and financial well-being. Each lesson has a 16-question bank, and the unit has a 40-question exam.
 
-It is not yet a complete ten-lesson unit and remains hidden from learners until the unit is ready.
+Facts are drawn from IRS, FTC, CFPB and FINRA pages listed in each lesson's sources. Tax figures such as rates, limits and record-keeping periods change over time and must be checked by a person before public release. Tax bracket examples use simplified practice brackets, not current law.
+
+Learner records carry a content version (`cv`). When a unit's full lessons are published, older records that completed its placeholder lessons keep their place, but those lessons move to "passed" and can be retaken for credit; placeholder exam passes move to `legacyExams`.
 
 Units 3–80: Planned
 
@@ -100,13 +103,25 @@ Current curriculum progression includes:
 
 Portfolio performance does not award XP or determine learning rank.
 
+Only written content counts. Units whose lessons are not written yet award no XP, have no unit exam, and add nothing toward rank, achievements or the daily goal. The skip test can move a learner past lessons that are not written yet, but never past a written lesson.
+
 Additional engagement features, including expanded missions, streaks, and a larger learning journey experience, remain under development.
 
 Simulated Markets and Portfolio
 
 TradeQuest is designed to provide a safe educational environment for practicing investing concepts.
 
-The application includes a market data adapter with demo data as its default configuration.
+The default market is a built-in simulator (`sim.js`) for six fictional practice companies. Their tickers end in `.TQ` (for example `BYTE.TQ`) so they cannot be confused with real listed symbols. Simulated prices change every minute, are the same on every server for the same moment, and come with more than a year of simulated history. Every price is labelled SIMULATED.
+
+Practice trading supports:
+
+* Buying and selling any whole number of shares, with an order preview and confirmation.
+* Company pages with 1D, 1W, 1M, 3M, 6M and 1Y price charts and key numbers.
+* Cost basis and average cost per holding (average-cost method), unrealized and realized gains and losses.
+* A trade history log and a portfolio performance chart.
+* Resetting the portfolio to $10,000 without losing learning progress, XP or earlier trade history.
+
+`MARKET_PROVIDER=demo` switches back to the fixed sample prices. The licensed provider cannot be enabled while the practice companies are fictional.
 
 The optional MarketData.app integration has been tested against simulated provider responses, not a live provider account. A suitable commercial license must be confirmed before displaying licensed market data to users.
 
@@ -127,6 +142,7 @@ styles.css	Application styling
 core.js	Core learning and platform rules
 server.js	Accounts, sessions, and database operations
 market.js	Market data providers
+sim.js	Simulated market (prices, history, chart ranges)
 charts.js	Chart helpers
 curriculum/	Structured curriculum content
 tools/	Curriculum validation and reporting utilities
@@ -176,7 +192,7 @@ Variable	Purpose
 PORT	Server listening port
 DB_FILE	Database file location
 NODE_ENV	Application environment
-MARKET_PROVIDER	Market data provider, demo by default
+MARKET_PROVIDER	Market data provider: sim (default), demo or marketdata
 MARKETDATA_TOKEN	Private provider API token
 MARKET_LICENSE_CONFIRMED	Confirms the required market data display license
 MARKET_DATA_MODE	Market data mode, delayed by default
@@ -195,7 +211,11 @@ Existing foundations include:
 * API request validation and response caching protections.
 * An account deletion route.
 
-Remaining work includes production cookie verification, persistent rate limiting, email verification, password recovery, database backups, privacy documentation, and additional security testing.
+In place: scrypt password hashing, hashed session tokens and one-time links, HttpOnly and SameSite cookies (Secure in production or behind HTTPS), security headers on every response (CSP, X-Frame-Options, Referrer-Policy, Permissions-Policy, and HSTS in production), self-hosted fonts with no third-party requests, a sign-in rate limit stored in the database, email confirmation and password reset (log-only mailer until a provider is chosen), data export, password-confirmed deletion, `GET /health`, and `npm run backup`.
+
+Deployment settings: `NODE_ENV=production`, `APP_URL` (used in emailed links), `TRUST_PROXY=1` only when running behind a reverse proxy that sets `X-Forwarded-For` and `X-Forwarded-Proto`, `DB_FILE`, `BACKUP_DIR`.
+
+Still needed before public release, and each needs a person: an email provider account, legal review of the drafts in `docs/legal/`, a manual screen-reader pass (see `docs/ACCESSIBILITY_REVIEW.md`), off-machine backup storage and a hosting choice.
 
 Because TradeQuest is intended to be accessible to younger learners, privacy and applicable legal requirements must be reviewed before public release.
 

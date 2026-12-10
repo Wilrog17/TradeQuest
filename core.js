@@ -97,24 +97,84 @@ for (const u of Object.values(CUR.units)) {
   EXAMS[u.unit] = u.exam;
 }
 
-const COMPANIES = [['SOLR','Sunfield Solar','Energy',42.5],['BYTE','Bytewave Labs','Technology',128.4],['FARM','Greenacre Foods','Consumer',23.1],['MEDI','Cedar Health','Health',76.8],['RAIL','Northline Freight','Industrial',54.2],['PLAY','Tinker Games','Technology',31.7]]
-.map(([k,n,sec,p], i) => { const h=[p]; for (let d=1; d<30; d++) h.unshift(+(h[0]/(1+Math.sin(d*(i+2)*1.7)*.021+Math.cos(d*.4+i)*.006)).toFixed(2)); return {k,n,sec,p,h}; });
+/* Fictional yearly figures for each practice company, fixed so learners can practice ratios as the price moves.
+   shares outstanding (millions), revenue and net income ($ millions), dividend per share ($), debt-to-equity, employees, founded. */
+const FACTS = {
+  'SOLR.TQ': {shares:210, revenue:4800, netIncome:380, dividend:0.40, debtToEquity:0.9, employees:9800, founded:2009},
+  'BYTE.TQ': {shares:150, revenue:3600, netIncome:640, dividend:0, debtToEquity:0.2, employees:5400, founded:2014},
+  'FARM.TQ': {shares:400, revenue:8900, netIncome:610, dividend:0.84, debtToEquity:0.7, employees:21000, founded:1962},
+  'MEDI.TQ': {shares:180, revenue:7400, netIncome:820, dividend:1.20, debtToEquity:0.6, employees:32000, founded:1988},
+  'RAIL.TQ': {shares:260, revenue:6100, netIncome:900, dividend:1.60, debtToEquity:1.3, employees:14500, founded:1931},
+  'PLAY.TQ': {shares:300, revenue:2200, netIncome:290, dividend:0, debtToEquity:0.1, employees:3100, founded:2011}};
+/* Fictional practice companies. Their tickers end in .TQ so they can never be mistaken for, or looked up as,
+   a real listed symbol (plain four-letter codes such as PLAY and RAIL are used by real companies).
+   p and h are the fixed DEMO sample prices that lesson tools use; live simulated prices come from sim.js. */
+const COMPANIES = [
+  ['SOLR.TQ','Sunfield Solar','Energy',42.5,'Designs and installs rooftop and community solar systems, and sells the panels it makes.'],
+  ['BYTE.TQ','Bytewave Labs','Technology',128.4,'Sells cloud software that helps small businesses manage orders, stock and payments.'],
+  ['FARM.TQ','Greenacre Foods','Consumer',23.1,'Makes packaged breakfast foods and snacks sold in supermarkets.'],
+  ['MEDI.TQ','Cedar Health','Health',76.8,'Runs a network of outpatient clinics and develops at-home testing kits.'],
+  ['RAIL.TQ','Northline Freight','Industrial',54.2,'Operates freight trains and warehouses that move goods between ports and cities.'],
+  ['PLAY.TQ','Tinker Games','Technology',31.7,'Develops video games for phones and consoles, earning from sales and in-game purchases.']]
+.map(([k,n,sec,p,about], i) => { const h=[p]; for (let d=1; d<30; d++) h.unshift(+(h[0]/(1+Math.sin(d*(i+2)*1.7)*.021+Math.cos(d*.4+i)*.006)).toFixed(2)); return {k,n,sec,p,h,about,fictional:true,facts:FACTS[k]}; });
+/* Tickers used before the .TQ suffix. Old records and old browser tabs still work. */
+const OLD_TICKERS = Object.fromEntries(COMPANIES.map(c=>[c.k.replace('.TQ',''), c.k]));
+const canon = k => typeof k==='string' && Object.hasOwn(OLD_TICKERS,k) ? OLD_TICKERS[k] : k;
 
 const DAY = 864e5, PASS = 8, GOAL = 3;
 const QUIZ_N = 8, QUIZ_PASS = 6, EXAM_N = 20, EXAM_PASS = 15;
-const fresh = () => ({xp:0, done:[], passed:[], skipped:[], exams:[], failed:{}, quiz:{}, cash:10000, hold:{}, watch:[], trades:0, sub:null, days:{}, activeDays:0, drills:0, drill:null, pending:null, earned:{}});
+const START_CASH = 10000, MAX_QTY = 100000;
+/* Portfolio fields: hold = shares per symbol, basis = total cost of the shares held (average-cost method),
+   realized = gains and losses locked in by selling in this round, round = how many times the learner has reset,
+   start = the position the current round began with (performance history replays trades from it). */
+/* Content version: bumped each time a unit's full lessons are published. PUBLISHED_IN says in which version each
+   unit got its full lessons (Unit 1 was written before versions were tracked). A record saved under an older version
+   may hold completions of a unit's placeholder lessons; migrate() turns those into "passed" (place kept, no credit). */
+const PUBLISHED_IN = {0:1, 1:2, 2:3, 3:4}, CV = Math.max(...Object.values(PUBLISHED_IN));
+/* Short tips shown in Markets and Portfolio. A learner can dismiss each one; only these ids are accepted. */
+const TIPS = ['market-sim','chart-candles','order-review','portfolio-diversify','portfolio-costs','news-fictional','profile-ratios','risk-volatility'];
+const fresh = (now=null) => ({cv:CV, tips:[], orders:[], xp:0, done:[], passed:[], skipped:[], exams:[], failed:{}, quiz:{}, cash:START_CASH, hold:{}, watch:[], trades:0, sub:null, days:{}, activeDays:0, drills:0, drill:null, pending:null, earned:{},
+  basis:{}, realized:0, round:0, start:{t:now, cash:START_CASH, hold:{}}});
+const cents = x => Math.round(x*100)/100;
+const renameKeys = o => Object.fromEntries(Object.entries(o||{}).map(([k,v])=>[canon(k),v]));
 
 /* Brings a saved record up to date. Progress and XP are kept. Lessons marked complete that have
    no written content are moved to "passed" so they do not count as learning. */
 function migrate(old) {
-  const s = Object.assign(fresh(), old);
+  const legacy = !old || !('start' in old);
+  const s = Object.assign(fresh(), old), cv = (old && old.cv) || 1;
+  /* Units published after this record was last saved: completions and exam passes from their placeholder days
+     become "passed" and legacy exams, like any other unwritten completion. */
+  const newer = Object.keys(PUBLISHED_IN).map(Number).filter(u => PUBLISHED_IN[u] > cv);
+  if (newer.length) {
+    const before = s.done.filter(i => newer.includes(Math.floor(i/10)));
+    s.passed = [...new Set([...s.passed, ...before])]; s.done = s.done.filter(i => !before.includes(i));
+    const ex = s.exams.filter(u => newer.includes(u));
+    if (ex.length) { s.legacyExams = [...new Set([...(s.legacyExams||[]), ...ex])]; s.exams = s.exams.filter(u => !ex.includes(u)); }
+  }
+  s.cv = CV;
   const unwritten = s.done.filter(i => !LESSONS[i]);
   if (unwritten.length) { s.passed = [...new Set([...s.passed, ...unwritten])]; s.done = s.done.filter(i => LESSONS[i]); }
+  /* Old tickers become .TQ tickers. Running this again changes nothing. */
+  s.hold = renameKeys(s.hold); s.basis = renameKeys(s.basis); s.watch = [...new Set(s.watch.map(canon))];
+  /* Holdings bought before cost basis was tracked: every earlier trade used the fixed DEMO sample price, so that is their cost. */
+  for (const [k,n] of Object.entries(s.hold)) if (!Object.hasOwn(s.basis,k)) { const c = COMPANIES.find(x=>x.k===k); if (c) s.basis[k] = cents(n*c.p); }
+  /* Exams passed for units that had no written exam (the old one-question check) no longer count toward rank,
+     achievements or goals. They are kept in legacyExams, and the XP they gave is kept. */
+  const legacyExams = s.exams.filter(u => !EXAMS[u]);
+  if (legacyExams.length) { s.legacyExams = [...new Set([...(s.legacyExams||[]), ...legacyExams])]; s.exams = s.exams.filter(u => EXAMS[u]); }
+  /* Streak from the learning days already on record (the last 14 days are kept). */
+  if (!s.streak) s.streak = Object.keys(s.days).sort().reduce((st,day)=>extendStreak(st,day), {count:0,best:0,last:null});
+  /* A record from before trade history: the current round starts from the position it already holds. */
+  if (legacy) s.start = {t:null, cash:s.cash, hold:{...s.hold}};
   return s;
 }
 
 /* Lessons are numbered 0-799 in order. */
-const cleared = (s,i) => s.done.includes(i) || s.passed.includes(i) || s.skipped.includes(Math.floor(i/100));
+/* A skip test only ever skips lessons that are not written yet. Written lessons are cleared by passing their quiz. */
+const cleared = (s,i) => s.done.includes(i) || s.passed.includes(i) || (s.skipped.includes(Math.floor(i/100)) && !LESSONS[i]);
+/* Only exams with a real exam bank count toward rank, achievements and goals. */
+const realExams = s => s.exams.filter(u => EXAMS[u]);
 const frontier = s => { let i=0; while (i<800 && cleared(s,i)) i++; return i; };
 const unlocked = (s,i) => Number.isInteger(i) && i>=0 && i<800 && (cleared(s,i) || i===frontier(s));
 
@@ -166,8 +226,23 @@ function examPick(bank) {
 /* "Today" in the learner's own time zone. tz is Date.getTimezoneOffset() in minutes. */
 const dayKey = (now, tz) => new Date(now - (Number.isInteger(tz) && Math.abs(tz)<=840 ? tz : 0)*60000).toISOString().slice(0,10);
 const today = (s,day) => ({lessons:0, exams:0, drills:{}, ...s.days[day]});
+/* Streaks count learning days. Up to REST days in a row can be skipped without losing the streak, so a day off is
+   never a failure. Nothing is taken away when a streak ends; the best streak is kept. */
+const REST = 2;
+const dayNum = day => Math.round(Date.parse(day+'T00:00:00Z')/DAY);
+function extendStreak(st, day) {
+  if (st.last===day) return st;
+  const gap = st.last ? dayNum(day)-dayNum(st.last) : Infinity;
+  if (gap<1) return st;
+  const count = gap<=REST+1 ? st.count+1 : 1;
+  return {count, best:Math.max(st.best||0, count), last:day};
+}
+function streakView(st, day) {
+  const gap = st.last ? dayNum(day)-dayNum(st.last) : Infinity, alive = gap<=REST+1;
+  return {count: alive ? st.count : 0, best: st.best||0, learnedToday: gap===0, restLeft: alive && gap>0 ? REST+1-gap : REST, rest: REST};
+}
 function log(s, day, fn) {
-  if (!s.days[day]) s.activeDays++;
+  if (!s.days[day]) { s.activeDays++; s.streak = extendStreak(s.streak||{count:0,best:0,last:null}, day); }
   const d = today(s,day); fn(d); s.days[day] = d;
   for (const k of Object.keys(s.days).sort().slice(0,-14)) delete s.days[k];
 }
@@ -184,11 +259,11 @@ const missionKinds = day => { const k=Object.keys(DRILLS), n=Math.floor(Date.par
 function missions(s, day) {
   const d = today(s,day);
   return [{text:'Pass a lesson quiz (reviews count)', done:d.lessons>0},
-    ...missionKinds(day).map(k => ({text:`Solve a ${DRILLS[k].title.toLowerCase()} drill`, drill:k, done:!!d.drills[k]}))];
+    ...missionKinds(day).map(k => ({text:`Solve ${/^[aeiou]/i.test(DRILLS[k].title)?"an":"a"} ${DRILLS[k].title.toLowerCase()} drill`, drill:k, done:!!d.drills[k]}))];
 }
 
 const ACHIEVEMENTS = [
-  ['lesson','First lesson passed', s=>s.done.length>0], ['exam','First exam passed', s=>s.exams.length>0], ['exams5','Five exams passed', s=>s.exams.length>=5],
+  ['lesson','First lesson passed', s=>s.done.length>0], ['exam','First exam passed', s=>realExams(s).length>0], ['exams5','Five exams passed', s=>realExams(s).length>=5],
   ['drill','First calculation drill', s=>s.drills>0], ['drill25','25 drills solved', s=>s.drills>=25], ['testout','Tested out of a course', s=>s.skipped.length>0],
   ['days5','Learned on five different days', s=>s.activeDays>=5], ['trade','First practice trade', s=>s.trades>0], ['watch3','Three companies watched', s=>s.watch.length>=3],
   ['quiz10','Ten lesson quizzes passed', s=>s.done.length>=10]];
@@ -196,15 +271,15 @@ const ACHIEVEMENTS = [
 /* Rank depends only on learning and, later, research. Never on portfolio results. */
 const RANKS = ['Investment Student','Junior Research Analyst','Equity Research Analyst','Portfolio Analyst','Senior Investment Analyst','Investment Strategist'];
 function career(s) {
-  const lessons=s.done.length, exams=s.exams.length, level = lessons>=10 && exams>=2 ? 1 : 0;
+  const lessons=s.done.length, exams=realExams(s).length, level = lessons>=10 && exams>=2 ? 1 : 0;
   return {ranks:RANKS, level, next: level===0 ? `Pass 10 lesson quizzes (${Math.min(lessons,10)}/10) and 2 unit exams (${Math.min(exams,2)}/2).` : 'Higher ranks need Analyst Desk research, which is not built yet.'};
 }
 
 function view(s, now, tz) {
-  const day = dayKey(now,tz), d = today(s,day), {drill, pending, days, ...rest} = s;
+  const day = dayKey(now,tz), d = today(s,day), {drill, pending, days, orders, ...rest} = s;
   return {...rest, frontier:frontier(s), ent:entitlement(s.sub, now),
     goal:{target:GOAL, count:d.lessons+d.exams+Object.values(d.drills).reduce((a,b)=>a+b,0)},
-    missions:missions(s,day), career:career(s),
+    missions:missions(s,day), career:career(s), streak:streakView(s.streak||{count:0}, day),
     achievements:ACHIEVEMENTS.map(([id,name,test]) => ({id, name, done:id in s.earned || test(s), date:s.earned[id]||null})),
     drillKinds:Object.entries(DRILLS).map(([k,v])=>[k,v.title]),
     written:Object.keys(LESSONS).map(Number), examUnits:Object.keys(EXAMS).map(Number),
@@ -286,6 +361,8 @@ function change(s, name, a, ctx, day) {
     const f = frontier(s), c = Math.floor(f/100);
     if (f>=800) return err('You have reached the end of the lessons.');
     if (s.failed[c]!==undefined && count<=s.failed[c]) return err('Move forward one more lesson, then you can try the skip test again.');
+    if (Array.from({length:100},(_,j)=>c*100+j).some(i => LESSONS[i] && !s.done.includes(i)))
+      return err('This course has full lessons you have not passed yet. The skip test can only skip lessons that are not written yet, so work through the full lessons first.');
     if (name==='skipStart') return {course:c, questions:Array.from({length:10},(_,j)=>ask(c*10+j))};
     if (a.course!==c || !Array.isArray(a.answers)) return err('That test is out of date. Start it again.');
     const score = Q.slice(c*10, c*10+10).filter((q,j)=>a.answers[j]===q[1]).length;
@@ -310,29 +387,74 @@ function change(s, name, a, ctx, day) {
       /* Answers and explanations are shown only after submission, and only for the questions that were missed. */
       return {...r, passed, pass:EXAM_PASS, review:r.review.map(x => x.ok ? {id:x.id, q:x.q, level:x.level, type:x.type, chosen:x.chosen, ok:true} : x)};
     }
-    if (name==='examStart') return ask(u);
-    const passed = a.answer===Q[u][1];
-    if (passed && !s.exams.includes(u)) { s.exams.push(u); s.xp+=50; log(s,day,d=>d.exams++); }
-    return {passed};
+    /* Units without written content have no exam: nothing can be earned from them. */
+    return err('This unit’s exam is not written yet. It opens when the unit’s full lessons are published.');
   }
-  const c = COMPANIES.find(x=>x.k===a.k);
+  if (name==='portfolioReset') {
+    /* Starts a new round with fresh virtual cash. Learning progress, XP, achievements and the trade log are kept. */
+    s.cash = START_CASH; s.hold = {}; s.basis = {}; s.realized = 0; s.round++;
+    s.start = {t:ctx.now || Date.now(), cash:START_CASH, hold:{}};
+    return {round:s.round};
+  }
+  /* Market tips the learner has dismissed (shown again after tipsReset). */
+  if (name==='tipDismiss') { if (!TIPS.includes(a.id)) return err('Unknown tip.'); if (!s.tips.includes(a.id)) s.tips.push(a.id); return {}; }
+  if (name==='tipsReset') { s.tips = []; return {}; }
+  const c = COMPANIES.find(x=>x.k===canon(a.k));
   if (!c) return err('Unknown action.');
   if (name==='watch') { s.watch = s.watch.includes(c.k) ? s.watch.filter(k=>k!==c.k) : [...s.watch,c.k]; return {}; }
   if (name==='buy' || name==='sell') {
-    const price = ctx.price;
+    /* An order id makes a repeated submit (double tap, retry after a dropped connection) return the first result
+       instead of trading twice. The last 20 ids are kept. */
+    if (a.oid!==undefined && !(typeof a.oid==='string' && /^[\w-]{8,64}$/.test(a.oid))) return err('That order could not be read. Please review it again.');
+    const oid = a.oid===undefined ? null : a.oid;
+    const prior = oid && (s.orders||[]).find(o=>o.oid===oid);
+    if (prior) return {trade:prior.trade, duplicate:true};
+    const price = ctx.price, qty = a.qty===undefined ? 1 : a.qty;
+    if (!(Number.isInteger(qty) && qty>=1 && qty<=MAX_QTY)) return err(`Enter a whole number of shares from 1 to ${MAX_QTY.toLocaleString('en-US')}.`);
     if (!(Number.isFinite(price) && price>0)) return err('No current price is available, so no trade was made.');
+    const total = cents(qty*price), held = s.hold[c.k]||0;
+    let realized = null;
     if (name==='buy') {
-      if (s.cash<price) return err('Not enough virtual cash.');
-      s.hold[c.k]=(s.hold[c.k]||0)+1; s.cash=+(s.cash-price).toFixed(2);
+      if (s.cash<total) return err(`Not enough virtual cash. At the current price of $${price.toFixed(2)}, ${qty} share${qty===1?'':'s'} would cost $${total.toFixed(2)} and you have $${s.cash.toFixed(2)}. Nothing was bought.`);
+      s.hold[c.k] = held+qty; s.basis[c.k] = cents((s.basis[c.k]||0)+total); s.cash = cents(s.cash-total);
     } else {
-      if (!s.hold[c.k]) return err('You do not own that stock.');
-      if (!--s.hold[c.k]) delete s.hold[c.k];
-      s.cash=+(s.cash+price).toFixed(2);
+      if (!held) return err('You do not own that stock.');
+      if (qty>held) return err(`You own ${held} share${held===1?'':'s'}, so you cannot sell ${qty}.`);
+      const cost = cents((s.basis[c.k]||0)*qty/held);
+      realized = cents(total-cost); s.realized = cents((s.realized||0)+realized);
+      s.basis[c.k] = cents((s.basis[c.k]||0)-cost); s.hold[c.k] = held-qty;
+      if (!s.hold[c.k]) { delete s.hold[c.k]; delete s.basis[c.k]; }
+      s.cash = cents(s.cash+total);
     }
-    s.trades++; return {};
+    s.trades++;
+    const trade = {t:ctx.now || Date.now(), round:s.round, k:c.k, side:name, qty, price, total, realized, cash:s.cash};
+    if (oid) s.orders = [...(s.orders||[]), {oid, trade}].slice(-20);
+    return {trade};
   }
   return err('Unknown action.');
 }
-const TQ = {MAP, fresh, migrate, view, act, age, entitlement, frontier, career, Q, COMPANIES, DRILLS, DAY, LESSONS, EXAMS, QUIZ_N, QUIZ_PASS, EXAM_N, EXAM_PASS};
+/* Portfolio value over time, replayed from the round's starting position and its trades (oldest first).
+   priceAt(symbol, t) gives a price at a moment; times are the moments to value. */
+function performance(start, trades, times, priceAt) {
+  const sorted = [...trades].sort((a,b)=>a.t-b.t);
+  return times.map(t => {
+    let cash = start.cash; const hold = {...start.hold};
+    for (const x of sorted) { if (x.t>t) break; cash = x.cash; hold[x.k] = (hold[x.k]||0) + (x.side==='buy'?x.qty:-x.qty); }
+    let value = cash, ok = true;
+    for (const [k,n] of Object.entries(hold)) if (n) { const p = priceAt(k,t); if (Number.isFinite(p)) value += n*p; else ok = false; }
+    return {t, value: ok ? cents(value) : null};
+  });
+}
+/* Moments at which to value the portfolio for a performance range, never before the round began. */
+const PERF_RANGES = {'1W':[7,DAY/8], '1M':[30,DAY], '3M':[91,DAY], '1Y':[365,DAY]};
+function perfTimes(range, now, startT) {
+  const [days, rangeStep] = PERF_RANGES[range] || PERF_RANGES['1M'], from = Math.max(now-days*DAY, startT || 0), times = [];
+  /* A young portfolio gets finer points, so its chart still has a shape. */
+  const step = Math.min(rangeStep, Math.max(5*6e4, (now-from)/120));
+  for (let t=now; t>=from && times.length<400; t-=step) times.unshift(t);
+  if (times[0]>from) times.unshift(from);
+  return times;
+}
+const TQ = {MAP, fresh, migrate, CV, PUBLISHED_IN, TIPS, extendStreak, streakView, REST, canon, performance, perfTimes, PERF_RANGES, START_CASH, MAX_QTY, view, act, age, entitlement, frontier, career, Q, COMPANIES, DRILLS, DAY, LESSONS, EXAMS, QUIZ_N, QUIZ_PASS, EXAM_N, EXAM_PASS};
 if (typeof module!=='undefined') module.exports = TQ; else root.TQ = TQ;
 })(this);

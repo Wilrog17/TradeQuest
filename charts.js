@@ -31,6 +31,125 @@ function multi(series, {label='Chart', fmt=v=>v.toFixed(0)}={}) {
 function bars(rows) {
   return `<ul class="shares">${rows.map(([n,v]) => `<li><div class="row sp"><span>${esc(n)}</span><span>${v.toFixed(1)}%</span></div><div class="bar"><i style="width:${Math.max(0,Math.min(100,v))}%"></i></div></li>`).join('')}</ul>`;
 }
-const Charts = {spark, line, shares, multi, bars};
+/* Price or value over time, with readable axis labels (HTML, so they keep their size on any screen),
+   an optional dashed baseline (for example the $10,000 starting value), and a pointer readout.
+   points: [{t, v}]. axis/tip: how to format times on the axis and in the readout: time, datetime, date or month. */
+const fmtTime = (t, kind) => { const d = new Date(t);
+  if (kind==='time') return d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+  if (kind==='datetime') return d.toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+  if (kind==='month') return d.toLocaleDateString('en-US',{month:'short',year:'numeric'});
+  return d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}); };
+const shortDate = (t, kind) => kind==='date' ? new Date(t).toLocaleDateString('en-US',{month:'short',day:'numeric'}) : fmtTime(t, kind);
+const fmtMoney = (v, whole) => '$'+v.toLocaleString('en-US',{minimumFractionDigits:whole?0:2, maximumFractionDigits:whole?0:2});
+function time(points, {label='Price chart', base=null, axis='date', tip='date'}={}) {
+  const pts = (points||[]).filter(p => Number.isFinite(p.v) && Number.isFinite(p.t));
+  if (pts.length < 2) return '<p class="mut">Not enough data for a chart yet.</p>';
+  const v = pts.map(p=>p.v), first = v[0], last = v.at(-1);
+  let lo = Math.min(...v, base ?? Infinity), hi = Math.max(...v, base ?? -Infinity);
+  const pad = (hi-lo)*0.12 || Math.abs(hi)*0.01 || 1; lo -= pad; hi += pad;
+  const W = 1000, H = 300, X = i => (i/(pts.length-1)*W).toFixed(1), Y = x => ((hi-x)/(hi-lo)*H).toFixed(1);
+  const up = last >= (base ?? first), c = up ? '#2fd48f' : '#ff7d7d', whole = hi >= 1000;
+  const line = pts.map((p,i) => X(i)+','+Y(p.v)).join(' ');
+  const ticks = [0.5,1.5,2.5,3.5].map(j => hi-(hi-lo)*j/4), xt = [0,1,2,3].map(j => Math.round(j/3*(pts.length-1)));
+  const summary = `${label}. From ${fmtMoney(first)} on ${fmtTime(pts[0].t,tip)} to ${fmtMoney(last)} on ${fmtTime(pts.at(-1).t,tip)}. High ${fmtMoney(Math.max(...v))}, low ${fmtMoney(Math.min(...v))}.`;
+  return `<figure class="tchart" data-pts="${pts.map(p=>p.t+'_'+p.v).join(' ')}" data-lo="${lo}" data-hi="${hi}" data-tip="${tip}">`
+    + `<div class="tc-plot" role="img" aria-label="${esc(summary)}"><div class="tc-area"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">`
+    + ticks.map(t => `<line x1="0" x2="${W}" y1="${Y(t)}" y2="${Y(t)}" class="tc-grid" vector-effect="non-scaling-stroke"/>`).join('')
+    + (base!=null ? `<line x1="0" x2="${W}" y1="${Y(base)}" y2="${Y(base)}" class="tc-base" vector-effect="non-scaling-stroke"/>` : '')
+    + `<polygon fill="${c}" fill-opacity=".13" points="0,${H} ${line} ${W},${H}"/><polyline fill="none" stroke="${c}" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round" points="${line}"/></svg>`
+    + `<i class="tc-cross" hidden></i><b class="tc-dot" hidden style="background:${c}"></b><span class="tc-tip" hidden></span></div>`
+    + ticks.map(t => `<span class="tc-yl" style="top:${((hi-t)/(hi-lo)*100).toFixed(2)}%">${fmtMoney(t, whole)}</span>`).join('') + `</div>`
+    + `<div class="tc-x" aria-hidden="true">${xt.map(i => shortDate(pts[i].t, axis)).map((l,j,all) => `<span>${j && l===all[j-1] ? '' : esc(l)}</span>`).join('')}</div></figure>`;
+}
+/* Interactive price chart: candlesticks or a line, a volume pane, an OHLC readout that follows the pointer (or the
+   arrow keys), and markers for the learner's trades and for fictional news, each a button with details.
+   bars: [{t (end of bar), o, h, l, c, v}] from the simulator. trades: [{t, side, qty, price, total}]. news: [{t, title, why, direction}]. */
+const fmtNum = n => n.toLocaleString('en-US');
+const barIndex = (bars, t) => { // the bar whose interval (previous end, own end] contains t
+  for (let i = 0; i < bars.length; i++) if (t <= bars[i].t) return i;
+  return bars.length - 1;
+};
+function readout(b, tip) { return `<b>${fmtTime(b.t, tip)}</b> <span>O ${fmtMoney(b.o)}</span> <span>H ${fmtMoney(b.h)}</span> <span>L ${fmtMoney(b.l)}</span> <span>C ${fmtMoney(b.c)}</span> <span>Vol ${fmtNum(b.v)}</span>`; }
+function price(bars, {label='Price chart', type='candle', axis='date', tip='date', trades=[], news=[]}={}) {
+  bars = (bars||[]).filter(b => [b.t,b.o,b.h,b.l,b.c].every(Number.isFinite));
+  if (bars.length < 2) return '<p class="mut">Not enough data for a chart yet.</p>';
+  const first = bars[0], start = bars.length > 1 ? first.t - (bars[1].t - first.t) : first.t, last = bars.at(-1);
+  /* A trade newer than the last bar (prices are cached for a short time) belongs to that latest, still-forming bar. */
+  trades = trades.filter(x => x.t > start); news = news.filter(x => x.t > start);
+  let lo = Math.min(...bars.map(b => type==='line' ? b.c : b.l), ...trades.map(x=>x.price)), hi = Math.max(...bars.map(b => type==='line' ? b.c : b.h), ...trades.map(x=>x.price));
+  const pad = (hi-lo)*0.1 || hi*0.01 || 1; lo -= pad; hi += pad;
+  const n = bars.length, W = 1000, H = 300, VH = 70, cx = i => (i+0.5)/n*W, Y = x => (hi-x)/(hi-lo)*H, up = last.c >= first.o, col = up ? '#2fd48f' : '#ff7d7d';
+  const vmax = Math.max(...bars.map(b => b.v), 1), bw = Math.max(1, W/n*0.62);
+  const body = type==='line'
+    ? `<polygon fill="${col}" fill-opacity=".12" points="${cx(0)},${H} ${bars.map((b,i)=>cx(i).toFixed(1)+','+Y(b.c).toFixed(1)).join(' ')} ${cx(n-1)},${H}"/><polyline fill="none" stroke="${col}" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round" points="${bars.map((b,i)=>cx(i).toFixed(1)+','+Y(b.c).toFixed(1)).join(' ')}"/>`
+    : bars.map((b,i) => { const g = b.c >= b.o, c = g ? '#2fd48f' : '#ff7d7d', top = Y(Math.max(b.o,b.c)), h = Math.max(1, Math.abs(Y(b.o)-Y(b.c)));
+        return `<line x1="${cx(i).toFixed(1)}" x2="${cx(i).toFixed(1)}" y1="${Y(b.h).toFixed(1)}" y2="${Y(b.l).toFixed(1)}" stroke="${c}" vector-effect="non-scaling-stroke"/><rect x="${(cx(i)-bw/2).toFixed(1)}" y="${top.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" fill="${c}"${g?' fill-opacity=".85"':''}/>`; }).join('');
+  const vol = bars.map((b,i) => `<rect x="${(cx(i)-bw/2).toFixed(1)}" y="${(VH - b.v/vmax*VH).toFixed(1)}" width="${bw.toFixed(1)}" height="${(b.v/vmax*VH).toFixed(1)}" fill="${b.c>=b.o?'#2fd48f':'#ff7d7d'}" fill-opacity=".45"/>`).join('');
+  const ticks = [0.5,1.5,2.5,3.5].map(j => hi-(hi-lo)*j/4), xt = [0,1,2,3].map(j => Math.round(j/3*(n-1))), whole = hi >= 1000;
+  const pct = x => (x*100).toFixed(2)+'%';
+  /* One marker per bar and side (several trades in one bar list together); a buy and a sell in the same bar sit side by side. */
+  const tradeText = x => `${x.side==='buy'?'Bought':'Sold'} ${fmtNum(x.qty)} share${x.qty===1?'':'s'} at ${fmtMoney(x.price)} · ${fmtTime(x.t,'datetime')} · total ${fmtMoney(x.total)}${x.realized!=null?` · realized ${x.realized<0?'−':'+'}${fmtMoney(Math.abs(x.realized))}`:''}`;
+  const groups = new Map(); trades.forEach(x => { const key = barIndex(bars, x.t)+x.side; groups.set(key, [...(groups.get(key)||[]), x]); });
+  const mk = [...groups.values()].map(g => { const i = barIndex(bars, g[0].t), side = g[0].side, both = groups.has(i+(side==='buy'?'sell':'buy'));
+    const y = g.reduce((a,x) => a+x.price, 0)/g.length, detail = g.sort((a,b) => a.t-b.t).map(tradeText).join('\n');
+    const aria = g.length > 1 ? `${g.length} ${side==='buy'?'buys':'sells'}: ${detail.replace(/\n/g,'; ')}` : detail;
+    return `<button type="button" class="pc-mk ${side}" style="left:${pct((i+0.5)/n)};top:${pct(Math.min(1,Math.max(0,(hi-y)/(hi-lo))))}${both?`;transform:translateX(${side==='buy'?-12:12}px)`:''}" data-detail="${esc(detail)}" aria-label="${esc(aria)}" data-row="tr-${g[0].t}-${side}"><span aria-hidden="true">${g.length>1?g.length:side==='buy'?'B':'S'}</span></button>`; }).join('');
+  const nm = news.map(e => { const i = barIndex(bars, e.t), detail = `Fictional news, ${fmtTime(e.t,'datetime')}: ${e.title}. ${e.why}`;
+    return `<button type="button" class="pc-news ${e.direction}" style="left:${pct((i+0.5)/n)}" data-detail="${esc(detail)}" aria-label="${esc(detail)}"><span aria-hidden="true">N</span></button>`; }).join('');
+  const summary = `${label}. ${bars.length} ${type==='line'?'points':'candles'} from ${fmtTime(first.t,tip)} to ${fmtTime(last.t,tip)}. Opened ${fmtMoney(first.o)}, now ${fmtMoney(last.c)}, high ${fmtMoney(Math.max(...bars.map(b=>b.h)))}, low ${fmtMoney(Math.min(...bars.map(b=>b.l)))}.${trades.length?` ${trades.length} of your trades are marked.`:''} Use the left and right arrow keys to read each ${type==='line'?'point':'candle'}.`;
+  return `<figure class="pchart" data-bars="${bars.map(b=>[b.t,b.o,b.h,b.l,b.c,b.v].join('_')).join(' ')}" data-tip="${tip}" data-lo="${lo}" data-hi="${hi}">`
+    + `<div class="pc-read" aria-live="polite">${readout(last, tip)}</div>`
+    + `<div class="pc-plot"><div class="pc-focus" tabindex="0" role="img" aria-label="${esc(summary)}"></div><div class="pc-area"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">`
+    + ticks.map(t => `<line x1="0" x2="${W}" y1="${Y(t).toFixed(1)}" y2="${Y(t).toFixed(1)}" class="tc-grid" vector-effect="non-scaling-stroke"/>`).join('') + body + `</svg>`
+    + `<i class="pc-cross" hidden></i>${mk}${nm}</div>` + ticks.map(t => `<span class="tc-yl" style="top:${((hi-t)/(hi-lo)*100).toFixed(2)}%">${fmtMoney(t, whole)}</span>`).join('') + `</div>`
+    + `<div class="pc-vol" aria-hidden="true"><svg viewBox="0 0 ${W} ${VH}" preserveAspectRatio="none">${vol}</svg><span class="pc-vl">Volume</span></div>`
+    + `<div class="tc-x" aria-hidden="true">${xt.map(i => shortDate(bars[i].t, axis)).map((l,j,all) => `<span>${j && l===all[j-1] ? '' : esc(l)}</span>`).join('')}</div>`
+    + `<div class="pc-pop" role="status" hidden></div></figure>`;
+}
+
+/* Pointer readout: move a finger or the mouse across a chart to read a value. */
+if (typeof document !== 'undefined') {
+  const parsed = new WeakMap();
+  let shown = null;
+  const hide = () => { if (shown) { shown.querySelectorAll('.tc-cross,.tc-dot,.tc-tip').forEach(x => x.hidden = true); shown = null; } };
+  const show = (plot, x) => {
+    const fig = plot.parentElement, area = plot.querySelector('.tc-area');
+    let pts = parsed.get(fig); if (!pts) { pts = fig.dataset.pts.split(' ').map(s => s.split('_').map(Number)); parsed.set(fig, pts); }
+    /* Measure against the drawing area itself, not the label gutter, so the readout is the point under the pointer. */
+    const r = area.getBoundingClientRect(), f = Math.min(1, Math.max(0, (x-r.left)/r.width)), i = Math.round(f*(pts.length-1)), [t,v] = pts[i];
+    const lo = +fig.dataset.lo, hi = +fig.dataset.hi, left = i/(pts.length-1)*100;
+    if (shown && shown!==plot) hide();
+    const [cross, dot, tip] = ['.tc-cross','.tc-dot','.tc-tip'].map(q => plot.querySelector(q));
+    cross.style.left = dot.style.left = left+'%'; dot.style.top = ((hi-v)/(hi-lo)*100)+'%';
+    tip.textContent = `${fmtMoney(v)} · ${fmtTime(t, fig.dataset.tip)}`; tip.style.left = Math.min(80, Math.max(20, left))+'%';
+    cross.hidden = dot.hidden = tip.hidden = false; shown = plot;
+  };
+  document.addEventListener('pointermove', e => { const p = e.target.closest && e.target.closest('.tc-plot'); if (p) show(p, e.clientX); else hide(); });
+  document.addEventListener('pointerdown', e => { const p = e.target.closest && e.target.closest('.tc-plot'); if (p) show(p, e.clientX); });
+  document.addEventListener('scroll', hide, {passive:true});
+  /* Price chart: the readout follows the pointer or the arrow keys; a marker opens its details. */
+  const pbars = new WeakMap();
+  const barsOf = fig => { let b = pbars.get(fig); if (!b) { b = fig.dataset.bars.split(' ').map(s => { const [t,o,h,l,c,v] = s.split('_').map(Number); return {t,o,h,l,c,v}; }); pbars.set(fig, b); } return b; };
+  const point = (fig, i) => { const bars = barsOf(fig); i = Math.max(0, Math.min(bars.length-1, i)); fig.dataset.i = i;
+    fig.querySelector('.pc-read').innerHTML = readout(bars[i], fig.dataset.tip);
+    const cr = fig.querySelector('.pc-cross'); cr.style.left = ((i+0.5)/bars.length*100)+'%'; cr.hidden = false; };
+  const follow = e => { const a = e.target.closest && e.target.closest('.pc-area'); if (!a || e.target.closest('.pc-mk,.pc-news')) return;
+    const fig = a.closest('.pchart'), r = a.getBoundingClientRect(), n = barsOf(fig).length; point(fig, Math.floor((e.clientX-r.left)/r.width*n)); };
+  document.addEventListener('pointermove', follow); document.addEventListener('pointerdown', follow); // pointerdown: a tap on a phone
+  document.addEventListener('keydown', e => { const p = e.target.closest && e.target.closest('.pc-focus'); if (!p || !['ArrowLeft','ArrowRight','Home','End'].includes(e.key)) return;
+    e.preventDefault(); const fig = p.closest('.pchart'), n = barsOf(fig).length, i = fig.dataset.i === undefined ? n-1 : +fig.dataset.i;
+    point(fig, e.key==='Home' ? 0 : e.key==='End' ? n-1 : i + (e.key==='ArrowLeft' ? -1 : 1)); });
+  document.addEventListener('click', e => { const go = e.target.closest && e.target.closest('.pc-go');
+    if (go) { e.preventDefault(); const row = document.getElementById(go.dataset.row); if (row) { row.scrollIntoView({block:'center', behavior:'smooth'}); row.classList.remove('hl'); void row.offsetWidth; row.classList.add('hl'); row.focus({preventScroll:true}); } return; }
+    const m = e.target.closest && e.target.closest('.pc-mk,.pc-news'); const figs = document.querySelectorAll('.pc-pop:not([hidden])');
+    if (!m) { if (!e.target.closest('.pc-pop')) figs.forEach(p => p.hidden = true); return; }
+    const pop = m.closest('.pchart').querySelector('.pc-pop'), same = !pop.hidden && pop.dataset.from === m.dataset.detail;
+    figs.forEach(p => p.hidden = true); if (same) return;
+    pop.textContent = m.dataset.detail; pop.dataset.from = m.dataset.detail;
+    if (m.dataset.row) { const has = document.getElementById(m.dataset.row), a = document.createElement(has ? 'a' : 'span');
+      a.className = has ? 'pc-go' : 'pc-go-none'; a.textContent = has ? 'See it in your trade history' : 'Older than the trades listed below: use Show more to find it.';
+      if (has) { a.href = '#'+m.dataset.row; a.dataset.row = m.dataset.row; } pop.append(document.createElement('br'), a); } pop.className = 'pc-pop ' + (m.classList.contains('buy') ? 'buy' : m.classList.contains('sell') ? 'sell' : 'news'); pop.hidden = false; });
+}
+const Charts = {spark, line, shares, multi, bars, time, price, fmtTime, barIndex};
 if (typeof module!=='undefined') module.exports = Charts; else root.Charts = Charts;
 })(this);
