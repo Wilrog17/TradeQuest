@@ -1,9 +1,11 @@
 /* Phase 2: units without written content award nothing, and the legacy skip test cannot bypass written lessons. */
 const test = require('node:test'), assert = require('node:assert');
 const TQ = require('./core');
+/* Lessons must be read screen by screen before their knowledge check opens (see lessonStep in core.js). */
+const start = (s, i) => { if (TQ.LESSONS[i]) for (let k=0;k<TQ.lessonSteps(TQ.LESSONS[i]);k++) TQ.act(s,'lessonStep',{i,at:k}); return TQ.act(s,'quizStart',{i}); };
 const correct = (i, id) => TQ.LESSONS[i].quiz.find(x=>x.id===id).o[0];
 function pass(s, i) {
-  const r = TQ.act(s,'quizStart',{i});
+  const r = start(s, i);
   return TQ.act(s,'quizSubmit',{i, answers:r.questions.map(q=>({id:q.id, answer:correct(i,q.id)}))});
 }
 const passUnit1 = s => { for (let i=0;i<10;i++) assert.equal(pass(s,i).passed, true); };

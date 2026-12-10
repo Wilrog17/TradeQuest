@@ -9,12 +9,17 @@
    - v2 (from EPOCH): continues from the last v1 close. Each company's daily move is a shared market move times the
      company's beta, plus its own move, plus the effect of fictional news events. Inside the day an event moves the
      price at the minute it is announced.
+   From FINE (v2.1) prices also move between minutes, every TICK (5 seconds): a small wiggle inside each minute that is
+   exactly zero on every whole minute, so every per-minute price, candle and close from before is unchanged. Prices
+   before FINE stay at one-minute resolution, so every earlier trade stays on its price line.
    The simulated market is open around the clock; a "day" runs from midnight to midnight US Eastern standard time
    (05:00 UTC). Works in Node and in the browser. */
 (function (root) {
 const MIN = 6e4, HOUR = 36e5, DAY = 864e5, STEP = 5 * MIN, NODES = DAY / STEP; // 288 five-minute steps per day
 const ANCHOR = Date.UTC(2023, 0, 1, 5); // history starts here
 const EPOCH = Date.UTC(2026, 11, 10, 5); // model v2 starts with this simulated day
+const TICK = 5e3, FINE = Date.UTC(2026, 11, 10, 20); // 5-second prices from this moment on (see above)
+const TICKS = MIN / TICK;
 /* Chart ranges: span of time shown and the length of one bar. Bars are capped near 100 so candles stay readable. */
 const RANGES = {'1D': {span: DAY, step: 15 * MIN}, '1W': {span: 7 * DAY, step: 2 * HOUR}, '1M': {span: 30 * DAY, step: DAY},
   '3M': {span: 91 * DAY, step: DAY}, '6M': {span: 182 * DAY, step: 2 * DAY}, '1Y': {span: 364 * DAY, step: 7 * DAY}, 'ALL': {span: null, step: 14 * DAY}};
@@ -141,13 +146,23 @@ function createSim(companies) {
     return v;
   }
   const book_ = k => { const b = book.get(k); if (!b) throw new Error('Unknown symbol.'); return b; };
-  /* Price at any moment, to the minute. Before the history starts, the starting price. */
+  /* Within-minute movement: a Brownian bridge over the minute's 12 ticks, zero at both ends, a little over half the size
+     of a typical five-minute move. Deterministic from (symbol, minute), like everything else here. */
+  function wiggle(b, m, j) {
+    if (!j) return 0;
+    const r = rng(b.seed ^ Math.imul(m % 2147483647, 2654435761) ^ 0x5bd1e995), w = [0];
+    for (let n = 1; n <= TICKS; n++) w.push(w[n - 1] + gauss(r));
+    /* At least a few cents on a low-priced share, so movement can be seen; about 0.04% at mid-minute. */
+    return (w[j] - w[TICKS] * j / TICKS) * Math.max(b.idio / Math.sqrt(365 * NODES), 6e-4) * 0.6 / Math.sqrt(TICKS / 4);
+  }
+  /* Price at any moment: to the minute before FINE, to the 5-second tick from FINE. Before the history starts, the starting price. */
+  const stamp = t => t >= FINE ? Math.floor(t / TICK) * TICK : Math.floor(t / MIN) * MIN;
   function priceAt(k, t) {
     const b = book_(k);
     if (t < ANCHOR) return cents(Math.exp(b.logs[0]));
-    t = Math.floor(t / MIN) * MIN;
-    const d = dayOf(t), v = nodes(b, d), x = (t - dayStart(d)) / STEP, i = Math.floor(x), f = x - i;
-    return cents(Math.exp(i >= NODES ? v[NODES] : v[i] + (v[i + 1] - v[i]) * f));
+    t = stamp(t);
+    const d = dayOf(t), v = nodes(b, d), x = (t - dayStart(d)) / STEP, i = Math.floor(x), f = x - i, m = Math.floor(t / MIN);
+    return cents(Math.exp((i >= NODES ? v[NODES] : v[i] + (v[i + 1] - v[i]) * f) + wiggle(b, m, (t - m * MIN) / TICK)));
   }
   const close = (k, d) => cents(Math.exp(logClose(book_(k), d)));
   /* Simulated volume: shares traded in a five-minute step, larger when the price moves more. */
@@ -165,7 +180,7 @@ function createSim(companies) {
   /* A whole finished day never changes, so its bar is computed once. */
   function dayBar(b, d, now) {
     const from = Math.max(dayStart(d), ANCHOR), to = dayStart(d) + DAY;
-    if (to > now) return bar(b, from, Math.floor(now / MIN) * MIN);
+    if (to > now) return bar(b, from, stamp(now));
     let x = b.bars.get(d); if (!x) { x = bar(b, from, to); b.bars.set(d, x); }
     return x;
   }
@@ -175,14 +190,14 @@ function createSim(companies) {
     const d = dayOf(now), price = priceAt(k, now), prev = close(k, d - 1), day = bar(b, dayStart(d), now);
     const spark = []; for (let j = 29; j >= 1; j--) spark.push(close(k, d - j)); spark.push(price);
     return {symbol: k, price, change: cents(price - prev), changePct: +((price - prev) / prev * 100).toFixed(2), volume: day.v,
-      open: prev, high: day.h, low: day.l, prevClose: prev, currency: 'USD', asOf: Math.floor(now / MIN) * MIN,
+      open: prev, high: day.h, low: day.l, prevClose: prev, currency: 'USD', asOf: stamp(now),
       provider: 'TradeQuest simulated market', status: 'SIM', spark};
   }
   /* OHLCV bars for a range, ending now. Each point's t is the end of its bar. Nothing after now is ever returned. */
   function candles(k, range = '1M', now) {
     const b = book.get(k), R = RANGES[range];
     if (!b || !R) return {symbol: k, error: 'Unknown symbol or range.'};
-    const points = [], end = Math.floor(now / MIN) * MIN, d = dayOf(end);
+    const points = [], end = stamp(now), d = dayOf(end);
     if (R.step < DAY) {
       const from0 = range === '1D' ? dayStart(d) : end - R.span; // 1D starts at the day's open so it agrees with "today"
       if (range === '1D') { const p = close(k, d - 1); points.push({t: dayStart(d), o: p, h: p, l: p, c: p, v: 0}); }
@@ -208,7 +223,7 @@ function createSim(companies) {
     return out.sort((a, b) => b.t - a.t);
   }
   const profile = k => { const b = book_(k); return {beta: b.beta, volatility: b.sigma}; };
-  return {quote, candles, priceAt, close, dayOf, news, profile, RANGES, EPOCH};
+  return {quote, candles, priceAt, close, dayOf, news, profile, RANGES, EPOCH, TICK, FINE};
 }
 /* A market provider (same interface as market.js providers) over the simulated market. now() is injectable for tests. */
 function simProvider(companies, now = Date.now) {
@@ -219,10 +234,11 @@ function simProvider(companies, now = Date.now) {
     async news(k = null, days = 30) { const t = now(); return sim.news(t - days * DAY, t, t, k); },
     priceAt: (k, t) => sim.priceAt(k, t),
     profile: k => sim.profile(k),
+    marketVol: MARKET.sigma, // the simulated market's typical yearly swing, shared by every company
     now,
     sim
   };
 }
-const Sim = {createSim, simProvider, RANGES, ANCHOR, EPOCH, COMPANY_EVENTS, MARKET_EVENTS};
+const Sim = {createSim, simProvider, RANGES, ANCHOR, EPOCH, TICK, FINE, COMPANY_EVENTS, MARKET_EVENTS};
 if (typeof module !== 'undefined') module.exports = Sim; else root.TQSim = Sim;
 })(this);

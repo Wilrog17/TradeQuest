@@ -18,10 +18,19 @@ Status key:
 | Portfolio: cost basis, realized and unrealized gains, analytics | ✅ | 12-step journey checks to the cent |
 | Watchlists, fictional news, market tips linked to lessons | ✅ | |
 | Every trading screen labelled simulated; no real money, brokerage or order routing | ✅ | No payment or brokerage code exists |
-| Curriculum: 80 units published | ⏳ | **15 of 80 units published (150 of 800 lessons).** Units 1–5 full tier; Units 6–15 compact tier (see `docs/UNIT_STANDARD.md`). Next is Unit 16, Index Funds and Market Benchmarks. Progress: `docs/CURRICULUM_PROGRESS.md` |
+| Curriculum: 80 units published | ⏳ | **24 of 80 units published (240 of 800 lessons).** Units 1–5 full tier; Units 6–24 compact tier (see `docs/UNIT_STANDARD.md`). Paused for the improvements work; next is Unit 25, Income Statements. Progress: `docs/CURRICULUM_PROGRESS.md` |
 | Unit 2: review the distractors that were lengthened to pass the answer-length check | 👤 | About 105 options; some now read as obviously wrong |
 | Unit 2 and Unit 3: yearly check of figures that change | 👤 | Tax brackets, FICA wage base, FDIC/NCUA limits, Federal Reserve SHED figures |
 | Unit 2 lesson 9: add the FTC identity-theft page to its sources | 👤 | See Phase 6 |
+| Lessons: one screen per topic, practice activities, resumable progress | ✅ | Unit tests and `e2e/stepper.js`; applies to all 240 published lessons |
+| Knowledge checks and exams require every answer before finishing | ✅ | Server refuses partial submissions; `e2e/check.js` |
+| Rewards: lesson-complete card, levels, unit progress, milestones | ✅ | Unit tests and `e2e/journey.js` |
+| Simulated prices move every 5 seconds, updated in place with a live candle | ✅ | Golden v1 prices unchanged; `e2e/live.js` |
+| Plans: Free and Premium, 7-day no-payment preview | ✅ | `e2e/premium.js`. No payment processing, no billing |
+| Premium price, and whether to offer the preview at launch | 👤 | Your decision |
+| Payment provider and verified webhook for real subscriptions | 👤 | Needs your explicit approval; nothing is integrated |
+| Investment challenges (Premium) | ❌ | Listed as planned on the Plans page |
+| Visual refinement: solid cards, glass for feature and floating surfaces | ✅ | Screenshots at 390, 820 and 1440px; see `docs/DESIGN_SYSTEM.md` |
 | Manual screen-reader pass (VoiceOver, NVDA) | 👤 | axe-core passes; a person must still check |
 
 ## Accounts, security and privacy
@@ -56,3 +65,5 @@ Status key:
 - [ ] Windows High Contrast (forced colours) on a real device.
 - [ ] Scrolling smoothness with the blurred floating nav on an older iPhone.
 - [ ] Reduced transparency and Increase Contrast turned on in iOS or macOS settings: surfaces become opaque and strokes stronger.
+- [ ] On a real iPhone and iPad: the home welcome, lesson-complete and knowledge-check start cards stay readable over the blurred background, and scrolling stays smooth.
+- [ ] Lesson activities are remembered per browser tab only: confirm this is acceptable, or store them on the server.

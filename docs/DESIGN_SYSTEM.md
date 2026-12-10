@@ -13,7 +13,7 @@ There are no new files, dependencies or images, because the CSP blocks `data:` i
 | Group | Tokens | Use |
 |---|---|---|
 | Brand (unchanged) | `--bg --panel --line --fg --mut --em --emd --red --amb` | Base colours. `--line` is now used only for dividers and chart grids. |
-| Glass fills | `--glass-1`, `--glass-2` | Raised glass: cards, hero, phases, `.btn.alt` |
+| Glass fills | `--glass-1`, `--glass-2` | Feature glass (hero) and `.btn.alt`; solid cards use `--solid-1`, `--solid-2` |
 | | `--well` | Recessed areas inside cards: calculators, stats, inputs, lesson rows, skeletons |
 | | `--float` | Blurred floating layers |
 | | `--pop` | Popovers |
@@ -36,9 +36,28 @@ There are no new files, dependencies or images, because the CSP blocks `data:` i
 
 ## Surfaces
 
-1. **Raised glass** (`.card`, `.hero`, `.phase`): a translucent gradient fill, a sheen, a 1px stroke, a top edge highlight and a soft shadow. These have no blur. The page background is a smooth fixed gradient, so blurring it would cost GPU time and change nothing visible.
-2. **Wells**: recessed, darker translucent areas used inside raised glass.
-3. **Floating glass** (the nav and chart popovers): the only blurred layers. The opaque fill is the default. Translucency and blur apply only inside `@supports (backdrop-filter)`, using both the `-webkit-` prefixed and unprefixed property so iOS and iPadOS are covered.
+The balance is roughly 80% clean fintech and 20% subtle glass: most surfaces are solid so text always sits on a steady
+background, and glass is kept for a few feature surfaces and anything that floats.
+
+1. **Solid cards** (`.card`, `.phase`, `.stats4 .stat`): an opaque navy gradient (`--solid-1` to `--solid-2`), a faint
+   top highlight (`--card-hi`), a 1px stroke, the top edge highlight and a soft two-layer shadow (`--shadow-soft`).
+   This is the default for every new card.
+2. **Feature glass** (`.hero`, `.reward`, `.kc-intro`): translucent tinted gradients with a restrained blur
+   (`--blur-soft`, 10px) inside `@supports (backdrop-filter)`, plus one diagonal light sheen (`::after`). None of
+   these contains a chart. They are the moments worth marking: the home welcome, the lesson-complete card and the
+   knowledge-check start.
+3. **Wells**: recessed, darker areas used inside cards.
+4. **Floating glass** (the nav, chart popovers, toasts, the sticky exam counter): blurred layers over moving content.
+   The opaque fill is the default. Translucency and blur apply only inside `@supports (backdrop-filter)`, using both
+   the `-webkit-` prefixed and unprefixed property so iOS and iPadOS are covered.
+
+**States**
+- Hover: link cards lift 2px with a slightly deeper shadow; table rows take a very faint highlight; topic chips
+  brighten their border. All inside `@media (hover:hover)`.
+- Press: buttons, tiles, segments, topic chips and answer options compress to `--press`.
+- Selected: segments and the current topic chip use an emerald wash with an inner highlight; a chosen answer option
+  takes an emerald wash and a 1px emerald ring.
+- No constant animation, neon or particles. One-time motion (reward pop, toast) only, with reduced-motion fallbacks.
 
 **Rules**
 - Never put `transform`, `filter` or `backdrop-filter` on a card that contains a chart (`.pchart`, `.tchart`). Doing so moves the plot under the pointer, or creates a containing block, which breaks the crosshair and marker positions.
@@ -84,7 +103,7 @@ Status:
 
 
 - `prefers-reduced-motion: reduce`: all animations and transitions are cut to almost nothing, and all lift and press transforms are removed.
-- `prefers-reduced-transparency: reduce`: the glass tokens switch to opaque colours and blur is removed.
+- `prefers-reduced-transparency: reduce`: the glass tokens switch to opaque colours, blur is removed from floating and feature glass, and the sheen layer is hidden.
 - `prefers-contrast: more`: stronger strokes and a lighter muted text colour.
 - `forced-colors: active`: decorative layers are hidden. Every surface keeps a real 1px border, so nothing relies on shadows.
 - Touch targets stay at 44px or more, and focus rings are unchanged (`:focus-visible` in emerald).
@@ -92,6 +111,6 @@ Status:
 ## Adding a new surface
 
 Use the tokens. Do not hard-code colours.
-- A new card is a `.card`.
+- A new card is a `.card` (solid). Make it glass only if it is a rare feature moment and holds no chart.
 - An inner panel uses `background:var(--well);border:1px solid var(--stroke)`.
 - Only a layer that floats over moving content may blur, and it needs an opaque fallback.

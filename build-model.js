@@ -6,7 +6,10 @@ const registry = require('./curriculum/registry');
 const published = registry.all().filter(r => r.status === 'complete');
 /* A unit may be split over several files (unit01.js, unit01-quizzes.js): bundle every file that starts with its number. */
 const prefixes = published.map(r => 'unit' + registry.pad(r.map.n));
-const mods = ['./map', './q', './gen', ...fs.readdirSync(__dirname + '/curriculum').filter(f => prefixes.some(p => f.startsWith(p)) && f.endsWith('.js')).map(f => './' + f.slice(0, -3))].filter(m => fs.existsSync(__dirname + '/curriculum/' + m.slice(2) + '.js'));
+const seed = ['./map', './q', './gen', ...fs.readdirSync(__dirname + '/curriculum').filter(f => prefixes.some(p => f.startsWith(p)) && f.endsWith('.js')).map(f => './' + f.slice(0, -3))].filter(m => fs.existsSync(__dirname + '/curriculum/' + m.slice(2) + '.js'));
+/* Follow every require('./x') from those files too (compact.js, sources.js, ...), so a new shared module is never left out. */
+const mods = [];
+for (const m of seed) if (!mods.includes(m)) { mods.push(m); for (const [, d] of read('curriculum/' + m.slice(2) + '.js').matchAll(/require\('(\.\/[\w-]+)'\)/g)) if (!seed.includes(d) && !mods.includes(d)) seed.push(d); }
 /* Index of published units is generated from the registry, exactly as curriculum/index.js does at run time. */
 const indexSrc = 'module.exports={units:{' + published.map(r => `${r.unit.unit}:require('./unit${registry.pad(r.map.n)}')`).join(',') + '}};';
 const cur = `window.TQ_CURRICULUM=(()=>{const f={},c={};
@@ -20,11 +23,13 @@ try{const saved=localStorage.getItem(KEY);s=saved?TQ.migrate(JSON.parse(saved)):
 const market=TQSim.simProvider(TQ.COMPANIES),sim=market.sim,symbols=TQ.COMPANIES.map(c=>c.k);
 window.TQ_LOCAL=async(name,a)=>{const now=Date.now();let result={};a.k=TQ.canon(a.k);
  if(name==='reset'){s=TQ.fresh(now);log=[]}
+ else if(name==='quotes'){result={quotes:symbols.map(k=>sim.quote(k,now))}}
  else if(name==='candles'){result=symbols.includes(a.k)?sim.candles(a.k,a.range||'1M',now):{error:'Unknown symbol.'}}
  else if(name==='trades'){const lim=a.limit||50,rows=log.filter(x=>x.round===s.round&&(a.k===undefined||x.k===a.k&&x.t>=(a.since||0))).reverse();result={trades:rows.slice(0,lim),more:rows.length>lim,round:s.round}}
  else if(name==='performance'){const range=TQ.PERF_RANGES[a.range]?a.range:'1M';result={range,start:TQ.START_CASH,estimated:false,
    points:TQ.performance(s.start,log.filter(x=>x.round===s.round),TQ.perfTimes(range,now,s.start.t),(k,t)=>sim.priceAt(k,t))}}
  else if(name==='news'){result=a.k!==undefined&&!symbols.includes(a.k)?{error:'Unknown symbol.'}:{news:await market.news(a.k??null,Number.isInteger(a.days)&&a.days>0&&a.days<=90?a.days:14),fictional:true}}
+ else if(name==='profiles'){result={profiles:Object.fromEntries(symbols.map(k=>[k,market.profile(k)])),marketVol:market.marketVol}}
  else if(name==='company'){result=symbols.includes(a.k)?{risk:market.profile(a.k)}:{error:'Unknown symbol.'}}
  else if(name!=='state'){result=TQ.act(s,name,a,{now,price:symbols.includes(a.k)?sim.priceAt(a.k,now):null});if(result.trade&&!result.duplicate)log.push(result.trade)}
  const view={...TQ.view(s,now,a.tz),quotes:symbols.map(k=>sim.quote(k,now))};

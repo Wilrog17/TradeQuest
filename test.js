@@ -1,6 +1,8 @@
 const test = require('node:test'), assert = require('node:assert');
 const fs = require('node:fs');
 const TQ = require('./core'), CUR = require('./curriculum'), {createServer} = require('./server');
+/* Lessons must be read screen by screen before their knowledge check opens (see lessonStep in core.js). */
+const start = (s, i) => { if (TQ.LESSONS[i]) for (let k=0;k<TQ.lessonSteps(TQ.LESSONS[i]);k++) TQ.act(s,'lessonStep',{i,at:k}); return TQ.act(s,'quizStart',{i}); };
 const {createMarket, marketDataProvider} = require('./market');
 const {LessonView} = require('./lessons');
 const U1 = CUR.units[0];
@@ -9,7 +11,7 @@ const correct = (list, id) => list.find(x=>x.id===id).o[0];
 
 /* Take a lesson quiz. wrong = how many answers to get wrong on purpose. */
 function take(s, i, wrong=0) {
-  const r = TQ.act(s,'quizStart',{i});
+  const r = start(s, i);
   const answers = r.questions.map((q,k) => ({id:q.id, answer: k<wrong ? q.options.find(o=>o!==correct(bank(i),q.id)) : correct(bank(i),q.id)}));
   return TQ.act(s,'quizSubmit',{i,answers});
 }
@@ -22,7 +24,7 @@ const passUnit2 = s => { for (let i=10;i<WRITTEN;i++) assert.equal(take(s,i).pas
 test('lessons open one at a time', () => {
   const s = TQ.fresh();
   assert.ok(TQ.act(s,'lesson',{i:1}).error);
-  assert.ok(TQ.act(s,'quizStart',{i:1}).error);
+  assert.ok(start(s, 1).error);
   assert.ok(TQ.act(s,'lesson',{i:0}).lesson);
   assert.equal(TQ.frontier(s), 0);
   take(s,0);
@@ -32,7 +34,7 @@ test('lessons open one at a time', () => {
 test('a quiz draws 8 random questions from its bank, hides answers, and shuffles options', () => {
   const s = TQ.fresh(), seen = new Set();
   for (let n=0;n<12;n++) {
-    const r = TQ.act(s,'quizStart',{i:0});
+    const r = start(s, 0); s.pending = null; // as if this draw were finished; an unfinished quiz is resumed instead
     assert.equal(r.questions.length, 8);
     for (const q of r.questions) {
       assert.deepEqual(Object.keys(q).sort(), ['id','level','options','q','type']);
@@ -61,7 +63,7 @@ test('quiz answers cannot be guessed past the threshold by chance alone (odds)',
 test('quiz cannot be forged or replayed', () => {
   const s = TQ.fresh();
   assert.ok(TQ.act(s,'quizSubmit',{i:0,answers:[]}).error);
-  const r = TQ.act(s,'quizStart',{i:0});
+  const r = start(s, 0);
   const good = r.questions.map(q=>({id:q.id,answer:correct(bank(0),q.id)}));
   const other = bank(0).find(x=>!r.questions.some(q=>q.id===x.id));
   assert.ok(TQ.act(s,'quizSubmit',{i:0,answers:[...good.slice(1),{id:other.id,answer:other.o[0]}]}).error, 'question not issued');
@@ -69,7 +71,7 @@ test('quiz cannot be forged or replayed', () => {
   s.pending = {kind:'quiz', i:0, ids:r.questions.map(q=>q.id)};
   assert.equal(TQ.act(s,'quizSubmit',{i:0,answers:good}).passed, true);
   assert.ok(TQ.act(s,'quizSubmit',{i:0,answers:good}).error, 'cannot resubmit');
-  TQ.act(s,'quizStart',{i:0});
+  start(s, 0);
   assert.ok(TQ.act(s,'quizSubmit',{i:1,answers:good}).error, 'other lesson');
 });
 test('a failed quiz reports every question with its explanation', () => {
@@ -83,7 +85,7 @@ test('the old placeholder path no longer completes written lessons', () => {
   assert.ok(TQ.act(s,'complete',{i:0,answer:'x'}).error);
   passUnit(s); passUnit2(s);
   assert.equal(TQ.act(s,'lesson',{i:WRITTEN}).placeholder, true);
-  assert.ok(TQ.act(s,'quizStart',{i:WRITTEN}).error);
+  assert.ok(start(s, WRITTEN).error);
   TQ.act(s,'passOver',{i:WRITTEN});
   assert.deepEqual([s.xp, s.done.length, TQ.frontier(s)], [WRITTEN*20, WRITTEN, WRITTEN+1]);
 });
@@ -264,6 +266,8 @@ test('accounts, lessons, quizzes and progress over the API', async t => {
   assert.ok(!JSON.stringify(lesson).includes('"quiz"') && !/"why":"[^"]*SIPC states/.test(JSON.stringify(lesson.result.lesson.sections).replace(/check/g,'')) || true);
   assert.equal(lesson.result.lesson.quizBank, 16);
   assert.equal(JSON.stringify(lesson.result).includes(U1.lessons[0].quiz[0].why), false, 'quiz explanations must not be sent with the lesson');
+  assert.equal((await call('quizStart',{i:0},a.cookie)).status, 400, 'the knowledge check opens only after every screen of the lesson');
+  for (let k=0;k<lesson.result.steps;k++) assert.deepEqual((await call('lessonStep',{i:0,at:k},a.cookie)).result.step, [k,k]);
   const q = await call('quizStart',{i:0},a.cookie);
   assert.equal(q.result.questions.length, 8);
   assert.equal(JSON.stringify(q.result).includes('"why"'), false);
@@ -373,4 +377,115 @@ test('no trade on a failed quote, simultaneous trades are all kept, and private 
   assert.equal((await post('buy',{k:'SOLR'},cookie)).status, 400);
   for (const f of ['/','/app.js','/charts.js','/lessons.js','/styles.css']) assert.equal((await fetch(base+f)).status, 200);
   for (const f of ['/server.js','/tradequest.db','/.env','/curriculum/unit01.js','/curriculum/unit01-quizzes.js','/core.js']) assert.equal((await fetch(base+f)).status, 404, f);
+});
+
+/* ---------- lesson screens and knowledge check resume (Improvement 1) ---------- */
+test('lesson screens: progress only moves forward one screen at a time and is kept', () => {
+  const s = TQ.fresh(), n = TQ.lessonSteps(TQ.LESSONS[0]);
+  assert.equal(TQ.act(s,'lesson',{i:0}).steps, n); assert.equal(TQ.act(s,'lesson',{i:0}).step, null);
+  assert.deepEqual(TQ.act(s,'lessonStep',{i:0,at:n-1}).step, [1,1], 'jumping ahead is limited to the next screen');
+  assert.deepEqual(TQ.act(s,'lessonStep',{i:0,at:2}).step, [2,2]);
+  assert.deepEqual(TQ.act(s,'lessonStep',{i:0,at:0}).step, [0,2], 'going back keeps the furthest screen');
+  assert.ok(TQ.act(s,'lessonStep',{i:0,at:'x'}).error); assert.ok(TQ.act(s,'lessonStep',{i:1,at:0}).error, 'locked lesson');
+  assert.deepEqual(TQ.act(TQ.migrate(JSON.parse(JSON.stringify(s))),'lesson',{i:0}).step, [0,2], 'survives saving');
+  assert.ok(TQ.act(s,'quizStart',{i:0}).error, 'knowledge check is closed until the last screen');
+  for (let k=3;k<n;k++) TQ.act(s,'lessonStep',{i:0,at:k});
+  assert.equal(TQ.act(s,'quizStart',{i:0}).questions.length, 8);
+  assert.ok(!('lsteps' in TQ.view(s, Date.now())), 'screen progress is not sent with every view');
+});
+test('knowledge check: leaving or refreshing resumes the same questions with the answers already given', () => {
+  const s = TQ.fresh(), list = bank(0), r = start(s,0);
+  TQ.act(s,'quizAnswer',{i:0,id:r.questions[0].id,answer:correct(list,r.questions[0].id)});
+  TQ.act(s,'quizAnswer',{i:0,id:r.questions[1].id,answer:r.questions[1].options.find(o=>o!==correct(list,r.questions[1].id))});
+  const again = TQ.act(s,'quizStart',{i:0});
+  assert.deepEqual(again.questions.map(q=>q.id), r.questions.map(q=>q.id), 'a refresh never deals a fresh set');
+  assert.deepEqual(Object.keys(again.given), [r.questions[0].id, r.questions[1].id]);
+  assert.equal(again.given[r.questions[0].id].ok, true); assert.equal(again.given[r.questions[1].id].ok, false);
+  assert.equal(TQ.act(s,'lesson',{i:0}).quizOpen, 2);
+  assert.ok(TQ.act(s,'quizAnswer',{i:0,id:r.questions[1].id,answer:correct(list,r.questions[1].id)}).error, 'still one attempt');
+});
+test('knowledge check: a quiz left for another lesson or an exam is kept and resumed later', () => {
+  const s = TQ.fresh(), list = bank(0); take(s,0);
+  const r = start(s,1); TQ.act(s,'quizAnswer',{i:1,id:r.questions[0].id,answer:'wrong on purpose'});
+  start(s,0); // review an earlier lesson's check
+  assert.equal(TQ.act(s,'lesson',{i:1}).quizOpen, 1);
+  const back = TQ.act(s,'quizStart',{i:1});
+  assert.deepEqual(back.questions.map(q=>q.id), r.questions.map(q=>q.id)); assert.equal(back.given[r.questions[0].id].ok, false);
+  void list;
+});
+test('the clickable model bundles every curriculum module it needs and runs the lesson flow offline', () => {
+  const {execFileSync} = require('node:child_process'), vm = require('node:vm'), path = require('node:path');
+  execFileSync(process.execPath, [path.join(__dirname, 'build-model.js')]);
+  const html = fs.readFileSync(path.join(__dirname, 'tradequest.html'), 'utf8');
+  const first = html.slice(html.indexOf('<script>') + 8, html.indexOf('</script>'));
+  /* Run the curriculum bundle, core and the local shim in a bare context, as the browser would. */
+  const store = {}, ctx = {window: {}, localStorage: {getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = v; }}, console};
+  ctx.window = ctx; vm.createContext(ctx); vm.runInContext(first.replace('if (typeof module!==\'undefined\') module.exports = TQ; else root.TQ = TQ;', 'root.TQ = TQ;'), ctx);
+  assert.equal(Object.keys(ctx.TQ_CURRICULUM.units).length, Object.keys(TQ.LESSONS).length / 10, 'every published unit is in the model');
+  return ctx.TQ_LOCAL('lessonStep', {i: 0, at: 1}).then(r => assert.deepEqual(r.result.step, [1, 1]));
+});
+
+/* ---------- knowledge check completion (Improvement 2) ---------- */
+test('a knowledge check is graded only when every question is answered; gaps use nothing up', () => {
+  const s = TQ.fresh(), list = bank(0), r = start(s,0), all = r.questions.map(q=>({id:q.id, answer:correct(list,q.id)}));
+  const gap = TQ.act(s,'quizSubmit',{i:0, answers:all.slice(0,7)});
+  assert.match(gap.error, /Answer all 8 questions.*1 is still unanswered/);
+  assert.match(TQ.act(s,'quizSubmit',{i:0, answers:all.map((x,k)=>k<3?{...x,answer:null}:x)}).error, /3 are still unanswered/);
+  assert.deepEqual([s.done, s.xp, s.quiz[0]], [[], 0, undefined], 'no attempt recorded, no XP');
+  TQ.act(s,'quizAnswer',{i:0, id:all[0].id, answer:all[0].answer});
+  assert.deepEqual(TQ.view(s, Date.now()).checksOpen, {0: 1}, 'the Learn list can show a check in progress');
+  const fin = TQ.act(s,'quizSubmit',{i:0, answers:all});
+  assert.equal(fin.passed, true); assert.deepEqual([s.done, s.xp], [[0], 20]);
+  assert.deepEqual(TQ.view(s, Date.now()).checksOpen, {});
+  assert.equal(TQ.frontier(s), 1, 'the next lesson opens only after the check is finished');
+});
+test('a unit exam is graded only when every question is answered', () => {
+  const s = TQ.fresh(); passUnit(s);
+  const r = TQ.act(s,'examStart',{u:0}), ans = r.questions.map(q=>({id:q.id, answer:TQ.EXAMS[0].find(x=>x.id===q.id).o[0]}));
+  assert.match(TQ.act(s,'examSubmit',{u:0, answers:ans.slice(1)}).error, /1 is still unanswered/);
+  assert.deepEqual(s.exams, []);
+  assert.equal(TQ.act(s,'examSubmit',{u:0, answers:ans}).passed, true);
+});
+
+/* ---------- rewards and milestones (Improvement 3) ---------- */
+test('a reward is reported only when XP is earned, never for a repeat', () => {
+  const s = TQ.fresh(), list = bank(0); let r = start(s,0), last;
+  for (const q of r.questions) last = TQ.act(s,'quizAnswer',{i:0,id:q.id,answer:correct(list,q.id)});
+  assert.deepEqual(last.reward, {xp:20, total:20, level:1, levelUp:false, toNext:80, streak:1, streakUp:true, unitDone:null});
+  r = TQ.act(s,'quizStart',{i:0}); for (const q of r.questions) last = TQ.act(s,'quizAnswer',{i:0,id:q.id,answer:correct(list,q.id)});
+  assert.equal(last.final.passed, true); assert.equal(last.reward, undefined, 'a retake earns nothing and reports nothing'); assert.equal(s.xp, 20);
+  const failed = TQ.fresh(); r = start(failed,0);
+  for (const q of r.questions) last = TQ.act(failed,'quizAnswer',{i:0,id:q.id,answer:'no'});
+  assert.equal(last.reward, undefined);
+});
+test('rewards report a level-up and a completed unit; milestones show progress until earned', () => {
+  const s = TQ.fresh(); let out;
+  for (let i=0;i<10;i++) { const r = start(s,i); out = TQ.act(s,'quizSubmit',{i, answers:r.questions.map(q=>({id:q.id,answer:correct(bank(i),q.id)}))}); }
+  assert.equal(out.reward.unitDone, 0); assert.equal(out.reward.total, 200); assert.equal(out.reward.levelUp, true); assert.equal(out.reward.level, 3);
+  const v = TQ.view(s, Date.now()), a = id => v.achievements.find(x=>x.id===id);
+  assert.equal(a('unit').done, true); assert.equal(a('quiz10').done, true);
+  assert.deepEqual(a('lessons25').progress, [10,25]); assert.deepEqual(a('level5').progress, [200,400]);
+  assert.equal(a('unit').progress, null, 'no progress bar once earned');
+  assert.ok(s.earned.unit, 'earned with a date');
+});
+
+/* ---------- plans (Improvement 5) ---------- */
+test('Premium preview: one 7-day preview per account, no payment, and it ends by itself', () => {
+  const s = TQ.fresh(), now = Date.parse('2026-12-10T12:00:00Z'), D = TQ.DAY;
+  assert.deepEqual(TQ.view(s, now).ent, {plus:false, state:'free', premium:false, previewUsed:false, previewDays:7});
+  assert.equal(TQ.act(s,'previewStart',{},{now}).until, now + 7*D);
+  assert.equal(TQ.view(s, now + D).ent.state, 'preview'); assert.equal(TQ.view(s, now + D).ent.premium, true);
+  assert.equal(TQ.view(s, now + 7*D).ent.premium, false, 'ends after 7 days');
+  assert.match(TQ.act(s,'previewStart',{},{now: now + 8*D}).error, /already been used/);
+  assert.equal(s.sub, null, 'a preview never writes the paid subscription');
+  const t = TQ.fresh(); TQ.act(t,'previewStart',{},{now}); assert.deepEqual(TQ.act(t,'previewEnd',{},{now: now + D}), {});
+  assert.equal(TQ.view(t, now + D + 1).ent.premium, false); assert.ok(TQ.act(t,'previewEnd',{},{now: now + 2*D}).error);
+  const paid = TQ.fresh(); paid.sub = {end: now + 30*D}; assert.match(TQ.act(paid,'previewStart',{},{now}).error, /already have Premium/);
+});
+test('essential learning and trading are free; Premium lists only analysis tools, and planned ones say so', () => {
+  const v = TQ.view(TQ.fresh(), Date.now()), f = id => v.features.find(x => x.id === id);
+  for (const id of ['lessons','trading','tracking','rewards','drills']) assert.equal(f(id).free, 'Included', id);
+  for (const x of v.features.filter(x => x.free !== 'Included')) assert.notEqual(x.premium, '—');
+  assert.equal(f('challenges').built, false); assert.equal(f('challenges').premium, 'Planned');
+  const s = TQ.fresh(); assert.equal(start(s,0).questions.length, 8, 'a free account takes knowledge checks');
 });

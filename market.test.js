@@ -57,3 +57,23 @@ test('the provider serves news and a risk profile', async () => {
   const n = await p.news(null, 40); assert.ok(n.length > 0 && n.every(e => e.t <= EPOCH + 40 * DAY));
   assert.deepEqual(Object.keys(p.profile('BYTE.TQ')).sort(), ['beta', 'volatility']);
 });
+
+/* ---------- 5-second prices (Improvement 4) ---------- */
+test('from FINE prices move every 5 seconds; whole minutes and everything before FINE are unchanged', () => {
+  const Sim = require('./sim'), TQ2 = require('./core'), a = Sim.createSim(TQ2.COMPANIES), k = 'BYTE.TQ';
+  const m = Math.floor((Sim.FINE + 3 * 864e5 + 1234567) / 6e4) * 6e4, ticks = [...Array(13)].map((_, j) => a.priceAt(k, m + j * 5e3));
+  assert.ok(new Set(ticks).size > 3, 'the price moves within the minute');
+  assert.equal(a.priceAt(k, m + 4999), a.priceAt(k, m), 'one price per 5-second tick');
+  /* At a whole minute the wiggle is zero: the price is the one-minute model's price (linear between 5-minute nodes). */
+  const n0 = Math.floor(m / 3e5) * 3e5, n1 = n0 + 3e5, f = (m - n0) / 3e5;
+  const lin = Math.exp(Math.log(a.priceAt(k, n0)) * (1 - f) + Math.log(a.priceAt(k, n1)) * f);
+  assert.ok(Math.abs(a.priceAt(k, m) - lin) <= 0.011, 'whole-minute prices follow the minute model');
+  /* Before FINE: one price per minute, as before, so earlier trades stay on their price line. */
+  const old = Math.floor((Sim.FINE - 7200e3) / 6e4) * 6e4;
+  assert.equal(a.priceAt(k, old + 55e3), a.priceAt(k, old));
+  /* Quote, last candle and trade price agree at any moment. */
+  const now = m + 23e3, q = a.quote(k, now), c = a.candles(k, '1D', now).points.at(-1);
+  assert.equal(q.price, a.priceAt(k, now)); assert.equal(c.c, q.price); assert.equal(q.asOf, m + 20e3);
+  /* Movement is realistic: within a minute it stays within a fraction of a percent. */
+  for (const s of TQ2.COMPANIES.map(x => x.k)) { const p = [...Array(13)].map((_, j) => a.priceAt(s, m + j * 5e3)); assert.ok((Math.max(...p) - Math.min(...p)) / p[0] < 0.006, s); }
+});

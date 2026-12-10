@@ -70,7 +70,7 @@ const barIndex = (bars, t) => { // the bar whose interval (previous end, own end
   return bars.length - 1;
 };
 function readout(b, tip) { return `<b>${fmtTime(b.t, tip)}</b> <span>O ${fmtMoney(b.o)}</span> <span>H ${fmtMoney(b.h)}</span> <span>L ${fmtMoney(b.l)}</span> <span>C ${fmtMoney(b.c)}</span> <span>Vol ${fmtNum(b.v)}</span>`; }
-function price(bars, {label='Price chart', type='candle', axis='date', tip='date', trades=[], news=[]}={}) {
+function price(bars, {label='Price chart', type='candle', axis='date', tip='date', trades=[], news=[], ma=0}={}) {
   bars = (bars||[]).filter(b => [b.t,b.o,b.h,b.l,b.c].every(Number.isFinite));
   if (bars.length < 2) return '<p class="mut">Not enough data for a chart yet.</p>';
   const first = bars[0], start = bars.length > 1 ? first.t - (bars[1].t - first.t) : first.t, last = bars.at(-1);
@@ -84,6 +84,9 @@ function price(bars, {label='Price chart', type='candle', axis='date', tip='date
     ? `<polygon fill="${col}" fill-opacity=".12" points="${cx(0)},${H} ${bars.map((b,i)=>cx(i).toFixed(1)+','+Y(b.c).toFixed(1)).join(' ')} ${cx(n-1)},${H}"/><polyline fill="none" stroke="${col}" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round" points="${bars.map((b,i)=>cx(i).toFixed(1)+','+Y(b.c).toFixed(1)).join(' ')}"/>`
     : bars.map((b,i) => { const g = b.c >= b.o, c = g ? '#2fd48f' : '#ff7d7d', top = Y(Math.max(b.o,b.c)), h = Math.max(1, Math.abs(Y(b.o)-Y(b.c)));
         return `<line x1="${cx(i).toFixed(1)}" x2="${cx(i).toFixed(1)}" y1="${Y(b.h).toFixed(1)}" y2="${Y(b.l).toFixed(1)}" stroke="${c}" vector-effect="non-scaling-stroke"/><rect x="${(cx(i)-bw/2).toFixed(1)}" y="${top.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" fill="${c}"${g?' fill-opacity=".85"':''}/>`; }).join('');
+  /* Simple moving average of closes over ma bars (Premium chart overlay); starts once there are enough bars. */
+  const maPts = ma>1 && bars.length>ma ? bars.map((b,i) => i<ma-1 ? null : bars.slice(i-ma+1, i+1).reduce((a,x)=>a+x.c,0)/ma) : [];
+  const maLine = maPts.length ? `<polyline class="pc-ma" fill="none" stroke="#f2c35b" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linejoin="round" points="${maPts.map((v,i)=>v===null?'':cx(i).toFixed(1)+','+Y(v).toFixed(1)).filter(Boolean).join(' ')}"/>` : '';
   const vol = bars.map((b,i) => `<rect x="${(cx(i)-bw/2).toFixed(1)}" y="${(VH - b.v/vmax*VH).toFixed(1)}" width="${bw.toFixed(1)}" height="${(b.v/vmax*VH).toFixed(1)}" fill="${b.c>=b.o?'#2fd48f':'#ff7d7d'}" fill-opacity=".45"/>`).join('');
   const ticks = [0.5,1.5,2.5,3.5].map(j => hi-(hi-lo)*j/4), xt = [0,1,2,3].map(j => Math.round(j/3*(n-1))), whole = hi >= 1000;
   const pct = x => (x*100).toFixed(2)+'%';
@@ -97,16 +100,20 @@ function price(bars, {label='Price chart', type='candle', axis='date', tip='date
   const nm = news.map(e => { const i = barIndex(bars, e.t), detail = `Fictional news, ${fmtTime(e.t,'datetime')}: ${e.title}. ${e.why}`;
     return `<button type="button" class="pc-news ${e.direction}" style="left:${pct((i+0.5)/n)}" data-detail="${esc(detail)}" aria-label="${esc(detail)}"><span aria-hidden="true">N</span></button>`; }).join('');
   const summary = `${label}. ${bars.length} ${type==='line'?'points':'candles'} from ${fmtTime(first.t,tip)} to ${fmtTime(last.t,tip)}. Opened ${fmtMoney(first.o)}, now ${fmtMoney(last.c)}, high ${fmtMoney(Math.max(...bars.map(b=>b.h)))}, low ${fmtMoney(Math.min(...bars.map(b=>b.l)))}.${trades.length?` ${trades.length} of your trades are marked.`:''} Use the left and right arrow keys to read each ${type==='line'?'point':'candle'}.`;
-  return `<figure class="pchart" data-bars="${bars.map(b=>[b.t,b.o,b.h,b.l,b.c,b.v].join('_')).join(' ')}" data-tip="${tip}" data-lo="${lo}" data-hi="${hi}">`
+  return `<figure class="pchart" data-type="${type}" data-vmax="${vmax}" data-bars="${bars.map(b=>[b.t,b.o,b.h,b.l,b.c,b.v].join('_')).join(' ')}" data-tip="${tip}" data-lo="${lo}" data-hi="${hi}">`
     + `<div class="pc-read" aria-live="polite">${readout(last, tip)}</div>`
     + `<div class="pc-plot"><div class="pc-focus" tabindex="0" role="img" aria-label="${esc(summary)}"></div><div class="pc-area"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">`
-    + ticks.map(t => `<line x1="0" x2="${W}" y1="${Y(t).toFixed(1)}" y2="${Y(t).toFixed(1)}" class="tc-grid" vector-effect="non-scaling-stroke"/>`).join('') + body + `</svg>`
+    + ticks.map(t => `<line x1="0" x2="${W}" y1="${Y(t).toFixed(1)}" y2="${Y(t).toFixed(1)}" class="tc-grid" vector-effect="non-scaling-stroke"/>`).join('') + body + maLine + `</svg>`
     + `<i class="pc-cross" hidden></i>${mk}${nm}</div>` + ticks.map(t => `<span class="tc-yl" style="top:${((hi-t)/(hi-lo)*100).toFixed(2)}%">${fmtMoney(t, whole)}</span>`).join('') + `</div>`
     + `<div class="pc-vol" aria-hidden="true"><svg viewBox="0 0 ${W} ${VH}" preserveAspectRatio="none">${vol}</svg><span class="pc-vl">Volume</span></div>`
     + `<div class="tc-x" aria-hidden="true">${xt.map(i => shortDate(bars[i].t, axis)).map((l,j,all) => `<span>${j && l===all[j-1] ? '' : esc(l)}</span>`).join('')}</div>`
     + `<div class="pc-pop" role="status" hidden></div></figure>`;
 }
 
+/* Live price: redraws the newest bar of a price chart in place (its body, wick, line point and volume), so a forming
+   candle grows tick by tick without redrawing the chart. Returns false when it cannot (a new bar, or a price outside
+   the drawn range): the caller then draws the chart again. */
+let liveBar = () => false;
 /* Pointer readout: move a finger or the mouse across a chart to read a value. */
 if (typeof document !== 'undefined') {
   const parsed = new WeakMap();
@@ -133,6 +140,28 @@ if (typeof document !== 'undefined') {
   const point = (fig, i) => { const bars = barsOf(fig); i = Math.max(0, Math.min(bars.length-1, i)); fig.dataset.i = i;
     fig.querySelector('.pc-read').innerHTML = readout(bars[i], fig.dataset.tip);
     const cr = fig.querySelector('.pc-cross'); cr.style.left = ((i+0.5)/bars.length*100)+'%'; cr.hidden = false; };
+  liveBar = (fig, b) => {
+    const bars = barsOf(fig), n = bars.length, last = bars[n-1], lo = +fig.dataset.lo, hi = +fig.dataset.hi;
+    if (!fig.isConnected || b.h > hi || b.l < lo) return false;
+    Object.assign(last, b); bars[n-1] = last;
+    fig.dataset.bars = bars.map(x=>[x.t,x.o,x.h,x.l,x.c,x.v].join('_')).join(' ');
+    const W = 1000, H = 300, VH = 70, cx = (n-0.5)/n*W, Y = x => ((hi-x)/(hi-lo)*H).toFixed(1), svg = fig.querySelector('.pc-area svg');
+    const g = last.c >= last.o, col = g ? '#2fd48f' : '#ff7d7d';
+    if (fig.dataset.type === 'line') {
+      const pl = svg.querySelector('polyline:not(.pc-ma)'), pg = svg.querySelector('polygon'); if (!pl || !pg) return false;
+      const set = (el, k) => { const pts = el.getAttribute('points').trim().split(' '); pts[pts.length-1-k] = cx.toFixed(1)+','+Y(last.c); el.setAttribute('points', pts.join(' ')); };
+      set(pl, 0); set(pg, 1);
+    } else {
+      const rects = svg.querySelectorAll(':scope > rect'), rect = rects[rects.length-1], wick = rect && rect.previousElementSibling; if (!rect || !wick || wick.tagName!=='line') return false;
+      wick.setAttribute('y1', Y(last.h)); wick.setAttribute('y2', Y(last.l)); wick.setAttribute('stroke', col);
+      const top = Math.min(+Y(last.o), +Y(last.c)); rect.setAttribute('y', top.toFixed(1)); rect.setAttribute('height', Math.max(1, Math.abs(Y(last.o)-Y(last.c))).toFixed(1));
+      rect.setAttribute('fill', col); g ? rect.setAttribute('fill-opacity', '.85') : rect.removeAttribute('fill-opacity');
+    }
+    const vr = fig.querySelector('.pc-vol svg')?.lastElementChild, vmax = Math.max(+fig.dataset.vmax || 1, last.v);
+    if (vr) { const hgt = last.v/vmax*VH; vr.setAttribute('y', (VH-hgt).toFixed(1)); vr.setAttribute('height', hgt.toFixed(1)); vr.setAttribute('fill', col); }
+    if (fig.dataset.i === undefined || +fig.dataset.i === n-1) fig.querySelector('.pc-read').innerHTML = readout(last, fig.dataset.tip);
+    return true;
+  };
   const follow = e => { const a = e.target.closest && e.target.closest('.pc-area'); if (!a || e.target.closest('.pc-mk,.pc-news')) return;
     const fig = a.closest('.pchart'), r = a.getBoundingClientRect(), n = barsOf(fig).length; point(fig, Math.floor((e.clientX-r.left)/r.width*n)); };
   document.addEventListener('pointermove', follow); document.addEventListener('pointerdown', follow); // pointerdown: a tap on a phone
@@ -150,6 +179,6 @@ if (typeof document !== 'undefined') {
       a.className = has ? 'pc-go' : 'pc-go-none'; a.textContent = has ? 'See it in your trade history' : 'Older than the trades listed below: use Show more to find it.';
       if (has) { a.href = '#'+m.dataset.row; a.dataset.row = m.dataset.row; } pop.append(document.createElement('br'), a); } pop.className = 'pc-pop ' + (m.classList.contains('buy') ? 'buy' : m.classList.contains('sell') ? 'sell' : 'news'); pop.hidden = false; });
 }
-const Charts = {spark, line, shares, multi, bars, time, price, fmtTime, barIndex};
+const Charts = {spark, line, shares, multi, bars, time, price, fmtTime, barIndex, live: (fig, bar) => liveBar(fig, bar)};
 if (typeof module!=='undefined') module.exports = Charts; else root.Charts = Charts;
 })(this);
