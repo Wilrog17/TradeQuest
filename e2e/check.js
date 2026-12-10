@@ -36,35 +36,35 @@ const SHOTS = process.env.SHOTS;
     await p.click('[data-a=quiz]'); await p.waitForSelector('[data-a=quizAnswer]');
 
     /* Markers and counts from the start; lock-in held until an answer is chosen. */
-    assert.equal(await p.locator('.qdots li').count(), 8);
-    assert.match(await track(), /Question 1 of 8 0 answered · 8 remaining/);
-    assert.equal(await p.locator('.qdots li.cur').count(), 1); assert.equal(await p.locator('.qdots li.todo').count(), 7);
+    assert.equal(await p.locator('.qdots li').count(), 5);
+    assert.match(await track(), /Question 1 of 5 0 answered · 5 remaining/);
+    assert.equal(await p.locator('.qdots li.cur').count(), 1); assert.equal(await p.locator('.qdots li.todo').count(), 4);
     assert.equal(await p.locator('[data-a=quizAnswer]').getAttribute('aria-disabled'), 'true');
     await p.locator('[data-a=quizAnswer]').evaluate(e => e.scrollIntoView({block: 'center'})); await p.click('[data-a=quizAnswer]', {force: true}); await p.waitForSelector('.note');
     assert.match(await p.locator('.note').innerText(), /Choose an answer first/);
     await p.locator('.kc-q label').first().click();
     assert.equal(await p.locator('[data-a=quizAnswer]').getAttribute('aria-disabled'), 'false');
     await p.locator('.kc-q label').first().click(); // keep the same choice; answer below picks properly
-    ok('8 question markers, "0 answered · 8 remaining", and Lock in held until an answer is chosen');
+    ok('5 question markers, "0 answered · 5 remaining", and Lock in held until an answer is chosen');
 
     /* Answer three; the markers and counts follow. */
     await p.reload(); await p.waitForSelector('[data-a=quizAnswer]');
     await answer(true); await answer(false); await answer(true);
-    assert.match(await track(), /Question 4 of 8 3 answered · 5 remaining · 2 correct so far/);
+    assert.match(await track(), /Question 4 of 5 3 answered · 2 remaining · 2 correct so far/);
     assert.equal(await p.locator('.qdots li.right').count(), 2); assert.equal(await p.locator('.qdots li.wrong').count(), 1);
     if (SHOTS) { await p.waitForTimeout(600); await p.screenshot({path: path.join(SHOTS, 'check-phone.png')}); }
     ok('after three answers: 3 answered, 5 remaining, two ✓ markers and one ✗');
 
     /* Leaving: the Learn list shows the check in progress and lesson 2 stays locked. */
     await p.goto(B + '#learn'); await p.waitForSelector('.lesson-btn');
-    assert.match(await p.locator('.lesson-btn[data-v="0"]').innerText(), /CHECK 3\/8/);
+    assert.match(await p.locator('.lesson-btn[data-v="0"]').innerText(), /CHECK 3\/5/);
     assert.equal(await p.locator('.lesson-btn[data-v="1"]').isDisabled(), true);
     await p.goto(B + '#learn/lesson/1'); await p.waitForTimeout(400); assert.equal(await p.locator('.lstepper').count(), 0);
-    ok('Learn list shows "CHECK 3/8"; lesson 2 stays locked, even by address');
+    ok('Learn list shows "CHECK 3/5"; lesson 2 stays locked, even by address');
 
     /* Finish by failing: nothing is awarded and there is no Next lesson. */
     await p.goto(B + '#learn/check/0'); await p.waitForSelector('[data-a=quizAnswer]');
-    for (let k = 0; k < 5; k++) await answer(false);
+    for (let k = 0; k < 2; k++) await answer(false);
     await p.waitForSelector('h1:has-text("Not passed yet")');
     assert.equal(await p.locator('[data-a=nextLesson]').count(), 0);
     let v = await state(); assert.deepEqual([v.xp, v.done, v.frontier], [0, [], 0]);
@@ -72,8 +72,8 @@ const SHOTS = process.env.SHOTS;
 
     /* Try again and pass: XP once, Next lesson, and "Passed" survives a reload. */
     await p.click('[data-a=quiz]'); await p.waitForSelector('[data-a=quizAnswer]');
-    assert.match(await track(), /0 answered · 8 remaining/, 'a new attempt starts empty');
-    for (let k = 0; k < 8; k++) await answer(true);
+    assert.match(await track(), /0 answered · 5 remaining/, 'a new attempt starts empty');
+    for (let k = 0; k < 5; k++) await answer(true);
     await p.waitForSelector('h1:has-text("Lesson complete")'); assert.equal(await p.locator('[data-a=nextLesson]').count(), 1);
     v = await state(); assert.deepEqual([v.xp, v.done, v.frontier], [20, [0], 1]);
     /* The reward: +20 XP, the level bar, this unit's progress and the streak, shown once. */

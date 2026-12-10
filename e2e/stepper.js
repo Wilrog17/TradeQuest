@@ -73,7 +73,7 @@ const SHOTS = process.env.SHOTS;
     assert.ok(gated, 'at least one screen had an activity that held the learner');
     assert.match(await p.locator('.lcount').innerText(), /Knowledge check/);
     assert.equal(await p.locator('[data-lv=next]').isVisible(), false);
-    assert.match(await p.locator('.kc-intro').innerText(), /8 questions[\s\S]*every question/);
+    assert.match(await p.locator('.kc-intro').innerText(), /5 questions[\s\S]*every question[\s\S]*4 of 5/);
     ok('Next is held until activities are done; refresh keeps the screen and finished activities; a lost save does not block the check');
 
     /* Knowledge check: answer three, refresh, and the same check resumes at question 4. */
@@ -86,14 +86,14 @@ const SHOTS = process.env.SHOTS;
       await p.click('[data-a=quizAnswer]'); await p.click('[data-a=quizNext]'); await p.waitForTimeout(100);
     }
     await p.reload(); await p.waitForSelector('[data-a=quizAnswer]');
-    assert.match(await p.locator('main').innerText(), /Question 4 of 8/);
+    assert.match(await p.locator('main').innerText(), /Question 4 of 5/);
     assert.ok(!asked.includes(await p.locator('.card h3').first().innerText()), 'resumes at an unanswered question');
     /* Leaving for the lesson list and returning shows how far the check got. */
     await p.goto(B + '#learn/lesson/0'); await p.waitForSelector('.kc-resume');
-    assert.match(await p.locator('.kc-resume').innerText(), /3 of 8/);
+    assert.match(await p.locator('.kc-resume').innerText(), /3 of 5/);
     await L.takeCheck(p, 0);
     assert.match(await p.locator('h1').first().innerText(), /^Lesson complete/);
-    ok('a refresh mid-check resumes the same questions at question 4; the lesson shows 3 of 8 answered');
+    ok('a refresh mid-check resumes the same questions at question 4; the lesson shows 3 of 5 answered');
 
     /* No way round: lesson 2's check cannot be opened by address before its screens are read. */
     await p.goto(B + '#learn/check/1'); await p.waitForSelector('.lstepper');

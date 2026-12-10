@@ -67,7 +67,7 @@ Each lesson includes structured instructional content, learning objectives, acti
 
 Unit 1 assessment structure:
 
-* Lesson quizzes draw 8 random questions from their question banks.
+* A lesson's knowledge check draws 5 questions from its bank, covering every level (pass with 4).
 * A learner needs 6 correct answers to pass a lesson quiz.
 * The unit exam draws 20 questions from a 40-question bank.
 * A learner needs 15 correct answers to pass the unit exam.

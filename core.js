@@ -122,7 +122,9 @@ const OLD_TICKERS = Object.fromEntries(COMPANIES.map(c=>[c.k.replace('.TQ',''), 
 const canon = k => typeof k==='string' && Object.hasOwn(OLD_TICKERS,k) ? OLD_TICKERS[k] : k;
 
 const DAY = 864e5, PASS = 8, GOAL = 3;
-const QUIZ_N = 8, QUIZ_PASS = 6, EXAM_N = 20, EXAM_PASS = 15;
+const QUIZ_N = 5, QUIZ_PASS = 4, EXAM_N = 20, EXAM_PASS = 15;
+/* A check drawn before the switch to 5 questions keeps its own size; its pass mark is the old 3 in 4 (8 → 6). */
+const quizRule = p => ({size:p.ids.length, pass:p.ids.length===QUIZ_N ? QUIZ_PASS : Math.ceil(p.ids.length*3/4)});
 const START_CASH = 10000, MAX_QTY = 100000;
 /* Portfolio fields: hold = shares per symbol, basis = total cost of the shares held (average-cost method),
    realized = gains and losses locked in by selling in this round, round = how many times the learner has reset,
@@ -130,7 +132,7 @@ const START_CASH = 10000, MAX_QTY = 100000;
 /* Content version: bumped each time a unit's full lessons are published. PUBLISHED_IN says in which version each
    unit got its full lessons (Unit 1 was written before versions were tracked). A record saved under an older version
    may hold completions of a unit's placeholder lessons; migrate() turns those into "passed" (place kept, no credit). */
-const PUBLISHED_IN = {0:1, 1:2, 2:3, 3:4, 4:5, 5:6, 6:7, 7:8, 8:9, 9:10, 10:11, 11:12, 12:13, 13:14, 14:15, 15:16, 16:17, 17:18, 18:19, 19:20, 20:21, 21:22, 22:23, 23:24}, CV = Math.max(...Object.values(PUBLISHED_IN));
+const PUBLISHED_IN = {0:1, 1:2, 2:3, 3:4, 4:5, 5:6, 6:7, 7:8, 8:9, 9:10, 10:11, 11:12, 12:13, 13:14, 14:15, 15:16, 16:17, 17:18, 18:19, 19:20, 20:21, 21:22, 22:23, 23:24, 24:25, 25:26, 26:27, 27:28, 28:29, 29:30, 30:31, 31:32, 32:33, 33:34, 34:35, 35:36, 36:37}, CV = Math.max(...Object.values(PUBLISHED_IN));
 /* Short tips shown in Markets and Portfolio. A learner can dismiss each one; only these ids are accepted. */
 const TIPS = ['market-sim','chart-candles','order-review','portfolio-diversify','portfolio-costs','news-fictional','profile-ratios','risk-volatility'];
 const fresh = (now=null) => ({cv:CV, tips:[], orders:[], xp:0, done:[], passed:[], skipped:[], exams:[], failed:{}, quiz:{}, cash:START_CASH, hold:{}, watch:[], trades:0, sub:null, days:{}, activeDays:0, drills:0, drill:null, pending:null, earned:{}, lsteps:{}, qhold:{},
@@ -209,6 +211,19 @@ function age(birth, now) {
   return n.getUTCFullYear()-b.getUTCFullYear()-(had?0:1);
 }
 const shuffle = a => a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
+/* A knowledge check covers the lesson rather than one corner of it: levels are dealt in turn (Applied, Foundational,
+   Analytical, ...), and within a level a question type not yet used comes first, so five questions are not five
+   versions of one idea. A worked calculation is included when the lesson has one. */
+function drawQuiz(bank, n = QUIZ_N) {
+  const pools = {F:shuffle(bank.filter(x=>x.level==='F')), A:shuffle(bank.filter(x=>x.level==='A')), N:shuffle(bank.filter(x=>x.level==='N'))};
+  const out = [], types = new Set();
+  const take = lv => { const pool = pools[lv]; if (!pool.length) return;
+    const k = Math.max(0, pool.findIndex(x=>!types.has(x.type))); const [x] = pool.splice(k,1); out.push(x); types.add(x.type); };
+  const calc = bank.filter(x=>x.type==='calc');
+  if (calc.length) { const x = shuffle(calc)[0]; pools[x.level].splice(pools[x.level].indexOf(x),1); out.push(x); types.add('calc'); }
+  for (let turn = 0; out.length < Math.min(n, bank.length); turn++) take(['A','F','N'][turn%3]);
+  return shuffle(out);
+}
 const ask = u => ({q:Q[u][0], options:shuffle(Q[u].slice(1))});
 const err = m => ({error:m});
 
@@ -229,14 +244,16 @@ function park(s) { const p = s.pending; if (p && p.kind==='quiz' && p.given && O
 const answersOk = (a, ids) => Array.isArray(a) && a.length<=ids.length && a.every(x=>x && typeof x.id==='string' && ids.includes(x.id) && (x.answer===null || typeof x.answer==='string'));
 function finishQuiz(s, i, l, p, answers, day) {
   s.pending = null;
-  const r = grade(l.quiz, p.ids, answers), passed = r.score>=QUIZ_PASS;
-  const q = s.quiz[i] = {best:Math.max(r.score, (s.quiz[i]||{}).best||0), attempts:((s.quiz[i]||{}).attempts||0)+1};
+  const rule = quizRule(p), r = grade(l.quiz, p.ids, answers), passed = r.score>=rule.pass, old = s.quiz[i]||{};
+  /* Best score is kept with the size of the check it came from (older records were out of 8). */
+  const better = !old.best || r.score/r.total > old.best/(old.of||8);
+  const q = s.quiz[i] = {best:better ? r.score : old.best, of:better ? r.total : (old.of||8), attempts:(old.attempts||0)+1};
   if (passed) {
     if (!s.done.includes(i)) { s.done.push(i); s.xp+=20; }
     s.passed = s.passed.filter(x=>x!==i);
     log(s,day,d=>d.lessons++);
   }
-  return {...r, passed, pass:QUIZ_PASS, attempts:q.attempts};
+  return {...r, passed, pass:rule.pass, attempts:q.attempts};
 }
 /* Exam: one question from each lesson, then the rest at random from the remaining bank. */
 function examPick(bank) {
@@ -320,6 +337,7 @@ function view(s, now, tz) {
     lessonTitles:Object.fromEntries(Object.values(CUR.units).map(u=>[u.unit,u.lessons.map(l=>l.title)])),
     /* Knowledge checks started and not finished, with how many questions are answered: {lesson: answered}. */
     checksOpen:Object.fromEntries([...Object.entries(qhold||{}).map(([i,q])=>[i, Object.keys(q.given).length]), ...(pending && pending.kind==='quiz' ? [[pending.i, Object.keys(pending.given||{}).length]] : [])].filter(x=>x[1]>0)),
+    checksOf:Object.fromEntries([...Object.entries(qhold||{}).map(([i,q])=>[i, q.ids.length]), ...(pending && pending.kind==='quiz' ? [[pending.i, pending.ids.length]] : [])]),
     quizRule:{size:QUIZ_N, pass:QUIZ_PASS, attemptsPerQuestion:1}, examRule:{size:EXAM_N, pass:EXAM_PASS, attemptsPerSitting:1},
     courses:NAMES, units:UNITS, kinds:KINDS, companies:COMPANIES, passMark:PASS};
 }
@@ -348,7 +366,9 @@ function change(s, name, a, ctx, day) {
     if (!l) return {placeholder:true};
     const {quiz, ...content} = l, p = s.pending;
     return {lesson:{...content, quizBank:quiz.length}, best:s.quiz[i]||null, step:s.lsteps[i]||null, steps:lessonSteps(l),
-      quizOpen: p && p.kind==='quiz' && p.i===i ? Object.keys(p.given||{}).length : (s.qhold[i] ? Object.keys(s.qhold[i].given).length : null)};
+      quizOpen: p && p.kind==='quiz' && p.i===i ? Object.keys(p.given||{}).length : (s.qhold[i] ? Object.keys(s.qhold[i].given).length : null),
+      /* The rule of a check already under way, which may be an older 8-question one. */
+      openRule: p && p.kind==='quiz' && p.i===i ? quizRule(p) : (s.qhold[i] ? quizRule(s.qhold[i]) : null)};
   }
   if (name==='lessonStep') {
     /* Where the learner is in a lesson's screens: [current, furthest reached]. The furthest never goes back. */
@@ -373,10 +393,10 @@ function change(s, name, a, ctx, day) {
     if (!(p && p.kind==='quiz' && p.i===i)) {
       park(s);
       if (s.qhold[i]) { p = s.pending = {kind:'quiz', i, ...s.qhold[i]}; delete s.qhold[i]; }
-      else p = s.pending = {kind:'quiz', i, ids:shuffle(l.quiz).slice(0,QUIZ_N).map(x=>x.id)};
+      else p = s.pending = {kind:'quiz', i, ids:drawQuiz(l.quiz).map(x=>x.id)};
     }
     const byId = new Map(l.quiz.map(x=>[x.id,x])), given = p.given || {};
-    return {questions:p.ids.map(id=>deliver(byId.get(id))), rule:{size:QUIZ_N, pass:QUIZ_PASS},
+    return {questions:p.ids.map(id=>deliver(byId.get(id))), rule:quizRule(p),
       given:Object.fromEntries(Object.entries(given).map(([id,ch])=>{ const x=byId.get(id); return [id, {ok:ch===x.o[0], chosen:ch, correct:x.o[0], why:x.why}]; }))};
   }
   if (name==='quizAnswer') {

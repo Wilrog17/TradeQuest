@@ -95,7 +95,7 @@ function block(b) {
 /* Match terms to definitions: built from the lesson's key terms (every lesson has at least three). */
 function matchAct(l) {
   const t = shuffle(l.terms.map((x,k)=>[...x,k])).slice(0,4);
-  return `<div class="act" data-act="match" data-req data-left="${t.length}"><h3 class="act-h"><span class="tag">PRACTICE</span> Match each term to its meaning</h3><p class="mut">Tap a term, then tap the definition that fits it.</p>
+  return `<div class="act" data-act="match" data-req data-left="${t.length}"><h3 class="act-h"><span class="tag">PRACTICE</span> Match each term to its meaning</h3><p class="mut">Tap a term, then its meaning.</p>
     <div class="match"><div class="mcol">${t.map(([term,,k])=>`<button type="button" class="btn alt sm mt" data-lv="mterm" data-k="${k}">${esc(term)}</button>`).join('')}</div>
     <div class="mcol">${shuffle(t).map(([term,def,k])=>`<button type="button" class="btn alt sm md" data-lv="mdef" data-k="${k}" data-term="${esc(term)}">${fmt(def)}</button>`).join('')}</div></div><p class="fb" hidden aria-live="polite"></p></div>`;
 }
@@ -104,7 +104,7 @@ const lastNum = t => { const m = String(t).split('=').pop().match(/\d[\d,]*(?:\.
 const nums = t => (String(t).match(/\d[\d,]*(?:\.\d+)?/g)||[]).map(x=>x.replace(/,/g,''));
 const chained = c => c.steps.length>=3 && c.steps.every(x=>x.includes('=')) && c.steps.slice(1).every((x,k)=>{ const prev=lastNum(c.steps[k]); return prev && nums(x.split('=')[0]).includes(prev); });
 function orderAct(c) {
-  return `<div class="act" data-act="order" data-req data-next="0" data-n="${c.steps.length}"><h3 class="act-h"><span class="tag">PRACTICE</span> Put the steps in order</h3><p class="mut">${esc(c.title)}. ${c.given.map(x=>fmt(x)).join(' ')} Tap the steps in the order you would work them out.</p>
+  return `<div class="act" data-act="order" data-req data-next="0" data-n="${c.steps.length}"><h3 class="act-h"><span class="tag">PRACTICE</span> Put the steps in order</h3><p class="mut">${esc(c.title)}. ${c.given.map(x=>fmt(x)).join(' ')} Tap the steps in order.</p>
     <ol class="ord-done"></ol><div class="opts ord">${shuffle(c.steps.map((x,k)=>[x,k])).map(([x,k])=>`<button type="button" class="btn alt sm" data-lv="ord" data-k="${k}">${fmt(x)}</button>`).join('')}</div><p class="fb" hidden aria-live="polite"></p></div>`;
 }
 /* Work it out: the last calculation of a worked example, with its answer left blank. */
@@ -129,18 +129,18 @@ function practice(l) {
    core.js lessonSteps() counts the same screens; the server keeps the furthest one reached. */
 function stepTitles(l) { return ['Overview', ...l.sections.map(s=>s.h), 'Practice', 'Recap and key terms', 'Knowledge check']; }
 function render(l, o={}) {
-  const titles = stepTitles(l), n = titles.length, last = n-1, rule = o.quizRule || {size:8, pass:6};
+  const titles = stepTitles(l), n = titles.length, last = n-1, rule = o.quizRule || {size:5, pass:4};
   const max = o.done ? last : Math.min(last, Math.max(0, (o.step||[0,0])[1])), at = Math.min(max, Math.max(0, (o.step||[0,0])[0]));
   const screens = [
-    `<div class="card"><h3>What you will learn</h3><ul>${l.objectives.map(x=>`<li>${fmt(x)}</li>`).join('')}</ul></div><p class="lead">${fmt(l.intro)}</p><p class="mut">This lesson has ${n-1} short screens, then the knowledge check. Your place is saved as you go.</p>`,
+    `<div class="card"><h3>What you will learn</h3><ul>${l.objectives.map(x=>`<li>${fmt(x)}</li>`).join('')}</ul></div><p class="lead">${fmt(l.intro)}</p><p class="mut">${n-1} short screens, then a quick check. Your place is saved.</p>`,
     ...l.sections.map(s=>s.blocks.map(block).join('')),
-    `<p>Practice what you just read. These activities are not graded, but finish them to move on to the knowledge check.</p>${practice(l)}`,
+    `<p>Quick practice. It isn’t graded: finish it to unlock the check.</p>${practice(l)}`,
     `<div class="card"><h3>Recap</h3><ul>${l.recap.map(x=>`<li>${fmt(x)}</li>`).join('')}</ul></div><h3>Key terms</h3><dl class="terms">${l.terms.map(([t,d])=>`<div><dt>${esc(t)}</dt><dd>${fmt(d)}</dd></div>`).join('')}</dl>
      <h3>Sources and further reading</h3><ul>${l.sources.map(([org,t,u])=>`<li>${esc(org)}: <a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t)}</a></li>`).join('')}</ul><p class="mut">All company names and prices in examples are fictional or DEMO. This is education, not personal investment advice.</p>`,
     `<div class="card kc-intro"><p class="eyebrow"><span class="tag">KNOWLEDGE CHECK</span> Final step</p><h3>Show what you learned</h3>
-      <ul class="kc-rules"><li><b>${rule.size} questions</b>, drawn from a bank of ${l.quizBank||'several'}</li><li>Answer <b>every question</b> to finish. Pass with <b>${rule.pass} of ${rule.size}</b>.</li><li>One attempt per question. The explanation appears right after each answer.</li></ul>
-      ${o.quizOpen ? `<p class="kc-resume">You have answered <b>${o.quizOpen} of ${rule.size}</b>. ${rule.size-o.quizOpen} to go: pick up where you left off.</p>` : ''}
-      ${o.best ? `<p class="mut">Your best score so far: ${o.best.best}/${rule.size}.${o.done?' You have passed this lesson, so a retake is for practice and earns no more XP.':''}</p>` : ''}
+      <ul class="kc-rules"><li><b>${rule.size} questions</b> on this lesson’s key ideas.</li><li>Answer every question. Pass with <b>${rule.pass} of ${rule.size}</b>.</li><li>One try each. You’ll see why right after you answer.</li></ul>
+      ${o.quizOpen ? `<p class="kc-resume">You’ve answered <b>${o.quizOpen} of ${rule.size}</b>. Pick up where you left off.</p>` : ''}
+      ${o.best ? `<p class="mut">Your best score so far: ${o.best.best}/${o.best.of||8}.${o.done?' You’ve passed, so a retake is just for practice.':''}</p>` : ''}
       <button class="btn" data-a="quiz">${o.quizOpen ? 'Resume the knowledge check' : o.done ? 'Retake the knowledge check' : 'Start the knowledge check'}</button></div>`
   ];
   return `<div class="lstepper" data-at="${at}" data-max="${max}" data-n="${n}">
@@ -182,7 +182,7 @@ function gate(st, loud) {
   const left = at===max ? pending(sec) : [];
   st.querySelector('[data-lv="next"]').setAttribute('aria-disabled', left.length ? 'true' : 'false');
   g.hidden = !left.length || !loud && !g.dataset.shown;
-  if (left.length) g.textContent = `Finish ${left.length===1?'the activity':`the ${left.length} activities`} on this screen to continue.`;
+  if (left.length) g.textContent = `Finish ${left.length===1?'the activity':`the ${left.length} activities`} above to continue.`;
   if (loud && left.length) { g.dataset.shown = '1'; left[0].scrollIntoView({block:'center', behavior:'smooth'}); left[0].classList.remove('nudge'); void left[0].offsetWidth; left[0].classList.add('nudge'); }
   if (!left.length) delete g.dataset.shown;
   return !left.length;
@@ -238,7 +238,7 @@ function activity(b) {
       if (+box.dataset.left===0) { fb.innerHTML += ' <b>All matched.</b>'; done(box); }
     } else {
       b.classList.add('wrong'); setTimeout(()=>b.classList.remove('wrong'), 700);
-      fb.className='fb down'; fb.innerHTML = `Not a match. That is the meaning of <b>${esc(b.dataset.term)}</b>. Try another definition for “${esc(term.textContent)}”.`;
+      fb.className='fb down'; fb.innerHTML = `Not quite: that one means <b>${esc(b.dataset.term)}</b>. Try another for “${esc(term.textContent)}”.`;
     }
     return;
   }
@@ -246,10 +246,10 @@ function activity(b) {
     const want = +box.dataset.next;
     if (+b.dataset.k===want) {
       box.querySelector('.ord-done').insertAdjacentHTML('beforeend', `<li>${b.innerHTML}</li>`); b.remove(); box.dataset.next = want+1;
-      fb.className='fb up'; fb.textContent = want+1===+box.dataset.n ? 'Correct order. Each step uses the result of the one before it.' : 'Correct. What comes next?';
+      fb.className='fb up'; fb.textContent = want+1===+box.dataset.n ? 'Correct order. Each step uses the one before.' : 'Correct. What comes next?';
       if (want+1===+box.dataset.n) done(box);
     } else { b.classList.add('wrong'); setTimeout(()=>b.classList.remove('wrong'), 700); fb.className='fb down';
-      fb.textContent = want===0 ? 'Not first. Start with the step that uses only the numbers you are given.' : 'Not yet. That step needs a number you have not worked out yet. Which step uses the result you just found?'; }
+      fb.textContent = want===0 ? 'Not first. Start with the step that uses only the numbers given.' : 'Not yet. That step needs a number you haven’t found yet.'; }
     return;
   }
   if (kind==='work') {
@@ -258,7 +258,7 @@ function activity(b) {
     const ok = near(Math.abs(v), ans, dp) || (box.dataset.pct==='1' && near(Math.abs(v)*100, ans, dp));
     const step = checkStep(+box.dataset.tries, ok); box.dataset.tries = step.tries;
     if (step.outcome==='correct') { fb.className='fb up'; fb.innerHTML = `Correct. ${fmt(box.dataset.step)}`; inp.classList.add('right'); }
-    else if (step.outcome==='retry') { fb.className='fb down'; fb.textContent = 'Not quite. Check the numbers you are combining and do the arithmetic again. One more try.'; inp.select(); }
+    else if (step.outcome==='retry') { fb.className='fb down'; fb.textContent = 'Not quite. Check the numbers and try once more.'; inp.select(); }
     else { fb.className='fb down'; fb.innerHTML = `Not this time. The working is: ${fmt(box.dataset.step)}`; inp.classList.add('wrong'); }
     if (step.done) { inp.disabled = true; b.disabled = true; done(box); }
   }
