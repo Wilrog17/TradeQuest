@@ -4,10 +4,10 @@ Running record for the "complete Units 5–80" milestone. Updated with every uni
 
 ## Status
 
-- **Last completed unit:** Unit 14 — Bonds and Fixed Income
-- **Next unit to build:** Unit 15 — ETFs and Mutual Funds
-- **Published:** Units 1–14 (140 of 800 lessons)
-- **Remaining:** Units 15–80 (still placeholders; served as "not written yet", skippable only by the skip test)
+- **Last completed unit:** Unit 15 — ETFs and Mutual Funds
+- **Next unit to build:** Unit 16 — Index Funds and Market Benchmarks
+- **Published:** Units 1–15 (150 of 800 lessons)
+- **Remaining:** Units 16–80 (still placeholders; served as "not written yet", skippable only by the skip test)
 
 ## Unit shape: the compact tier
 
@@ -43,11 +43,12 @@ learners' places on placeholder lessons (as "passed", no credit) and moves place
 | 11 | How Financial Markets Work | 5c83feb |
 | 12 | Stock Markets and Exchanges | 473813b |
 | 13 | Understanding Stocks | fe36de2 |
-| 14 | Bonds and Fixed Income | see git log |
+| 14 | Bonds and Fixed Income | 1dc7cfc |
+| 15 | ETFs and Mutual Funds | see git log |
 
 ## Remaining batches
 
-- Batch 1: Unit 15 (ETFs and Mutual Funds)
+- Batch 1: Units 6–15 — **complete**
 - Batch 2: Units 16–30
 - Batch 3: Units 31–45
 - Batch 4: Units 46–60
@@ -58,7 +59,7 @@ Titles and order come from `curriculum/map.js` and are not changed.
 ## Checks after each unit
 
 `npm test`, `npm run curriculum:validate` (0 errors, 0 warnings). After each batch also `npm run e2e` and
-`npm run build-model`. Last full run (after Unit 10): 134 tests pass; validate 0/0; smoke ok (7 pages × 4 widths);
+`npm run build-model`. Last full run (after Unit 15, end of batch 1): 134 tests pass; validate 0/0; smoke ok (7 pages × 4 widths);
 journey ok (12 steps).
 
 ## Notes for the product owner

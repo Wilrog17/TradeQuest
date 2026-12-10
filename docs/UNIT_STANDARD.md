@@ -13,6 +13,28 @@ Every unit must meet this standard before its registry status can be `complete`.
   - Use primary or authoritative sources: SEC/Investor.gov, FINRA, CFPB, FDIC, NCUA, IRS, the Federal Reserve, BLS, Treasury.
   - Check every title and URL before citing it.
 
+## Compact tier (Units 6–80)
+
+Units 6–80 set `tier: 'compact'` in their module. The product owner chose this shape so that every unit could be
+completed while keeping 10 lessons per unit, which leaves progression, XP, career rules and saved data unchanged.
+`tools/validate.js` holds a compact unit to `S.COMPACT` in `curriculum/schema.js` instead of `S.FULL`:
+
+| Part | Compact minimum | Full minimum |
+|---|---|---|
+| Teaching words per lesson | 220 | 450 |
+| Sections / terms | 2 / 3 | 3 / 4 |
+| Sources per lesson | 1 | 2 |
+| Quiz bank per lesson | 8 (2+ at each level) | 16 |
+| Exam bank | 20 (4+ at each level, 1+ per lesson) | 40 |
+
+Everything else is the same for both tiers: 3+ objectives, 3+ recap points, an intro over 150 characters, at least
+one interactive block, a worked example or table (warning if missing), explanations of 40+ characters, a reason for
+every wrong option in a knowledge check, no duplicate questions anywhere in the course, the correct answer being the
+longest option in at most 45% of text questions, and calculation answers recomputed from `tools/formulas.js`.
+Learners still draw 8 quiz questions (pass 6) and 20 exam questions (pass 15). Any other `tier` value is rejected.
+
+Each compact unit lists its time-sensitive facts, with the date checked, in a header comment.
+
 ## Shape of a lesson (measured on Unit 1)
 
 | Part | Unit 1 | Required minimum |

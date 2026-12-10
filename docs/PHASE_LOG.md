@@ -401,3 +401,23 @@ A design-system refinement. It changes no market engine code, no financial calcu
   - 0 axe violations;
   - it stays while hovered;
   - it does not reappear after a reload.
+
+## Curriculum batch 1: Units 6–15 (2026-12-10)
+
+**What was done**
+- Published Units 6–15 in the compact tier (10 lessons, 8+ quiz questions per lesson, 20-question exam), each at its
+  own content version in `PUBLISHED_IN` so `migrate()` keeps learners' places without giving placeholder credit.
+- Units: Inflation and the Economy; Financial Goals and Time Horizons; Understanding Debt and Credit; Retirement
+  Accounts and Long-Term Planning; Building Your Personal Financial Plan; How Financial Markets Work; Stock Markets and
+  Exchanges; Understanding Stocks; Bonds and Fixed Income; ETFs and Mutual Funds.
+- Added the compact tier to the validator, new formulas (`payment`, `loanInterest`, `ratio`, `diff`, `product`,
+  `weighted`, `fvSeries`; existing formulas unchanged) and a shared source library (`curriculum/sources.js`) whose new
+  entries were each confirmed by web search.
+- Course 1 (Units 1–10) is now fully written. The skip-test tests now follow the first course that still has
+  unwritten lessons.
+
+**Verified**
+- `npm test`: 134 pass, 0 fail. `npm run curriculum:validate`: 0 errors, 0 warnings.
+- `npm run e2e`: smoke ok (7 pages × 4 widths), journey ok (12 steps). `npm run build-model` runs clean.
+
+**Remaining:** Units 16–80. See `docs/CURRICULUM_PROGRESS.md`.
