@@ -10,7 +10,7 @@ The curriculum work (Units 25–80) is paused while these are done; Unit 25 is n
 | 3 | Motivation and completion rewards | Done | 8316660 |
 | 4 | Faster, more visible simulated price movement | Done | 6f2efca |
 | 5 | Subscription structure (no payments) | Done | ae08f11 |
-| 6 | Subtle glossy visual refinement | Next | |
+| 6 | Subtle glossy visual refinement | Done | see below |
 
 **Last completed:** Improvement 5. **Next:** Improvement 6.
 
@@ -148,3 +148,25 @@ when already paid) and that every essential feature is free; `e2e/premium.js` ch
 comparison, no way to pay, phone layout), locked cards and the MA explanation on Free, the preview unlocking insights
 (scenario numbers match beta × fall × value), statistics and the moving average (with the live candle still updating
 in place), and ending the preview.
+
+## 6. Subtle glossy visual refinement
+
+Navy and emerald are unchanged. The interface moves from "every card is glass" to about 80% clean fintech and 20%
+subtle glass:
+
+- Standard cards, phases and stat tiles are now opaque navy gradients with a faint top highlight and a soft
+  two-layer shadow. Text contrast no longer depends on what is behind a card.
+- Glass is kept for three feature surfaces (home welcome, lesson-complete card, knowledge-check start), with a
+  restrained 10px blur where supported and one diagonal light sheen, and for floating layers (nav, popovers, toasts,
+  sticky exam counter) as before. No chart card has blur, filter or transform.
+- Interaction states refined: link cards lift 2px (was 3px); table rows get a faint hover; topic chips brighten on
+  hover, compress on press, and the current one has an inner highlight; a chosen answer option shows an emerald wash
+  and ring; answer options compress on press.
+- Reduced transparency removes the new blur and sheen; reduced motion removes the new press transforms; forced
+  colours hides the sheen. No constant animation, neon, glow loops or particles were added.
+- `docs/DESIGN_SYSTEM.md` describes the new surface tiers and states.
+
+Tests: `npm test` 147 pass; every e2e script passes (smoke covers 7 pages at 4 widths). Screenshots were reviewed for
+home, learn, a lesson, the knowledge check with an answer selected, the lesson-complete card, markets, a company
+chart, portfolio and plans at 390px (iPhone), 820px (iPad) and 1440px (desktop) in the offline build, with no page
+errors.

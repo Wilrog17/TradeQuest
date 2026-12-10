@@ -481,3 +481,38 @@ table.compare td:not(:first-child),table.compare th:not(:first-child){white-spac
 .plan-line{align-items:center}
 table.compare td:first-child{width:60%}
 @media(max-width:600px){table.compare .w{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}table.compare td:not(:first-child),table.compare th:not(:first-child){text-align:center}}
+
+/* ───────────── Refinement: 80% clean fintech, 20% subtle glass ─────────────
+   Standard cards, stats and phases are opaque so text sits on a steady surface. Translucency and a restrained blur
+   are kept for a few feature surfaces (home hero, reward, knowledge-check intro, current plan) and floating layers.
+   No blur, filter or transform is applied to any card that holds a chart. */
+:root{--solid-1:#13213f;--solid-2:#0f1b35;--card-hi:rgba(255,255,255,.035);--blur-soft:blur(10px) saturate(130%);
+  --shadow-soft:0 1px 2px rgba(1,6,18,.35),0 10px 24px -14px rgba(1,6,18,.75)}
+.card,.phase,.stats4 .stat{background:linear-gradient(180deg,var(--card-hi),transparent 38%),linear-gradient(180deg,var(--solid-1),var(--solid-2));box-shadow:var(--edge),var(--shadow-soft)}
+.card.missing{box-shadow:0 0 0 2px rgba(242,195,91,.25),var(--shadow-soft)}
+/* Feature glass: translucent, lightly blurred where supported, with an opaque fallback first. */
+.glass,.hero,.reward,.kc-intro,.plans .card.plan-now{position:relative}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .hero,.reward,.kc-intro{-webkit-backdrop-filter:var(--blur-soft);backdrop-filter:var(--blur-soft)}
+}
+.hero::after,.reward::after,.kc-intro::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(115deg,rgba(255,255,255,.06),rgba(255,255,255,0) 32%)}
+.reward>*,.kc-intro>*,.hero>*{position:relative;z-index:1}
+/* Interaction: a soft 2px lift on link cards, one press scale everywhere, quiet row hover. */
+@media(hover:hover){
+  .card.stock:hover{transform:translateY(-2px);box-shadow:var(--edge),var(--shadow-1)}
+  tbody tr{transition:background-color var(--dur-2)}
+  tbody tr:hover{background:rgba(255,255,255,.025)}
+  .ltopics button:not(:disabled):not(.cur):hover{color:var(--fg);border-color:var(--stroke-hi);background:var(--hover)}
+}
+.ltopics button{transition:background-color var(--dur-2),border-color var(--dur-2),color var(--dur-2),transform var(--dur-2) var(--ease-spring)}
+.ltopics button:active:not(:disabled),label.q:active{transform:scale(var(--press))}
+.ltopics button.cur{box-shadow:inset 0 1px 0 rgba(180,255,220,.14),0 0 0 1px rgba(47,212,143,.12)}
+label.q{transition:border-color var(--dur-2),background-color var(--dur-2),transform var(--dur-2) var(--ease-spring)}
+label.q:has(input:checked){background:var(--em-wash);box-shadow:inset 0 0 0 1px var(--stroke-em)}
+@media(prefers-reduced-transparency:reduce){
+  .hero,.reward,.kc-intro{-webkit-backdrop-filter:none;backdrop-filter:none}
+  .hero::after,.reward::after,.kc-intro::after{display:none}
+}
+@media(prefers-reduced-motion:reduce){.ltopics button:active,label.q:active{transform:none!important}}
+@media(forced-colors:active){.hero::after,.reward::after,.kc-intro::after{display:none}}
