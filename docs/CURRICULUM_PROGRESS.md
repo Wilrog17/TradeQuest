@@ -4,10 +4,10 @@ Running record for the "complete Units 5–80" milestone. Updated with every uni
 
 ## Status
 
-- **Last completed unit:** Unit 28 — Financial Ratios and Business Performance
-- **Next unit to build:** Unit 29 — Management, Leadership, and Corporate Governance
-- **Published:** Units 1–28 (280 of 800 lessons)
-- **Remaining:** Units 29–80 (still placeholders; served as "not written yet", skippable only by the skip test)
+- **Last completed unit:** Unit 29 — Management, Leadership, and Corporate Governance
+- **Next unit to build:** Unit 30 — Evaluating a Company's Financial Health
+- **Published:** Units 1–29 (290 of 800 lessons)
+- **Remaining:** Units 30–80 (still placeholders; served as "not written yet", skippable only by the skip test)
 
 ## Unit shape: the compact tier
 
@@ -57,7 +57,8 @@ learners' places on placeholder lessons (as "passed", no credit) and moves place
 | 25 | Income Statements | fe73464 |
 | 26 | Balance Sheets | 2e85121 |
 | 27 | Cash Flow Statements | dfca6e7 |
-| 28 | Financial Ratios and Business Performance | see git log |
+| 28 | Financial Ratios and Business Performance | 61689cd |
+| 29 | Management, Leadership, and Corporate Governance | see git log |
 
 ## Remaining batches
 
