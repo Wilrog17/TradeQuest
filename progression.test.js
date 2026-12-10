@@ -7,23 +7,25 @@ function pass(s, i) {
   return TQ.act(s,'quizSubmit',{i, answers:r.questions.map(q=>({id:q.id, answer:correct(i,q.id)}))});
 }
 const passUnit1 = s => { for (let i=0;i<10;i++) assert.equal(pass(s,i).passed, true); };
-/* Units 1 and 2 have full lessons; Unit 3 (lessons 20-29) is the first unit that is not written yet. */
-const WRITTEN = Object.keys(TQ.LESSONS).length;
+/* Units are published in order, so lessons 0..WRITTEN-1 are written and unit U is the first placeholder unit.
+   Tests use these instead of fixed numbers so publishing the next unit does not break them. */
+const WRITTEN = Object.keys(TQ.LESSONS).length, U = WRITTEN/10, UNITS = [...Array(U).keys()];
 const passWritten = s => { for (let i=0;i<WRITTEN;i++) assert.equal(pass(s,i).passed, true, 'lesson '+(i+1)); };
 const legacyAnswers = c => TQ.Q.slice(c*10, c*10+10).map(q=>q[1]);
 const passExam = (s, u) => { const r = TQ.act(s,'examStart',{u}); return TQ.act(s,'examSubmit',{u, answers:r.questions.map(q=>({id:q.id, answer:TQ.EXAMS[u].find(x=>x.id===q.id).o[0]}))}); };
 
 test('regression: a placeholder unit exam gives no XP, no exam credit, no goal credit and no rank', () => {
-  assert.equal(WRITTEN, 20);
-  const s = TQ.fresh(); passWritten(s); assert.equal(passExam(s,0).passed, true); assert.equal(passExam(s,1).passed, true);
-  for (let i=20;i<30;i++) assert.ok(!TQ.act(s,'passOver',{i}).error);
-  const xp = s.xp, rank = TQ.career(s).level, start = TQ.act(s,'examStart',{u:2});
+  assert.ok(U >= 2 && Number.isInteger(U), 'whole units are published in order');
+  for (let i=0;i<WRITTEN;i++) assert.ok(TQ.LESSONS[i], 'no gaps in the published lessons');
+  const s = TQ.fresh(); passWritten(s); for (const u of UNITS) assert.equal(passExam(s,u).passed, true, 'exam '+(u+1));
+  for (let i=U*10;i<U*10+10;i++) assert.ok(!TQ.act(s,'passOver',{i}).error);
+  const xp = s.xp, rank = TQ.career(s).level, start = TQ.act(s,'examStart',{u:U});
   assert.match(start.error, /not written yet/);
-  assert.match(TQ.act(s,'examSubmit',{u:2, answer:TQ.Q[2][1]}).error, /not written yet/);
-  assert.equal(s.xp, xp); assert.deepEqual(s.exams, [0,1]);
+  assert.match(TQ.act(s,'examSubmit',{u:U, answer:TQ.Q[U][1]}).error, /not written yet/);
+  assert.equal(s.xp, xp); assert.deepEqual(s.exams, UNITS);
   assert.equal(TQ.career(s).level, rank, 'the placeholder exam does not change rank');
   const v = TQ.view(s, Date.now(), 0);
-  assert.equal(v.goal.count, 22, '20 quizzes and 2 real exams today, nothing from the placeholder unit');
+  assert.equal(v.goal.count, WRITTEN + U, 'every quiz and real exam today, nothing from the placeholder unit');
 });
 test('regression: the legacy skip test cannot skip the written Unit 1', () => {
   const s = TQ.fresh();
@@ -35,7 +37,7 @@ test('regression: the legacy skip test cannot skip the written Unit 1', () => {
 test('after the written lessons, the skip test still skips the unwritten rest of the course, for no XP', () => {
   const s = TQ.fresh(); passUnit1(s);
   assert.match(TQ.act(s,'skipStart',{}).error, /full lessons/, 'Unit 2 is written too');
-  for (let i=10;i<20;i++) assert.equal(pass(s,i).passed, true);
+  for (let i=10;i<WRITTEN;i++) assert.equal(pass(s,i).passed, true);
   const xp = s.xp;
   assert.ok(!TQ.act(s,'skipStart',{}).error);
   assert.equal(TQ.act(s,'skipSubmit',{course:0, answers:legacyAnswers(0)}).passed, true);
@@ -46,7 +48,7 @@ test('a skipped course never clears written lessons, even in an old record', () 
   assert.equal(TQ.frontier(s), 0, 'Unit 1 must still be passed');
   passUnit1(s);
   assert.equal(TQ.frontier(s), 10, 'Unit 2 is written, so it must be passed too');
-  for (let i=10;i<20;i++) assert.equal(pass(s,i).passed, true);
+  for (let i=10;i<WRITTEN;i++) assert.equal(pass(s,i).passed, true);
   assert.equal(TQ.frontier(s), 100, 'the rest of the skipped course stays skipped');
 });
 test('migration: placeholder exam credit stops counting but is kept, XP and earned badges are kept, and it is safe to repeat', () => {
@@ -76,4 +78,21 @@ test('every unit with a written exam is listed in PUBLISHED_IN, and CV is the ne
   for (const u of Object.keys(TQ.EXAMS)) assert.ok(u in TQ.PUBLISHED_IN, `unit ${+u+1} needs a PUBLISHED_IN entry`);
   for (const i of Object.keys(TQ.LESSONS)) assert.ok(Math.floor(i/10) in TQ.PUBLISHED_IN, `lesson ${+i+1}'s unit needs a PUBLISHED_IN entry`);
   assert.equal(TQ.CV, Math.max(...Object.values(TQ.PUBLISHED_IN)));
+});
+test('publishing Unit 3: placeholder completions saved before it keep their place but earn no credit; XP is kept', () => {
+  /* Saved under content version 2, when Unit 3 had placeholder lessons that could be moved past. */
+  const old = {cv:2, xp:520, done:[...Array(20).keys(), 20, 21, 22], passed:[23], exams:[0,1,2]};
+  const s = TQ.migrate(old);
+  assert.deepEqual(s.done, [...Array(20).keys()], 'Units 1 and 2 keep their credit');
+  assert.deepEqual([20,21,22,23].filter(i => s.passed.includes(i)), [20,21,22,23], 'Unit 3 placeholder lessons are kept as passed');
+  assert.ok(!s.exams.includes(2) && s.legacyExams.includes(2), 'a placeholder Unit 3 exam pass no longer counts');
+  assert.equal(s.xp, 520, 'no XP is taken away');
+  assert.equal(TQ.frontier(s), 24, 'the learner keeps their place');
+  assert.equal(s.cv, 3); assert.equal(TQ.CV, 3);
+  /* The real Unit 3 lessons can be passed for credit and the frontier moves on. */
+  assert.ok(TQ.LESSONS[20] && TQ.LESSONS[29] && TQ.EXAMS[2], 'Unit 3 content is published');
+  assert.equal(pass(s, 20).passed, true); assert.ok(s.done.includes(20));
+  /* A record saved after Unit 3 was published keeps its Unit 3 credit. */
+  const after = TQ.migrate({cv:3, done:[...Array(23).keys()], exams:[0,1,2]});
+  assert.deepEqual(after.done, [...Array(23).keys()]); assert.deepEqual(after.exams, [0,1,2]);
 });

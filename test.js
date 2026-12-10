@@ -14,7 +14,9 @@ function take(s, i, wrong=0) {
   return TQ.act(s,'quizSubmit',{i,answers});
 }
 const passUnit = s => { for (let i=0;i<10;i++) assert.equal(take(s,i).passed, true); };
-const passUnit2 = s => { for (let i=10;i<20;i++) assert.equal(take(s,i).passed, true); };
+/* Every published lesson after Unit 1 (units are published in order). */
+const WRITTEN = Object.keys(TQ.LESSONS).length;
+const passUnit2 = s => { for (let i=10;i<WRITTEN;i++) assert.equal(take(s,i).passed, true); };
 
 /* ---------- lesson order, quizzes ---------- */
 test('lessons open one at a time', () => {
@@ -80,10 +82,10 @@ test('the old placeholder path no longer completes written lessons', () => {
   assert.ok(TQ.act(s,'passOver',{i:0}).error);
   assert.ok(TQ.act(s,'complete',{i:0,answer:'x'}).error);
   passUnit(s); passUnit2(s);
-  assert.equal(TQ.act(s,'lesson',{i:20}).placeholder, true);
-  assert.ok(TQ.act(s,'quizStart',{i:20}).error);
-  TQ.act(s,'passOver',{i:20});
-  assert.deepEqual([s.xp, s.done.length, TQ.frontier(s)], [400, 20, 21]);
+  assert.equal(TQ.act(s,'lesson',{i:WRITTEN}).placeholder, true);
+  assert.ok(TQ.act(s,'quizStart',{i:WRITTEN}).error);
+  TQ.act(s,'passOver',{i:WRITTEN});
+  assert.deepEqual([s.xp, s.done.length, TQ.frontier(s)], [WRITTEN*20, WRITTEN, WRITTEN+1]);
 });
 test('older saved records keep XP and place; unwritten completions stop counting', () => {
   const s = TQ.migrate({xp:260, done:[0,1,2,20,21], cash:500, hold:{SOLR:2}, watch:['SOLR']});
@@ -103,7 +105,7 @@ test('skip test needs 8 of 10, and a lesson before retrying', () => {
   passUnit(s); passUnit2(s);
   assert.equal(TQ.act(s,'skipSubmit',{course:0,answers:right.map((a,i)=>i<7?a:'x')}).passed, false);
   assert.ok(TQ.act(s,'skipSubmit',{course:0,answers:right}).error);
-  assert.ok(!TQ.act(s,'passOver',{i:20}).error);
+  assert.ok(!TQ.act(s,'passOver',{i:WRITTEN}).error);
   assert.ok(TQ.act(s,'skipSubmit',{course:3,answers:right}).error);
   assert.equal(TQ.act(s,'skipSubmit',{course:0,answers:right}).passed, true);
   assert.equal(TQ.frontier(s), 100);

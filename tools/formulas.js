@@ -23,7 +23,14 @@ const FORMULAS = {
   avgTaxRate:  (income, brackets) => FORMULAS.tax(income, brackets) / income * 100,
   unitPrice:   (price, qty) => price / qty,
   perYear:     (amount, timesPerYear) => amount * timesPerYear,
-  costPerUse:  (cost, uses) => cost / uses
+  costPerUse:  (cost, uses) => cost / uses,
+  perMonth:    (goal, months) => goal / months,                  // saving needed each month to reach a goal
+  monthsToGoal:(goal, perMonth) => Math.ceil(goal / perMonth),   // whole months, since a part month still has to be saved
+  target:      (monthly, months) => monthly * months,            // emergency fund target from monthly essentials
+  interest:    (balance, ratePct) => balance * ratePct / 100,    // one year of interest at a yearly rate (APY)
+  pctOf:       (part, total) => part / total * 100,
+  share:       (income, pct) => income * pct / 100,             // a percentage of income, e.g. the 20 in 50/30/20
+  sum:         (...xs) => xs.reduce((a, b) => a + b, 0)          // a total, e.g. of several costs or variances
 };
 const group = x => x.toLocaleString('en-US', {minimumFractionDigits: 0, maximumFractionDigits: 0});
 const FORMATS = {

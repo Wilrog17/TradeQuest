@@ -33,16 +33,18 @@ test('the app reads unit and phase names from the map', () => {
 test('registry: only units marked complete are published; samples and drafts stay out of the app', () => {
   const pub = registry.published();
   for (const r of records) assert.equal(r.status === 'complete', r.unit ? r.unit.unit in pub : false);
-  assert.ok(0 in pub); assert.ok(1 in pub, 'Unit 2 is complete and served');
-  assert.equal(Object.keys(TQ.LESSONS).length, 20); assert.ok(19 in TQ.LESSONS); assert.ok(!(20 in TQ.LESSONS));
-  assert.ok(records.filter(r => r.unit).every(r => r.unit.unit < 2 ? r.status === 'complete' : !(r.unit.unit in pub)));
+  assert.ok(0 in pub); assert.ok(1 in pub, 'Unit 2 is complete and served'); assert.ok(2 in pub, 'Unit 3 is complete and served');
+  const n = Object.keys(pub).length, L = n*10;
+  assert.deepEqual(Object.keys(pub).map(Number), [...Array(n).keys()], 'units are published in order, with no gaps');
+  assert.equal(Object.keys(TQ.LESSONS).length, L); assert.ok((L-1) in TQ.LESSONS); assert.ok(!(L in TQ.LESSONS));
+  assert.ok(records.filter(r => r.unit).every(r => r.unit.unit < n ? r.status === 'complete' : !(r.unit.unit in pub)));
 });
 test('every unit module matches its place in the map', () => {
   for (const r of built) { assert.equal(r.unit.unit, r.map.index); assert.equal(r.unit.title, r.map.title); }
 });
 
 /* ---------- validation of real content ---------- */
-test('every unit file passes validation with no errors (Units 1 and 2 complete)', () => {
+test('every unit file passes validation with no errors (every published unit)', () => {
   for (const r of built) { const res = V.validateUnit(r); assert.deepEqual(res.errors, [], `Unit ${r.map.n}`); }
   assert.deepEqual(V.validateAll(records).errors, []);
 });
@@ -62,7 +64,7 @@ test('Unit 1 calculation questions without a formula tag are counted so they can
 });
 test('completeness report is generated and matches the validator', () => {
   const r = tool.report(); const md = fs.readFileSync(path.join(__dirname, 'reports/completeness.md'), 'utf8');
-  assert.equal(r.errors.length, 0); assert.match(md, /Lessons complete: 20 of 800/); assert.match(md, /\| 2 \| Financial Literacy and Money Management \| complete \| 10\/10/);
+  assert.equal(r.errors.length, 0); assert.match(md, new RegExp(`Lessons complete: ${Object.keys(TQ.LESSONS).length} of 800`)); assert.match(md, /\| 3 \| Budgeting, Saving, and Emergency Funds \| complete \| 10\/10/); assert.match(md, /\| 2 \| Financial Literacy and Money Management \| complete \| 10\/10/);
 });
 
 /* ---------- the validator must catch bad content ---------- */
