@@ -161,3 +161,52 @@ Branch `claude/mvp-phase5-accounts`, stacked on Phase 4.
   - in production, an email change applies straight away and is left unconfirmed.
 - **Under-13 block cookie.** `tq_age` still blocks signup in that browser for a day after an under-13 birth date. That includes an adult who mistyped. This kind of neutral age screen is common practice under COPPA. Shortening or removing it is a legal or compliance decision, so it was not changed.
 - **Old `adult_on` values.** Accounts created before this phase still store their `adult_on` date. Clearing it for existing adults is possible, but it permanently removes data, so it was left for you to decide.
+
+## Phase 6: Public-release readiness
+Branch `claude/mvp-phase6-release-readiness`, stacked on Phase 5.
+
+**What changed**
+- **Fonts are self-hosted.** Inter and Space Grotesk are WOFF2 files from Fontsource, with their OFL licenses in `fonts/`. The page makes no requests to Google, and the CSP is now `font-src 'self'`. The offline model embeds the fonts inside the file.
+- **Security headers on every response.** That covers pages, API responses, errors and the 404 page. The headers are:
+  - nosniff
+  - DENY framing
+  - no-referrer
+  - Permissions-Policy
+  - COOP
+  - a CSP: `default-src 'none'` for JSON
+  - HSTS, only in production or over HTTPS
+- **Secure cookies.** Cookies are marked Secure in production, or when `TRUST_PROXY=1` and the proxy reports HTTPS.
+- **Sign-in rate limit.** It is stored in an `attempts` table, so a restart does not reset it.
+  - Its key is the socket address.
+  - With `TRUST_PROXY=1` it uses the last `X-Forwarded-For` entry instead.
+  - It covers logins, signups, resets and password-checked account actions.
+- **`GET /health`** reports whether the database responds.
+- **`npm run backup`** runs `tools/backup.js`, which uses SQLite `VACUUM INTO`. It is safe while the server runs and keeps the newest 14 backups. The `backups/` folder is gitignored.
+- **Zip files removed.** `TradeQuest-phase1-2.zip` and `TradeQuest-unit1.zip` were deleted from the repository with `git rm`. They remain in git history.
+- **Drafts for review.**
+  - `docs/legal/PRIVACY_POLICY_DRAFT.md`, written from what the code stores.
+  - `docs/legal/TERMS_OF_SERVICE_DRAFT.md`.
+  - `docs/ACCESSIBILITY_REVIEW.md`. axe-core found 0 WCAG 2.1 AA violations on nine screens. A manual screen-reader pass is still needed.
+
+**Tests**
+- `release.test.js` adds 7 tests, covering:
+  - headers;
+  - fonts;
+  - the health check;
+  - the rate limit across a restart and against spoofed headers;
+  - TRUST_PROXY;
+  - backups and rotation;
+  - that no zip files are present.
+- Results:
+  - `npm test`: 109 pass.
+  - `npm run e2e`: passes.
+  - `npm run curriculum:validate`: 0 errors and 0 warnings.
+  - In the browser, fonts loaded from the app itself and no external requests were made.
+
+**Needs a human decision before public release**
+- Legal review of the privacy policy and terms of service, including COPPA, minors, and the education-not-advice wording.
+- An email provider account.
+- Hosting, a domain with HTTPS, and off-machine storage for backups.
+- A manual accessibility pass with screen readers.
+- An accuracy review of Unit 2 (see Phase 3).
+- Whether to remove the zip files from git history. That would rewrite history, so it was not done.

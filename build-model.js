@@ -32,8 +32,7 @@ window.TQ_LOCAL=async(name,a)=>{const now=Date.now();let result={};a.k=TQ.canon(
 fs.writeFileSync(__dirname+'/tradequest.html', `<title>TradeQuest</title>
 <meta name="claude:search" content="Clickable model of TradeQuest, a finance learning app with lessons unlocked in order, skip tests, unit exams, a simulated $10,000 portfolio with moving simulated prices, company pages and trade history, XP and subscription plans. Dark navy and emerald. Companies are made up; no payments are taken.">
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap">
-<style>${read('styles.css')}</style>
+<style>${read('styles.css').replace(/url\(\/fonts\/([\w-]+\.woff2)\)/g, (m,f) => `url(data:font/woff2;base64,${fs.readFileSync(__dirname+'/fonts/'+f).toString('base64')})`)}</style>
 <div class="app"><nav id="nav" hidden></nav><main id="main"></main></div>
 <script>${cur}${read('core.js')}${read('sim.js')}${shim}</script>
 <script>${read('charts.js')}${read('lessons.js')}</script>

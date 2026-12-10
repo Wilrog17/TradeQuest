@@ -31,7 +31,6 @@ function createServer(dbFile = process.env.DB_FILE || path.join(__dirname,'trade
   const addTrade = db.prepare('INSERT INTO trades(user_id,round,t,k,side,qty,price,total,realized,cash) VALUES(?,?,?,?,?,?,?,?,?,?)');
   const tradeCols = 'round,t,k,side,qty,price,total,realized,cash';
   const sha = t => crypto.createHash('sha256').update(t).digest('hex');
-  const hits = new Map();
   /* One-time links for password reset and email verification. Only a hash of the token is stored. */
   const issue = (userId, kind, ttl, email=null) => {
     const token = crypto.randomBytes(32).toString('hex');
@@ -46,20 +45,43 @@ function createServer(dbFile = process.env.DB_FILE || path.join(__dirname,'trade
   };
   const sendVerify = (u, email=u.email) => mailer.send(email, 'Confirm your TradeQuest email',
     `Confirm this email address for your TradeQuest account by opening this link within 24 hours:\n${APP_URL}/#verify/${issue(u.id,'verify',24*HOUR,email)}\n\nIf you did not ask for this, you can ignore this message.`);
-  const limited = ip => { const now=Date.now(), h=(hits.get(ip)||[]).filter(t=>now-t<600000); h.push(now); hits.set(ip,h); return h.length>20; };
-  const secure = process.env.NODE_ENV==='production' ? '; Secure' : '';
-  const cookie = (name,val,maxAge) => `${name}=${val}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${maxAge}${secure}`;
-  const files = {'/':['index.html','text/html'], '/app.js':['app.js','text/javascript'], '/charts.js':['charts.js','text/javascript'], '/lessons.js':['lessons.js','text/javascript'], '/styles.css':['styles.css','text/css']};
+  /* Sign-in attempts per address, kept in the database so a restart does not reset the limit: 20 in 10 minutes. */
+  db.exec('CREATE TABLE IF NOT EXISTS attempts(key TEXT NOT NULL, t INTEGER NOT NULL); CREATE INDEX IF NOT EXISTS attempts_key ON attempts(key, t);');
+  const WINDOW = 600000, MAX_TRIES = 20;
+  const limited = key => {
+    const now = Date.now();
+    db.prepare('DELETE FROM attempts WHERE t<=?').run(now-WINDOW);
+    db.prepare('INSERT INTO attempts VALUES(?,?)').run(String(key), now);
+    return db.prepare('SELECT COUNT(*) n FROM attempts WHERE key=?').get(String(key)).n > MAX_TRIES;
+  };
+  /* Behind a reverse proxy (TRUST_PROXY=1), the client address is the last X-Forwarded-For entry, the one the proxy added.
+     Without it the header is ignored, because anyone can send it. */
+  const TRUST_PROXY = process.env.TRUST_PROXY==='1';
+  const clientIp = req => { const xf = TRUST_PROXY && String(req.headers['x-forwarded-for']||'').split(',').map(x=>x.trim()).filter(Boolean).pop(); return xf || req.socket.remoteAddress; };
+  const PROD = process.env.NODE_ENV==='production';
+  const isHttps = req => req.socket.encrypted || (TRUST_PROXY && req.headers['x-forwarded-proto']==='https');
+  const cookieFor = req => (name,val,maxAge) => `${name}=${val}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${maxAge}${PROD||isHttps(req)?'; Secure':''}`;
+  /* Sent with every response. HSTS only in production or over HTTPS, so local development over HTTP still works. */
+  const baseHeaders = req => ({'X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer',
+    'Permissions-Policy':'camera=(), microphone=(), geolocation=(), payment=()','Cross-Origin-Opener-Policy':'same-origin',
+    ...(PROD||isHttps(req) ? {'Strict-Transport-Security':'max-age=31536000; includeSubDomains'} : {})});
+  const files = {'/':['index.html','text/html'], '/app.js':['app.js','text/javascript'], '/charts.js':['charts.js','text/javascript'], '/lessons.js':['lessons.js','text/javascript'], '/styles.css':['styles.css','text/css'],
+    ...Object.fromEntries(fs.readdirSync(path.join(__dirname,'fonts')).filter(f=>f.endsWith('.woff2')).map(f=>['/fonts/'+f,['fonts/'+f,'font/woff2']]))};
 
   return http.createServer(async (req,res) => {
-    const send = (code, body, headers={}) => { res.writeHead(code,{'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...headers}); res.end(JSON.stringify(body)); };
+    const cookie = cookieFor(req);
+    const send = (code, body, headers={}) => { res.writeHead(code,{...baseHeaders(req),'Content-Type':'application/json','Cache-Control':'no-store',"Content-Security-Policy":"default-src 'none'; frame-ancestors 'none'",...headers}); res.end(JSON.stringify(body)); };
     try {
       const url = req.url.split('?')[0];
       if (req.method==='GET' && Object.hasOwn(files,url)) {
-        const [f,type] = files[url];
-        res.writeHead(200,{'Content-Type':type+'; charset=utf-8','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer',
-          'Content-Security-Policy':"default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"});
+        const [f,type] = files[url], font = type==='font/woff2';
+        res.writeHead(200,{...baseHeaders(req),'Content-Type':font?type:type+'; charset=utf-8', 'Cache-Control':font?'public, max-age=31536000, immutable':'no-cache',
+          'Content-Security-Policy':"default-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"});
         return res.end(fs.readFileSync(path.join(__dirname,f)));
+      }
+      /* Health check for a load balancer or uptime monitor: the process is up and the database answers. */
+      if (req.method==='GET' && url==='/health') {
+        try { db.prepare('SELECT 1').get(); return send(200,{ok:true}); } catch { return send(503,{ok:false}); }
       }
       if (req.method!=='POST' || !url.startsWith('/api/')) return send(404,{error:'Not found.'});
       // Cross-site forms cannot send a JSON content type.
@@ -83,7 +105,7 @@ function createServer(dbFile = process.env.DB_FILE || path.join(__dirname,'trade
       };
       if (name==='resetRequest') {
         /* Same answer whether or not the email has an account, so the form cannot be used to find accounts. */
-        if (limited(req.socket.remoteAddress)) return send(429,{error:'Too many tries. Wait a few minutes.'});
+        if (limited(clientIp(req))) return send(429,{error:'Too many tries. Wait a few minutes.'});
         if (!mailer.available) return send(503,{error:'Password reset by email is not available yet. Contact support for help.'});
         const u = db.prepare('SELECT * FROM users WHERE email=?').get(String(body.email||'').trim().toLowerCase());
         if (u) mailer.send(u.email, 'Reset your TradeQuest password',
@@ -91,7 +113,7 @@ function createServer(dbFile = process.env.DB_FILE || path.join(__dirname,'trade
         return send(200,{result:{sent:true}});
       }
       if (name==='resetConfirm') {
-        if (limited(req.socket.remoteAddress)) return send(429,{error:'Too many tries. Wait a few minutes.'});
+        if (limited(clientIp(req))) return send(429,{error:'Too many tries. Wait a few minutes.'});
         const pw = String(body.password||'');
         if (!validPw(pw)) return send(400,{error:'Use a password of at least 10 characters.'});
         const row = redeem(body.token,'reset');
@@ -113,7 +135,7 @@ function createServer(dbFile = process.env.DB_FILE || path.join(__dirname,'trade
         return send(200,{result:{verified:true}});
       }
       if (name==='signup' || name==='login') {
-        if (limited(req.socket.remoteAddress)) return send(429,{error:'Too many tries. Wait a few minutes.'});
+        if (limited(clientIp(req))) return send(429,{error:'Too many tries. Wait a few minutes.'});
         const email = String(body.email||'').trim().toLowerCase(), pw = String(body.password||'');
         if (name==='login') {
           const u = db.prepare('SELECT * FROM users WHERE email=?').get(email);
@@ -140,7 +162,7 @@ function createServer(dbFile = process.env.DB_FILE || path.join(__dirname,'trade
       if (!session()) return send(401,{error:'Please log in.'});
       /* Account changes that need the current password. Wrong guesses count toward the same limit as logins. */
       if (['delete','changePassword','changeEmail'].includes(name)) {
-        if (limited(req.socket.remoteAddress)) return send(429,{error:'Too many tries. Wait a few minutes.'});
+        if (limited(clientIp(req))) return send(429,{error:'Too many tries. Wait a few minutes.'});
         const u = session();
         if (!await checkPw(u, name==='changePassword' ? body.current : body.password)) return send(403,{error:'Your current password is not correct.'});
         if (name==='delete') { db.prepare('DELETE FROM users WHERE id=?').run(u.id); return send(200,{},{'Set-Cookie':cookie('tq','',0)}); }

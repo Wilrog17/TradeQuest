@@ -211,7 +211,11 @@ Existing foundations include:
 * API request validation and response caching protections.
 * An account deletion route.
 
-Remaining work includes production cookie verification, persistent rate limiting, email verification, password recovery, database backups, privacy documentation, and additional security testing.
+In place: scrypt password hashing, hashed session tokens and one-time links, HttpOnly and SameSite cookies (Secure in production or behind HTTPS), security headers on every response (CSP, X-Frame-Options, Referrer-Policy, Permissions-Policy, and HSTS in production), self-hosted fonts with no third-party requests, a sign-in rate limit stored in the database, email confirmation and password reset (log-only mailer until a provider is chosen), data export, password-confirmed deletion, `GET /health`, and `npm run backup`.
+
+Deployment settings: `NODE_ENV=production`, `APP_URL` (used in emailed links), `TRUST_PROXY=1` only when running behind a reverse proxy that sets `X-Forwarded-For` and `X-Forwarded-Proto`, `DB_FILE`, `BACKUP_DIR`.
+
+Still needed before public release, and each needs a person: an email provider account, legal review of the drafts in `docs/legal/`, a manual screen-reader pass (see `docs/ACCESSIBILITY_REVIEW.md`), off-machine backup storage and a hosting choice.
 
 Because TradeQuest is intended to be accessible to younger learners, privacy and applicable legal requirements must be reviewed before public release.
 
