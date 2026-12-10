@@ -5,7 +5,7 @@ The curriculum work (Units 25–80) is paused while these are done; Unit 25 is n
 
 | # | Improvement | Status | Commit |
 |---|---|---|---|
-| 1 | Lesson experience: one screen per topic | Done | see git log |
+| 1 | Lesson experience: one screen per topic | Done | c08418b |
 | 2 | Knowledge check completion requirements | Next | |
 | 3 | Motivation and completion rewards | Not started | |
 | 4 | Faster, more visible simulated price movement | Not started | |
