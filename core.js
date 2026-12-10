@@ -134,13 +134,20 @@ function migrate(old) {
   s.hold = renameKeys(s.hold); s.basis = renameKeys(s.basis); s.watch = [...new Set(s.watch.map(canon))];
   /* Holdings bought before cost basis was tracked: every earlier trade used the fixed DEMO sample price, so that is their cost. */
   for (const [k,n] of Object.entries(s.hold)) if (!Object.hasOwn(s.basis,k)) { const c = COMPANIES.find(x=>x.k===k); if (c) s.basis[k] = cents(n*c.p); }
+  /* Exams passed for units that had no written exam (the old one-question check) no longer count toward rank,
+     achievements or goals. They are kept in legacyExams, and the XP they gave is kept. */
+  const legacyExams = s.exams.filter(u => !EXAMS[u]);
+  if (legacyExams.length) { s.legacyExams = [...new Set([...(s.legacyExams||[]), ...legacyExams])]; s.exams = s.exams.filter(u => EXAMS[u]); }
   /* A record from before trade history: the current round starts from the position it already holds. */
   if (legacy) s.start = {t:null, cash:s.cash, hold:{...s.hold}};
   return s;
 }
 
 /* Lessons are numbered 0-799 in order. */
-const cleared = (s,i) => s.done.includes(i) || s.passed.includes(i) || s.skipped.includes(Math.floor(i/100));
+/* A skip test only ever skips lessons that are not written yet. Written lessons are cleared by passing their quiz. */
+const cleared = (s,i) => s.done.includes(i) || s.passed.includes(i) || (s.skipped.includes(Math.floor(i/100)) && !LESSONS[i]);
+/* Only exams with a real exam bank count toward rank, achievements and goals. */
+const realExams = s => s.exams.filter(u => EXAMS[u]);
 const frontier = s => { let i=0; while (i<800 && cleared(s,i)) i++; return i; };
 const unlocked = (s,i) => Number.isInteger(i) && i>=0 && i<800 && (cleared(s,i) || i===frontier(s));
 
@@ -214,7 +221,7 @@ function missions(s, day) {
 }
 
 const ACHIEVEMENTS = [
-  ['lesson','First lesson passed', s=>s.done.length>0], ['exam','First exam passed', s=>s.exams.length>0], ['exams5','Five exams passed', s=>s.exams.length>=5],
+  ['lesson','First lesson passed', s=>s.done.length>0], ['exam','First exam passed', s=>realExams(s).length>0], ['exams5','Five exams passed', s=>realExams(s).length>=5],
   ['drill','First calculation drill', s=>s.drills>0], ['drill25','25 drills solved', s=>s.drills>=25], ['testout','Tested out of a course', s=>s.skipped.length>0],
   ['days5','Learned on five different days', s=>s.activeDays>=5], ['trade','First practice trade', s=>s.trades>0], ['watch3','Three companies watched', s=>s.watch.length>=3],
   ['quiz10','Ten lesson quizzes passed', s=>s.done.length>=10]];
@@ -222,7 +229,7 @@ const ACHIEVEMENTS = [
 /* Rank depends only on learning and, later, research. Never on portfolio results. */
 const RANKS = ['Investment Student','Junior Research Analyst','Equity Research Analyst','Portfolio Analyst','Senior Investment Analyst','Investment Strategist'];
 function career(s) {
-  const lessons=s.done.length, exams=s.exams.length, level = lessons>=10 && exams>=2 ? 1 : 0;
+  const lessons=s.done.length, exams=realExams(s).length, level = lessons>=10 && exams>=2 ? 1 : 0;
   return {ranks:RANKS, level, next: level===0 ? `Pass 10 lesson quizzes (${Math.min(lessons,10)}/10) and 2 unit exams (${Math.min(exams,2)}/2).` : 'Higher ranks need Analyst Desk research, which is not built yet.'};
 }
 
@@ -312,6 +319,8 @@ function change(s, name, a, ctx, day) {
     const f = frontier(s), c = Math.floor(f/100);
     if (f>=800) return err('You have reached the end of the lessons.');
     if (s.failed[c]!==undefined && count<=s.failed[c]) return err('Move forward one more lesson, then you can try the skip test again.');
+    if (Array.from({length:100},(_,j)=>c*100+j).some(i => LESSONS[i] && !s.done.includes(i)))
+      return err('This course has full lessons you have not passed yet. The skip test can only skip lessons that are not written yet, so work through the full lessons first.');
     if (name==='skipStart') return {course:c, questions:Array.from({length:10},(_,j)=>ask(c*10+j))};
     if (a.course!==c || !Array.isArray(a.answers)) return err('That test is out of date. Start it again.');
     const score = Q.slice(c*10, c*10+10).filter((q,j)=>a.answers[j]===q[1]).length;
@@ -336,10 +345,8 @@ function change(s, name, a, ctx, day) {
       /* Answers and explanations are shown only after submission, and only for the questions that were missed. */
       return {...r, passed, pass:EXAM_PASS, review:r.review.map(x => x.ok ? {id:x.id, q:x.q, level:x.level, type:x.type, chosen:x.chosen, ok:true} : x)};
     }
-    if (name==='examStart') return ask(u);
-    const passed = a.answer===Q[u][1];
-    if (passed && !s.exams.includes(u)) { s.exams.push(u); s.xp+=50; log(s,day,d=>d.exams++); }
-    return {passed};
+    /* Units without written content have no exam: nothing can be earned from them. */
+    return err('This unit’s exam is not written yet. It opens when the unit’s full lessons are published.');
   }
   if (name==='portfolioReset') {
     /* Starts a new round with fresh virtual cash. Learning progress, XP, achievements and the trade log are kept. */

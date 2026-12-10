@@ -101,6 +101,8 @@ Current curriculum progression includes:
 
 Portfolio performance does not award XP or determine learning rank.
 
+Only written content counts. Units whose lessons are not written yet award no XP, have no unit exam, and add nothing toward rank, achievements or the daily goal. The skip test can move a learner past lessons that are not written yet, but never past a written lesson.
+
 Additional engagement features, including expanded missions, streaks, and a larger learning journey experience, remain under development.
 
 Simulated Markets and Portfolio

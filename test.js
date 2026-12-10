@@ -97,10 +97,12 @@ test('a lesson cleared before it was written can be re-taken to earn credit', ()
 
 /* ---------- skip tests ---------- */
 test('skip test needs 8 of 10, and a lesson before retrying', () => {
+  /* The skip test only skips unwritten lessons, so it opens once Unit 1's full lessons are passed (see progression.test.js). */
   const s = TQ.fresh(), right = TQ.Q.slice(0,10).map(q=>q[1]);
+  passUnit(s);
   assert.equal(TQ.act(s,'skipSubmit',{course:0,answers:right.map((a,i)=>i<7?a:'x')}).passed, false);
   assert.ok(TQ.act(s,'skipSubmit',{course:0,answers:right}).error);
-  take(s,0);
+  assert.ok(!TQ.act(s,'passOver',{i:10}).error);
   assert.ok(TQ.act(s,'skipSubmit',{course:3,answers:right}).error);
   assert.equal(TQ.act(s,'skipSubmit',{course:0,answers:right}).passed, true);
   assert.equal(TQ.frontier(s), 100);
