@@ -4,10 +4,10 @@ Running record for the "complete Units 5–80" milestone. Updated with every uni
 
 ## Status
 
-- **Last completed unit:** Unit 30 — Evaluating a Company's Financial Health
-- **Next unit to build:** Unit 31 — Introduction to Fundamental Analysis
-- **Published:** Units 1–30 (300 of 800 lessons)
-- **Remaining:** Units 31–80 (still placeholders; served as "not written yet", skippable only by the skip test)
+- **Last completed unit:** Unit 31 — Introduction to Fundamental Analysis
+- **Next unit to build:** Unit 32 — Earnings Per Share and Earnings Growth
+- **Published:** Units 1–31 (310 of 800 lessons)
+- **Remaining:** Units 32–80 (still placeholders; served as "not written yet", skippable only by the skip test)
 
 ## Unit shape: the compact tier
 
@@ -59,7 +59,8 @@ learners' places on placeholder lessons (as "passed", no credit) and moves place
 | 27 | Cash Flow Statements | dfca6e7 |
 | 28 | Financial Ratios and Business Performance | 61689cd |
 | 29 | Management, Leadership, and Corporate Governance | a183eb4 |
-| 30 | Evaluating a Company's Financial Health | see git log |
+| 30 | Evaluating a Company's Financial Health | 7a2f82f |
+| 31 | Introduction to Fundamental Analysis | see git log |
 
 ## Remaining batches
 
