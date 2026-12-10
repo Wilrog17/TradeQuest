@@ -8,18 +8,36 @@ async function api(name, body={}) {
     return {status:r.status, ...await r.json()};
   } catch { return {error:'Cannot reach TradeQuest. Check your connection.'}; }
 }
-let V=null, msg='', page=null, authMode='signup', drill=null;
+let V=null, msg='', msgKind='info', page=null, authMode='signup', drill=null;
+/* Markets and portfolio state that lives only in this tab. */
+let order=null, chartRange='1M', perfRange='1M', tradeLimit=20, resetAsk=false;
+const START=10000, RANGES=['1D','1W','1M','3M','6M','1Y'], PERF_RANGES=['1W','1M','3M','1Y'];
 const money = n => '$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const date = t => new Date(t).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
 const $id = x => document.getElementById(x);
-const route = () => ['home','learn','market','portfolio','profile','plans'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home';
+const esc = x => String(x ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hashParts = () => { try { return decodeURIComponent(location.hash.slice(1)).split('/'); } catch { return ['']; } };
+const route = () => ['home','learn','market','portfolio','profile','plans'].includes(hashParts()[0]) ? hashParts()[0] : 'home';
+const company = k => V.companies.find(c=>c.k===k);
+const stockArg = () => { const [h,k]=hashParts(); return h==='market' && k && company(k) ? k : null; };
+const signed = n => (n<0?'−':'+')+money(Math.abs(n));
+const pct = n => (n<0?'−':'+')+Math.abs(n).toFixed(2)+'%';
+const tone = n => n<0?'down':'up';
+const plural = (n,w) => `${n.toLocaleString('en-US')} ${w}${n===1?'':'s'}`;
+const say = (text, kind='ok') => { msg=text; msgKind=kind; };
 const cleared = i => V.done.includes(i) || V.passed.includes(i) || V.skipped.includes(Math.floor(i/100));
-const note = () => msg ? `<div class="note" role="status">${msg}</div>` : '';
+const note = () => msg ? `<div class="note ${msgKind}" role="${msgKind==='err'?'alert':'status'}">${esc(msg)}</div>` : '';
 const quote = k => V.quotes.find(q=>q.symbol===k) || {symbol:k, error:'No quote'};
 const priceText = q => q.error && !q.price ? 'Price unavailable' : money(q.price);
-const sourceLine = q => q.error && !q.price ? `<span class="down">${q.error}</span>` :
-  `<span class="badge ${q.status.toLowerCase()}">${q.status}</span> ${q.currency}, ${q.provider}, ${q.asOf?'updated '+new Date(q.asOf).toLocaleString('en-US'):'fixed sample that never updates'}${q.stale?' <span class="down">(cached: '+q.error+')</span>':''}`;
-const holdings = () => V.companies.filter(c=>V.hold[c.k]).map(c=>{ const q=quote(c.k); return {...c, q, n:V.hold[c.k], val:q.price?V.hold[c.k]*q.price:null}; });
+const badge = q => q.status ? `<span class="badge ${esc(q.status.toLowerCase())}">${q.status==='SIM'?'SIMULATED':esc(q.status)}</span>` : '';
+const sourceLine = q => q.error && !q.price ? `<span class="down">${esc(q.error)}</span>` :
+  q.status==='SIM' ? `${badge(q)} Simulated price for a fictional company, updated ${new Date(q.asOf).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}. Not real market data.` :
+  `${badge(q)} ${esc(q.currency)}, ${esc(q.provider)}, ${q.asOf?'updated '+new Date(q.asOf).toLocaleString('en-US'):'fixed sample that never updates'}${q.stale?' <span class="down">(cached: '+esc(q.error)+')</span>':''}`;
+const changeChip = q => q.change===undefined ? '' : `<span class="chg ${tone(q.change)}">${q.change<0?'▼':'▲'} ${signed(q.change)} (${pct(q.changePct)})</span>`;
+const watchBtn = k => { const on=V.watch.includes(k); return `<button class="btn alt sm" data-a="watch" data-v="${esc(k)}" aria-pressed="${on}" aria-label="${on?'Stop watching':'Watch'} ${esc(k)}">${on?'★ Watching':'☆ Watch'}</button>`; };
+/* Positions with cost basis (average-cost method) and gains. */
+const holdings = () => V.companies.filter(c=>V.hold[c.k]).map(c=>{ const q=quote(c.k), n=V.hold[c.k], cost=(V.basis||{})[c.k] ?? null, val=q.price?n*q.price:null;
+  return {...c, q, n, val, cost, avg:cost===null?null:cost/n, gain:val===null||cost===null?null:val-cost, day:q.change===undefined?null:n*q.change}; });
 const totalValue = h => h.some(x=>x.val===null) ? null : V.cash+h.reduce((a,x)=>a+x.val,0);
 const bar = (n,of) => `<div class="bar"><i style="width:${Math.min(100,n/of*100)}%"></i></div>`;
 const nextLesson = () => { const f=V.frontier, lt=V.lessonTitles[Math.floor(f/10)]; return f<800 ? (lt ? `${V.units[Math.floor(f/10)]}: ${lt[f%10]}` : `${V.units[Math.floor(f/10)]}, lesson ${f%10+1}`) : null; };
@@ -27,6 +45,86 @@ const radios = (name, opts) => opts.map(o=>`<label class="q"><input type="radio"
 const picked = name => document.querySelector(`input[name="${name}"]:checked`)?.value;
 const back = '<button class="btn alt" data-a="back">Back to lessons</button>';
 const LEVEL = {F:'Foundational', A:'Applied', N:'Analytical'};
+
+/* Data loaded after a page renders (charts, trade history). A slot shows the last copy at once, so a refresh never jumps. */
+const store = {};
+const slot = (key, kind, extra='') => `<div class="slot ${kind}" data-slot="${esc(key)}" data-kind="${kind}" ${extra}>${slotHTML(kind, key, store[key]?.value)}</div>`;
+const ttlOf = key => key.startsWith('c:') && !key.endsWith(':1D') ? 300000 : 30000;
+const forget = prefix => Object.keys(store).forEach(k => { if (k.startsWith(prefix)) store[k].at=0; });
+function request(key) {
+  const [type,a,b] = key.split(':');
+  if (type==='c') return ['candles',{k:a, range:b}];
+  if (type==='p') return ['performance',{range:a}];
+  if (type==='t') return ['trades',{...(a==='all'?{}:{k:a}), limit:+b}];
+}
+async function fetchSlot(key) {
+  const e = store[key];
+  if (e && (e.loading || Date.now()-e.at < ttlOf(key))) return;
+  store[key] = {...e, loading:true};
+  const [name, body] = request(key), r = await api(name, body);
+  if (r.status===401) { V=null; page=null; render(); return; }
+  store[key] = {at:Date.now(), value: r.error ? (e?.value ?? {error:r.error}) : r.result};
+  document.querySelectorAll('[data-slot]').forEach(el => { if (el.dataset.slot===key) el.innerHTML = slotHTML(el.dataset.kind, key, store[key].value); });
+}
+const hydrate = root => root.querySelectorAll('[data-slot]').forEach(el => fetchSlot(el.dataset.slot));
+const AXIS = {'1D':['time','datetime'], '1W':['date','datetime'], '1M':['date','date'], '3M':['date','date'], '6M':['month','date'], '1Y':['month','date']};
+function slotHTML(kind, key, v) {
+  if (v===undefined) return `<div class="skeleton ${kind}" aria-busy="true"><span class="mut">Loading…</span></div>`;
+  if (v.error) return `<p class="down">${esc(v.error)}</p>`;
+  if (kind==='chart') { const [,k,range]=key.split(':'), [axis,tip]=AXIS[range]||AXIS['1M'];
+    return Charts.time(v.points.map(p=>({t:p.t, v:p.c})), {label:`${k} simulated price, ${range}`, axis, tip}); }
+  if (kind==='hilo') { const hs=v.points.map(p=>p.h), ls=v.points.map(p=>p.l);
+    return hs.length ? `<div><span>52-week high</span><b>${money(Math.max(...hs))}</b></div><div><span>52-week low</span><b>${money(Math.min(...ls))}</b></div>` : ''; }
+  if (kind==='perf') { const pts=v.points.filter(p=>p.value!==null), span=pts.length?pts.at(-1).t-pts[0].t:0, range=key.split(':')[1];
+    /* Label the axis by the time actually shown: a portfolio started today shows times, not one date four times. */
+    const axis = span<=1.5*864e5 ? 'time' : span<=200*864e5 ? 'date' : 'month', tip = span<=10*864e5 ? 'datetime' : 'date';
+    return Charts.time(pts.map(p=>({t:p.t, v:p.value})), {label:`Simulated portfolio value, ${range}`, base:v.start, axis, tip})
+      + (v.estimated ? '<p class="mut">Estimated with current prices: this price source has no history.</p>' : ''); }
+  if (kind==='trades') return tradeList(v, key.split(':')[1]==='all');
+  return '';
+}
+function tradeList(v, all) {
+  if (!v.trades.length) return `<p class="mut">No trades in this portfolio round yet.</p>`;
+  const when = t => new Date(t).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+  return `<div class="tlist">${v.trades.map(x=>`<div class="trow"><span class="c-when mut">${when(x.t)}</span>`
+    + `<span class="c-what"><span class="side ${x.side}">${x.side==='buy'?'Bought':'Sold'}</span> ${plural(x.qty,'share')}${all?` of <a href="#market/${esc(x.k)}">${esc(x.k)}</a>`:''}</span>`
+    + `<span class="c-px">at ${money(x.price)}</span><span class="c-tot"><b>${money(x.total)}</b></span>`
+    + `<span class="c-real ${x.realized===null?'':tone(x.realized)}">${x.realized===null?'':`${signed(x.realized)} realized`}</span></div>`).join('')}</div>`
+    + (v.more ? `<button class="btn alt sm" data-a="moreTrades">Show more</button>` : '');
+}
+/* Order panel: market orders only, at the current simulated price. */
+const parseQty = x => /^\d{1,6}$/.test(String(x).trim()) ? Number(String(x).trim()) : null;
+function orderCheck(k) {
+  const q=quote(k), o=order, qty=parseQty(o.qty), price=q.price, held=V.hold[k]||0;
+  if (qty===null || qty<1) return {qty, error:'Enter a whole number of shares, 1 or more.'};
+  const total = Math.round(qty*price*100)/100;
+  if (o.side==='buy' && total>V.cash) return {qty, total, error:`That would cost ${money(total)}. You have ${money(V.cash)} in virtual cash.`};
+  if (o.side==='sell' && qty>held) return {qty, total, error:`You own ${plural(held,'share')}.`};
+  return {qty, total, cashAfter: o.side==='buy' ? V.cash-total : V.cash+total, heldAfter: o.side==='buy' ? held+qty : held-qty};
+}
+function estimate(k) {
+  const q=quote(k), c=orderCheck(k);
+  return `<dl class="est"><dt>Price now</dt><dd>${money(q.price)}</dd><dt>Estimated ${order.side==='buy'?'cost':'proceeds'}</dt><dd>${c.total===undefined?'—':money(c.total)}</dd>`
+    + (c.error ? '' : `<dt>Cash after</dt><dd>${money(c.cashAfter)}</dd><dt>Shares after</dt><dd>${c.heldAfter.toLocaleString('en-US')}</dd>`) + `</dl>`
+    + (c.error && order.qty!=='' ? `<p class="down" role="alert">${esc(c.error)}</p>` : '');
+}
+function orderPanel(k) {
+  const q=quote(k), held=V.hold[k]||0;
+  if (!order || order.k!==k) order={k, side:'buy', qty:'1', stage:'edit'};
+  if (order.side==='sell' && !held) order.side='buy';
+  if (q.error && !q.price) return `<h3>Trade ${esc(k)}</h3><p class="down">No current price is available, so trading is paused. Nothing was bought or sold.</p>`;
+  const o=order, verb=o.side==='buy'?'Buy':'Sell';
+  if (o.stage==='review') { const c=orderCheck(k);
+    return `<h3>Review your order</h3><div class="review"><p><b>${verb} ${plural(c.qty,'share')} of ${esc(k)}</b></p>${estimate(k)}</div>
+    <p class="mut">A market order fills at the simulated price when you confirm. If the price moves first, the final amount can differ by a few cents. Virtual money only.</p>
+    <div class="row"><button class="btn" data-a="confirmOrder">Confirm ${verb.toLowerCase()}</button><button class="btn alt" data-a="cancelOrder">Change order</button></div>`; }
+  const max = o.side==='buy' ? Math.floor(V.cash/q.price) : held;
+  return `<h3>Trade ${esc(k)}</h3><div class="seg" role="group" aria-label="Buy or sell"><button data-a="side" data-v="buy" aria-pressed="${o.side==='buy'}">Buy</button><button data-a="side" data-v="sell" aria-pressed="${o.side==='sell'}" ${held?'':'disabled'}>Sell</button></div>
+  <label class="qty" for="qty">Shares</label><div class="stepper"><button data-a="qtyStep" data-v="-1" aria-label="One share fewer">−</button><input id="qty" inputmode="numeric" autocomplete="off" value="${esc(o.qty)}"><button data-a="qtyStep" data-v="1" aria-label="One share more">+</button></div>
+  <button class="link" data-a="qtyMax">${o.side==='buy'?'Most you can buy':'Sell all'}: ${max.toLocaleString('en-US')}</button>
+  <div id="est">${estimate(k)}</div><button class="btn block" data-a="reviewOrder">Review order</button>`;
+}
+const stat = (label, value, cls='') => `<div class="stat"><span>${label}</span><b class="${cls}">${value}</b></div>`;
 
 const views = {
 home() {
@@ -38,9 +136,9 @@ home() {
   <div class="dash">
     <section class="card"><h3>Today’s missions</h3>${V.missions.map(m=>`<div class="line"><span>${m.done?'<b class="up">✓</b>':'○'} ${m.text}</span>${m.done?'':m.drill?`<button class="btn alt sm" data-a="drill" data-v="${m.drill}">Start</button>`:'<button class="btn alt sm" data-a="continue">Start</button>'}</div>`).join('')}</section>
     <section class="card"><h3>Career path</h3><ol class="ladder">${c.ranks.map((r,i)=>`<li class="${i<c.level?'past':i===c.level?'now':''}">${r}</li>`).join('')}</ol><p class="mut">${c.next}</p></section>
-    <section class="card wide"><div class="row sp"><h3>Market overview</h3><a class="up" href="#market">Open markets</a></div><div class="tiles">${V.companies.slice(0,4).map(x=>{const q=quote(x.k);return `<div><b>${x.k}</b> <span>${priceText(q)}</span>${q.change===undefined?'':`<span class="${q.change<0?'down':'up'}"> ${q.change<0?'▼':'▲'} ${Math.abs(q.changePct).toFixed(2)}%</span>`}${Charts.spark(x.h)}</div>`}).join('')}</div><p class="mut">${sourceLine(quote(V.companies[0].k))}. These are made-up practice companies.</p></section>
-    <section class="card"><h3>Virtual portfolio</h3><div class="price">${t===null?'Unavailable':money(t)}</div><p class="mut">Simulated. Cash ${money(V.cash)}, ${h.length} holding${h.length===1?'':'s'}.</p><a class="up" href="#portfolio">View portfolio</a></section>
-    <section class="card"><h3>Watchlist</h3>${watched.length?watched.map(k=>`<div class="line"><b>${k}</b><span>${priceText(quote(k))} <span class="badge ${(quote(k).status||'').toLowerCase()}">${quote(k).status||''}</span></span></div>`).join(''):'<p class="mut">Star a company in Markets to follow it here.</p>'}</section>
+    <section class="card wide"><div class="row sp"><h3>Market overview</h3><a class="up" href="#market">Open markets</a></div><div class="tiles">${V.companies.slice(0,4).map(x=>{const q=quote(x.k);return `<a class="tile" href="#market/${esc(x.k)}"><b>${esc(x.k)}</b> <span>${priceText(q)}</span> ${changeChip(q)}${Charts.spark(q.spark||x.h)}</a>`}).join('')}</div><p class="mut">${sourceLine(quote(V.companies[0].k))}</p></section>
+    <section class="card"><h3>Virtual portfolio</h3><div class="price">${t===null?'Unavailable':money(t)}</div>${t===null?'':`<div class="${tone(t-START)}">${signed(t-START)} (${pct((t-START)/START*100)}) since start</div>`}<p class="mut">Simulated. Cash ${money(V.cash)}, ${plural(h.length,'holding')}.</p><a class="up" href="#portfolio">View portfolio</a></section>
+    <section class="card"><h3>Watchlist</h3>${watched.length?watched.map(k=>`<a class="line" href="#market/${esc(k)}"><b>${esc(k)}</b><span>${priceText(quote(k))} ${changeChip(quote(k))}</span></a>`).join(''):'<p class="mut">Star a company in Markets to follow it here.</p>'}</section>
     <section class="card wide"><h3>Recent achievements</h3>${recent.length?`<div class="row">${recent.map(a=>`<span class="chip">★ ${a.name}</span>`).join('')}</div>`:'<p class="mut">Finish a lesson or a drill to earn your first.</p>'}</section>
   </div>
   <p class="mut">Not built yet: Analyst Desk, weekly research challenges, and earnings and economic events.</p>`;
@@ -75,13 +173,44 @@ learn() {
     return `<details class="card" data-u="${u}" ${ids.includes(f)&&ci===cur?'open':''}><summary>Unit ${u+1}: ${t} <span class="mut">${d}/10</span> ${V.lessonTitles[u]?'<span class="tag">FULL LESSONS</span>':''}</summary><div class="row" style="margin-top:10px">${ids.map((i,l)=>`<button class="btn alt" data-a="open" data-v="${i}" ${cleared(i)||i===f?'':'disabled'}>${V.done.includes(i)?'✓ ':cleared(i)||i===f?'':'🔒 '}${l+1}. ${(V.lessonTitles[u]||V.kinds)[l]}</button>`).join('')}<button class="btn" data-a="exam" data-v="${u}" ${d===10?'':'disabled'}>${V.exams.includes(u)?'✓ Exam passed':'Unit exam'}</button></div></details>`;
   }).join('')}`).join('')}`;
 },
-market() { return `<h1>Markets</h1><p class="mut">Made-up practice companies. Real companies arrive once a licensed data provider is connected.</p>${note()}<div class="grid">${V.companies.map(c=>{const q=quote(c.k);return `<div class="card"><div class="row sp"><b>${c.k}</b><button class="btn alt sm" data-a="watch" data-v="${c.k}">${V.watch.includes(c.k)?'★ Watching':'☆ Watch'}</button></div><div class="mut">${c.n}, ${c.sec}</div>${Charts.line(c.h,{label:c.k+' 30-day sample prices'})}<div class="row sp"><b>${priceText(q)}</b><span class="row"><button class="btn sm" data-a="buy" data-v="${c.k}" ${q.error?'disabled':''}>Buy 1</button><button class="btn alt sm" data-a="sell" data-v="${c.k}" ${V.hold[c.k]&&!q.error?'':'disabled'}>Sell 1</button></span></div><p class="mut">${sourceLine(q)}</p></div>`}).join('')}</div>`; },
+market() {
+  const sel=stockArg(); if (sel) return views.stock(sel);
+  return `<div class="row sp"><h1>Markets</h1><span class="badge sim">SIMULATED</span></div><p class="mut">Practice with fictional companies. Prices are simulated, change every minute, and are not real market data.</p>${note()}
+  <div class="grid stocks">${V.companies.map(c=>{const q=quote(c.k);return `<div class="card stock"><div class="row sp"><a class="tick" href="#market/${esc(c.k)}"><b>${esc(c.k)}</b><span class="mut">${esc(c.n)} · ${esc(c.sec)}</span></a>${watchBtn(c.k)}</div>
+  <a class="sparkwrap" href="#market/${esc(c.k)}" tabindex="-1" aria-hidden="true">${Charts.spark(q.spark||c.h)}<span class="mut">30 days</span></a>
+  <div class="row sp"><b class="pmd">${priceText(q)}</b>${changeChip(q)}</div><div class="row sp"><span class="mut">${V.hold[c.k]?`You own ${plural(V.hold[c.k],'share')}`:''}</span><a class="btn sm" href="#market/${esc(c.k)}">View and trade</a></div></div>`}).join('')}</div>`;
+},
+stock(k) {
+  const c=company(k), q=quote(k), h=holdings().find(x=>x.k===k);
+  return `<a class="backlink" href="#market">← All markets</a>
+  <div class="stock-head"><div><div class="row"><h1>${esc(k)}</h1><span class="tag">FICTIONAL</span></div><p class="mut">${esc(c.n)} · ${esc(c.sec)}</p></div>${watchBtn(k)}</div>${note()}
+  <div class="stock-grid"><div class="s-chart">
+    <div class="card"><div class="row sp end"><div><div class="price">${priceText(q)}</div>${changeChip(q)} <span class="mut">today</span></div>
+      <div class="ranges" role="group" aria-label="Chart range">${RANGES.map(r=>`<button data-a="range" data-v="${r}" aria-pressed="${r===chartRange}">${r}</button>`).join('')}</div></div>
+      ${slot(`c:${k}:${chartRange}`,'chart')}<p class="mut">${sourceLine(q)}</p></div></div>
+  <aside class="stock-side">
+    <div class="card order">${orderPanel(k)}</div>
+    <div class="card"><h3>Your position</h3>${h?`<div class="kv">${stat('Shares',h.n.toLocaleString('en-US'))}${stat('Average cost',h.avg===null?'—':money(h.avg))}${stat('Market value',h.val===null?'—':money(h.val))}${stat('Gain or loss',h.gain===null?'—':`${signed(h.gain)} (${pct(h.gain/h.cost*100)})`,h.gain===null?'':tone(h.gain))}</div>`:`<p class="mut">You do not own ${esc(k)} in this portfolio.</p>`}</div>
+  </aside>
+  <div class="s-rest">
+    <div class="card"><h3>Key numbers</h3><div class="kv">${q.prevClose!==undefined?stat('Previous close',money(q.prevClose))+stat('Day range',`${money(q.low)} – ${money(q.high)}`)+stat('Volume (simulated)',q.volume.toLocaleString('en-US')):''}${slot(`c:${k}:1Y`,'hilo','role="presentation"')}</div></div>
+    <div class="card"><h3>About ${esc(c.n)}</h3><p>${esc(c.about)}</p><p class="mut">${esc(c.n)} is a fictional company created for practice. Its prices come from the TradeQuest market simulator.</p></div>
+    <div class="card"><h3>Your trades in ${esc(k)}</h3>${slot(`t:${k}:${tradeLimit}`,'trades')}</div>
+  </div></div>`;
+},
 portfolio() {
-  const h=holdings(), t=totalValue(h), g=t===null?null:Math.round((t-10000)*100)/100;
+  const h=holdings(), t=totalValue(h), g=t===null?null:t-START, open=h.reduce((a,x)=>a+(x.gain||0),0), realized=V.realized||0;
   const sec={}; h.forEach(x=>sec[x.sec]=(sec[x.sec]||0)+(x.val||0));
-  return `<h1>Portfolio</h1><div class="card"><div class="price">${t===null?'Value unavailable':money(t)}</div>${g===null?'':`<div class="${g<0?'down':'up'}">${g<0?'−':'+'}${money(Math.abs(g))} since start</div>`}<div class="mut">Simulated. Virtual cash ${money(V.cash)}. Paper results do not predict real investment results.</div></div>
-  <div class="card scroll">${h.length?`<table><tr><th>Stock</th><th>Shares</th><th>Value</th><th>Quote</th></tr>${h.map(x=>`<tr><td>${x.k}</td><td>${x.n}</td><td>${x.val===null?'Unavailable':money(x.val)}</td><td class="mut">${sourceLine(x.q)}</td></tr>`).join('')}</table>`:'No holdings yet. <a class="up" href="#market">Make a practice trade</a>.'}</div>
-  ${t===null?'':`<div class="grid"><div class="card"><h3>Asset allocation</h3>${Charts.shares([['Cash',V.cash],...h.map(x=>[x.k,x.val])])}</div><div class="card"><h3>Sector exposure</h3>${h.length?Charts.shares(Object.entries(sec)):'<p class="mut">Appears after your first trade.</p>'}</div></div>`}`;
+  return `<div class="row sp"><h1>Portfolio</h1><span class="badge sim">SIMULATED</span></div><p class="mut">Virtual money only. Results here do not predict real investment results and never change your XP or rank.</p>${note()}
+  <div class="kv stats4">${stat('Total value',t===null?'Unavailable':money(t))}${stat('Gain or loss since start',g===null?'—':`${signed(g)} (${pct(g/START*100)})`,g===null?'':tone(g))}${stat('Unrealized gain or loss',signed(open),open?tone(open):'')}${stat('Virtual cash',money(V.cash))}</div>
+  <div class="card"><div class="row sp"><h3>Performance</h3><div class="ranges" role="group" aria-label="Performance range">${PERF_RANGES.map(r=>`<button data-a="perfRange" data-v="${r}" aria-pressed="${r===perfRange}">${r}</button>`).join('')}</div></div>
+    ${slot('p:'+perfRange,'perf')}<p class="mut">Value of your simulated portfolio. The dashed line is the ${money(START)} you started with.</p></div>
+  <div class="card"><h3>Holdings</h3>${h.length?`<div class="hlist"><div class="hrow head" aria-hidden="true"><span>Stock</span><span>Shares</span><span>Average cost</span><span>Price</span><span>Value</span><span>Gain or loss</span></div>${h.map(x=>`<a class="hrow" href="#market/${esc(x.k)}"><span class="c-name"><b>${esc(x.k)}</b><small>${esc(company(x.k).n)}</small></span><span><small>Shares</small>${x.n.toLocaleString('en-US')}</span><span><small>Average cost</small>${x.avg===null?'—':money(x.avg)}</span><span><small>Price</small>${priceText(x.q)}</span><span><small>Value</small>${x.val===null?'—':money(x.val)}</span><span class="${x.gain===null?'':tone(x.gain)}"><small>Gain or loss</small>${x.gain===null?'—':`${signed(x.gain)} (${pct(x.gain/x.cost*100)})`}</span></a>`).join('')}</div>`:`<p class="mut">No holdings yet. <a class="up" href="#market">Browse the market</a> to make a practice trade.</p>`}
+    <p class="mut">Realized gain or loss from sales this round: <b class="${realized?tone(realized):''}">${signed(realized)}</b></p></div>
+  ${t===null||!h.length?'':`<div class="grid"><div class="card"><h3>Asset allocation</h3>${Charts.shares([['Cash',V.cash],...h.map(x=>[x.k,x.val])])}</div><div class="card"><h3>Sector exposure</h3>${Charts.shares(Object.entries(sec))}</div></div>`}
+  <div class="card"><h3>Trade history</h3>${slot('t:all:'+tradeLimit,'trades')}</div>
+  <div class="card"><h3>Start over</h3><p class="mut">Reset to ${money(START)} in virtual cash with no holdings. Your lessons, XP, achievements and earlier trade history are kept.${V.round?` You have started over ${plural(V.round,'time')}.`:''}</p>
+    ${resetAsk?`<p><b>Reset your simulated portfolio now?</b></p><div class="row"><button class="btn danger" data-a="portfolioReset">Yes, reset portfolio</button><button class="btn alt" data-a="resetCancel">Keep my portfolio</button></div>`:'<button class="btn alt" data-a="resetAsk">Reset portfolio</button>'}</div>`;
 },
 profile() {
   return `<h1>Profile</h1>${note()}<div class="card"><p class="eyebrow">${V.career.ranks[V.career.level]}</p><b>Level ${1+Math.floor(V.xp/100)}</b>, ${V.xp} XP<div class="mut">${V.done.length} lessons, ${V.exams.length} exams, ${V.drills} drills, ${V.trades} practice trades</div></div><h2>Achievements</h2><div class="grid">${V.achievements.map(a=>`<div class="card ${a.done?'best':''}"><h3>${a.name}</h3><div class="mut">${a.done?'Earned'+(a.date?' '+a.date:''):'Not yet'}</div></div>`).join('')}</div>
@@ -109,12 +238,13 @@ function render() {
   m.innerHTML=views[r]();
   was.forEach(u=>m.querySelector(`details[data-u="${u}"]`)?.setAttribute('open',''));
   if (page?.type==='lesson' && page.r.lesson) LessonView.init(m, V);
+  hydrate(m);
 }
 async function call(name, body) {
   const r=await api(name,body);
   if (r.view) V=r.view;
   if (r.status===401 && name!=='login') { V=null; page=null; }
-  msg=r.error||'';
+  msg=r.error||''; msgKind='err';
   return r.error ? null : r.result||{};
 }
 async function openLesson(i) {
@@ -175,10 +305,40 @@ document.addEventListener('click', async e => {
     const r=await call('examSubmit',{u:page.u,answer:picked('ex')});
     if (r) { if (r.passed) { page=null; msg='Exam passed.'; } else msg='Not yet. Try again.'; }
   }
+  else if (a==='range') chartRange=v;
+  else if (a==='perfRange') perfRange=v;
+  else if (a==='moreTrades') tradeLimit+=20;
+  else if (a==='side') { order.side=v; order.stage='edit'; }
+  else if (a==='qtyStep') { const n=(parseQty(order.qty)||0)+Number(v); order.qty=String(Math.max(1,n)); }
+  else if (a==='qtyMax') { const k=order.k, p=quote(k).price; order.qty=String(Math.max(1, order.side==='buy'?Math.floor(V.cash/p):(V.hold[k]||0))); }
+  else if (a==='reviewOrder') { const c=orderCheck(order.k); if (c.error) say(c.error,'err'); else order.stage='review'; }
+  else if (a==='cancelOrder') order.stage='edit';
+  else if (a==='confirmOrder') {
+    const {k,side}=order, qty=parseQty(order.qty);
+    b.disabled=true;
+    const r=await call(side,{k,qty});
+    if (r && r.trade) { const x=r.trade; order={k, side:'buy', qty:'1', stage:'edit'};
+      say(`${x.side==='buy'?'Bought':'Sold'} ${plural(x.qty,'share')} of ${x.k} at ${money(x.price)}, ${money(x.total)} in total.${x.realized===null?'':` Realized ${x.realized<0?'loss':'gain'}: ${signed(x.realized)}.`}`); forget('t:'); forget('p:'); }
+    else order.stage='edit';
+  }
+  else if (a==='resetAsk') resetAsk=true;
+  else if (a==='resetCancel') resetAsk=false;
+  else if (a==='portfolioReset') { resetAsk=false; if (await call(a)) { say(`Your simulated portfolio was reset to ${money(START)}.`); forget('t:'); forget('p:'); } }
   else if (a==='delete' && !b.dataset.sure) { b.dataset.sure=1; b.textContent='Tap again to delete everything'; return; }
   else if (a==='logout' || a==='delete') { if (await call(a)) { V=null; page=null; authMode='login'; } }
   else await call(a, {k:v});
   render();
 });
-addEventListener('hashchange', () => { msg=''; page=null; render(); scrollTo(0,0); });
+addEventListener('hashchange', () => { msg=''; page=null; resetAsk=false; tradeLimit=20; if (order) order.stage='edit'; render(); scrollTo(0,0); });
+/* Typing a quantity updates the estimate without redrawing the page. */
+document.addEventListener('input', e => { if (e.target.id==='qty' && order) { order.qty=e.target.value; $id('est').innerHTML=estimate(order.k); } });
+document.addEventListener('keydown', e => { if (e.target.id==='qty' && e.key==='Enter') { e.preventDefault(); document.querySelector('[data-a="reviewOrder"]')?.click(); } });
+/* Simulated prices move every minute: refresh market pages, but never while the learner is typing or reviewing an order. */
+setInterval(async () => {
+  if (!V || document.hidden || page || !['home','market','portfolio'].includes(route())) return;
+  const f=document.activeElement; if (f && ['INPUT','SELECT','TEXTAREA'].includes(f.tagName)) return;
+  if (order?.stage==='review' || resetAsk) return;
+  const r=await api('state'); if (!r.view) return;
+  V=r.view; forget('c:'); forget('p:'); const keep=msg; render(); msg=keep;
+}, 30000);
 (async () => { const r=await api('state'); if (r.view) V=r.view; render(); })();

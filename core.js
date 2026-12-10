@@ -118,8 +118,8 @@ const START_CASH = 10000, MAX_QTY = 100000;
 /* Portfolio fields: hold = shares per symbol, basis = total cost of the shares held (average-cost method),
    realized = gains and losses locked in by selling in this round, round = how many times the learner has reset,
    start = the position the current round began with (performance history replays trades from it). */
-const fresh = () => ({xp:0, done:[], passed:[], skipped:[], exams:[], failed:{}, quiz:{}, cash:START_CASH, hold:{}, watch:[], trades:0, sub:null, days:{}, activeDays:0, drills:0, drill:null, pending:null, earned:{},
-  basis:{}, realized:0, round:0, start:{t:null, cash:START_CASH, hold:{}}});
+const fresh = (now=null) => ({xp:0, done:[], passed:[], skipped:[], exams:[], failed:{}, quiz:{}, cash:START_CASH, hold:{}, watch:[], trades:0, sub:null, days:{}, activeDays:0, drills:0, drill:null, pending:null, earned:{},
+  basis:{}, realized:0, round:0, start:{t:now, cash:START_CASH, hold:{}}});
 const cents = x => Math.round(x*100)/100;
 const renameKeys = o => Object.fromEntries(Object.entries(o||{}).map(([k,v])=>[canon(k),v]));
 
@@ -385,6 +385,16 @@ function performance(start, trades, times, priceAt) {
     return {t, value: ok ? cents(value) : null};
   });
 }
-const TQ = {MAP, fresh, migrate, canon, performance, START_CASH, MAX_QTY, view, act, age, entitlement, frontier, career, Q, COMPANIES, DRILLS, DAY, LESSONS, EXAMS, QUIZ_N, QUIZ_PASS, EXAM_N, EXAM_PASS};
+/* Moments at which to value the portfolio for a performance range, never before the round began. */
+const PERF_RANGES = {'1W':[7,DAY/8], '1M':[30,DAY], '3M':[91,DAY], '1Y':[365,DAY]};
+function perfTimes(range, now, startT) {
+  const [days, rangeStep] = PERF_RANGES[range] || PERF_RANGES['1M'], from = Math.max(now-days*DAY, startT || 0), times = [];
+  /* A young portfolio gets finer points, so its chart still has a shape. */
+  const step = Math.min(rangeStep, Math.max(5*6e4, (now-from)/120));
+  for (let t=now; t>=from && times.length<400; t-=step) times.unshift(t);
+  if (times[0]>from) times.unshift(from);
+  return times;
+}
+const TQ = {MAP, fresh, migrate, canon, performance, perfTimes, PERF_RANGES, START_CASH, MAX_QTY, view, act, age, entitlement, frontier, career, Q, COMPANIES, DRILLS, DAY, LESSONS, EXAMS, QUIZ_N, QUIZ_PASS, EXAM_N, EXAM_PASS};
 if (typeof module!=='undefined') module.exports = TQ; else root.TQ = TQ;
 })(this);

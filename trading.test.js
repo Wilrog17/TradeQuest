@@ -170,3 +170,17 @@ test('server: performance history, chart ranges and reset', async t => {
   assert.equal((await call('trades', {}, cookie)).result.trades.length, 0, 'the new round starts with an empty log');
   assert.equal((await call('trades', {round:0}, cookie)).result.trades.length, 1, 'the old round is kept');
 });
+test('performance never starts before the portfolio did, and a young portfolio still gets a shaped chart', () => {
+  const start = T0 - 3*60*MIN, times = TQ.perfTimes('1M', T0, start);
+  assert.equal(times[0], start); assert.equal(times.at(-1), T0);
+  assert.ok(times.length >= 30 && times.length <= 400);
+  const old = TQ.perfTimes('1M', T0, null);
+  assert.equal(old[0], T0 - 30*DAY); assert.equal(old.length, 121); // 6-hour points over a month
+  assert.equal(TQ.fresh(T0).start.t, T0);
+});
+test('server: a new account starts its performance history at sign-up', async t => {
+  const before = Date.now(), {call, cookie} = await boot(t);
+  const pts = (await call('performance', {range:'1Y'}, cookie)).result.points;
+  assert.ok(pts[0].t >= before - 1000, 'no history from before the account existed');
+  assert.ok(pts.every(p => p.value === 10000));
+});

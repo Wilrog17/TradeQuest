@@ -22,7 +22,8 @@ Curriculum infrastructure	Implemented
 Unit 1 curriculum	10 lessons built
 Unit 2 curriculum	1 sample lesson built
 Units 3–80	Not yet completed
-Market data adapter	Implemented, demo by default
+Market data adapter	Implemented, simulated market by default
+Simulated trading	Multi-share orders, cost basis, trade history, performance, reset
 Live market data	Not connected
 Real-money trading	Not supported
 Payments and subscriptions	Not available
@@ -106,7 +107,17 @@ Simulated Markets and Portfolio
 
 TradeQuest is designed to provide a safe educational environment for practicing investing concepts.
 
-The application includes a market data adapter with demo data as its default configuration.
+The default market is a built-in simulator (`sim.js`) for six fictional practice companies. Their tickers end in `.TQ` (for example `BYTE.TQ`) so they cannot be confused with real listed symbols. Simulated prices change every minute, are the same on every server for the same moment, and come with more than a year of simulated history. Every price is labelled SIMULATED.
+
+Practice trading supports:
+
+* Buying and selling any whole number of shares, with an order preview and confirmation.
+* Company pages with 1D, 1W, 1M, 3M, 6M and 1Y price charts and key numbers.
+* Cost basis and average cost per holding (average-cost method), unrealized and realized gains and losses.
+* A trade history log and a portfolio performance chart.
+* Resetting the portfolio to $10,000 without losing learning progress, XP or earlier trade history.
+
+`MARKET_PROVIDER=demo` switches back to the fixed sample prices. The licensed provider cannot be enabled while the practice companies are fictional.
 
 The optional MarketData.app integration has been tested against simulated provider responses, not a live provider account. A suitable commercial license must be confirmed before displaying licensed market data to users.
 
@@ -127,6 +138,7 @@ styles.css	Application styling
 core.js	Core learning and platform rules
 server.js	Accounts, sessions, and database operations
 market.js	Market data providers
+sim.js	Simulated market (prices, history, chart ranges)
 charts.js	Chart helpers
 curriculum/	Structured curriculum content
 tools/	Curriculum validation and reporting utilities
@@ -176,7 +188,7 @@ Variable	Purpose
 PORT	Server listening port
 DB_FILE	Database file location
 NODE_ENV	Application environment
-MARKET_PROVIDER	Market data provider, demo by default
+MARKET_PROVIDER	Market data provider: sim (default), demo or marketdata
 MARKETDATA_TOKEN	Private provider API token
 MARKET_LICENSE_CONFIRMED	Confirms the required market data display license
 MARKET_DATA_MODE	Market data mode, delayed by default

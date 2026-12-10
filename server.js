@@ -18,7 +18,6 @@ function createServer(dbFile = process.env.DB_FILE || path.join(__dirname,'trade
   /* Simulated trades only. Rows are written in the same transaction as the learner record that they change. */
   const addTrade = db.prepare('INSERT INTO trades(user_id,round,t,k,side,qty,price,total,realized,cash) VALUES(?,?,?,?,?,?,?,?,?,?)');
   const tradeCols = 'round,t,k,side,qty,price,total,realized,cash';
-  const PERF = {'1W':[7,TQ.DAY/8], '1M':[30,TQ.DAY], '3M':[91,TQ.DAY], '1Y':[365,TQ.DAY]};
   const sha = t => crypto.createHash('sha256').update(t).digest('hex');
   const hits = new Map();
   const limited = ip => { const now=Date.now(), h=(hits.get(ip)||[]).filter(t=>now-t<600000); h.push(now); hits.set(ip,h); return h.length>20; };
@@ -70,7 +69,7 @@ function createServer(dbFile = process.env.DB_FILE || path.join(__dirname,'trade
         if (cookies.tq_age || years<13) return send(403,{error:'TradeQuest is for ages 13 and up.'},{'Set-Cookie':cookie('tq_age','1',86400)});
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length>254) return send(400,{error:'Enter a valid email address.'});
         if (pw.length<10 || pw.length>200) return send(400,{error:'Use a password of at least 10 characters.'});
-        const salt = crypto.randomBytes(16), hash = await scrypt(pw,salt,64), state = TQ.fresh();
+        const salt = crypto.randomBytes(16), hash = await scrypt(pw,salt,64), state = TQ.fresh(now);
         const adultOn = (Number(body.birth.slice(0,4))+18)+body.birth.slice(4);
         let id; try { id = db.prepare('INSERT INTO users(email,salt,hash,adult_on,state) VALUES(?,?,?,?,?)').run(email,salt,hash,adultOn,JSON.stringify(state)).lastInsertRowid; }
         catch { return send(409,{error:'That email already has an account. Log in instead.'}); }
@@ -104,12 +103,10 @@ function createServer(dbFile = process.env.DB_FILE || path.join(__dirname,'trade
       }
       if (name==='performance') {
         /* Simulated portfolio value over time, replayed from this round's trades. */
-        const range = Object.hasOwn(PERF,body.range) ? body.range : '1M', [days,step] = PERF[range];
+        const range = Object.hasOwn(TQ.PERF_RANGES,body.range) ? body.range : '1M';
         const u = session(), st = TQ.migrate(JSON.parse(u.state));
         const trades = db.prepare(`SELECT ${tradeCols} FROM trades WHERE user_id=? AND round=? ORDER BY id`).all(u.id, st.round);
-        const from = Math.max(now-days*TQ.DAY, st.start.t || 0), times = [];
-        for (let t=now; t>=from && times.length<400; t-=step) times.unshift(t);
-        if (times[0]>from) times.unshift(from);
+        const times = TQ.perfTimes(range, now, st.start.t);
         const quotes = await market.quotes(symbols), current = k => (quotes.find(q=>q.symbol===k)||{}).price;
         const priceAt = market.priceAt ? (k,t) => market.priceAt(k,t) : (k) => current(k);
         return send(200,{result:{range, start:TQ.START_CASH, points:TQ.performance(st.start, trades, times, priceAt), estimated:!market.priceAt}});
