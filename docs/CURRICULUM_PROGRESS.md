@@ -4,10 +4,10 @@ Running record for the "complete Units 5–80" milestone. Updated with every uni
 
 ## Status
 
-- **Last completed unit:** Unit 34 — Price-to-Sales and Other Valuation Ratios
-- **Next unit to build:** Unit 35 — Intrinsic Value and Discounted Cash Flow
-- **Published:** Units 1–34 (340 of 800 lessons)
-- **Remaining:** Units 35–80 (still placeholders; served as "not written yet", skippable only by the skip test)
+- **Last completed unit:** Unit 35 — Intrinsic Value and Discounted Cash Flow
+- **Next unit to build:** Unit 36 — Dividends and Shareholder Returns
+- **Published:** Units 1–35 (350 of 800 lessons)
+- **Remaining:** Units 36–80 (still placeholders; served as "not written yet", skippable only by the skip test)
 
 ## Unit shape: the compact tier
 
@@ -63,7 +63,8 @@ learners' places on placeholder lessons (as "passed", no credit) and moves place
 | 31 | Introduction to Fundamental Analysis | 729d64d |
 | 32 | Earnings Per Share and Earnings Growth | b93d123 |
 | 33 | Price-to-Earnings Ratios | 353277f |
-| 34 | Price-to-Sales and Other Valuation Ratios | see git log |
+| 34 | Price-to-Sales and Other Valuation Ratios | 3d124eb |
+| 35 | Intrinsic Value and Discounted Cash Flow | see git log |
 
 ## Remaining batches
 
