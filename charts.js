@@ -93,7 +93,7 @@ function price(bars, {label='Price chart', type='candle', axis='date', tip='date
   const mk = [...groups.values()].map(g => { const i = barIndex(bars, g[0].t), side = g[0].side, both = groups.has(i+(side==='buy'?'sell':'buy'));
     const y = g.reduce((a,x) => a+x.price, 0)/g.length, detail = g.sort((a,b) => a.t-b.t).map(tradeText).join('\n');
     const aria = g.length > 1 ? `${g.length} ${side==='buy'?'buys':'sells'}: ${detail.replace(/\n/g,'; ')}` : detail;
-    return `<button type="button" class="pc-mk ${side}" style="left:${pct((i+0.5)/n)};top:${pct(Math.min(1,Math.max(0,(hi-y)/(hi-lo))))}${both?`;transform:translateX(${side==='buy'?-12:12}px)`:''}" data-detail="${esc(detail)}" aria-label="${esc(aria)}"><span aria-hidden="true">${g.length>1?g.length:side==='buy'?'B':'S'}</span></button>`; }).join('');
+    return `<button type="button" class="pc-mk ${side}" style="left:${pct((i+0.5)/n)};top:${pct(Math.min(1,Math.max(0,(hi-y)/(hi-lo))))}${both?`;transform:translateX(${side==='buy'?-12:12}px)`:''}" data-detail="${esc(detail)}" aria-label="${esc(aria)}" data-row="tr-${g[0].t}-${side}"><span aria-hidden="true">${g.length>1?g.length:side==='buy'?'B':'S'}</span></button>`; }).join('');
   const nm = news.map(e => { const i = barIndex(bars, e.t), detail = `Fictional news, ${fmtTime(e.t,'datetime')}: ${e.title}. ${e.why}`;
     return `<button type="button" class="pc-news ${e.direction}" style="left:${pct((i+0.5)/n)}" data-detail="${esc(detail)}" aria-label="${esc(detail)}"><span aria-hidden="true">N</span></button>`; }).join('');
   const summary = `${label}. ${bars.length} ${type==='line'?'points':'candles'} from ${fmtTime(first.t,tip)} to ${fmtTime(last.t,tip)}. Opened ${fmtMoney(first.o)}, now ${fmtMoney(last.c)}, high ${fmtMoney(Math.max(...bars.map(b=>b.h)))}, low ${fmtMoney(Math.min(...bars.map(b=>b.l)))}.${trades.length?` ${trades.length} of your trades are marked.`:''} Use the left and right arrow keys to read each ${type==='line'?'point':'candle'}.`;
@@ -133,16 +133,22 @@ if (typeof document !== 'undefined') {
   const point = (fig, i) => { const bars = barsOf(fig); i = Math.max(0, Math.min(bars.length-1, i)); fig.dataset.i = i;
     fig.querySelector('.pc-read').innerHTML = readout(bars[i], fig.dataset.tip);
     const cr = fig.querySelector('.pc-cross'); cr.style.left = ((i+0.5)/bars.length*100)+'%'; cr.hidden = false; };
-  document.addEventListener('pointermove', e => { const a = e.target.closest && e.target.closest('.pc-area'); if (!a || e.target.closest('.pc-mk,.pc-news')) return;
-    const fig = a.closest('.pchart'), r = a.getBoundingClientRect(), n = barsOf(fig).length; point(fig, Math.floor((e.clientX-r.left)/r.width*n)); });
+  const follow = e => { const a = e.target.closest && e.target.closest('.pc-area'); if (!a || e.target.closest('.pc-mk,.pc-news')) return;
+    const fig = a.closest('.pchart'), r = a.getBoundingClientRect(), n = barsOf(fig).length; point(fig, Math.floor((e.clientX-r.left)/r.width*n)); };
+  document.addEventListener('pointermove', follow); document.addEventListener('pointerdown', follow); // pointerdown: a tap on a phone
   document.addEventListener('keydown', e => { const p = e.target.closest && e.target.closest('.pc-focus'); if (!p || !['ArrowLeft','ArrowRight','Home','End'].includes(e.key)) return;
     e.preventDefault(); const fig = p.closest('.pchart'), n = barsOf(fig).length, i = fig.dataset.i === undefined ? n-1 : +fig.dataset.i;
     point(fig, e.key==='Home' ? 0 : e.key==='End' ? n-1 : i + (e.key==='ArrowLeft' ? -1 : 1)); });
-  document.addEventListener('click', e => { const m = e.target.closest && e.target.closest('.pc-mk,.pc-news'); const figs = document.querySelectorAll('.pc-pop:not([hidden])');
+  document.addEventListener('click', e => { const go = e.target.closest && e.target.closest('.pc-go');
+    if (go) { e.preventDefault(); const row = document.getElementById(go.dataset.row); if (row) { row.scrollIntoView({block:'center', behavior:'smooth'}); row.classList.remove('hl'); void row.offsetWidth; row.classList.add('hl'); row.focus({preventScroll:true}); } return; }
+    const m = e.target.closest && e.target.closest('.pc-mk,.pc-news'); const figs = document.querySelectorAll('.pc-pop:not([hidden])');
     if (!m) { if (!e.target.closest('.pc-pop')) figs.forEach(p => p.hidden = true); return; }
     const pop = m.closest('.pchart').querySelector('.pc-pop'), same = !pop.hidden && pop.dataset.from === m.dataset.detail;
     figs.forEach(p => p.hidden = true); if (same) return;
-    pop.textContent = m.dataset.detail; pop.dataset.from = m.dataset.detail; pop.className = 'pc-pop ' + (m.classList.contains('buy') ? 'buy' : m.classList.contains('sell') ? 'sell' : 'news'); pop.hidden = false; });
+    pop.textContent = m.dataset.detail; pop.dataset.from = m.dataset.detail;
+    if (m.dataset.row) { const has = document.getElementById(m.dataset.row), a = document.createElement(has ? 'a' : 'span');
+      a.className = has ? 'pc-go' : 'pc-go-none'; a.textContent = has ? 'See it in your trade history' : 'Older than the trades listed below: use Show more to find it.';
+      if (has) { a.href = '#'+m.dataset.row; a.dataset.row = m.dataset.row; } pop.append(document.createElement('br'), a); } pop.className = 'pc-pop ' + (m.classList.contains('buy') ? 'buy' : m.classList.contains('sell') ? 'sell' : 'news'); pop.hidden = false; });
 }
 const Charts = {spark, line, shares, multi, bars, time, price, fmtTime, barIndex};
 if (typeof module!=='undefined') module.exports = Charts; else root.Charts = Charts;

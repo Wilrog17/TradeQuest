@@ -153,6 +153,9 @@ a.btn{display:inline-block;text-decoration:none}
 .pc-vol{position:relative;height:44px;margin-right:64px;margin-top:4px;border-top:1px solid var(--line)}.pc-vol svg{width:100%;height:100%;display:block}
 .pc-vl{position:absolute;right:-64px;top:2px;width:60px;text-align:right;font-size:11px;color:var(--mut)}
 .pc-pop{position:relative;white-space:pre-line;margin-top:8px;background:#0b1730;border:1px solid var(--line);border-left:4px solid #9db4ff;border-radius:8px;padding:8px 12px;font-size:14px}
+.pc-go,.pc-go-none{display:inline-block;margin-top:4px;font-size:13px}.pc-go{color:var(--em)}.pc-go-none{color:var(--mut)}
+.trow.hl{animation:hl 2.4s ease-out}@keyframes hl{0%,40%{background:#1b4a3b}100%{background:transparent}}
+@media (prefers-reduced-motion:reduce){.trow.hl{animation:none;outline:2px solid var(--em)}}
 .pc-pop.buy{border-left-color:#2fd48f}.pc-pop.sell{border-left-color:#ffb454}
 .pc-key{font-size:13px}.pc-k{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;font:800 10px var(--body);color:#06101f;margin:0 2px 0 6px;vertical-align:-3px}.pc-k:first-child{margin-left:0}
 .pc-k.buy{background:#2fd48f}.pc-k.sell{background:#ffb454;border-radius:3px}.pc-k.news{background:#9db4ff;border-radius:3px}

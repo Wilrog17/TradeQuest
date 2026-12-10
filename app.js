@@ -51,7 +51,7 @@ function profileCard(c, q) {
   ${row('Employees',f.employees.toLocaleString('en-US'),'People on staff')}
   ${row('Founded',String(f.founded),'Year the fictional company began')}
   ${slot(`co:${c.k}`,'risk','role="presentation"')}</div>
-  ${tip('profile-ratios')}<p class="mut">Ratios use today’s simulated price, so they move with it. Compare them with companies in the same sector; no single number says whether a share is cheap.</p></div>`;
+  ${tip('risk-volatility')}${tip('profile-ratios')}<p class="mut">Ratios use today’s simulated price, so they move with it. Compare them with companies in the same sector; no single number says whether a share is cheap.</p></div>`;
 }
 const changeChip = q => q.change===undefined ? '' : `<span class="chg ${tone(q.change)}">${q.change<0?'▼':'▲'} ${signed(q.change)} (${pct(q.changePct)})</span>`;
 const watchBtn = k => { const on=V.watch.includes(k); return `<button class="btn alt sm" data-a="watch" data-v="${esc(k)}" aria-pressed="${on}" aria-label="${on?'Stop watching':'Watch'} ${esc(k)}">${on?'★ Watching':'☆ Watch'}</button>`; };
@@ -131,7 +131,7 @@ function analytics(v) {
 function tradeList(v, all) {
   if (!v.trades.length) return `<p class="mut">No trades in this portfolio round yet.</p>`;
   const when = t => new Date(t).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
-  return `<div class="tlist">${v.trades.map(x=>`<div class="trow"><span class="c-when mut">${when(x.t)}</span>`
+  return `<div class="tlist">${v.trades.map(x=>`<div class="trow" id="tr-${x.t}-${x.side}" tabindex="-1"><span class="c-when mut">${when(x.t)}</span>`
     + `<span class="c-what"><span class="side ${x.side}">${x.side==='buy'?'Bought':'Sold'}</span> ${plural(x.qty,'share')}${all?` of <a href="#market/${esc(x.k)}">${esc(x.k)}</a>`:''}</span>`
     + `<span class="c-px">at ${money(x.price)}</span><span class="c-tot"><b>${money(x.total)}</b></span>`
     + `<span class="c-real ${x.realized===null?'':tone(x.realized)}">${x.realized===null?'':`${signed(x.realized)} realized`}</span></div>`).join('')}</div>`
@@ -178,6 +178,7 @@ const TIP = {
   'portfolio-diversify': {t:'Spread your risk', b:'When most of your money sits in one company or one sector, a single piece of bad news can move your whole portfolio. Holding different kinds of businesses spreads that risk.', l:[2], later:51},
   'portfolio-costs': {t:'Realized versus unrealized', b:'An unrealized gain is on paper: it changes with the price until you sell. A realized gain is locked in when you sell, measured against what those shares cost you on average.', l:[0], later:77},
   'news-fictional': {t:'News moves prices, not always for long', b:'These events are fictional and teach how surprises affect companies. A jump after news shows how quickly prices react, not what will happen next. Chasing headlines is closer to speculating than investing.', l:[3]},
+  'risk-volatility': {t:'Beta and swing measure risk, not quality', b:'Beta compares a company’s moves with the whole market: above 1 it tends to move more, below 1 less. The typical yearly swing (volatility) shows how far its price usually ranges in a year. Higher risk can mean bigger gains and bigger losses.', l:[2], later:53},
   'profile-ratios': {t:'Ratios need context', b:'A P/E ratio or dividend yield means little on its own. Compare it with similar companies and with the company’s own past, and ask why the market might price it that way.', l:[9], later:32},
 };
 function tip(id) {

@@ -43,6 +43,7 @@ const PAGES = ['home', 'learn', 'market', 'market/BYTE.TQ', 'portfolio', 'profil
     await p.click('[data-a=range][data-v="1D"]'); await p.waitForFunction(() => document.querySelectorAll('.pc-mk').length >= 2, null, {timeout: 10000});
     assert.equal(await p.locator('.pc-mk.buy').count(), 1); assert.equal(await p.locator('.pc-mk.sell').count(), 1);
     await p.locator('.pc-mk.sell').click(); assert.match(await p.locator('.pc-pop').innerText(), /^Sold 2 shares at \$[\d,.]+ · .+ · total/);
+    await p.click('.pc-go'); await p.waitForSelector('.trow.hl'); assert.match(await p.locator('.trow.hl').textContent(), /Sold 2 shares/, 'the marker links to its row in the trade history');
     await p.reload(); await p.waitForFunction(() => document.querySelectorAll('.pc-mk').length >= 2, null, {timeout: 10000});
     await p.click('[data-a=chartType][data-v=line]'); await p.waitForSelector('.pchart polyline');
     await p.focus('.pc-focus'); await p.keyboard.press('Home'); assert.match(await p.locator('.pc-read').innerText(), /O \$/);

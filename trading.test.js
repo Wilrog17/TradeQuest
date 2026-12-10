@@ -231,6 +231,8 @@ test('tips: dismissing is remembered, unknown tips are refused, and they can all
   assert.deepEqual(s.tips, ['chart-candles']);
   assert.ok(TQ.act(s,'tipDismiss',{id:'nope'}).error);
   assert.deepEqual(TQ.view(s, T0).tips, ['chart-candles']);
+  for (const id of TQ.TIPS) assert.deepEqual(TQ.act(s,'tipDismiss',{id}), {}, `${id} is an allowed tip`);
+  assert.ok(['chart-candles','risk-volatility','portfolio-diversify','profile-ratios','order-review'].every(id => TQ.TIPS.includes(id)), 'candlesticks, risk, diversification, fundamentals and costs each have a tip');
   TQ.act(s,'tipsReset',{}); assert.deepEqual(s.tips, []);
   assert.equal('orders' in TQ.view(s, T0), false, 'order ids stay on the server');
 });
