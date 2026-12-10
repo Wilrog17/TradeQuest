@@ -107,12 +107,12 @@ const lessons = [
   sections: [
     {h: 'A five-year forecast', blocks: [
       {p: 'Start from the latest free cash flow, ideally an average of recent years to smooth out swings. Choose a growth rate for the next five years based on past growth, the sources of that growth, and the outlook for the industry. Then grow the cash flow year by year.'},
-      {table: {head: ['Fictional firm: Brook Outdoor', 'Free cash flow', 'Growth'], rows: [['Latest (Year 0)', '$80M', '—'], ['Year 1', '$88M', '10%'], ['Year 2', '$96.8M', '10%'], ['Year 3', '$106.5M', '10%'], ['Year 4', '$117.1M', '10%'], ['Year 5', '$128.8M', '10%']]}}
+      {table: {head: ['Fictional firm: Wren Outfitters', 'Free cash flow', 'Growth'], rows: [['Latest (Year 0)', '$80M', '—'], ['Year 1', '$88M', '10%'], ['Year 2', '$96.8M', '10%'], ['Year 3', '$106.5M', '10%'], ['Year 4', '$117.1M', '10%'], ['Year 5', '$128.8M', '10%']]}}
     ]},
     {h: 'Staying realistic', blocks: [
       {p: 'Two common mistakes are using a growth rate far above anything the company has achieved, and assuming high growth for too long. Many analysts let growth fade, for example from 10% in the early years toward a lower rate later.'},
       {p: 'Make sure growth in cash flow fits the rest of your story. If you expect sales to grow 5% a year, cash flow growing 15% a year implies margins rising sharply, which you should be able to explain. Also remember that growth usually needs investment: more stores, more equipment, more staff. Cash spent on that growth reduces free cash flow in the meantime.'},
-      chk('Brook’s free cash flow is $80M and grows 10% a year. What is it after one year?', '$88M', ['$90M', '$800M', '$80.1M'], ['$90M adds $10M, not 10%.', '$800M multiplies by 10.', '$80.1M adds a tenth of a dollar.'], 'Multiply by 1.10: $80M × 1.10 = $88M of free cash flow.')
+      chk('Wren’s free cash flow is $80M and grows 10% a year. What is it after one year?', '$88M', ['$90M', '$800M', '$80.1M'], ['$90M adds $10M, not 10%.', '$800M multiplies by 10.', '$80.1M adds a tenth of a dollar.'], 'Multiply by 1.10: $80M × 1.10 = $88M of free cash flow.')
     ]}
   ],
   terms: [['Forecast period', 'The years for which you project cash flow in detail.'], ['Growth fade', 'Letting growth slow over the forecast.'], ['Base-year cash flow', 'The starting free cash flow for a projection.']],
@@ -136,10 +136,10 @@ const lessons = [
   sections: [
     {h: 'Year by year', blocks: [
       {p: 'For each year, divide the forecast cash flow by (1 + discount rate) raised to the number of years away. Then add up the results. The total is the present value of the forecast period.'},
-      {table: {head: ['Fictional firm: Brook Outdoor (rate 9%)', 'Cash flow', 'Present value'], rows: [['Year 1', '$88.0M', '$80.7M'], ['Year 2', '$96.8M', '$81.5M'], ['Year 3', '$106.5M', '$82.2M'], ['Year 4', '$117.1M', '$83.0M'], ['Year 5', '$128.8M', '$83.7M'], ['Total, years 1–5', '', '$411.1M']]}}
+      {table: {head: ['Fictional firm: Wren Outfitters (rate 9%)', 'Cash flow', 'Present value'], rows: [['Year 1', '$88.0M', '$80.7M'], ['Year 2', '$96.8M', '$81.5M'], ['Year 3', '$106.5M', '$82.2M'], ['Year 4', '$117.1M', '$83.0M'], ['Year 5', '$128.8M', '$83.7M'], ['Total, years 1–5', '', '$411.1M']]}}
     ]},
     {h: 'What the numbers show', blocks: [
-      {p: 'Brook’s cash flow grows 10% a year while the rate is 9%, so each year’s present value creeps up only slightly. If growth were below the discount rate, the present values would shrink each year.'},
+      {p: 'Wren’s cash flow grows 10% a year while the rate is 9%, so each year’s present value creeps up only slightly. If growth were below the discount rate, the present values would shrink each year.'},
       {p: 'For most healthy companies, the five forecast years make up only part of total value. The business is expected to keep producing cash long after year five, and that later cash, called the terminal value, is the subject of the next lesson. Keep the forecast years and the terminal value separate, so you can see how much of the answer depends on the distant future.'},
       chk('Year 1 cash flow is $88M and the rate is 9%. What is its present value?', '$80.7M', ['$95.9M', '$79.0M', '$88.0M'], ['$95.9M grows the cash forward instead.', '$79.0M subtracts $9M rather than discounting.', '$88.0M ignores discounting entirely.'], 'Divide by 1.09: $88M ÷ 1.09 ≈ $80.7M in today’s money.')
     ]}
@@ -165,11 +165,11 @@ const lessons = [
   sections: [
     {h: 'A growing stream of cash', blocks: [
       {p: 'A common method assumes that after the forecast, cash flow grows at a steady long-run rate forever. The **terminal value** at the end of year 5 is next year’s cash flow divided by (discount rate − long-run growth). Then discount that amount back five years like any other cash flow.'},
-      {table: {head: ['Fictional firm: Brook Outdoor', 'Amount'], rows: [['Year 5 cash flow', '$128.8M'], ['Year 6 cash flow at 3% growth', '$132.7M'], ['Discount rate − growth', '9% − 3% = 6%'], ['Terminal value at year 5', '$132.7M ÷ 0.06 = $2,212M'], ['Present value today (÷ 1.09⁵)', 'about $1,437M']]}}
+      {table: {head: ['Fictional firm: Wren Outfitters', 'Amount'], rows: [['Year 5 cash flow', '$128.8M'], ['Year 6 cash flow at 3% growth', '$132.7M'], ['Discount rate − growth', '9% − 3% = 6%'], ['Terminal value at year 5', '$132.7M ÷ 0.06 = $2,212M'], ['Present value today (÷ 1.09⁵)', 'about $1,437M']]}}
     ]},
     {h: 'Choosing the long-run rate', blocks: [
       {p: 'The long-run growth rate should be modest, because no company can grow faster than the whole economy forever. Analysts often use a rate near long-run inflation or long-run economic growth, typically a low single-digit percent. It must also be below the discount rate, or the formula breaks.'},
-      {p: 'Small changes here have big effects. At 4% growth instead of 3%, Brook’s terminal value would rise by about a fifth. Because terminal value often makes up well over half of a DCF, be conservative and test a few rates. A cross-check: divide the terminal value by year-5 cash flow and ask whether that multiple looks sensible compared with today’s ratios.'},
+      {p: 'Small changes here have big effects. At 4% growth instead of 3%, Wren’s terminal value would rise by about a fifth. Because terminal value often makes up well over half of a DCF, be conservative and test a few rates. A cross-check: divide the terminal value by year-5 cash flow and ask whether that multiple looks sensible compared with today’s ratios.'},
       chk('Year 6 cash flow is $132.7M, the rate 9% and growth 3%. What is the terminal value?', 'About $2,212M', ['About $1,474M', 'About $4,423M', 'About $1,194M'], ['$1,474M divides by 9%, ignoring growth.', '$4,423M divides by 3% only.', '$1,194M multiplies instead of dividing.'], 'Divide by (9% − 3%): $132.7M ÷ 0.06 ≈ $2,212M at year 5.')
     ]}
   ],
@@ -194,12 +194,12 @@ const lessons = [
   sections: [
     {h: 'Three steps', blocks: [
       {p: 'First, add the present value of the forecast years to the present value of the terminal value. This gives the **enterprise value** of the business. Second, subtract net debt (debt minus cash) to get **equity value**, which belongs to shareholders. Third, divide equity value by the number of shares to get value per share.'},
-      {table: {head: ['Fictional firm: Brook Outdoor', 'Amount'], rows: [['PV of years 1–5', '$411M'], ['PV of terminal value', '$1,437M'], ['Enterprise value', '$1,848M'], ['Less net debt', '−$120M'], ['Equity value', '$1,728M'], ['Shares', '30M'], ['Value per share', '$57.60']]}}
+      {table: {head: ['Fictional firm: Wren Outfitters', 'Amount'], rows: [['PV of years 1–5', '$411M'], ['PV of terminal value', '$1,437M'], ['Enterprise value', '$1,848M'], ['Less net debt', '−$120M'], ['Equity value', '$1,728M'], ['Shares', '30M'], ['Value per share', '$57.60']]}}
     ]},
     {h: 'Comparing with the price', blocks: [
-      {p: 'If Brook trades at $45, the DCF suggests a margin of safety of about 22%. Before celebrating, notice that about 78% of the enterprise value comes from the terminal value, so the answer leans heavily on assumptions about the distant future.'},
+      {p: 'If Wren trades at $45, the DCF suggests a margin of safety of about 22%. Before celebrating, notice that about 78% of the enterprise value comes from the terminal value, so the answer leans heavily on assumptions about the distant future.'},
       {p: 'Make sure the share count is current, including shares likely to be issued as staff pay. Check for other claims ahead of owners, such as large pension shortfalls or preferred shares, which reduce equity value just like debt. Then treat the result as one estimate within a range, which the next lessons help you build.'},
-      chk('Equity value is $1,728M and there are 30M shares. What is value per share?', '$57.60', ['$51,840', '$1,758', '$17.36'], ['$51,840 multiplies instead of dividing.', '$1,758 adds the figures.', '$17.36 divides the wrong way and rounds.'], 'Divide equity value by shares: $1,728M ÷ 30M = $57.60 per share.')
+      chk('Equity value is $1,728M and there are 30M shares. What is value per share?', '$57.60', ['$51,840', '$1,758', '$576'], ['$51,840 multiplies instead of dividing.', '$1,758 adds the figures together.', '$576 divides by 3M instead of 30M shares.'], 'Divide equity value by shares: $1,728M ÷ 30M = $57.60 per share.')
     ]}
   ],
   terms: [['Enterprise value (DCF)', 'The present value of all future free cash flow.'], ['Equity value', 'Enterprise value minus net debt.'], ['Value per share', 'Equity value divided by shares.']],
@@ -223,10 +223,10 @@ const lessons = [
   sections: [
     {h: 'A sensitivity table', blocks: [
       {p: 'A **sensitivity table** recalculates value per share for several discount rates and long-run growth rates. It shows quickly how fragile or sturdy your estimate is.'},
-      {table: {head: ['Fictional: Brook value per share', 'Growth 2%', 'Growth 3%', 'Growth 4%'], rows: [['Rate 8%', '$60', '$70', '$86'], ['Rate 9%', '$50', '$58', '$68'], ['Rate 10%', '$43', '$49', '$56']]}}
+      {table: {head: ['Fictional: Wren value per share', 'Growth 2%', 'Growth 3%', 'Growth 4%'], rows: [['Rate 8%', '$60', '$70', '$86'], ['Rate 9%', '$50', '$58', '$68'], ['Rate 10%', '$43', '$49', '$56']]}}
     ]},
     {h: 'Reading the range', blocks: [
-      {p: 'Brook’s value ranges from $43 to $86 depending on two inputs that are hard to know precisely. At a price of $45, the share sits near the bottom of the range: even fairly cautious assumptions suggest it is worth at least what it costs. That is a much stronger position than a share that only looks cheap under the most hopeful inputs.'},
+      {p: 'Wren’s value ranges from $43 to $86 depending on two inputs that are hard to know precisely. At a price of $45, the share sits near the bottom of the range: even fairly cautious assumptions suggest it is worth at least what it costs. That is a much stronger position than a share that only looks cheap under the most hopeful inputs.'},
       {p: 'Also test the forecast years: what if growth is 5% instead of 10%? Note which input moves value most; that is where your research should focus. Present your conclusion as a range with a central case, for example “about $50 to $68, central $58,” rather than a single precise number. Precision in a DCF is usually false precision.'},
       chk('At a 9% rate, growth from 3% to 4% moves value from $58 to $68. What percent change is that?', '17.2%', ['10%', '14.7%', '1%'], ['$10 is the dollar change, not percent.', '14.7% divides by $68, the new value.', '1 point is the growth change, not value.'], 'Percent change: (68 − 58) ÷ 58 ≈ 17.2% from one point of growth.')
     ]}
@@ -252,10 +252,10 @@ const lessons = [
   sections: [
     {h: 'Running the DCF backward', blocks: [
       {p: 'In a **reverse DCF**, you keep the discount rate fixed and adjust the growth assumption until the DCF value equals the current price. The growth rate that does this is what the market is implying.'},
-      {table: {head: ['Fictional firm (rate 9%)', 'Price', 'Implied 10-year cash flow growth', 'Past 10-year growth'], rows: [['Brook Outdoor', '$45', 'about 5%', '10%'], ['Tamsin Software', '$96', 'about 25%', '18%']]}}
+      {table: {head: ['Fictional firm (rate 9%)', 'Price', 'Implied 10-year cash flow growth', 'Past 10-year growth'], rows: [['Wren Outfitters', '$45', 'about 4%', '10%'], ['Tamsin Software', '$96', 'about 25%', '18%']]}}
     ]},
     {h: 'Judging the expectations', blocks: [
-      {p: 'Brook’s price implies 5% growth, half its past rate. If you think Brook can keep growing faster than 5%, the price looks undemanding. Tamsin’s price implies 25% growth for ten years, faster than it has ever achieved. That asks a lot.'},
+      {p: 'Using a 10-year forecast, 3% long-run growth and $120M of net debt, Wren’s $45 price implies about 4% yearly growth, well under half its past rate. If you think Wren can keep growing faster than 4%, the price looks undemanding. Tamsin’s price implies 25% growth for ten years, faster than it has ever achieved. That asks a lot.'},
       {p: 'The reverse approach helps because judging whether growth of 25% a year for a decade is plausible is often easier than picking an exact value. Compare implied growth with the company’s history, its industry’s growth, and what the best companies have managed. Prices implying record-breaking performance leave little room for disappointment; prices implying decline can be opportunities if the business is sound.'},
       chk('Tamsin’s price implies 25% yearly growth; it has grown 18%. What does this suggest?', 'The price expects a lot', ['The price is cautious', 'Growth will surely hit 25%', 'Nothing useful'], ['Implied growth is above its past rate.', 'Nothing makes 25% growth certain.', 'Comparing implied with past growth is useful.'], 'The price needs faster growth than Tamsin has ever delivered.')
     ]}
@@ -284,8 +284,8 @@ const lessons = [
       {table: {head: ['Step', 'Result'], rows: [['PV of years 1–5', 'about $919M'], ['Terminal value at year 5 (year-6 cash ÷ 5%)', 'about $4,964M'], ['PV of terminal value', 'about $3,539M'], ['Enterprise value', 'about $4,458M'], ['Less net debt', '−$1,500M'], ['Equity value', 'about $2,958M'], ['Value per share (÷ 50M)', 'about $59']]}}
     ]},
     {h: 'Checking and concluding', blocks: [
-      {p: 'At $48 against a central value of about $59, the margin of safety is roughly 19%. Cross-check: the terminal value is about 20 times year-5 cash flow, which is plausible for a steady utility. The sensitivity range, testing rates of 6–8% and long-run growth of 1–3%, might run from about $40 to $90, so the result is sensitive.'},
-      {p: 'A balanced view: “On cautious assumptions, Halden appears worth roughly $50–$67 a share, centered near $59, against a $48 price. The estimate depends heavily on the discount rate and on long-run growth. Its ratios are in line with peers, so the DCF and ratios broadly agree.” Remember that a DCF is a disciplined way of thinking, not a crystal ball, and in TradeQuest it is practice for reasoning, not a signal to trade.'},
+      {p: 'At $48 against a central value of about $59, the margin of safety is roughly 19%. Cross-check: the terminal value is about 20 times year-5 cash flow, which is plausible for a steady utility. The sensitivity range, testing rates of 6–8% and long-run growth of 1–3%, runs from about $36 to $114, so the result is very sensitive.'},
+      {p: 'A balanced view: “At a 7% rate, Halden appears worth roughly $47–$78 a share depending on long-run growth, centered near $59, against a $48 price. The estimate depends heavily on the discount rate and on long-run growth. Its ratios are in line with peers, so the DCF and ratios broadly agree.” Remember that a DCF is a disciplined way of thinking, not a crystal ball, and in TradeQuest it is practice for reasoning, not a signal to trade.'},
       chk('Halden’s value is about $59 and its price $48. What is the margin of safety?', 'About 19%', ['About 23%', 'About 11%', 'About 81%'], ['23% divides the gap by price.', '11% is the dollar gap.', '81% is price as a share of value.'], 'Divide the gap by value: (59 − 48) ÷ 59 ≈ 19%.')
     ]}
   ],
@@ -297,7 +297,7 @@ const lessons = [
     q('F', 'concept', 'Why cross-check a DCF with ratios?', 'To test if it is plausible', ['Ratios are always right', 'DCFs are illegal', 'To raise value'], 'Agreement between methods builds confidence.'),
     c('A', 'Enterprise value is $4,458M and net debt $1,500M. What is equity value in millions?', 'diff', [4458, 1500], 'int', [5958, 1500, 3], ok => `Subtract net debt: 4,458 − 1,500 = ${ok} million for owners.`),
     c('A', 'Equity value is $2,958 million and there are 50 million shares. What is value per share?', 'ratio', [2958, 50], 'usd2', [147900, 3008, 16.9], ok => `Divide equity value by shares: $2,958M ÷ 50M = ${ok}.`),
-    q('A', 'scenario', 'Your DCF says $59, but small input changes give $40 to $90. What is fair?', 'Present a range', ['Quote $59 exactly', 'Ignore the range', 'Pick $90'], 'A wide range should be shown, not hidden behind one number.'),
+    q('A', 'scenario', 'Your DCF says $59, but small input changes give $36 to $114. What is fair?', 'Present a range', ['Quote $59 exactly', 'Ignore the range', 'Pick $114'], 'A wide range should be shown, not hidden behind one number.'),
     q('A', 'scenario', 'A DCF and peer ratios both suggest a share is modestly priced. What follows?', 'More confidence in the view', ['A guaranteed gain', 'No need for risk checks', 'Sell at once'], 'Agreement helps, but risks and uncertainty remain.'),
     q('N', 'reasoning', 'Why is a DCF “a way of thinking, not a crystal ball”?', 'It structures assumptions', ['It predicts prices', 'It removes risk', 'It sets returns'], 'It makes assumptions explicit but can’t foresee the future.'),
     q('N', 'reasoning', 'Why use a low discount rate for a steady utility?', 'Its cash is more predictable', ['It has no debt', 'It pays no tax', 'Rates don’t matter'], 'Lower risk justifies a lower required return.')
