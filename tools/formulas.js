@@ -30,7 +30,17 @@ const FORMULAS = {
   interest:    (balance, ratePct) => balance * ratePct / 100,    // one year of interest at a yearly rate (APY)
   pctOf:       (part, total) => part / total * 100,
   share:       (income, pct) => income * pct / 100,             // a percentage of income, e.g. the 20 in 50/30/20
-  sum:         (...xs) => xs.reduce((a, b) => a + b, 0)          // a total, e.g. of several costs or variances
+  sum:         (...xs) => xs.reduce((a, b) => a + b, 0),         // a total, e.g. of several costs or variances
+  simpleInt:   (p, ratePct, years) => p * ratePct / 100 * years,  // simple interest earned (not the total)
+  compoundInt: (p, ratePct, n, years) => p * (1 + ratePct / 100 / n) ** (n * years) - p, // interest earned, compounded n times a year
+  apy:         (ratePct, n) => ((1 + ratePct / 100 / n) ** n - 1) * 100,  // APY from a stated rate compounded n times a year
+  dailyRate:   (aprPct, days) => aprPct / days,                 // daily periodic rate in percent (APR ÷ 365, or 360 for some issuers)
+  cycleInterest: (balance, aprPct, days) => balance * aprPct / 100 / 365 * days, // card interest for a cycle from the daily rate
+  feeApr:      (fee, amount, days) => fee / amount * 365 / days * 100, // APR equivalent of a flat fee on a short loan
+  capped:      (index, margin, cap) => Math.min(index + margin, cap), // adjustable rate: index + margin, limited by a cap
+  pv:          (fv, ratePct, years) => fv / (1 + ratePct / 100) ** years, // present value of one future payment
+  bondPrice:   (face, couponPct, ratePct, years) => { let p = 0; for (let t = 1; t <= years; t++) p += face * couponPct / 100 / (1 + ratePct / 100) ** t; return p + face / (1 + ratePct / 100) ** years; }, // annual coupons
+  rule72:      (ratePct) => 72 / ratePct                         // rough years to double
 };
 const group = x => x.toLocaleString('en-US', {minimumFractionDigits: 0, maximumFractionDigits: 0});
 const FORMATS = {
@@ -38,6 +48,7 @@ const FORMATS = {
   usd2: x => (x < 0 ? '−$' : '$') + Math.abs(x).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2}),
   pct1: x => x.toFixed(1) + '%',
   pct2: x => x.toFixed(2) + '%',
+  pct3: x => x.toFixed(3) + '%',
   num1: x => x.toFixed(1),
   int:  x => String(Math.round(x))
 };

@@ -292,7 +292,15 @@ Branch `claude/markets-curriculum-milestone`, based on the Phase 6 head `ac8d119
   - 160 quiz questions and a 40-question exam. The correct answer is the longest option in 29% of text questions and the shortest in 11%. No exam question repeats a lesson question; the exam uses new numbers or new scenarios.
   - Sources: FDIC, NCUA, CFPB (Regulations E and Z, the 2023 payment-app spotlight, overdraft opt-in), the Federal Reserve, Nacha, Federal Reserve Financial Services (FedNow) and SIPC. Facts and source URLs were checked by search on 2026-12-10 (direct fetches are blocked by this environment’s network policy, so link checks should be repeated before release). Figures that change over time are listed at the top of `curriculum/unit04.js`.
   - Content version 4: completions of Unit 4 placeholders saved earlier keep their place but give no credit (tested).
-- Published total: **4 of 80 units, 40 of 800 lessons.** Units 5–80 are planned only and give no credit.
+- **Unit 5 is complete and published**: Understanding Interest Rates.
+  - 10 lessons: what an interest rate is; simple interest and compounding frequency; APY; APR; credit card interest; fixed and variable rates; what moves rates; risk, term and the rate you pay; the yield curve; interest rates and investments.
+  - 160 quiz questions and a 40-question exam (levels F 52, A 67, N 41). The correct answer is the longest option in 27% of text questions and the shortest in 6%. Exam questions use new numbers or new scenarios rather than restating quiz questions.
+  - Ten new formulas in `tools/formulas.js` (`apy`, `compoundInt`, `simpleInt`, `dailyRate`, `cycleInterest`, `feeApr`, `capped`, `pv`, `bondPrice`, `rule72`) and a `pct3` format. Every calculation question passes its real inputs, so the validator recomputes each answer. Each formula is checked against a hand calculation in `curriculum.test.js`.
+  - Sources: CFPB (APR, compound interest, card agreement definitions, payday APR, ARM handbook, index and margin), Regulation DD, Investor.gov (compound interest, interest rate risk), the Federal Reserve, the St. Louis Fed and the Treasury. Checked by search on 2026-12-10; direct fetches are blocked by this environment’s network policy, so repeat link checks before release. No current rate levels are quoted; time-sensitive rules are listed at the top of `curriculum/unit05.js`.
+  - Content version 5: completions of Unit 5 placeholders saved earlier keep their place but give no credit (tested).
+  - Rendered in a browser at 390, 820 and 1280 px: no horizontal overflow and no script errors.
+  - The scaffold test now uses the first unpublished unit instead of a fixed unit number, so it keeps working as units are published.
+- Published total: **5 of 80 units, 50 of 800 lessons.** Units 6–80 are planned only and give no credit.
 
 **Tests** (all run on this branch)
 - `npm test`: 130 pass, 0 fail. New tests cover:
