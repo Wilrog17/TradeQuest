@@ -40,11 +40,11 @@ learners' places on placeholder lessons (as "passed", no credit) and moves place
 | 8 | Understanding Debt and Credit | 3122a4b |
 | 9 | Retirement Accounts and Long-Term Planning | 6f4d9cc |
 | 10 | Building Your Personal Financial Plan | 8344565 |
-| 11 | How Financial Markets Work | (this commit) |
+| 11 | How Financial Markets Work | 5c83feb |
 
 ## Remaining batches
 
-- Batch 1: Units 12–15 (How Financial Markets Work → ETFs and Mutual Funds)
+- Batch 1: Units 12–15 (Stock Markets and Exchanges → ETFs and Mutual Funds)
 - Batch 2: Units 16–30
 - Batch 3: Units 31–45
 - Batch 4: Units 46–60
