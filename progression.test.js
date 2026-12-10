@@ -38,10 +38,11 @@ test('after the written lessons, the skip test still skips the unwritten rest of
   const s = TQ.fresh(); passUnit1(s);
   assert.match(TQ.act(s,'skipStart',{}).error, /full lessons/, 'Unit 2 is written too');
   for (let i=10;i<WRITTEN;i++) assert.equal(pass(s,i).passed, true);
-  const xp = s.xp;
+  const xp = s.xp, c = Math.floor(WRITTEN/100);  // the first course that still has unwritten lessons
+  if (WRITTEN >= 800) { assert.match(TQ.act(s,'skipStart',{}).error, /end of the lessons/); return; }
   assert.ok(!TQ.act(s,'skipStart',{}).error);
-  assert.equal(TQ.act(s,'skipSubmit',{course:0, answers:legacyAnswers(0)}).passed, true);
-  assert.equal(TQ.frontier(s), 100); assert.equal(s.xp, xp);
+  assert.equal(TQ.act(s,'skipSubmit',{course:c, answers:legacyAnswers(c)}).passed, true);
+  assert.equal(TQ.frontier(s), (c+1)*100); assert.equal(s.xp, xp);
 });
 test('a skipped course never clears written lessons, even in an old record', () => {
   const s = TQ.migrate({skipped:[0], done:[]});
