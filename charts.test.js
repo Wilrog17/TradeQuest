@@ -9,7 +9,7 @@ test('candles: one body per bar, volume pane, readout defaults to the latest bar
   assert.equal((html.match(/<rect /g) || []).length, 20, '10 candle bodies + 10 volume bars');
   assert.match(html, /class="pc-read"[^>]*><b>[^<]+<\/b> <span>O \$109\.00<\/span>/);
   assert.match(html, /Vol 1,009/);
-  assert.match(html, /tabindex="0" role="img"/);
+  assert.match(html, /class="pc-focus" tabindex="0" role="img"/);
 });
 
 test('line mode draws a polyline and no candle bodies', () => {

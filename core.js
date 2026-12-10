@@ -396,11 +396,12 @@ function change(s, name, a, ctx, day) {
     s.start = {t:ctx.now || Date.now(), cash:START_CASH, hold:{}};
     return {round:s.round};
   }
+  /* Market tips the learner has dismissed (shown again after tipsReset). */
+  if (name==='tipDismiss') { if (!TIPS.includes(a.id)) return err('Unknown tip.'); if (!s.tips.includes(a.id)) s.tips.push(a.id); return {}; }
+  if (name==='tipsReset') { s.tips = []; return {}; }
   const c = COMPANIES.find(x=>x.k===canon(a.k));
   if (!c) return err('Unknown action.');
   if (name==='watch') { s.watch = s.watch.includes(c.k) ? s.watch.filter(k=>k!==c.k) : [...s.watch,c.k]; return {}; }
-  if (name==='tipDismiss') { if (!TIPS.includes(a.id)) return err('Unknown tip.'); if (!s.tips.includes(a.id)) s.tips.push(a.id); return {}; }
-  if (name==='tipsReset') { s.tips = []; return {}; }
   if (name==='buy' || name==='sell') {
     /* An order id makes a repeated submit (double tap, retry after a dropped connection) return the first result
        instead of trading twice. The last 20 ids are kept. */
@@ -414,7 +415,7 @@ function change(s, name, a, ctx, day) {
     const total = cents(qty*price), held = s.hold[c.k]||0;
     let realized = null;
     if (name==='buy') {
-      if (s.cash<total) return err(`Not enough virtual cash. ${qty} share${qty===1?'':'s'} would cost $${total.toFixed(2)}.`);
+      if (s.cash<total) return err(`Not enough virtual cash. At the current price of $${price.toFixed(2)}, ${qty} share${qty===1?'':'s'} would cost $${total.toFixed(2)} and you have $${s.cash.toFixed(2)}. Nothing was bought.`);
       s.hold[c.k] = held+qty; s.basis[c.k] = cents((s.basis[c.k]||0)+total); s.cash = cents(s.cash-total);
     } else {
       if (!held) return err('You do not own that stock.');

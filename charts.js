@@ -96,10 +96,10 @@ function price(bars, {label='Price chart', type='candle', axis='date', tip='date
     return `<button type="button" class="pc-mk ${side}" style="left:${pct((i+0.5)/n)};top:${pct(Math.min(1,Math.max(0,(hi-y)/(hi-lo))))}${both?`;transform:translateX(${side==='buy'?-12:12}px)`:''}" data-detail="${esc(detail)}" aria-label="${esc(aria)}"><span aria-hidden="true">${g.length>1?g.length:side==='buy'?'B':'S'}</span></button>`; }).join('');
   const nm = news.map(e => { const i = barIndex(bars, e.t), detail = `Fictional news, ${fmtTime(e.t,'datetime')}: ${e.title}. ${e.why}`;
     return `<button type="button" class="pc-news ${e.direction}" style="left:${pct((i+0.5)/n)}" data-detail="${esc(detail)}" aria-label="${esc(detail)}"><span aria-hidden="true">N</span></button>`; }).join('');
-  const summary = `${label}. ${bars.length} ${type==='line'?'points':'candles'} from ${fmtTime(start,tip)} to ${fmtTime(last.t,tip)}. Opened ${fmtMoney(first.o)}, now ${fmtMoney(last.c)}, high ${fmtMoney(Math.max(...bars.map(b=>b.h)))}, low ${fmtMoney(Math.min(...bars.map(b=>b.l)))}.${trades.length?` ${trades.length} of your trades are marked.`:''} Use the left and right arrow keys to read each ${type==='line'?'point':'candle'}.`;
+  const summary = `${label}. ${bars.length} ${type==='line'?'points':'candles'} from ${fmtTime(first.t,tip)} to ${fmtTime(last.t,tip)}. Opened ${fmtMoney(first.o)}, now ${fmtMoney(last.c)}, high ${fmtMoney(Math.max(...bars.map(b=>b.h)))}, low ${fmtMoney(Math.min(...bars.map(b=>b.l)))}.${trades.length?` ${trades.length} of your trades are marked.`:''} Use the left and right arrow keys to read each ${type==='line'?'point':'candle'}.`;
   return `<figure class="pchart" data-bars="${bars.map(b=>[b.t,b.o,b.h,b.l,b.c,b.v].join('_')).join(' ')}" data-tip="${tip}" data-lo="${lo}" data-hi="${hi}">`
     + `<div class="pc-read" aria-live="polite">${readout(last, tip)}</div>`
-    + `<div class="pc-plot" tabindex="0" role="img" aria-label="${esc(summary)}"><div class="pc-area"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">`
+    + `<div class="pc-plot"><div class="pc-focus" tabindex="0" role="img" aria-label="${esc(summary)}"></div><div class="pc-area"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">`
     + ticks.map(t => `<line x1="0" x2="${W}" y1="${Y(t).toFixed(1)}" y2="${Y(t).toFixed(1)}" class="tc-grid" vector-effect="non-scaling-stroke"/>`).join('') + body + `</svg>`
     + `<i class="pc-cross" hidden></i>${mk}${nm}</div>` + ticks.map(t => `<span class="tc-yl" style="top:${((hi-t)/(hi-lo)*100).toFixed(2)}%">${fmtMoney(t, whole)}</span>`).join('') + `</div>`
     + `<div class="pc-vol" aria-hidden="true"><svg viewBox="0 0 ${W} ${VH}" preserveAspectRatio="none">${vol}</svg><span class="pc-vl">Volume</span></div>`
@@ -135,7 +135,7 @@ if (typeof document !== 'undefined') {
     const cr = fig.querySelector('.pc-cross'); cr.style.left = ((i+0.5)/bars.length*100)+'%'; cr.hidden = false; };
   document.addEventListener('pointermove', e => { const a = e.target.closest && e.target.closest('.pc-area'); if (!a || e.target.closest('.pc-mk,.pc-news')) return;
     const fig = a.closest('.pchart'), r = a.getBoundingClientRect(), n = barsOf(fig).length; point(fig, Math.floor((e.clientX-r.left)/r.width*n)); });
-  document.addEventListener('keydown', e => { const p = e.target.closest && e.target.closest('.pc-plot'); if (!p || !['ArrowLeft','ArrowRight','Home','End'].includes(e.key)) return;
+  document.addEventListener('keydown', e => { const p = e.target.closest && e.target.closest('.pc-focus'); if (!p || !['ArrowLeft','ArrowRight','Home','End'].includes(e.key)) return;
     e.preventDefault(); const fig = p.closest('.pchart'), n = barsOf(fig).length, i = fig.dataset.i === undefined ? n-1 : +fig.dataset.i;
     point(fig, e.key==='Home' ? 0 : e.key==='End' ? n-1 : i + (e.key==='ArrowLeft' ? -1 : 1)); });
   document.addEventListener('click', e => { const m = e.target.closest && e.target.closest('.pc-mk,.pc-news'); const figs = document.querySelectorAll('.pc-pop:not([hidden])');

@@ -97,7 +97,7 @@ a.btn{display:inline-block;text-decoration:none}
 .btn.block{display:block;width:100%;margin-top:12px;padding:12px 14px}
 .btn.danger{background:#ff7d7d;color:#2a0b0b}
 .link{background:none;border:0;padding:6px 0;color:var(--em);font:600 13px var(--body);cursor:pointer;text-decoration:underline}
-.stocks{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.stocks{grid-template-columns:repeat(auto-fill,minmax(260px,1fr));margin:10px 0}
 .stock{display:flex;flex-direction:column;gap:8px}
 .tick{display:grid;color:var(--fg);text-decoration:none}.tick b{font:700 17px var(--head)}
 .sparkwrap{display:flex;align-items:flex-end;gap:8px;text-decoration:none}
@@ -134,12 +134,14 @@ a.btn{display:inline-block;text-decoration:none}
 .tc-dot{position:absolute;width:10px;height:10px;border-radius:50%;margin:-5px 0 0 -5px;border:2px solid var(--bg)}
 .tc-tip{position:absolute;top:-6px;transform:translate(-50%,-100%);background:#0b1730;border:1px solid var(--line);border-radius:8px;padding:4px 8px;font-size:12px;white-space:nowrap;pointer-events:none}
 .tc-cross,.tc-dot,.tc-tip{pointer-events:none}
+.tip{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;background:#0f2338;border:1px solid #1f4d6b;border-left:4px solid #6fb7ff;border-radius:10px;padding:10px 12px;margin:10px 0}
+.tip p{margin:4px 0 0;font-size:14px}.tip .tip-l{font-size:13px}.tip .btn{flex:none}
 /* Interactive price chart: candles or line, volume, readout, trade and news markers. */
 .chart-tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .pchart{margin:10px 0 0;position:relative}
 .pc-read{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums;min-height:20px;margin-bottom:6px}.pc-read b{color:var(--fg)}
 .pc-plot{position:relative;height:clamp(200px,34vw,300px);touch-action:pan-y;cursor:crosshair;border-radius:6px}
-.pc-plot:focus-visible{outline:2px solid var(--em);outline-offset:4px}
+.pc-focus{position:absolute;inset:0;right:64px;pointer-events:none;border-radius:6px}.pc-focus:focus-visible{outline:2px solid var(--em);outline-offset:4px}
 .pc-area{position:absolute;top:0;bottom:0;left:0;right:64px}
 .pc-area svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .pc-cross{position:absolute;top:0;bottom:0;width:1px;background:var(--mut);opacity:.6;margin-left:-.5px;pointer-events:none}

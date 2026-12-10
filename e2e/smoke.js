@@ -45,7 +45,11 @@ const PAGES = ['home', 'learn', 'market', 'market/BYTE.TQ', 'portfolio', 'profil
     await p.locator('.pc-mk.sell').click(); assert.match(await p.locator('.pc-pop').innerText(), /^Sold 2 shares at \$[\d,.]+ · .+ · total/);
     await p.reload(); await p.waitForFunction(() => document.querySelectorAll('.pc-mk').length >= 2, null, {timeout: 10000});
     await p.click('[data-a=chartType][data-v=line]'); await p.waitForSelector('.pchart polyline');
-    await p.focus('.pc-plot'); await p.keyboard.press('Home'); assert.match(await p.locator('.pc-read').innerText(), /O \$/);
+    await p.focus('.pc-focus'); await p.keyboard.press('Home'); assert.match(await p.locator('.pc-read').innerText(), /O \$/);
+    /* A dismissed tip stays dismissed after a reload. */
+    await p.click('[data-a=chartType][data-v=candle]'); const tips = await p.locator('.tip').count(); assert.ok(tips >= 1, 'market tips show');
+    await p.locator('.tip [data-a=tipDismiss]').first().click(); await p.waitForFunction(n => document.querySelectorAll('.tip').length === n - 1, tips);
+    await p.reload(); await p.waitForSelector('.pchart'); assert.equal(await p.locator('.tip').count(), tips - 1);
     await p.goto(B + '#portfolio'); await p.waitForSelector('a.hrow'); assert.match(await p.locator('a.hrow').first().innerText(), /BYTE\.TQ/);
     await p.goto(B + '#home'); await p.waitForSelector('.hero'); assert.match(await p.locator('h1').first().innerText(), /Welcome back/);
 

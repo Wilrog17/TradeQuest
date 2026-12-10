@@ -214,3 +214,32 @@ test('server: chart markers ask for one company since a time; news and company r
   assert.ok(co.beta > 1 && co.volatility > 0.3, 'technology is the high-beta, high-volatility sector');
   assert.equal((await call('company', {k:'NOPE'}, cookie)).status, 400);
 });
+test('cost basis with awkward prices: partial sales leave the basis at exactly zero and realized equals proceeds minus cost', () => {
+  const s = TQ.fresh(), k = 'MEDI.TQ';
+  TQ.act(s,'buy',{k,qty:3},{price:33.33,now:T0}); TQ.act(s,'buy',{k,qty:4},{price:41.17,now:T0+1});
+  const cost = 99.99 + 164.68; assert.equal(s.basis[k], cost);
+  const a = TQ.act(s,'sell',{k,qty:2},{price:40.01,now:T0+2}).trade, b = TQ.act(s,'sell',{k,qty:5},{price:38.77,now:T0+3}).trade;
+  assert.equal(s.hold[k], undefined); assert.equal(s.basis[k], undefined, 'no stray cents of basis are left behind');
+  const proceeds = a.total + b.total;
+  assert.equal(Math.round((a.realized + b.realized)*100), Math.round((proceeds - cost)*100));
+  assert.equal(Math.round(s.cash*100), Math.round((10000 - cost + proceeds)*100));
+});
+test('tips: dismissing is remembered, unknown tips are refused, and they can all come back', () => {
+  const s = TQ.fresh();
+  assert.deepEqual(TQ.act(s,'tipDismiss',{id:'chart-candles'}), {});
+  TQ.act(s,'tipDismiss',{id:'chart-candles'});
+  assert.deepEqual(s.tips, ['chart-candles']);
+  assert.ok(TQ.act(s,'tipDismiss',{id:'nope'}).error);
+  assert.deepEqual(TQ.view(s, T0).tips, ['chart-candles']);
+  TQ.act(s,'tipsReset',{}); assert.deepEqual(s.tips, []);
+  assert.equal('orders' in TQ.view(s, T0), false, 'order ids stay on the server');
+});
+test('server: watchlist and dismissed tips persist across sign-out and sign-in', async t => {
+  const {call, cookie} = await boot(t);
+  await call('watch', {k:'RAIL.TQ'}, cookie); await call('watch', {k:'PLAY.TQ'}, cookie); await call('watch', {k:'RAIL.TQ'}, cookie);
+  assert.equal((await call('tipDismiss', {id:'market-sim'}, cookie)).status, 200);
+  await call('logout', {}, cookie);
+  const again = await call('login', {email:'t@example.com', password:'long-enough-pw'});
+  const v = (await call('state', {}, again.cookie)).view;
+  assert.deepEqual(v.watch, ['PLAY.TQ']); assert.deepEqual(v.tips, ['market-sim']);
+});
