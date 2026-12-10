@@ -71,3 +71,9 @@ test('content version: a record saved after Unit 2 was published keeps its Unit 
   assert.deepEqual(s.done, [0,1,2,3,4,5,6,7,8,9,10,11]); assert.deepEqual(s.exams, [0,1]);
   assert.equal(TQ.fresh().cv, TQ.CV);
 });
+test('every unit with a written exam is listed in PUBLISHED_IN, and CV is the newest content version', () => {
+  /* Publishing a unit without adding it here would let placeholder completions count as real credit. */
+  for (const u of Object.keys(TQ.EXAMS)) assert.ok(u in TQ.PUBLISHED_IN, `unit ${+u+1} needs a PUBLISHED_IN entry`);
+  for (const i of Object.keys(TQ.LESSONS)) assert.ok(Math.floor(i/10) in TQ.PUBLISHED_IN, `lesson ${+i+1}'s unit needs a PUBLISHED_IN entry`);
+  assert.equal(TQ.CV, Math.max(...Object.values(TQ.PUBLISHED_IN)));
+});

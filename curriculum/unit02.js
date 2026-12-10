@@ -7,7 +7,7 @@ const SRC = {
   cashFlow: ['FINRA Investor Education Foundation', 'Control Your Spending: Calculate Your Cash Flow', 'https://finra.org/investors/calculate-cash-flow'],
   wellBeing: ['Consumer Financial Protection Bureau', 'Financial well-being: The goal of financial education', 'https://files.consumerfinance.gov/f/201501_cfpb_digest_financial-well-being.pdf'],
   wellBeingReport: ['Consumer Financial Protection Bureau', 'Financial well-being: The goal of financial education (full report)', 'https://files.consumerfinance.gov/f/201501_cfpb_report_financial-well-being.pdf'],
-  wellBeingToolkit: ['Consumer Financial Protection Bureau', 'Measuring financial well-being: a guide to using the CFPB Financial Well-Being Scale', 'https://files.consumerfinance.gov/f/documents/cfpb_financial-well-being_toolkit.pdf'],
+  wellBeingToolkit: ['Consumer Financial Protection Bureau', 'Getting started with measuring financial well-being: A toolkit for financial educators', 'https://files.consumerfinance.gov/f/documents/cfpb_financial-well-being_toolkit.pdf'],
   fica: ['Internal Revenue Service', 'Topic no. 751, Social Security and Medicare withholding rates', 'https://www.irs.gov/taxtopics/tc751'],
   withholding: ['Internal Revenue Service', 'Publication 15-T, Federal Income Tax Withholding Methods', 'https://www.irs.gov/publications/p15t'],
   brackets: ['Internal Revenue Service', 'Federal income tax rates and brackets', 'https://www.irs.gov/filing/federal-income-tax-rates-and-brackets'],
