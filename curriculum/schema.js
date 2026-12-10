@@ -11,8 +11,12 @@ module.exports = {
   BLOCKS: ['p', 'list', 'callout', 'calc', 'table', 'check', 'classify', 'think', 'tool'],
   STATUSES: ['complete', 'sample', 'draft'], // only "complete" units are served to learners
   /* Compact tier (Units 6-80): same shape and same accuracy rules, shorter lessons and smaller banks, so the whole map
-     can be taught. A unit opts in with tier: 'compact'. Quizzes still draw 8 questions and exams 20, as in core.js. */
+     can be taught. A unit opts in with tier: 'compact'. A knowledge check draws 5 questions and an exam 20, as in core.js. */
   COMPACT: {QUIZ_MIN: 8, EXAM_SIZE: 20, MIN_WORDS: 220, MIN_SECTIONS: 2, MIN_TERMS: 3, MIN_SOURCES: 1, MIN_LEVEL_QUIZ: 2, MIN_LEVEL_EXAM: 4},
+  /* Plain language (docs/UNIT_STANDARD.md): a question reads in one go, options are short and easy to compare, and
+     explanations are brief. Errors for Units 25-80 and for any unit marked plain: true (reviewed); a count to review
+     for the rest. */
+  PLAIN: {Q_MAX: 110, OPT_MAX: 60, WHY_MAX: 220, REASON_MAX: 160, FROM_UNIT: 24},
   FULL: {QUIZ_MIN: 16, EXAM_SIZE: 40, MIN_WORDS: 450, MIN_SECTIONS: 3, MIN_TERMS: 4, MIN_SOURCES: 2, MIN_LEVEL_QUIZ: 2, MIN_LEVEL_EXAM: 6},
   /* A unit module exports: {unit (0-79), title, status, lessons:[10], exam:[40], sources:{key:[publisher,title,url]}}.
      A lesson: {title, level, minutes, objectives[>=3], intro, sections[>=3 of {h, blocks[]}], terms[>=4 of [term, definition]],

@@ -65,6 +65,15 @@ test('validator: a compact unit is held to the compact minimums, and a bad tier 
   const errs = V.validateUnit({map: c.map, unit: u, status: "complete"}).errors.join('\n'); assert.match(errs, /needs 8/); assert.match(errs, /needs 20/);
   const bad = clone(c.unit); bad.tier = 'tiny'; assert.match(V.validateUnit({map: c.map, unit: bad, status: "complete"}).errors.join('\n'), /tier must be/);
 });
+test('validator: plain-language limits are errors for Units 25+ and reviewed units, a count to review otherwise', () => {
+  const c = built.find(r => r.unit.unit === 23); assert.ok(c);
+  const long = u => { u.lessons[0].quiz[0].q = 'Which of these is true? ' + 'x'.repeat(120); u.lessons[0].quiz[1].o[1] = 'y'.repeat(70); return u; };
+  const soft = V.validateUnit({map: c.map, unit: long(clone(c.unit)), status: 'complete'});
+  assert.equal(soft.errors.filter(m => /plain language/.test(m)).length, 0); assert.ok(soft.stats.plainToReview >= 2);
+  const reviewed = long(clone(c.unit)); reviewed.plain = true;
+  const hard = V.validateUnit({map: c.map, unit: reviewed, status: 'complete'}).errors.join('\n');
+  assert.match(hard, /plain language: question is \d+ characters \(limit 110\)/); assert.match(hard, /plain language: an option is 70 characters/);
+});
 test('calculation answer keys are recomputed from formulas for every question that declares calc', () => {
   let n = 0;
   for (const r of built) for (const x of [...r.unit.lessons.flatMap(l => l.quiz), ...r.unit.exam]) if (x.calc) { n++; assert.equal(compute(x.calc), x.o[0], x.q); }
@@ -186,12 +195,12 @@ test('formal quiz: one attempt per question, answer revealed at once, no retry o
   assert.ok(retry.error, 'cannot answer the same question twice');
   const merged = TQ.act(s, 'quizSubmit', {i: 0, answers: r.questions.map(q => ({id: q.id, answer: correct(list, q.id)}))});
   assert.equal(merged.review[0].chosen, wrongOf(list, q0.id), 'bulk submit cannot overwrite a recorded answer'); assert.equal(merged.review[0].ok, false);
-  assert.equal(merged.score, 7);
+  assert.equal(merged.score, 4);
 });
 test('formal quiz: answering all questions one by one finishes it, records the result, and cannot be replayed', () => {
   const s = TQ.fresh(), r = start(s, 0), list = bank(0); let last;
-  r.questions.forEach((q, k) => { last = TQ.act(s, 'quizAnswer', {i: 0, id: q.id, answer: k < 6 ? correct(list, q.id) : wrongOf(list, q.id)}); assert.equal(last.answered, k + 1); assert.equal(!!last.final, k === 7); });
-  assert.equal(last.final.score, 6); assert.equal(last.final.passed, true); assert.deepEqual(s.done, [0]); assert.equal(s.xp, 20); assert.deepEqual(s.quiz[0], {best: 6, attempts: 1});
+  r.questions.forEach((q, k) => { last = TQ.act(s, 'quizAnswer', {i: 0, id: q.id, answer: k < 4 ? correct(list, q.id) : wrongOf(list, q.id)}); assert.equal(last.answered, k + 1); assert.equal(!!last.final, k === 4); });
+  assert.equal(last.final.score, 4); assert.equal(last.final.passed, true); assert.deepEqual(s.done, [0]); assert.equal(s.xp, 20); assert.deepEqual(s.quiz[0], {best: 4, of: 5, attempts: 1});
   assert.ok(TQ.act(s, 'quizAnswer', {i: 0, id: r.questions[0].id, answer: correct(list, r.questions[0].id)}).error, 'finished quiz cannot be replayed');
   assert.equal(s.xp, 20);
 });
@@ -210,8 +219,8 @@ test('formal quiz progress survives saving between questions (as the server stor
 test('a failed quiz is recorded, awards nothing, and a new quiz is a fresh set', () => {
   const s = TQ.fresh(); let r = start(s, 0), list = bank(0), fin;
   for (const q of r.questions) fin = TQ.act(s, 'quizAnswer', {i: 0, id: q.id, answer: wrongOf(list, q.id)}).final;
-  assert.equal(fin.passed, false); assert.equal(s.xp, 0); assert.deepEqual(s.done, []); assert.deepEqual(s.quiz[0], {best: 0, attempts: 1});
-  r = start(s, 0); assert.equal(r.questions.length, 8);
+  assert.equal(fin.passed, false); assert.equal(s.xp, 0); assert.deepEqual(s.done, []); assert.deepEqual(s.quiz[0], {best: 0, of: 5, attempts: 1});
+  r = start(s, 0); assert.equal(r.questions.length, 5);
 });
 function toExam(s) { for (let i = 0; i < 10; i++) { const r = start(s, i); const out = TQ.act(s, 'quizSubmit', {i, answers: r.questions.map(q => ({id: q.id, answer: correct(bank(i), q.id)}))}); assert.equal(out.passed, true); } }
 const exam = () => TQ.EXAMS[0];
@@ -253,7 +262,7 @@ test('validation stays fast at full scale (800 lessons, 12,800+ questions)', () 
 test('every published lesson renders as screens: overview, its sections, practice, recap, then the knowledge check', () => {
   LessonView.setView({companies: TQ.COMPANIES, quotes: []});
   for (const [i, l] of Object.entries(TQ.LESSONS)) {
-    const html = LessonView.render({...l, quizBank: l.quiz.length}, {quizRule: {size: 8, pass: 6}}), n = TQ.lessonSteps(l);
+    const html = LessonView.render({...l, quizBank: l.quiz.length}, {quizRule: {size: 5, pass: 4}}), n = TQ.lessonSteps(l);
     assert.equal((html.match(/<section class="lstep/g) || []).length, n, 'lesson ' + i);
     assert.equal(LessonView.stepTitles(l).length, n); assert.equal(LessonView.stepTitles(l).at(-1), 'Knowledge check');
     assert.match(html, /data-act="match" data-req/, 'every lesson has a matching activity');

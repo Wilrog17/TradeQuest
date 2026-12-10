@@ -31,7 +31,35 @@ Everything else is the same for both tiers: 3+ objectives, 3+ recap points, an i
 one interactive block, a worked example or table (warning if missing), explanations of 40+ characters, a reason for
 every wrong option in a knowledge check, no duplicate questions anywhere in the course, the correct answer being the
 longest option in at most 45% of text questions, and calculation answers recomputed from `tools/formulas.js`.
-Learners still draw 8 quiz questions (pass 6) and 20 exam questions (pass 15). Any other `tier` value is rejected.
+A knowledge check draws 5 questions from the bank (pass 4), dealt across Foundational, Applied and Analytical, with
+a worked calculation when the lesson has one, so the bank should hold distinct ideas rather than rewordings. Exams
+draw 20 questions (pass 15). Any other `tier` value is rejected.
+
+## Plain language (all units)
+
+TradeQuest is for people with no investing experience. A learner should understand a topic without heavy reading and
+answer a question without decoding it. Simplify the wording; never trade away accuracy.
+
+**Questions and answers** (checked by `tools/validate.js`, limits in `S.PLAIN` in `curriculum/schema.js`)
+- A question reads in one go: **110 characters or fewer**. Ask directly. No setup paragraph; give only the numbers or
+  facts needed to answer.
+- Options are short and easy to compare: **60 characters or fewer**, ideally under 30. Keep the four options a similar
+  length and shape (the "correct answer is the longest" rule still applies), so shorten all four together.
+- Explanations (`why`) are brief: **220 characters or fewer**. One or two sentences: the reason, not a mini-lesson.
+- Each wrong-option reason in an inline check: **160 characters or fewer**.
+- Test the idea, not reading stamina. Scenarios only when a real example makes the question clearer.
+- No two questions in a bank should test the same fact in different words.
+- These are errors for Units 25-80 and for any unit with `plain: true` (reviewed). Units 1-24 show a count to review
+  until their review pass is done.
+
+**Teaching text**
+- Everyday words. Define a term in plain words the first time it appears, then bold it once.
+- One idea per sentence; short paragraphs (about 3-4 sentences).
+- Examples with everyday money: a paycheck, savings, a small business, a fund you might buy.
+- Conversational and encouraging ("you"), never condescending; no jokes about losing money.
+- Break a hard idea into steps, or a table, before any formula.
+
+**Activities**: instructions are one short line ("Tap a term, then its meaning.").
 
 Each compact unit lists its time-sensitive facts, with the date checked, in a header comment.
 

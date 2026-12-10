@@ -31,11 +31,13 @@ test('lessons open one at a time', () => {
   assert.equal(TQ.frontier(s), 1);
   assert.ok(TQ.act(s,'examStart',{u:0}).error);
 });
-test('a quiz draws 8 random questions from its bank, hides answers, and shuffles options', () => {
+test('a knowledge check draws 5 questions across levels, hides answers, and shuffles options', () => {
   const s = TQ.fresh(), seen = new Set();
   for (let n=0;n<12;n++) {
     const r = start(s, 0); s.pending = null; // as if this draw were finished; an unfinished quiz is resumed instead
-    assert.equal(r.questions.length, 8);
+    assert.equal(r.questions.length, 5); assert.deepEqual(r.rule, {size:5, pass:4});
+    assert.deepEqual([...new Set(r.questions.map(q=>q.level))].sort(), ['A','F','N'], 'every level is covered');
+    if (bank(0).some(x=>x.type==='calc')) assert.ok(r.questions.some(q=>q.type==='calc'), 'a worked calculation is included');
     for (const q of r.questions) {
       assert.deepEqual(Object.keys(q).sort(), ['id','level','options','q','type']);
       const src = bank(0).find(x=>x.id===q.id);
@@ -43,22 +45,23 @@ test('a quiz draws 8 random questions from its bank, hides answers, and shuffles
       seen.add(q.id);
     }
   }
-  assert.ok(seen.size > 8, 'different attempts should draw different questions');
+  assert.ok(seen.size > 5, 'different attempts should draw different questions');
 });
-test('passing needs 6 of 8; passing completes the lesson once and awards XP once', () => {
+test('passing needs 4 of 5; passing completes the lesson once and awards XP once', () => {
   const s = TQ.fresh();
-  let r = take(s,0,3); assert.deepEqual([r.score, r.passed], [5,false]); assert.equal(s.done.length, 0);
-  r = take(s,0,2); assert.deepEqual([r.score, r.passed], [6,true]);
+  let r = take(s,0,2); assert.deepEqual([r.score, r.passed], [3,false]); assert.equal(s.done.length, 0);
+  r = take(s,0,1); assert.deepEqual([r.score, r.passed], [4,true]);
   assert.deepEqual([s.done, s.xp], [[0],20]);
   take(s,0); assert.equal(s.xp, 20);
   assert.equal(s.quiz[0].attempts, 3);
-  assert.equal(s.quiz[0].best, 8);
+  assert.deepEqual([s.quiz[0].best, s.quiz[0].of], [5,5]);
 });
 test('quiz answers cannot be guessed past the threshold by chance alone (odds)', () => {
-  // With 4 options, P(at least 6 of 8 right by guessing) must be under 1%.
+  // With 4 options, P(at least 4 of 5 right by guessing) is about 1.6%. The check was cut from 8 questions to 5 at
+  // the product owner's request; the pass mark rose from 75% to 80%. Bound: under 2%.
   const C = (n,k) => k===0?1:C(n,k-1)*(n-k+1)/k;
-  const p = [6,7,8].reduce((a,k)=>a+C(8,k)*0.25**k*0.75**(8-k),0);
-  assert.ok(p < 0.01, 'odds '+p);
+  const p = [4,5].reduce((a,k)=>a+C(5,k)*0.25**k*0.75**(5-k),0);
+  assert.ok(p < 0.02, 'odds '+p);
 });
 test('quiz cannot be forged or replayed', () => {
   const s = TQ.fresh();
@@ -75,8 +78,8 @@ test('quiz cannot be forged or replayed', () => {
   assert.ok(TQ.act(s,'quizSubmit',{i:1,answers:good}).error, 'other lesson');
 });
 test('a failed quiz reports every question with its explanation', () => {
-  const s = TQ.fresh(), r = take(s,0,8);
-  assert.equal(r.review.length, 8);
+  const s = TQ.fresh(), r = take(s,0,5);
+  assert.equal(r.review.length, 5);
   for (const x of r.review) { assert.equal(x.ok, false); assert.ok(x.why.length>30); assert.ok(x.correct); }
 });
 test('the old placeholder path no longer completes written lessons', () => {
@@ -269,14 +272,14 @@ test('accounts, lessons, quizzes and progress over the API', async t => {
   assert.equal((await call('quizStart',{i:0},a.cookie)).status, 400, 'the knowledge check opens only after every screen of the lesson');
   for (let k=0;k<lesson.result.steps;k++) assert.deepEqual((await call('lessonStep',{i:0,at:k},a.cookie)).result.step, [k,k]);
   const q = await call('quizStart',{i:0},a.cookie);
-  assert.equal(q.result.questions.length, 8);
+  assert.equal(q.result.questions.length, 5);
   assert.equal(JSON.stringify(q.result).includes('"why"'), false);
   const done = await call('quizSubmit',{i:0,answers:q.result.questions.map(x=>({id:x.id,answer:correct(bank(0),x.id)}))},a.cookie);
   assert.equal(done.result.passed, true);
   await call('logout',{},a.cookie);
   assert.equal((await call('state',{},a.cookie)).status, 401);
   const b = await call('login',who); assert.equal(b.view.xp, 20); assert.deepEqual(b.view.done, [0]);
-  assert.equal(b.view.quiz[0].best, 8);
+  assert.equal(b.view.quiz[0].best, 5);
   assert.equal(JSON.stringify(b.view).includes('"pending"'), false);
   assert.equal((await call('checkout',{},b.cookie)).status, 501);
   /* Deleting needs the password (Phase 5). */
@@ -390,7 +393,7 @@ test('lesson screens: progress only moves forward one screen at a time and is ke
   assert.deepEqual(TQ.act(TQ.migrate(JSON.parse(JSON.stringify(s))),'lesson',{i:0}).step, [0,2], 'survives saving');
   assert.ok(TQ.act(s,'quizStart',{i:0}).error, 'knowledge check is closed until the last screen');
   for (let k=3;k<n;k++) TQ.act(s,'lessonStep',{i:0,at:k});
-  assert.equal(TQ.act(s,'quizStart',{i:0}).questions.length, 8);
+  assert.equal(TQ.act(s,'quizStart',{i:0}).questions.length, 5);
   assert.ok(!('lsteps' in TQ.view(s, Date.now())), 'screen progress is not sent with every view');
 });
 test('knowledge check: leaving or refreshing resumes the same questions with the answers already given', () => {
@@ -428,8 +431,8 @@ test('the clickable model bundles every curriculum module it needs and runs the 
 /* ---------- knowledge check completion (Improvement 2) ---------- */
 test('a knowledge check is graded only when every question is answered; gaps use nothing up', () => {
   const s = TQ.fresh(), list = bank(0), r = start(s,0), all = r.questions.map(q=>({id:q.id, answer:correct(list,q.id)}));
-  const gap = TQ.act(s,'quizSubmit',{i:0, answers:all.slice(0,7)});
-  assert.match(gap.error, /Answer all 8 questions.*1 is still unanswered/);
+  const gap = TQ.act(s,'quizSubmit',{i:0, answers:all.slice(0,4)});
+  assert.match(gap.error, /Answer all 5 questions.*1 is still unanswered/);
   assert.match(TQ.act(s,'quizSubmit',{i:0, answers:all.map((x,k)=>k<3?{...x,answer:null}:x)}).error, /3 are still unanswered/);
   assert.deepEqual([s.done, s.xp, s.quiz[0]], [[], 0, undefined], 'no attempt recorded, no XP');
   TQ.act(s,'quizAnswer',{i:0, id:all[0].id, answer:all[0].answer});
@@ -487,5 +490,36 @@ test('essential learning and trading are free; Premium lists only analysis tools
   for (const id of ['lessons','trading','tracking','rewards','drills']) assert.equal(f(id).free, 'Included', id);
   for (const x of v.features.filter(x => x.free !== 'Included')) assert.notEqual(x.premium, '—');
   assert.equal(f('challenges').built, false); assert.equal(f('challenges').premium, 'Planned');
-  const s = TQ.fresh(); assert.equal(start(s,0).questions.length, 8, 'a free account takes knowledge checks');
+  const s = TQ.fresh(); assert.equal(start(s,0).questions.length, 5, 'a free account takes knowledge checks');
+});
+
+/* ---------- shorter knowledge checks ---------- */
+test('a check drawn under the old 8-question rule still finishes with its own pass mark, and old best scores keep their scale', () => {
+  const s = TQ.fresh(), list = bank(0), n = TQ.lessonSteps(TQ.LESSONS[0]);
+  for (let k=0;k<n;k++) TQ.act(s,'lessonStep',{i:0,at:k});
+  const ids = list.slice(0,8).map(x=>x.id);
+  s.pending = {kind:'quiz', i:0, ids, given:{[ids[0]]:list[0].o[0]}};
+  s.quiz[0] = {best:7, attempts:1};
+  const saved = TQ.migrate(JSON.parse(JSON.stringify(s)));
+  const v = TQ.view(saved, Date.now()); assert.deepEqual([v.checksOpen[0], v.checksOf[0]], [1, 8]);
+  assert.deepEqual(TQ.act(saved,'lesson',{i:0}).openRule, {size:8, pass:6});
+  const r = TQ.act(saved,'quizStart',{i:0}); assert.equal(r.questions.length, 8); assert.deepEqual(r.rule, {size:8, pass:6});
+  const ans = ids.map((id,k) => ({id, answer: k<6 ? list.find(x=>x.id===id).o[0] : 'wrong'}));
+  const fin = TQ.act(saved,'quizSubmit',{i:0, answers:ans});
+  assert.deepEqual([fin.score, fin.total, fin.pass, fin.passed], [6, 8, 6, true]);
+  assert.deepEqual([saved.quiz[0].best, saved.quiz[0].of], [7, 8], '7 of 8 beats 6 of 8');
+  const r2 = take(saved, 0); assert.equal(r2.total, 5);
+  assert.deepEqual([saved.quiz[0].best, saved.quiz[0].of], [5, 5], '5 of 5 beats 7 of 8');
+});
+test('every published lesson can deal a full check that covers all three levels', () => {
+  for (const [i, l] of Object.entries(TQ.LESSONS)) {
+    if (!l || !l.quiz) continue;
+    const s = TQ.fresh(); s.done = Object.keys(TQ.LESSONS).map(Number).filter(k=>k<+i);
+    s.lsteps[i] = [0, TQ.lessonSteps(l)-1];
+    const r = TQ.act(s,'quizStart',{i:+i});
+    if (r.error) continue; // locked behind an unpassed exam in this synthetic state
+    assert.equal(r.questions.length, 5, 'lesson '+i);
+    assert.equal(new Set(r.questions.map(q=>q.id)).size, 5);
+    assert.deepEqual([...new Set(r.questions.map(q=>q.level))].sort(), ['A','F','N'], 'lesson '+i);
+  }
 });

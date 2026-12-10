@@ -19,7 +19,7 @@ XP, career rules and saved data are unchanged:
 | Lessons per unit | 10 | 10 |
 | Teaching words per lesson (min) | 220 | 450 |
 | Sections / terms per lesson (min) | 2 / 3 | 3 / 4 |
-| Quiz bank per lesson (min) | 8 (8 drawn, pass 6) | 16 |
+| Quiz bank per lesson (min) | 8 (5 drawn, pass 4) | 16 |
 | Unit exam | 20 questions (pass 15) | 40 |
 | Sources per lesson (min) | 1 | 2 |
 

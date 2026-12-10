@@ -33,6 +33,17 @@ function checkQuestion(x, where, out, opts = {}) {
   if (opts.exam && !(Number.isInteger(x.l) && x.l >= 0 && x.l <= 10)) e('exam question needs l (lesson 1-10, or 0 for integrative)');
   if (x.calc) { try { if (compute(x.calc) !== x.o[0]) e(`answer key ${x.o[0]} does not match recomputed ${compute(x.calc)}`); } catch (err) { e('calc check failed: ' + err.message); } }
   else if (x.type === 'calc') out.stats.uncheckedCalc++;
+  plainCheck(x, opts.plain, m => e(m));
+}
+/* Plain-language limits. In strict mode an over-long part is an error; otherwise it is counted for review. */
+function plainCheck(x, plain, e) {
+  const P = S.PLAIN, over = [];
+  if (x.q.length > P.Q_MAX) over.push(`question is ${x.q.length} characters (limit ${P.Q_MAX})`);
+  const longOpt = Math.max(...x.o.map(o => String(o).length)); if (longOpt > P.OPT_MAX) over.push(`an option is ${longOpt} characters (limit ${P.OPT_MAX})`);
+  if (typeof x.why === 'string' && x.why.length > P.WHY_MAX) over.push(`explanation is ${x.why.length} characters (limit ${P.WHY_MAX})`);
+  if (Array.isArray(x.wrong)) { const r = Math.max(...x.wrong.map(w => String(w).length)); if (r > P.REASON_MAX) over.push(`a wrong-option reason is ${r} characters (limit ${P.REASON_MAX})`); }
+  if (!over.length || !plain) return;
+  if (plain.strict) over.forEach(m => e('plain language: ' + m)); else plain.count++;
 }
 
 function validateUnit(rec, ctx = {}) {
@@ -48,6 +59,7 @@ function validateUnit(rec, ctx = {}) {
   const srcs = u.sources || {}, srcVals = Object.values(srcs);
   for (const s of srcVals) { if (!Array.isArray(s) || s.length !== 3 || !/^https:\/\//.test(s[2])) e('every source is [publisher, title, https URL]'); }
   const T = u.tier === 'compact' ? S.COMPACT : S.FULL; st.tier = u.tier || 'full';
+  const plain = {strict: u.unit >= S.PLAIN.FROM_UNIT || u.plain === true, count: 0};
   if (u.tier !== undefined && u.tier !== 'compact') e('tier must be "compact" or left out');
   const lessons = u.lessons || [];
   st.lessons = lessons.length;
@@ -68,7 +80,7 @@ function validateUnit(rec, ctx = {}) {
       if (b.tool) { st.tools++; if (!ACTIVITIES[b.tool]) le(`activity "${b.tool}" is not registered in curriculum/activities.js`); }
       if (b.check) {
         st.checks++; const c = b.check;
-        checkQuestion({level: 'A', type: 'concept', ...c}, `${tag} ${t} knowledge check`, out);
+        checkQuestion({level: 'A', type: 'concept', ...c}, `${tag} ${t} knowledge check`, out, {plain});
         if (!Array.isArray(c.wrong) || c.wrong.length !== 3 || c.wrong.some(x => typeof x !== 'string' || x.length < 20)) le('knowledge check needs wrong[]: three reasons (20+ characters) explaining each wrong option');
       }
     }
@@ -77,17 +89,19 @@ function validateUnit(rec, ctx = {}) {
     const wc = words(textOf(l.sections)).length; if (wc < T.MIN_WORDS) le(`only ${wc} words of teaching content (minimum ${T.MIN_WORDS})`);
     const quiz = l.quiz || []; st.quizQuestions += quiz.length;
     if (quiz.length < T.QUIZ_MIN) le(`quiz bank has ${quiz.length} questions, needs ${T.QUIZ_MIN}`);
-    quiz.forEach((x, k) => { checkQuestion(x, `${tag} ${t} question ${k + 1}`, out); if (x && x.level) { st.levels[x.level]++; st.types[x.type] = (st.types[x.type] || 0) + 1; st.suggestedTotal++; if (suggestLevel(x) === x.level) st.suggestedMatch++; } if (x && x.q) quizTexts.add(norm(x.q)); });
+    quiz.forEach((x, k) => { checkQuestion(x, `${tag} ${t} question ${k + 1}`, out, {plain}); if (x && x.level) { st.levels[x.level]++; st.types[x.type] = (st.types[x.type] || 0) + 1; st.suggestedTotal++; if (suggestLevel(x) === x.level) st.suggestedMatch++; } if (x && x.q) quizTexts.add(norm(x.q)); });
     for (const lv of S.LEVELS) if (quiz.length && quiz.filter(x => x.level === lv).length < T.MIN_LEVEL_QUIZ) w(`${t}: fewer than 2 ${S.LEVEL_NAMES[lv]} questions`);
   });
   const exam = u.exam || []; st.examQuestions = exam.length;
   if (status === 'complete' && exam.length !== T.EXAM_SIZE) e(`exam bank has ${exam.length} questions, needs ${T.EXAM_SIZE}`);
-  exam.forEach((x, k) => { checkQuestion(x, `${tag} exam question ${k + 1}`, out, {exam: true}); if (x && x.q && quizTexts.has(norm(x.q))) e(`exam question ${k + 1} repeats a lesson quiz question`); });
+  exam.forEach((x, k) => { checkQuestion(x, `${tag} exam question ${k + 1}`, out, {exam: true, plain}); if (x && x.q && quizTexts.has(norm(x.q))) e(`exam question ${k + 1} repeats a lesson quiz question`); });
   for (let l = 1; l <= 10 && exam.length; l++) if (!exam.some(x => x.l === l)) e(`exam has no question from lesson ${l}`);
   for (const lv of S.LEVELS) if (exam.length && exam.filter(x => x.level === lv).length < T.MIN_LEVEL_EXAM) w(`exam has fewer than ${T.MIN_LEVEL_EXAM} ${S.LEVEL_NAMES[lv]} questions`);
   /* Answer-length giveaway: the correct option should not be the longest in most text questions. */
   const text = [...lessons.flatMap(l => l.quiz || []), ...exam].filter(x => x && Array.isArray(x.o) && Math.max(...x.o.map(o => String(o).length)) > 28);
   if (text.length >= 20) { const share = text.filter(x => x.o[0].length > Math.max(...x.o.slice(1).map(o => o.length))).length / text.length; st.longestCorrectShare = +share.toFixed(2); if (share > 0.45) e(`correct answer is the longest option in ${Math.round(share * 100)}% of text questions (limit 45%)`); }
+  st.plainToReview = plain.count;
+  if (plain.count) w(`${plain.count} question(s) over the plain-language limits, to shorten in the review pass`);
   return out;
 }
 
