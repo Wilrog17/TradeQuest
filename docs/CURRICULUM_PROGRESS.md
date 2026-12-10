@@ -4,10 +4,10 @@ Running record for the "complete Units 5–80" milestone. Updated with every uni
 
 ## Status
 
-- **Last completed unit:** Unit 19 — Cryptocurrency and Digital Assets
-- **Next unit to build:** Unit 20 — Comparing Investment Opportunities
-- **Published:** Units 1–19 (190 of 800 lessons)
-- **Remaining:** Units 20–80 (still placeholders; served as "not written yet", skippable only by the skip test)
+- **Last completed unit:** Unit 20 — Comparing Investment Opportunities
+- **Next unit to build:** Unit 21 — How Businesses Make Money
+- **Published:** Units 1–20 (200 of 800 lessons)
+- **Remaining:** Units 21–80 (still placeholders; served as "not written yet", skippable only by the skip test)
 
 ## Unit shape: the compact tier
 
@@ -48,7 +48,8 @@ learners' places on placeholder lessons (as "passed", no credit) and moves place
 | 16 | Index Funds and Market Benchmarks | 564dbb0 |
 | 17 | Commodities and Precious Metals | b4d4777 |
 | 18 | Real Estate and REITs | 3f465bb |
-| 19 | Cryptocurrency and Digital Assets | see git log |
+| 19 | Cryptocurrency and Digital Assets | 488a55c |
+| 20 | Comparing Investment Opportunities | see git log |
 
 ## Remaining batches
 
