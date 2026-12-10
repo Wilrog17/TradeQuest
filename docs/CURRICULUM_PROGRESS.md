@@ -4,10 +4,10 @@ Running record for the "complete Units 5–80" milestone. Updated with every uni
 
 ## Status
 
-- **Last completed unit:** Unit 10 — Building Your Personal Financial Plan
-- **Next unit to build:** Unit 11 — How Financial Markets Work
-- **Published:** Units 1–10 (100 of 800 lessons)
-- **Remaining:** Units 11–80 (still placeholders; served as "not written yet", skippable only by the skip test)
+- **Last completed unit:** Unit 11 — How Financial Markets Work
+- **Next unit to build:** Unit 12 — Stock Markets and Exchanges
+- **Published:** Units 1–11 (110 of 800 lessons)
+- **Remaining:** Units 12–80 (still placeholders; served as "not written yet", skippable only by the skip test)
 
 ## Unit shape: the compact tier
 
@@ -40,10 +40,11 @@ learners' places on placeholder lessons (as "passed", no credit) and moves place
 | 8 | Understanding Debt and Credit | 3122a4b |
 | 9 | Retirement Accounts and Long-Term Planning | 6f4d9cc |
 | 10 | Building Your Personal Financial Plan | 8344565 |
+| 11 | How Financial Markets Work | (this commit) |
 
 ## Remaining batches
 
-- Batch 1: Units 11–15 (How Financial Markets Work → ETFs and Mutual Funds)
+- Batch 1: Units 12–15 (How Financial Markets Work → ETFs and Mutual Funds)
 - Batch 2: Units 16–30
 - Batch 3: Units 31–45
 - Batch 4: Units 46–60

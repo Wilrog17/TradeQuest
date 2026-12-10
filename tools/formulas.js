@@ -44,7 +44,8 @@ const FORMULAS = {
   /* Added for the compact units (6-80). New formulas only; the ones above are unchanged. */
   payment:     (p, aprPct, months) => { const r = aprPct / 1200; return r ? p * r / (1 - (1 + r) ** -months) : p / months; }, // level monthly loan payment
   loanInterest:(p, aprPct, months) => FORMULAS.payment(p, aprPct, months) * months - p, // total interest over a fully repaid loan
-  ratio:       (a, b) => a / b,                                  // a plain ratio, e.g. a P/E or a current ratio
+  ratio:       (a, b) => a / b,
+  diff:        (a, b) => a - b,                                  // a plain difference, e.g. ask − bid                                  // a plain ratio, e.g. a P/E or a current ratio
   product:     (...xs) => xs.reduce((a, b) => a * b, 1),          // a plain product, e.g. shares × price
   fvSeries:    (pmt, ratePct, years) => { const r = ratePct / 100; return r ? pmt * ((1 + r) ** years - 1) / r : pmt * years; }, // value of equal yearly deposits made at each year end
   weighted:    (pairs) => pairs.reduce((a, [w, v]) => a + w * v, 0) / pairs.reduce((a, [w]) => a + w, 0) // weighted average

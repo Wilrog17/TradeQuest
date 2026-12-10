@@ -81,7 +81,17 @@ const LIB = {
   bondDD: ["FINRA","Bond Investing and Due Diligence","https://www.finra.org/investors/insights/bond-investing-due-diligence"],
   finraBonds: ["FINRA","Bonds","https://www.finra.org/investors/learn-to-invest/types-investments/bonds"],
   highYield: ["FINRA","What to Know Before Saying Hi to High-Yield Bonds","https://www.finra.org/investors/insights/what-to-know-high-yield-bonds"],
-  ibonds: ["TreasuryDirect","I bonds interest rates","https://treasurydirect.gov/savings-bonds/i-bonds/i-bonds-interest-rates/"]
+  ibonds: ["TreasuryDirect","I bonds interest rates","https://treasurydirect.gov/savings-bonds/i-bonds/i-bonds-interest-rates/"],
+  /* Units 11-15 (verified 2026-12-10). */
+  secRole: ["U.S. Securities and Exchange Commission (Investor.gov)","The Role of the SEC","https://www.investor.gov/introduction-investing/investing-basics/role-sec"],
+  secMission: ["U.S. Securities and Exchange Commission","What We Do","https://www.sec.gov/about/what-we-do"],
+  t1: ["U.S. Securities and Exchange Commission (Investor.gov)","New “T+1” Settlement Cycle – What Investors Need To Know: Investor Bulletin","https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins/new-t1-settlement-cycle-what-investors-need-know-investor-bulletin"],
+  extHours: ["U.S. Securities and Exchange Commission (Investor.gov)","Extended-Hours Trading: Investor Bulletin","https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/extended-hours-trading-investor-bulletin"],
+  marketMaker: ["U.S. Securities and Exchange Commission (Investor.gov)","Market Maker (glossary)","https://www.investor.gov/introduction-investing/investing-basics/glossary/market-maker"],
+  brokerDealers: ["U.S. Securities and Exchange Commission (Investor.gov)","Broker-Dealers (glossary)","https://www.investor.gov/introduction-investing/investing-basics/glossary/broker-dealers"],
+  circuitBreakers: ["U.S. Securities and Exchange Commission (Investor.gov)","Market Volatility Procedures and Circuit Breakers (glossary)","https://www.investor.gov/introduction-investing/investing-basics/glossary/market-volatility-procedures-and-circuit-breakers"],
+  ipo: ["U.S. Securities and Exchange Commission (Investor.gov)","Investing in an IPO: Investor Bulletin","https://www.investor.gov/additional-resources/news-alerts/alerts-bulletins/investor-bulletin-investing-ipo"],
+  nav: ["U.S. Securities and Exchange Commission (Investor.gov)","Net Asset Value (glossary)","https://www.investor.gov/introduction-investing/investing-basics/glossary/net-asset-value"]
 };
 const pick = (...keys) => Object.fromEntries(keys.map(k => { if (!LIB[k]) throw new Error("unknown source " + k); return [k, LIB[k]]; }));
 module.exports = {LIB, pick};
