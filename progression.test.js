@@ -38,10 +38,11 @@ test('after the written lessons, the skip test still skips the unwritten rest of
   const s = TQ.fresh(); passUnit1(s);
   assert.match(TQ.act(s,'skipStart',{}).error, /full lessons/, 'Unit 2 is written too');
   for (let i=10;i<WRITTEN;i++) assert.equal(pass(s,i).passed, true);
-  const xp = s.xp;
+  const xp = s.xp, c = Math.floor(WRITTEN/100);  // the first course that still has unwritten lessons
+  if (WRITTEN >= 800) { assert.match(TQ.act(s,'skipStart',{}).error, /end of the lessons/); return; }
   assert.ok(!TQ.act(s,'skipStart',{}).error);
-  assert.equal(TQ.act(s,'skipSubmit',{course:0, answers:legacyAnswers(0)}).passed, true);
-  assert.equal(TQ.frontier(s), 100); assert.equal(s.xp, xp);
+  assert.equal(TQ.act(s,'skipSubmit',{course:c, answers:legacyAnswers(c)}).passed, true);
+  assert.equal(TQ.frontier(s), (c+1)*100); assert.equal(s.xp, xp);
 });
 test('a skipped course never clears written lessons, even in an old record', () => {
   const s = TQ.migrate({skipped:[0], done:[]});
@@ -128,4 +129,25 @@ test('publishing Unit 3: placeholder completions saved before it keep their plac
   /* A record saved after Unit 3 was published keeps its Unit 3 credit. */
   const after = TQ.migrate({cv:3, done:[...Array(23).keys()], exams:[0,1,2]});
   assert.deepEqual(after.done, [...Array(23).keys()]); assert.deepEqual(after.exams, [0,1,2]);
+});
+
+/* Compact units (Unit 6 onward) are published one content version each. For every one: placeholder completions saved
+   under the version before it keep their place but earn no credit, its real lessons can be passed for credit, and its
+   exam draws 20 questions with one from every lesson. */
+test('publishing each compact unit keeps learners’ places, gives no placeholder credit, and serves working lessons and exams', () => {
+  const compact = Object.keys(TQ.PUBLISHED_IN).map(Number).filter(u => require('./curriculum/registry').published()[u].tier === 'compact');
+  assert.ok(compact.length >= 1);
+  for (const u of compact) {
+    const v = TQ.PUBLISHED_IN[u], first = u*10, earlier = [...Array(first).keys()];
+    const old = {cv:v-1, xp:500, done:[...earlier, first, first+1], passed:[first+2], exams:[...Array(u).keys(), u]};
+    const s = TQ.migrate(old);
+    assert.deepEqual(s.done, earlier, `Unit ${u+1}: earlier units keep their credit`);
+    assert.ok([first, first+1, first+2].every(i => s.passed.includes(i)), `Unit ${u+1}: placeholder lessons are kept as passed`);
+    assert.ok(!s.exams.includes(u) && s.legacyExams.includes(u), `Unit ${u+1}: a placeholder exam pass no longer counts`);
+    assert.equal(s.xp, 500); assert.equal(TQ.frontier(s), first+3, `Unit ${u+1}: the learner keeps their place`);
+    for (let l = 0; l < 10; l++) { const L = TQ.LESSONS[first+l]; assert.ok(L && L.title && L.quiz.length >= 8, `Unit ${u+1} lesson ${l+1} is served`); }
+    assert.equal(pass(s, first).passed, true, `Unit ${u+1}: the first lesson's quiz can be passed`); assert.ok(s.done.includes(first));
+    assert.equal(TQ.EXAMS[u].length, 20);
+    for (let l = 1; l <= 10; l++) assert.ok(TQ.EXAMS[u].some(x => x.l === l), `Unit ${u+1} exam covers lesson ${l}`);
+  }
 });
