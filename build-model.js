@@ -23,6 +23,7 @@ try{const saved=localStorage.getItem(KEY);s=saved?TQ.migrate(JSON.parse(saved)):
 const market=TQSim.simProvider(TQ.COMPANIES),sim=market.sim,symbols=TQ.COMPANIES.map(c=>c.k);
 window.TQ_LOCAL=async(name,a)=>{const now=Date.now();let result={};a.k=TQ.canon(a.k);
  if(name==='reset'){s=TQ.fresh(now);log=[]}
+ else if(name==='quotes'){result={quotes:symbols.map(k=>sim.quote(k,now))}}
  else if(name==='candles'){result=symbols.includes(a.k)?sim.candles(a.k,a.range||'1M',now):{error:'Unknown symbol.'}}
  else if(name==='trades'){const lim=a.limit||50,rows=log.filter(x=>x.round===s.round&&(a.k===undefined||x.k===a.k&&x.t>=(a.since||0))).reverse();result={trades:rows.slice(0,lim),more:rows.length>lim,round:s.round}}
  else if(name==='performance'){const range=TQ.PERF_RANGES[a.range]?a.range:'1M';result={range,start:TQ.START_CASH,estimated:false,

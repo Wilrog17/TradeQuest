@@ -8,11 +8,11 @@ The curriculum work (Units 25–80) is paused while these are done; Unit 25 is n
 | 1 | Lesson experience: one screen per topic | Done | c08418b, 12a025c |
 | 2 | Knowledge check completion requirements | Done | cf22e3d |
 | 3 | Motivation and completion rewards | Done | 8316660 |
-| 4 | Faster, more visible simulated price movement | Next | |
-| 5 | Subscription structure (no payments) | Not started | |
+| 4 | Faster, more visible simulated price movement | Done | see git log |
+| 5 | Subscription structure (no payments) | Next | |
 | 6 | Subtle glossy visual refinement | Not started | |
 
-**Last completed:** Improvement 3. **Next:** Improvement 4.
+**Last completed:** Improvement 4. **Next:** Improvement 5.
 
 ## 1. Lesson experience
 
@@ -88,3 +88,31 @@ reload, a retake with no extra XP, and the exam's unanswered marking.
 
 Tests: unit tests for the reward (first pass, retake, fail, level-up, unit completion) and milestone progress;
 `e2e/check.js` checks the reward card, that a reload and a retake show no reward, the exam's +50 XP, and Profile progress.
+
+## 4. Faster, more visible simulated price movement
+
+Educational paper trading only: prices are simulated for fictional companies; nothing here touches real money or a
+real market.
+
+- The simulator now prices every 5 seconds instead of every minute, from a fixed cutover time (`FINE` in sim.js,
+  10 Dec 2026 20:00 UTC). Inside each minute the price takes a small random path that is exactly zero at every whole
+  minute, so per-minute prices, candles, closes and all history are unchanged; before the cutover nothing changes at
+  all, so every earlier trade stays on its price line. The golden v1 price tests still pass. Movement is realistic:
+  a few cents to a few tens of cents within a minute, under 0.6% at most.
+- One price per 5-second tick is shared by the quote, the chart's newest candle and trade execution, so the price
+  on screen is the price a practice trade gets (or the next tick's, if the tick turns over in between).
+- On Home, Markets, a company page and Portfolio, the browser asks for prices only (a new `quotes` request, no account
+  record read or written) every 5 seconds, and nothing while the tab is hidden or on other screens. Prices, changes,
+  portfolio totals, holdings, the position card and the order estimate are redrawn in place, with a short green or
+  red flash on a change; the page is never redrawn, so there is no flicker and hover readouts stay put.
+- The newest candle grows tick by tick (body, wick, volume and readout updated in place). A new bar (every 15 minutes
+  on 1D) or a price beyond the drawn range redraws the chart once.
+- The account view still refreshes every 30 seconds, now in place instead of redrawing the page.
+- Historical charts are unchanged and still labelled simulated; the source line shows the time to the second and
+  says prices move every 5 seconds. The offline model ticks the same way.
+
+Tests: a simulator test (5-second movement, whole minutes unchanged, nothing before the cutover changes, quote, candle
+and trade price agree, movement stays small) plus the existing golden-history tests; `e2e/live.js` checks in a browser
+that the price moves within seconds, the page and the chart are patched not redrawn, the newest candle closes at the
+shown price, about one prices-only request per 5 seconds, a trade executes at the shown price, the portfolio total
+equals cash plus shares at the shown price, and no price requests on Learn.

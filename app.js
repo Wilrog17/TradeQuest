@@ -31,7 +31,7 @@ const quote = k => V.quotes.find(q=>q.symbol===k) || {symbol:k, error:'No quote'
 const priceText = q => q.error && !q.price ? 'Price unavailable' : money(q.price);
 const badge = q => q.status ? `<span class="badge ${esc(q.status.toLowerCase())}">${q.status==='SIM'?'SIMULATED':esc(q.status)}</span>` : '';
 const sourceLine = q => q.error && !q.price ? `<span class="down">${esc(q.error)}</span>` :
-  q.status==='SIM' ? `${badge(q)} Simulated price for a fictional company, updated ${new Date(q.asOf).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}. Not real market data.` :
+  q.status==='SIM' ? `${badge(q)} Simulated price for a fictional company, updated ${new Date(q.asOf).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',second:'2-digit'})}. Moves every 5 seconds. Not real market data.` :
   `${badge(q)} ${esc(q.currency)}, ${esc(q.provider)}, ${q.asOf?'updated '+new Date(q.asOf).toLocaleString('en-US'):'fixed sample that never updates'}${q.stale?' <span class="down">(cached: '+esc(q.error)+')</span>':''}`;
 /* Company profile: fixed fictional fundamentals, with ratios worked out from today's simulated price.
    Revenue and net income are yearly, in millions; shares are millions outstanding. */
@@ -54,6 +54,26 @@ function profileCard(c, q) {
   ${tip('risk-volatility')}${tip('profile-ratios')}<p class="mut">Ratios use today’s simulated price, so they move with it. Compare them with companies in the same sector; no single number says whether a share is cheap.</p></div>`;
 }
 const changeChip = q => q.change===undefined ? '' : `<span class="chg ${tone(q.change)}">${q.change<0?'▼':'▲'} ${signed(q.change)} (${pct(q.changePct)})</span>`;
+/* Live parts of the market pages (see LIVE). */
+function homePortfolio() { const h=holdings(), t=totalValue(h); return `<div class="price">${t===null?'Unavailable':money(t)}</div>${t===null?'':`<div class="${tone(t-START)}">${signed(t-START)} (${pct((t-START)/START*100)}) since start</div>`}<p class="mut">Simulated. Cash ${money(V.cash)}, ${plural(h.length,'holding')}.</p>`; }
+function portfolioStats() { const h=holdings(), t=totalValue(h), g=t===null?null:t-START, open=h.reduce((a,x)=>a+(x.gain||0),0);
+  return `${stat('Total value',t===null?'Unavailable':money(t))}${stat('Gain or loss since start',g===null?'—':`${signed(g)} (${pct(g/START*100)})`,g===null?'':tone(g))}${stat('Unrealized gain or loss',signed(open),open?tone(open):'')}${stat('Virtual cash',money(V.cash))}`; }
+function holdingsList() { const h=holdings(); return `${h.length?`<div class="hlist"><div class="hrow head" aria-hidden="true"><span>Stock</span><span>Shares</span><span>Average cost</span><span>Price</span><span>Value</span><span>Gain or loss</span></div>${h.map(x=>`<a class="hrow" href="#market/${esc(x.k)}"><span class="c-name"><b>${esc(x.k)}</b><small>${esc(company(x.k).n)}</small></span><span><small>Shares</small>${x.n.toLocaleString('en-US')}</span><span><small>Average cost</small>${x.avg===null?'—':money(x.avg)}</span><span><small>Price</small>${priceText(x.q)}</span><span><small>Value</small>${x.val===null?'—':money(x.val)}</span><span class="${x.gain===null?'':tone(x.gain)}"><small>Gain or loss</small>${x.gain===null?'—':`${signed(x.gain)} (${pct(x.gain/x.cost*100)})`}</span></a>`).join('')}</div>`:`<p class="mut">No holdings yet. <a class="up" href="#market">Browse the market</a> to make a practice trade.</p>`}`; }
+function positionCard(k) { const h=holdings().find(x=>x.k===k); return `${h?`<div class="kv">${stat('Shares',h.n.toLocaleString('en-US'))}${stat('Average cost',h.avg===null?'—':money(h.avg))}${stat('Market value',h.val===null?'—':money(h.val))}${stat('Gain or loss',h.gain===null?'—':`${signed(h.gain)} (${pct(h.gain/h.cost*100)})`,h.gain===null?'':tone(h.gain))}</div>`:`<p class="mut">You do not own ${esc(k)} in this portfolio.</p>`}`; }
+/* Live regions: parts of a page that follow simulated prices. Each is redrawn in place on every price tick, so the
+   page never flickers or loses its place; a price that changed flashes once, green up or red down. */
+const LIVE = {
+  px: k => priceText(quote(k)), chg: k => changeChip(quote(k)), src: k => sourceLine(quote(k)),
+  pstats: () => portfolioStats(), hlist: () => holdingsList(), homepf: () => homePortfolio(), pos: k => positionCard(k)
+};
+const live = (key, tag='span', cls='') => { const [f,k]=key.split(':'); return `<${tag} class="${cls}" data-live="${esc(key)}">${LIVE[f](k)}</${tag}>`; };
+function livePatch(old) {
+  document.querySelectorAll('[data-live]').forEach(el => {
+    const [f,k]=el.dataset.live.split(':'), html=LIVE[f](k); if (el.innerHTML===html) return;
+    el.innerHTML=html;
+    if (f==='px' && old?.get(k)?.price && quote(k).price) { const d=quote(k).price-old.get(k).price; if (d) { el.classList.remove('tick-up','tick-down'); void el.offsetWidth; el.classList.add(d>0?'tick-up':'tick-down'); } }
+  });
+}
 const watchBtn = k => { const on=V.watch.includes(k); return `<button class="btn alt sm" data-a="watch" data-v="${esc(k)}" aria-pressed="${on}" aria-label="${on?'Stop watching':'Watch'} ${esc(k)}">${on?'★ Watching':'☆ Watch'}</button>`; };
 /* Positions with cost basis (average-cost method) and gains. */
 const holdings = () => V.companies.filter(c=>V.hold[c.k]).map(c=>{ const q=quote(c.k), n=V.hold[c.k], cost=(V.basis||{})[c.k] ?? null, val=q.price?n*q.price:null;
@@ -255,9 +275,9 @@ home() {
     <section class="card"><h3>Career path</h3><ol class="ladder">${c.ranks.map((r,i)=>`<li class="${i<c.level?'past':i===c.level?'now':''}">${r}</li>`).join('')}</ol><p class="mut">${c.next}</p></section>
     ${V.lessonTitles[Math.floor(Math.min(f,799)/10)]?`<section class="card"><h3>Unit progress</h3>${unitLine(Math.floor(Math.min(f,799)/10))}<p class="mut">Pass all ten lessons to open the unit exam (+50 XP).</p></section>`:''}
     ${nextMilestone()?(m=>`<section class="card"><h3>Next milestone</h3><p><b>★ ${m.name}</b></p>${bar(m.progress[0],m.progress[1])}<p class="mut">${m.progress[0]} of ${m.progress[1]}</p></section>`)(nextMilestone()):''}
-    <section class="card wide"><div class="row sp"><h3>Market overview</h3><a class="up" href="#market">Open markets</a></div><div class="tiles">${V.companies.slice(0,4).map(x=>{const q=quote(x.k);return `<a class="tile" href="#market/${esc(x.k)}"><b>${esc(x.k)}</b> <span>${priceText(q)}</span> ${changeChip(q)}${Charts.spark(q.spark||x.h)}</a>`}).join('')}</div><p class="mut">${sourceLine(quote(V.companies[0].k))}</p></section>
-    <section class="card"><h3>Virtual portfolio</h3><div class="price">${t===null?'Unavailable':money(t)}</div>${t===null?'':`<div class="${tone(t-START)}">${signed(t-START)} (${pct((t-START)/START*100)}) since start</div>`}<p class="mut">Simulated. Cash ${money(V.cash)}, ${plural(h.length,'holding')}.</p><a class="up" href="#portfolio">View portfolio</a></section>
-    <section class="card"><h3>Watchlist</h3>${watched.length?watched.map(k=>`<a class="line" href="#market/${esc(k)}"><b>${esc(k)}</b><span>${priceText(quote(k))} ${changeChip(quote(k))}</span></a>`).join(''):'<p class="mut">Star a company in Markets to follow it here.</p>'}</section>
+    <section class="card wide"><div class="row sp"><h3>Market overview</h3><a class="up" href="#market">Open markets</a></div><div class="tiles">${V.companies.slice(0,4).map(x=>{const q=quote(x.k);return `<a class="tile" href="#market/${esc(x.k)}"><b>${esc(x.k)}</b> ${live('px:'+x.k)} ${live('chg:'+x.k)}${Charts.spark(q.spark||x.h)}</a>`}).join('')}</div><p class="mut">${sourceLine(quote(V.companies[0].k))}</p></section>
+    <section class="card"><h3>Virtual portfolio</h3>${live('homepf','div')}<a class="up" href="#portfolio">View portfolio</a></section>
+    <section class="card"><h3>Watchlist</h3>${watched.length?watched.map(k=>`<a class="line" href="#market/${esc(k)}"><b>${esc(k)}</b><span>${live('px:'+k)} ${live('chg:'+k)}</span></a>`).join(''):'<p class="mut">Star a company in Markets to follow it here.</p>'}</section>
     <section class="card wide"><h3>Recent achievements</h3>${recent.length?`<div class="row">${recent.map(a=>`<span class="chip">★ ${a.name}</span>`).join('')}</div>`:'<p class="mut">Finish a lesson or a drill to earn your first.</p>'}</section>
   </div>`;
 },
@@ -313,12 +333,12 @@ learn() {
 },
 market() {
   const sel=stockArg(); if (sel) return views.stock(sel);
-  return `<div class="row sp"><h1>Markets</h1><span class="badge sim">SIMULATED</span></div><p class="mut">Practice with fictional companies. Prices are simulated, change every minute, and are not real market data.</p>${note()}${tip('market-sim')}
+  return `<div class="row sp"><h1>Markets</h1><span class="badge sim">SIMULATED</span></div><p class="mut">Practice with fictional companies. Prices are simulated, move every few seconds, and are not real market data.</p>${note()}${tip('market-sim')}
   <div class="seg" role="group" aria-label="Show companies"><button data-a="marketFilter" data-v="all" aria-pressed="${marketFilter==='all'}">All companies</button><button data-a="marketFilter" data-v="watch" aria-pressed="${marketFilter==='watch'}">Watchlist (${V.watch.length})</button></div>
   ${marketFilter==='watch'&&!V.watch.length?'<div class="card empty"><p>Your watchlist is empty. Tap ☆ Watch on any company to follow it here and on Home.</p><button class="btn alt sm" data-a="marketFilter" data-v="all">Show all companies</button></div>':''}
   <div class="grid stocks">${V.companies.filter(c=>marketFilter==='all'||V.watch.includes(c.k)).map(c=>{const q=quote(c.k);return `<div class="card stock"><div class="row sp"><a class="tick" href="#market/${esc(c.k)}"><b>${esc(c.k)}</b><span class="mut">${esc(c.n)} · ${esc(c.sec)}</span></a>${watchBtn(c.k)}</div>
   <a class="sparkwrap" href="#market/${esc(c.k)}" tabindex="-1" aria-hidden="true">${Charts.spark(q.spark||c.h)}<span class="mut">30 days</span></a>
-  <div class="row sp"><b class="pmd">${priceText(q)}</b>${changeChip(q)}</div><div class="row sp"><span class="mut">${V.hold[c.k]?`You own ${plural(V.hold[c.k],'share')}`:''}</span><a class="btn sm" href="#market/${esc(c.k)}">View and trade</a></div></div>`}).join('')}</div>
+  <div class="row sp">${live('px:'+c.k,'b','pmd')}${live('chg:'+c.k)}</div><div class="row sp"><span class="mut">${V.hold[c.k]?`You own ${plural(V.hold[c.k],'share')}`:''}</span><a class="btn sm" href="#market/${esc(c.k)}">View and trade</a></div></div>`}).join('')}</div>
   <div class="card"><h3>Market news <span class="tag">FICTIONAL</span></h3><p class="mut">Made-up events from the simulator. Whole-market news moves every company a little; company news moves one a lot.</p>${tip('news-fictional')}${slot('n:all:14','news')}</div>`;
 },
 stock(k) {
@@ -326,13 +346,13 @@ stock(k) {
   return `<a class="backlink" href="#market">← All markets</a>
   <div class="stock-head"><div><div class="row"><h1>${esc(k)}</h1><span class="tag">FICTIONAL</span></div><p class="mut">${esc(c.n)} · ${esc(c.sec)}</p></div>${watchBtn(k)}</div>${note()}
   <div class="stock-grid"><div class="s-chart">
-    <div class="card"><div class="row sp end"><div><div class="price">${priceText(q)}</div>${changeChip(q)} <span class="mut">today</span></div>
+    <div class="card"><div class="row sp end"><div>${live('px:'+k,'div','price')}${live('chg:'+k)} <span class="mut">today</span></div>
       <div class="chart-tools"><div class="ranges" role="group" aria-label="Chart type">${[['candle','Candles'],['line','Line']].map(([t,n])=>`<button data-a="chartType" data-v="${t}" aria-pressed="${t===chartType}">${n}</button>`).join('')}</div>
       <div class="ranges" role="group" aria-label="Chart range">${RANGES.map(r=>`<button data-a="range" data-v="${r}" aria-pressed="${r===chartRange}">${r}</button>`).join('')}</div></div></div>
-      ${slot(`pc:${k}:${chartRange}`,'pricechart')}<p class="mut">${sourceLine(q)}</p>${chartType==='candle'?tip('chart-candles'):''}</div></div>
+      ${slot(`pc:${k}:${chartRange}`,'pricechart')}${live('src:'+k,'p','mut')}${chartType==='candle'?tip('chart-candles'):''}</div></div>
   <aside class="stock-side">
     <div class="card order">${orderPanel(k)}</div>
-    <div class="card"><h3>Your position</h3>${h?`<div class="kv">${stat('Shares',h.n.toLocaleString('en-US'))}${stat('Average cost',h.avg===null?'—':money(h.avg))}${stat('Market value',h.val===null?'—':money(h.val))}${stat('Gain or loss',h.gain===null?'—':`${signed(h.gain)} (${pct(h.gain/h.cost*100)})`,h.gain===null?'':tone(h.gain))}</div>`:`<p class="mut">You do not own ${esc(k)} in this portfolio.</p>`}</div>
+    <div class="card"><h3>Your position</h3>${live('pos:'+k,'div')}</div>
   </aside>
   <div class="s-rest">
     <div class="card"><h3>Key numbers</h3><div class="kv">${q.prevClose!==undefined?stat('Previous close',money(q.prevClose))+stat('Day range',`${money(q.low)} – ${money(q.high)}`)+stat('Volume (simulated)',q.volume.toLocaleString('en-US')):''}${slot(`c:${k}:1Y`,'hilo','role="presentation"')}</div></div>
@@ -346,10 +366,10 @@ portfolio() {
   const h=holdings(), t=totalValue(h), g=t===null?null:t-START, open=h.reduce((a,x)=>a+(x.gain||0),0), realized=V.realized||0;
   const sec={}; h.forEach(x=>sec[x.sec]=(sec[x.sec]||0)+(x.val||0));
   return `<div class="row sp"><h1>Portfolio</h1><span class="badge sim">SIMULATED</span></div><p class="mut">Virtual money only. Results here do not predict real investment results and never change your XP or rank.</p>${note()}
-  <div class="kv stats4">${stat('Total value',t===null?'Unavailable':money(t))}${stat('Gain or loss since start',g===null?'—':`${signed(g)} (${pct(g/START*100)})`,g===null?'':tone(g))}${stat('Unrealized gain or loss',signed(open),open?tone(open):'')}${stat('Virtual cash',money(V.cash))}</div>
+  ${live('pstats','div','kv stats4')}
   <div class="card"><div class="row sp"><h3>Performance</h3><div class="ranges" role="group" aria-label="Performance range">${PERF_RANGES.map(r=>`<button data-a="perfRange" data-v="${r}" aria-pressed="${r===perfRange}">${r}</button>`).join('')}</div></div>
     ${slot('p:'+perfRange,'perf')}<p class="mut">Value of your simulated portfolio. The dashed line is the ${money(START)} you started with.</p></div>
-  <div class="card"><h3>Holdings</h3>${h.length?`<div class="hlist"><div class="hrow head" aria-hidden="true"><span>Stock</span><span>Shares</span><span>Average cost</span><span>Price</span><span>Value</span><span>Gain or loss</span></div>${h.map(x=>`<a class="hrow" href="#market/${esc(x.k)}"><span class="c-name"><b>${esc(x.k)}</b><small>${esc(company(x.k).n)}</small></span><span><small>Shares</small>${x.n.toLocaleString('en-US')}</span><span><small>Average cost</small>${x.avg===null?'—':money(x.avg)}</span><span><small>Price</small>${priceText(x.q)}</span><span><small>Value</small>${x.val===null?'—':money(x.val)}</span><span class="${x.gain===null?'':tone(x.gain)}"><small>Gain or loss</small>${x.gain===null?'—':`${signed(x.gain)} (${pct(x.gain/x.cost*100)})`}</span></a>`).join('')}</div>`:`<p class="mut">No holdings yet. <a class="up" href="#market">Browse the market</a> to make a practice trade.</p>`}
+  <div class="card"><h3>Holdings</h3>${live('hlist','div')}
     <p class="mut">Realized gain or loss from sales this round: <b class="${realized?tone(realized):''}">${signed(realized)}</b></p>${h.length?tip('portfolio-costs'):''}</div>
   ${t===null||!h.length?'':`<div class="grid"><div class="card"><h3>Asset allocation</h3>${Charts.shares([['Cash',V.cash],...h.map(x=>[x.k,x.val])])}</div><div class="card"><h3>Sector exposure</h3>${Charts.shares(Object.entries(sec))}</div></div>${tip('portfolio-diversify')}`}
   <div class="card"><h3>Trade analytics</h3>${slot('ta:200','analytics')}</div>
@@ -569,13 +589,41 @@ addEventListener('hashchange', async () => { msg=''; page=null; resetAsk=false; 
 /* Typing a quantity updates the estimate without redrawing the page. */
 document.addEventListener('input', e => { if (e.target.id==='qty' && order) { order.qty=e.target.value; $id('est').innerHTML=estimate(order.k); } });
 document.addEventListener('keydown', e => { if (e.target.id==='qty' && e.key==='Enter') { e.preventDefault(); document.querySelector('[data-a="reviewOrder"]')?.click(); } });
-/* Simulated prices move every minute: refresh market pages, but never while the learner is typing or reviewing an order. */
+/* Simulated prices tick every 5 seconds. On market screens a light request fetches prices only (no account data);
+   prices, portfolio values and the newest candle are redrawn in place, so nothing flickers or jumps. Nothing is
+   requested while the tab is hidden, on other screens, or when prices are not simulated (they would not tick). */
+const TICK_MS=5000, BAR_MS={'1D':9e5,'1W':72e5,'1M':864e5,'3M':864e5,'6M':1728e5,'1Y':6048e5,'ALL':12096e5};
+let ticking=false;
+async function tick() {
+  if (ticking || !V || document.hidden || page || !['home','market','portfolio'].includes(route()) || !V.quotes.some(q=>q.status==='SIM')) return;
+  ticking=true;
+  try {
+    const r=await api('quotes'); if (!r.result?.quotes) return;
+    const old=new Map(V.quotes.map(q=>[q.symbol,q])); V.quotes=r.result.quotes;
+    livePatch(old);
+    if (order?.stage==='edit' && $id('est')) $id('est').innerHTML=estimate(order.k);
+    const k=stockArg(); if (k) liveCandle(k);
+  } finally { ticking=false; }
+}
+/* The newest candle of the open price chart follows the price. A new bar, or a price beyond the drawn range,
+   fetches the chart again (about every 15 minutes on 1D). */
+function liveCandle(k) {
+  const key=`pc:${k}:${chartRange}`, e=store[key], pts=e?.value?.points, q=quote(k), fig=document.querySelector(`[data-slot="${key}"] .pchart`);
+  if (!pts || pts.length<2 || !q.price || !q.asOf || q.asOf<=pts.at(-1).t) return;
+  const last=pts.at(-1), from=pts.at(-2).t;
+  if (q.asOf-from > BAR_MS[chartRange]) { forget(key); fetchSlot(key); return; }
+  Object.assign(last, {t:q.asOf, c:q.price, h:Math.max(last.h,q.price), l:Math.min(last.l,q.price)});
+  if (fig && !Charts.live(fig, {...last})) { const el=fig.closest('[data-slot]'); el.innerHTML=slotHTML(el.dataset.kind, key, e.value); }
+}
+setInterval(tick, TICK_MS);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+/* Every 30 seconds the account view and the other charts are refreshed too, still without redrawing the page. */
 setInterval(async () => {
   if (!V || document.hidden || page || !['home','market','portfolio'].includes(route())) return;
-  const f=document.activeElement; if (f && ['INPUT','SELECT','TEXTAREA'].includes(f.tagName)) return;
   if (order?.stage==='review' || resetAsk) return;
   const r=await api('state'); if (!r.view) return;
-  V=r.view; forget('c:'); forget('pc:'); forget('p:'); render();
+  const old=new Map(V.quotes.map(q=>[q.symbol,q])); V=r.view; livePatch(old);
+  forget('c:'); forget('p:'); hydrate($id('main'));
 }, 30000);
 function examCount() { const n=page.r.questions.length, a=Object.keys(page.ans||{}).length; return `<p class="exam-count" id="examCount" aria-live="polite"><b>${a} of ${n}</b> answered${a<n?` · ${n-a} to go`:' · ready to submit'}</p>`; }
 /* Choosing an answer: the exam remembers it across redraws; the knowledge check's lock-in button becomes active. */

@@ -202,6 +202,8 @@ function createServer(dbFile = process.env.DB_FILE || path.join(__dirname,'trade
       }
       // No payment provider yet. Only a verified provider webhook may ever write state.sub.
       if (name==='checkout') return send(501,{error:'Payments are not available yet. You have not been charged.'});
+      /* Prices only, for the live ticker on market screens: no account record is read or written. */
+      if (name==='quotes') return send(200,{result:{quotes:await market.quotes(symbols)}});
       if (name==='candles') {
         if (!symbols.includes(body.k)) return send(400,{error:'Unknown symbol.'});
         return send(200,{result:await market.candles(body.k, body.range)});

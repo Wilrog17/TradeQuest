@@ -97,7 +97,7 @@ function price(bars, {label='Price chart', type='candle', axis='date', tip='date
   const nm = news.map(e => { const i = barIndex(bars, e.t), detail = `Fictional news, ${fmtTime(e.t,'datetime')}: ${e.title}. ${e.why}`;
     return `<button type="button" class="pc-news ${e.direction}" style="left:${pct((i+0.5)/n)}" data-detail="${esc(detail)}" aria-label="${esc(detail)}"><span aria-hidden="true">N</span></button>`; }).join('');
   const summary = `${label}. ${bars.length} ${type==='line'?'points':'candles'} from ${fmtTime(first.t,tip)} to ${fmtTime(last.t,tip)}. Opened ${fmtMoney(first.o)}, now ${fmtMoney(last.c)}, high ${fmtMoney(Math.max(...bars.map(b=>b.h)))}, low ${fmtMoney(Math.min(...bars.map(b=>b.l)))}.${trades.length?` ${trades.length} of your trades are marked.`:''} Use the left and right arrow keys to read each ${type==='line'?'point':'candle'}.`;
-  return `<figure class="pchart" data-bars="${bars.map(b=>[b.t,b.o,b.h,b.l,b.c,b.v].join('_')).join(' ')}" data-tip="${tip}" data-lo="${lo}" data-hi="${hi}">`
+  return `<figure class="pchart" data-type="${type}" data-vmax="${vmax}" data-bars="${bars.map(b=>[b.t,b.o,b.h,b.l,b.c,b.v].join('_')).join(' ')}" data-tip="${tip}" data-lo="${lo}" data-hi="${hi}">`
     + `<div class="pc-read" aria-live="polite">${readout(last, tip)}</div>`
     + `<div class="pc-plot"><div class="pc-focus" tabindex="0" role="img" aria-label="${esc(summary)}"></div><div class="pc-area"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">`
     + ticks.map(t => `<line x1="0" x2="${W}" y1="${Y(t).toFixed(1)}" y2="${Y(t).toFixed(1)}" class="tc-grid" vector-effect="non-scaling-stroke"/>`).join('') + body + `</svg>`
@@ -107,6 +107,10 @@ function price(bars, {label='Price chart', type='candle', axis='date', tip='date
     + `<div class="pc-pop" role="status" hidden></div></figure>`;
 }
 
+/* Live price: redraws the newest bar of a price chart in place (its body, wick, line point and volume), so a forming
+   candle grows tick by tick without redrawing the chart. Returns false when it cannot (a new bar, or a price outside
+   the drawn range): the caller then draws the chart again. */
+let liveBar = () => false;
 /* Pointer readout: move a finger or the mouse across a chart to read a value. */
 if (typeof document !== 'undefined') {
   const parsed = new WeakMap();
@@ -133,6 +137,28 @@ if (typeof document !== 'undefined') {
   const point = (fig, i) => { const bars = barsOf(fig); i = Math.max(0, Math.min(bars.length-1, i)); fig.dataset.i = i;
     fig.querySelector('.pc-read').innerHTML = readout(bars[i], fig.dataset.tip);
     const cr = fig.querySelector('.pc-cross'); cr.style.left = ((i+0.5)/bars.length*100)+'%'; cr.hidden = false; };
+  liveBar = (fig, b) => {
+    const bars = barsOf(fig), n = bars.length, last = bars[n-1], lo = +fig.dataset.lo, hi = +fig.dataset.hi;
+    if (!fig.isConnected || b.h > hi || b.l < lo) return false;
+    Object.assign(last, b); bars[n-1] = last;
+    fig.dataset.bars = bars.map(x=>[x.t,x.o,x.h,x.l,x.c,x.v].join('_')).join(' ');
+    const W = 1000, H = 300, VH = 70, cx = (n-0.5)/n*W, Y = x => ((hi-x)/(hi-lo)*H).toFixed(1), svg = fig.querySelector('.pc-area svg');
+    const g = last.c >= last.o, col = g ? '#2fd48f' : '#ff7d7d';
+    if (fig.dataset.type === 'line') {
+      const pl = svg.querySelector('polyline'), pg = svg.querySelector('polygon'); if (!pl || !pg) return false;
+      const set = (el, k) => { const pts = el.getAttribute('points').trim().split(' '); pts[pts.length-1-k] = cx.toFixed(1)+','+Y(last.c); el.setAttribute('points', pts.join(' ')); };
+      set(pl, 0); set(pg, 1);
+    } else {
+      const rect = svg.lastElementChild, wick = rect && rect.previousElementSibling; if (!rect || rect.tagName!=='rect' || !wick) return false;
+      wick.setAttribute('y1', Y(last.h)); wick.setAttribute('y2', Y(last.l)); wick.setAttribute('stroke', col);
+      const top = Math.min(+Y(last.o), +Y(last.c)); rect.setAttribute('y', top.toFixed(1)); rect.setAttribute('height', Math.max(1, Math.abs(Y(last.o)-Y(last.c))).toFixed(1));
+      rect.setAttribute('fill', col); g ? rect.setAttribute('fill-opacity', '.85') : rect.removeAttribute('fill-opacity');
+    }
+    const vr = fig.querySelector('.pc-vol svg')?.lastElementChild, vmax = Math.max(+fig.dataset.vmax || 1, last.v);
+    if (vr) { const hgt = last.v/vmax*VH; vr.setAttribute('y', (VH-hgt).toFixed(1)); vr.setAttribute('height', hgt.toFixed(1)); vr.setAttribute('fill', col); }
+    if (fig.dataset.i === undefined || +fig.dataset.i === n-1) fig.querySelector('.pc-read').innerHTML = readout(last, fig.dataset.tip);
+    return true;
+  };
   const follow = e => { const a = e.target.closest && e.target.closest('.pc-area'); if (!a || e.target.closest('.pc-mk,.pc-news')) return;
     const fig = a.closest('.pchart'), r = a.getBoundingClientRect(), n = barsOf(fig).length; point(fig, Math.floor((e.clientX-r.left)/r.width*n)); };
   document.addEventListener('pointermove', follow); document.addEventListener('pointerdown', follow); // pointerdown: a tap on a phone
@@ -150,6 +176,6 @@ if (typeof document !== 'undefined') {
       a.className = has ? 'pc-go' : 'pc-go-none'; a.textContent = has ? 'See it in your trade history' : 'Older than the trades listed below: use Show more to find it.';
       if (has) { a.href = '#'+m.dataset.row; a.dataset.row = m.dataset.row; } pop.append(document.createElement('br'), a); } pop.className = 'pc-pop ' + (m.classList.contains('buy') ? 'buy' : m.classList.contains('sell') ? 'sell' : 'news'); pop.hidden = false; });
 }
-const Charts = {spark, line, shares, multi, bars, time, price, fmtTime, barIndex};
+const Charts = {spark, line, shares, multi, bars, time, price, fmtTime, barIndex, live: (fig, bar) => liveBar(fig, bar)};
 if (typeof module!=='undefined') module.exports = Charts; else root.Charts = Charts;
 })(this);
