@@ -90,6 +90,12 @@ function createSim(companies) {
         const from = dayStart(d - j), to = j ? from + DAY : now;
         if (to > ANCHOR) points.push({t: to, ...bar(b, Math.max(from, ANCHOR), to)});
       }
+    } else if (range === '1D') {
+      /* Today since the open (the previous close), so the chart agrees with the "today" change. */
+      const d = dayOf(now), open = dayStart(d), end = Math.floor(now / MIN) * MIN;
+      points.push({t: open, o: close(k, d - 1), h: close(k, d - 1), l: close(k, d - 1), c: close(k, d - 1), v: 0});
+      for (let to = open + R.step; to <= end; to += R.step) points.push({t: to, ...bar(b, to - R.step, to)});
+      if (points.at(-1).t < end) points.push({t: end, ...bar(b, points.at(-1).t, end)});
     } else {
       const end = Math.floor(now / MIN) * MIN, n = R.span / R.step;
       for (let j = n - 1; j >= 0; j--) { const to = end - j * R.step; if (to - R.step >= ANCHOR) points.push({t: to, ...bar(b, to - R.step, to)}); }

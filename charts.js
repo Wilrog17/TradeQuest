@@ -53,12 +53,12 @@ function time(points, {label='Price chart', base=null, axis='date', tip='date'}=
   const ticks = [0.5,1.5,2.5,3.5].map(j => hi-(hi-lo)*j/4), xt = [0,1,2,3].map(j => Math.round(j/3*(pts.length-1)));
   const summary = `${label}. From ${fmtMoney(first)} on ${fmtTime(pts[0].t,tip)} to ${fmtMoney(last)} on ${fmtTime(pts.at(-1).t,tip)}. High ${fmtMoney(Math.max(...v))}, low ${fmtMoney(Math.min(...v))}.`;
   return `<figure class="tchart" data-pts="${pts.map(p=>p.t+'_'+p.v).join(' ')}" data-lo="${lo}" data-hi="${hi}" data-tip="${tip}">`
-    + `<div class="tc-plot" role="img" aria-label="${esc(summary)}"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">`
+    + `<div class="tc-plot" role="img" aria-label="${esc(summary)}"><div class="tc-area"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">`
     + ticks.map(t => `<line x1="0" x2="${W}" y1="${Y(t)}" y2="${Y(t)}" class="tc-grid" vector-effect="non-scaling-stroke"/>`).join('')
     + (base!=null ? `<line x1="0" x2="${W}" y1="${Y(base)}" y2="${Y(base)}" class="tc-base" vector-effect="non-scaling-stroke"/>` : '')
     + `<polygon fill="${c}" fill-opacity=".13" points="0,${H} ${line} ${W},${H}"/><polyline fill="none" stroke="${c}" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round" points="${line}"/></svg>`
-    + ticks.map(t => `<span class="tc-yl" style="top:${((hi-t)/(hi-lo)*100).toFixed(2)}%">${fmtMoney(t, whole)}</span>`).join('')
     + `<i class="tc-cross" hidden></i><b class="tc-dot" hidden style="background:${c}"></b><span class="tc-tip" hidden></span></div>`
+    + ticks.map(t => `<span class="tc-yl" style="top:${((hi-t)/(hi-lo)*100).toFixed(2)}%">${fmtMoney(t, whole)}</span>`).join('') + `</div>`
     + `<div class="tc-x" aria-hidden="true">${xt.map(i => shortDate(pts[i].t, axis)).map((l,j,all) => `<span>${j && l===all[j-1] ? '' : esc(l)}</span>`).join('')}</div></figure>`;
 }
 /* Pointer readout: move a finger or the mouse across a chart to read a value. */
@@ -67,9 +67,10 @@ if (typeof document !== 'undefined') {
   let shown = null;
   const hide = () => { if (shown) { shown.querySelectorAll('.tc-cross,.tc-dot,.tc-tip').forEach(x => x.hidden = true); shown = null; } };
   const show = (plot, x) => {
-    const fig = plot.parentElement;
+    const fig = plot.parentElement, area = plot.querySelector('.tc-area');
     let pts = parsed.get(fig); if (!pts) { pts = fig.dataset.pts.split(' ').map(s => s.split('_').map(Number)); parsed.set(fig, pts); }
-    const r = plot.getBoundingClientRect(), f = Math.min(1, Math.max(0, (x-r.left)/r.width)), i = Math.round(f*(pts.length-1)), [t,v] = pts[i];
+    /* Measure against the drawing area itself, not the label gutter, so the readout is the point under the pointer. */
+    const r = area.getBoundingClientRect(), f = Math.min(1, Math.max(0, (x-r.left)/r.width)), i = Math.round(f*(pts.length-1)), [t,v] = pts[i];
     const lo = +fig.dataset.lo, hi = +fig.dataset.hi, left = i/(pts.length-1)*100;
     if (shown && shown!==plot) hide();
     const [cross, dot, tip] = ['.tc-cross','.tc-dot','.tc-tip'].map(q => plot.querySelector(q));

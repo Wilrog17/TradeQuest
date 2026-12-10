@@ -244,7 +244,7 @@ async function call(name, body) {
   const r=await api(name,body);
   if (r.view) V=r.view;
   if (r.status===401 && name!=='login') { V=null; page=null; }
-  msg=r.error||''; msgKind='err';
+  msg=r.error||''; if (r.error) msgKind='err';
   return r.error ? null : r.result||{};
 }
 async function openLesson(i) {
@@ -278,7 +278,7 @@ document.addEventListener('click', async e => {
   else if (a==='quiz') { const i=page.i; const r=await call('quizStart',{i}); if (r) { page={type:'quiz',i,r}; scrollTo(0,0); } }
   else if (a==='quizAnswer') {
     const q=page.r.questions[page.idx||0], ans=picked('q');
-    if (ans===undefined) msg='Choose an answer first. You only get one attempt on a quiz question.';
+    if (ans===undefined) say('Choose an answer first. You only get one attempt on a quiz question.','info');
     else { msg=''; const r=await call('quizAnswer',{i:page.i,id:q.id,answer:ans}); if (r) { page.fb={...r}; if (r.final) page.final=r.final; } }
   }
   else if (a==='quizNext') {
@@ -288,7 +288,7 @@ document.addEventListener('click', async e => {
   }
   else if (a==='examSubmit') {
     const answers=page.r.questions.map((q,j)=>({id:q.id, answer:picked('q'+j)??null}));
-    if (answers.some(x=>x.answer===null)) { msg=`Answer all ${answers.length} questions, then submit.`; }
+    if (answers.some(x=>x.answer===null)) { say(`Answer all ${answers.length} questions, then submit.`,'info'); }
     else { const r=await call(a,{u:page.u,answers}); if (r) { page={type:'result',kind:'exam',i:page.i,u:page.u,r}; scrollTo(0,0); } }
   }
   else if (a==='lessonAgain') await openLesson(page.i);
@@ -298,12 +298,12 @@ document.addEventListener('click', async e => {
     const answers=page.r.questions.map((_,j)=>picked('s'+j));
     if (answers.includes(undefined)) { b.textContent='Answer all 10, then submit'; return; }
     const r=await call('skipSubmit',{course:page.r.course,answers});
-    if (r) { page=null; msg=r.passed?`You scored ${r.score}/10. Course skipped.`:`You scored ${r.score}/10, so starting here is the right fit. Complete one more lesson to retake the test.`; scrollTo(0,0); }
+    if (r) { page=null; msgKind=r.passed?'ok':'info'; msg=r.passed?`You scored ${r.score}/10. Course skipped.`:`You scored ${r.score}/10, so starting here is the right fit. Complete one more lesson to retake the test.`; scrollTo(0,0); }
   }
   else if (a==='exam') { const u=+(v||page.u); const r=await call('examStart',{u}); if (r) { page={type:'exam',u,r}; scrollTo(0,0); } }
   else if (a==='examSubmitOld') {
     const r=await call('examSubmit',{u:page.u,answer:picked('ex')});
-    if (r) { if (r.passed) { page=null; msg='Exam passed.'; } else msg='Not yet. Try again.'; }
+    if (r) { if (r.passed) { page=null; say('Exam passed.'); } else say('Not yet. Try again.','info'); }
   }
   else if (a==='range') chartRange=v;
   else if (a==='perfRange') perfRange=v;
@@ -339,6 +339,6 @@ setInterval(async () => {
   const f=document.activeElement; if (f && ['INPUT','SELECT','TEXTAREA'].includes(f.tagName)) return;
   if (order?.stage==='review' || resetAsk) return;
   const r=await api('state'); if (!r.view) return;
-  V=r.view; forget('c:'); forget('p:'); const keep=msg; render(); msg=keep;
+  V=r.view; forget('c:'); forget('p:'); render();
 }, 30000);
 (async () => { const r=await api('state'); if (r.view) V=r.view; render(); })();

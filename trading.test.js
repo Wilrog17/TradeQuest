@@ -35,7 +35,8 @@ test('quotes: SIM status, change from the previous close, a 30-day spark line en
   assert.ok(s.quote('NOPE', T0).error);
 });
 test('chart ranges: every range has points in time order, ending now, with consistent bars', () => {
-  const s = createSim(TQ.COMPANIES), counts = {'1D':288, '1W':168, '1M':30, '3M':91, '6M':182, '1Y':365};
+  const s = createSim(TQ.COMPANIES), dayStart = ANCHOR + s.dayOf(T0)*DAY;
+  const counts = {'1D':Math.ceil((T0-dayStart)/(5*MIN))+1, '1W':168, '1M':30, '3M':91, '6M':182, '1Y':365};
   for (const [range, n] of Object.entries(counts)) {
     const {points} = s.candles('MEDI.TQ', range, T0);
     assert.equal(points.length, n, range);
@@ -43,6 +44,8 @@ test('chart ranges: every range has points in time order, ending now, with consi
     assert.ok(points.every(p => p.l <= Math.min(p.o,p.c) && p.h >= Math.max(p.o,p.c)), range+' high and low contain open and close');
     assert.equal(points.at(-1).c, s.priceAt('MEDI.TQ', T0), range+' ends at the current price');
   }
+  const today = s.candles('MEDI.TQ', '1D', T0).points;
+  assert.equal(today[0].c, s.quote('MEDI.TQ', T0).prevClose, '1D starts at the previous close, matching the "today" change');
   assert.ok(s.candles('MEDI.TQ', '5Y', T0).error);
 });
 test('the provider uses the injected clock', async () => {
