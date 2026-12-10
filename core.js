@@ -132,7 +132,7 @@ const START_CASH = 10000, MAX_QTY = 100000;
 /* Content version: bumped each time a unit's full lessons are published. PUBLISHED_IN says in which version each
    unit got its full lessons (Unit 1 was written before versions were tracked). A record saved under an older version
    may hold completions of a unit's placeholder lessons; migrate() turns those into "passed" (place kept, no credit). */
-const PUBLISHED_IN = {0:1, 1:2, 2:3, 3:4, 4:5, 5:6, 6:7, 7:8, 8:9, 9:10, 10:11, 11:12, 12:13, 13:14, 14:15, 15:16, 16:17, 17:18, 18:19, 19:20, 20:21, 21:22, 22:23, 23:24, 24:25, 25:26, 26:27, 27:28, 28:29, 29:30, 30:31, 31:32}, CV = Math.max(...Object.values(PUBLISHED_IN));
+const PUBLISHED_IN = {0:1, 1:2, 2:3, 3:4, 4:5, 5:6, 6:7, 7:8, 8:9, 9:10, 10:11, 11:12, 12:13, 13:14, 14:15, 15:16, 16:17, 17:18, 18:19, 19:20, 20:21, 21:22, 22:23, 23:24, 24:25, 25:26, 26:27, 27:28, 28:29, 29:30, 30:31, 31:32, 32:33}, CV = Math.max(...Object.values(PUBLISHED_IN));
 /* Short tips shown in Markets and Portfolio. A learner can dismiss each one; only these ids are accepted. */
 const TIPS = ['market-sim','chart-candles','order-review','portfolio-diversify','portfolio-costs','news-fictional','profile-ratios','risk-volatility'];
 const fresh = (now=null) => ({cv:CV, tips:[], orders:[], xp:0, done:[], passed:[], skipped:[], exams:[], failed:{}, quiz:{}, cash:START_CASH, hold:{}, watch:[], trades:0, sub:null, days:{}, activeDays:0, drills:0, drill:null, pending:null, earned:{}, lsteps:{}, qhold:{},
