@@ -10,8 +10,8 @@ async function api(name, body={}) {
 }
 let V=null, msg='', msgKind='info', page=null, authMode='signup', drill=null;
 /* Markets and portfolio state that lives only in this tab. */
-let order=null, chartRange='1M', perfRange='1M', tradeLimit=20, resetAsk=false;
-const START=10000, RANGES=['1D','1W','1M','3M','6M','1Y'], PERF_RANGES=['1W','1M','3M','1Y'];
+let order=null, chartRange='1M', chartType='candle', perfRange='1M', tradeLimit=20, resetAsk=false;
+const START=10000, RANGES=['1D','1W','1M','3M','6M','1Y','ALL'], PERF_RANGES=['1W','1M','3M','1Y'];
 const money = n => '$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const date = t => new Date(t).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
 const $id = x => document.getElementById(x);
@@ -33,6 +33,26 @@ const badge = q => q.status ? `<span class="badge ${esc(q.status.toLowerCase())}
 const sourceLine = q => q.error && !q.price ? `<span class="down">${esc(q.error)}</span>` :
   q.status==='SIM' ? `${badge(q)} Simulated price for a fictional company, updated ${new Date(q.asOf).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}. Not real market data.` :
   `${badge(q)} ${esc(q.currency)}, ${esc(q.provider)}, ${q.asOf?'updated '+new Date(q.asOf).toLocaleString('en-US'):'fixed sample that never updates'}${q.stale?' <span class="down">(cached: '+esc(q.error)+')</span>':''}`;
+/* Company profile: fixed fictional fundamentals, with ratios worked out from today's simulated price.
+   Revenue and net income are yearly, in millions; shares are millions outstanding. */
+function profileCard(c, q) {
+  const f=c.facts; if (!f) return '';
+  const p=q.price, has=Number.isFinite(p), eps=f.netIncome/f.shares, big=m=>m>=1000?`$${(m/1000).toFixed(1)} billion`:`$${Math.round(m)} million`;
+  const row=(label,value,why)=>`<div class="stat"><span>${label}</span><b>${value}</b><small class="mut">${why}</small></div>`;
+  return `<div class="card"><div class="row sp"><h3>Company profile</h3><span class="tag">FICTIONAL FIGURES</span></div>
+  <div class="kv prof">${row('Market value',has?big(p*f.shares):'—','Price × shares outstanding')}
+  ${row('Yearly revenue',big(f.revenue),'Sales before any costs')}
+  ${row('Yearly profit',big(f.netIncome),'Net income, after all costs and taxes')}
+  ${row('Earnings per share',money(eps),'Profit ÷ shares')}
+  ${row('P/E ratio',has?(p/eps).toFixed(1):'—','Price ÷ earnings per share: dollars paid per $1 of yearly profit')}
+  ${row('P/S ratio',has?(p*f.shares/f.revenue).toFixed(1):'—','Market value ÷ revenue')}
+  ${row('Dividend yield',f.dividend&&has?(f.dividend/p*100).toFixed(2)+'%':'None','Yearly dividend ÷ price')}
+  ${row('Debt to equity',f.debtToEquity.toFixed(1),'Borrowing per $1 of owners’ money')}
+  ${row('Employees',f.employees.toLocaleString('en-US'),'People on staff')}
+  ${row('Founded',String(f.founded),'Year the fictional company began')}
+  ${slot(`co:${c.k}`,'risk','role="presentation"')}</div>
+  <p class="mut">Ratios use today’s simulated price, so they move with it. Compare them with companies in the same sector; no single number says whether a share is cheap.</p></div>`;
+}
 const changeChip = q => q.change===undefined ? '' : `<span class="chg ${tone(q.change)}">${q.change<0?'▼':'▲'} ${signed(q.change)} (${pct(q.changePct)})</span>`;
 const watchBtn = k => { const on=V.watch.includes(k); return `<button class="btn alt sm" data-a="watch" data-v="${esc(k)}" aria-pressed="${on}" aria-label="${on?'Stop watching':'Watch'} ${esc(k)}">${on?'★ Watching':'☆ Watch'}</button>`; };
 /* Positions with cost basis (average-cost method) and gains. */
@@ -49,30 +69,42 @@ const LEVEL = {F:'Foundational', A:'Applied', N:'Analytical'};
 /* Data loaded after a page renders (charts, trade history). A slot shows the last copy at once, so a refresh never jumps. */
 const store = {};
 const slot = (key, kind, extra='') => `<div class="slot ${kind}" data-slot="${esc(key)}" data-kind="${kind}" ${extra}>${slotHTML(kind, key, store[key]?.value)}</div>`;
-const ttlOf = key => key.startsWith('c:') && !key.endsWith(':1D') ? 300000 : 30000;
+const ttlOf = key => (key.startsWith('c:') || key.startsWith('pc:')) && !key.endsWith(':1D') || key.startsWith('co:') ? 300000 : 30000;
+/* Days of trades and news a chart range covers (ALL: every trade in this round). News markers are kept to the shorter ranges. */
+const SPAN = {'1D':1, '1W':7, '1M':31, '3M':92, '6M':183, '1Y':366, 'ALL':null};
 const forget = prefix => Object.keys(store).forEach(k => { if (k.startsWith(prefix)) store[k].at=0; });
 function request(key) {
   const [type,a,b] = key.split(':');
   if (type==='c') return ['candles',{k:a, range:b}];
   if (type==='p') return ['performance',{range:a}];
   if (type==='t') return ['trades',{...(a==='all'?{}:{k:a}), limit:+b}];
+  if (type==='pc') { const d=SPAN[b]; return [['candles',{k:a, range:b}], ['trades',{k:a, limit:500, ...(d?{since:Date.now()-d*864e5}:{})}], ...(d&&d<=92?[['news',{k:a, days:Math.min(90,d)}]]:[])]; }
+  if (type==='co') return ['company',{k:a}];
+  if (type==='n') return ['news',{k:a, days:+b}];
 }
 async function fetchSlot(key) {
   const e = store[key];
   if (e && (e.loading || Date.now()-e.at < ttlOf(key))) return;
   store[key] = {...e, loading:true};
-  const [name, body] = request(key), r = await api(name, body);
-  if (r.status===401) { V=null; page=null; render(); return; }
+  const req = request(key), many = Array.isArray(req[0]), rs = await Promise.all((many ? req : [req]).map(([name, body]) => api(name, body)));
+  if (rs.some(r => r.status===401)) { V=null; page=null; render(); return; }
+  /* A price chart needs its candles; its trade and news markers are extras that never block it. */
+  const r = many ? (rs[0].error ? rs[0] : {result:{...rs[0].result, trades:rs[1].result?.trades||[], news:rs[2]?.result?.news||[]}}) : rs[0];
   store[key] = {at:Date.now(), value: r.error ? (e?.value ?? {error:r.error}) : r.result};
   document.querySelectorAll('[data-slot]').forEach(el => { if (el.dataset.slot===key) el.innerHTML = slotHTML(el.dataset.kind, key, store[key].value); });
 }
 const hydrate = root => root.querySelectorAll('[data-slot]').forEach(el => fetchSlot(el.dataset.slot));
-const AXIS = {'1D':['time','datetime'], '1W':['date','datetime'], '1M':['date','date'], '3M':['date','date'], '6M':['month','date'], '1Y':['month','date']};
+const AXIS = {'1D':['time','datetime'], '1W':['date','datetime'], '1M':['date','date'], '3M':['date','date'], '6M':['month','date'], '1Y':['month','date'], 'ALL':['month','date']};
 function slotHTML(kind, key, v) {
   if (v===undefined) return `<div class="skeleton ${kind}" aria-busy="true"><span class="mut">Loading…</span></div>`;
   if (v.error) return `<p class="down">${esc(v.error)}</p>`;
   if (kind==='chart') { const [,k,range]=key.split(':'), [axis,tip]=AXIS[range]||AXIS['1M'];
     return Charts.time(v.points.map(p=>({t:p.t, v:p.c})), {label:`${k} simulated price, ${range}`, axis, tip}); }
+  if (kind==='pricechart') { const [,k,range]=key.split(':'), [axis,tip]=AXIS[range]||AXIS['1M'];
+    return Charts.price(v.points, {label:`${k} simulated price, ${range}`, type:chartType, axis, tip, trades:v.trades, news:v.news})
+      + `<p class="mut pc-key"><span class="pc-k buy">B</span> your buys <span class="pc-k sell">S</span> your sells${v.news?.length?' <span class="pc-k news">N</span> fictional news':''}. Tap a marker for details.${SPAN[range]>92||!SPAN[range]?' News markers show on ranges up to 3M.':''}</p>`; }
+  if (kind==='risk') { const r=v.risk; return r ? stat('Beta (simulated)', r.beta.toFixed(2)) + stat('Typical yearly swing', '±'+Math.round(r.volatility*100)+'%') : ''; }
+  if (kind==='news') return v.news.length ? `<ul class="news">${v.news.slice(0,8).map(e=>`<li><span class="mut">${new Date(e.t).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})} · ${e.k?esc(e.k):'Whole market'}</span><b class="${e.direction}">${esc(e.title)}</b><span>${esc(e.why)}</span></li>`).join('')}</ul>` : '<p class="mut">No fictional news in the last two weeks.</p>';
   if (kind==='hilo') { const hs=v.points.map(p=>p.h), ls=v.points.map(p=>p.l);
     return hs.length ? `<div><span>52-week high</span><b>${money(Math.max(...hs))}</b></div><div><span>52-week low</span><b>${money(Math.min(...ls))}</b></div>` : ''; }
   if (kind==='perf') { const pts=v.points.filter(p=>p.value!==null), span=pts.length?pts.at(-1).t-pts[0].t:0, range=key.split(':')[1];
@@ -231,8 +263,9 @@ stock(k) {
   <div class="stock-head"><div><div class="row"><h1>${esc(k)}</h1><span class="tag">FICTIONAL</span></div><p class="mut">${esc(c.n)} · ${esc(c.sec)}</p></div>${watchBtn(k)}</div>${note()}
   <div class="stock-grid"><div class="s-chart">
     <div class="card"><div class="row sp end"><div><div class="price">${priceText(q)}</div>${changeChip(q)} <span class="mut">today</span></div>
-      <div class="ranges" role="group" aria-label="Chart range">${RANGES.map(r=>`<button data-a="range" data-v="${r}" aria-pressed="${r===chartRange}">${r}</button>`).join('')}</div></div>
-      ${slot(`c:${k}:${chartRange}`,'chart')}<p class="mut">${sourceLine(q)}</p></div></div>
+      <div class="chart-tools"><div class="ranges" role="group" aria-label="Chart type">${[['candle','Candles'],['line','Line']].map(([t,n])=>`<button data-a="chartType" data-v="${t}" aria-pressed="${t===chartType}">${n}</button>`).join('')}</div>
+      <div class="ranges" role="group" aria-label="Chart range">${RANGES.map(r=>`<button data-a="range" data-v="${r}" aria-pressed="${r===chartRange}">${r}</button>`).join('')}</div></div></div>
+      ${slot(`pc:${k}:${chartRange}`,'pricechart')}<p class="mut">${sourceLine(q)}</p></div></div>
   <aside class="stock-side">
     <div class="card order">${orderPanel(k)}</div>
     <div class="card"><h3>Your position</h3>${h?`<div class="kv">${stat('Shares',h.n.toLocaleString('en-US'))}${stat('Average cost',h.avg===null?'—':money(h.avg))}${stat('Market value',h.val===null?'—':money(h.val))}${stat('Gain or loss',h.gain===null?'—':`${signed(h.gain)} (${pct(h.gain/h.cost*100)})`,h.gain===null?'':tone(h.gain))}</div>`:`<p class="mut">You do not own ${esc(k)} in this portfolio.</p>`}</div>
@@ -240,6 +273,8 @@ stock(k) {
   <div class="s-rest">
     <div class="card"><h3>Key numbers</h3><div class="kv">${q.prevClose!==undefined?stat('Previous close',money(q.prevClose))+stat('Day range',`${money(q.low)} – ${money(q.high)}`)+stat('Volume (simulated)',q.volume.toLocaleString('en-US')):''}${slot(`c:${k}:1Y`,'hilo','role="presentation"')}</div></div>
     <div class="card"><h3>About ${esc(c.n)}</h3><p>${esc(c.about)}</p><p class="mut">${esc(c.n)} is a fictional company created for practice. Its prices come from the TradeQuest market simulator.</p></div>
+    ${profileCard(c, q)}
+    <div class="card"><h3>Fictional news</h3><p class="mut">Made-up events that move simulated prices, with what each one teaches. Never real news.</p>${slot(`n:${k}:14`,'news')}</div>
     <div class="card"><h3>Your trades in ${esc(k)}</h3>${slot(`t:${k}:${tradeLimit}`,'trades')}</div>
   </div></div>`;
 },
@@ -358,6 +393,7 @@ document.addEventListener('click', async e => {
   }
   else if (a==='exam') { const u=+(v||page.u); const r=await call('examStart',{u}); if (r) { page={type:'exam',u,r}; scrollTo(0,0); } }
   else if (a==='range') chartRange=v;
+  else if (a==='chartType') chartType=v==='line'?'line':'candle';
   else if (a==='perfRange') perfRange=v;
   else if (a==='moreTrades') tradeLimit+=20;
   else if (a==='side') { order.side=v; order.stage='edit'; }
@@ -370,12 +406,12 @@ document.addEventListener('click', async e => {
     b.disabled=true;
     const r=await call(side,{k,qty});
     if (r && r.trade) { const x=r.trade; order={k, side:'buy', qty:'1', stage:'edit'};
-      say(`${x.side==='buy'?'Bought':'Sold'} ${plural(x.qty,'share')} of ${x.k} at ${money(x.price)}, ${money(x.total)} in total.${x.realized===null?'':` Realized ${x.realized<0?'loss':'gain'}: ${signed(x.realized)}.`}`); forget('t:'); forget('p:'); }
+      say(`${x.side==='buy'?'Bought':'Sold'} ${plural(x.qty,'share')} of ${x.k} at ${money(x.price)}, ${money(x.total)} in total.${x.realized===null?'':` Realized ${x.realized<0?'loss':'gain'}: ${signed(x.realized)}.`}`); forget('t:'); forget('p:'); forget('pc:'); }
     else order.stage='edit';
   }
   else if (a==='resetAsk') resetAsk=true;
   else if (a==='resetCancel') resetAsk=false;
-  else if (a==='portfolioReset') { resetAsk=false; if (await call(a)) { say(`Your simulated portfolio was reset to ${money(START)}.`); forget('t:'); forget('p:'); } }
+  else if (a==='portfolioReset') { resetAsk=false; if (await call(a)) { say(`Your simulated portfolio was reset to ${money(START)}.`); forget('t:'); forget('p:'); forget('pc:'); } }
   else if (a==='logout') { if (await call(a)) { V=null; page=null; authMode='login'; } }
   else await call(a, {k:v});
   render();
@@ -390,7 +426,7 @@ setInterval(async () => {
   const f=document.activeElement; if (f && ['INPUT','SELECT','TEXTAREA'].includes(f.tagName)) return;
   if (order?.stage==='review' || resetAsk) return;
   const r=await api('state'); if (!r.view) return;
-  V=r.view; forget('c:'); forget('p:'); render();
+  V=r.view; forget('c:'); forget('pc:'); forget('p:'); render();
 }, 30000);
 async function verifyFromLink() {
   const [h0,tok]=hashParts(); if (h0!=='verify' || !tok) return;

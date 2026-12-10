@@ -134,7 +134,29 @@ a.btn{display:inline-block;text-decoration:none}
 .tc-dot{position:absolute;width:10px;height:10px;border-radius:50%;margin:-5px 0 0 -5px;border:2px solid var(--bg)}
 .tc-tip{position:absolute;top:-6px;transform:translate(-50%,-100%);background:#0b1730;border:1px solid var(--line);border-radius:8px;padding:4px 8px;font-size:12px;white-space:nowrap;pointer-events:none}
 .tc-cross,.tc-dot,.tc-tip{pointer-events:none}
-.skeleton{display:grid;place-items:center;min-height:120px;border-radius:10px;background:#0e1a33}.skeleton.chart,.skeleton.perf{height:clamp(206px,32vw,306px)}.skeleton.hilo{display:none}.skeleton.trades{min-height:60px}
+/* Interactive price chart: candles or line, volume, readout, trade and news markers. */
+.chart-tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.pchart{margin:10px 0 0;position:relative}
+.pc-read{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums;min-height:20px;margin-bottom:6px}.pc-read b{color:var(--fg)}
+.pc-plot{position:relative;height:clamp(200px,34vw,300px);touch-action:pan-y;cursor:crosshair;border-radius:6px}
+.pc-plot:focus-visible{outline:2px solid var(--em);outline-offset:4px}
+.pc-area{position:absolute;top:0;bottom:0;left:0;right:64px}
+.pc-area svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.pc-cross{position:absolute;top:0;bottom:0;width:1px;background:var(--mut);opacity:.6;margin-left:-.5px;pointer-events:none}
+.pc-mk,.pc-news{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;padding:0;background:none;border:0;cursor:pointer;display:grid;place-items:center;z-index:2}
+.pc-mk span,.pc-news span{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;font:800 11px var(--body);color:#06101f;border:2px solid #06101f;box-shadow:0 0 0 1px rgba(255,255,255,.5)}
+.pc-mk.buy span{background:#2fd48f}.pc-mk.sell span{background:#ffb454;border-radius:4px}
+.pc-news{top:0;margin-top:-10px}.pc-news span{background:#9db4ff;width:16px;height:16px;font-size:9px;border-radius:3px}
+.pc-mk:focus-visible span,.pc-news:focus-visible span{outline:2px solid #fff;outline-offset:2px}
+.pc-vol{position:relative;height:44px;margin-right:64px;margin-top:4px;border-top:1px solid var(--line)}.pc-vol svg{width:100%;height:100%;display:block}
+.pc-vl{position:absolute;right:-64px;top:2px;width:60px;text-align:right;font-size:11px;color:var(--mut)}
+.pc-pop{position:relative;white-space:pre-line;margin-top:8px;background:#0b1730;border:1px solid var(--line);border-left:4px solid #9db4ff;border-radius:8px;padding:8px 12px;font-size:14px}
+.pc-pop.buy{border-left-color:#2fd48f}.pc-pop.sell{border-left-color:#ffb454}
+.pc-key{font-size:13px}.pc-k{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;font:800 10px var(--body);color:#06101f;margin:0 2px 0 6px;vertical-align:-3px}.pc-k:first-child{margin-left:0}
+.pc-k.buy{background:#2fd48f}.pc-k.sell{background:#ffb454;border-radius:3px}.pc-k.news{background:#9db4ff;border-radius:3px}
+.prof .stat small{display:block;font-size:12px;margin-top:2px;line-height:1.35}
+.news{list-style:none;margin:0;padding:0;display:grid;gap:10px}.news li{display:grid;gap:2px;border-left:3px solid var(--line);padding-left:10px}.news b.up{color:var(--em)}.news b.down{color:#ff9d9d}
+.skeleton{display:grid;place-items:center;min-height:120px;border-radius:10px;background:#0e1a33}.skeleton.chart,.skeleton.pricechart,.skeleton.perf{height:clamp(206px,32vw,306px)}.skeleton.hilo,.skeleton.risk{display:none}.skeleton.trades{min-height:60px}
 /* Holdings and trades */
 .hlist{display:grid}
 .hrow{display:grid;grid-template-columns:1.5fr .7fr 1fr 1fr 1fr 1.4fr;gap:8px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line);color:var(--fg);text-decoration:none;font-variant-numeric:tabular-nums}
@@ -151,7 +173,7 @@ a.tile,a.line{color:var(--fg);text-decoration:none}a.tile{display:block;border-r
   .hrow{grid-template-columns:1fr 1fr 1fr;row-gap:4px}.hrow.head{display:none}.hrow .c-name{grid-column:1/-1}.hrow small{display:block;color:var(--mut);font-size:11px}
   .trow,.s-rest .trow{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"when when" "what tot" "px real";row-gap:2px}
   .trow .c-when{grid-area:when;font-size:12px}.trow .c-what{grid-area:what}.trow .c-tot{grid-area:tot}.trow .c-px{grid-area:px;color:var(--mut);font-size:13px}.trow .c-real{grid-area:real}
-  .stock-head{flex-wrap:wrap}.tc-area{right:52px}.tc-yl{width:50px;font-size:11px}.tc-x{margin-right:52px}
+  .stock-head{flex-wrap:wrap}.tc-area,.pc-area{right:52px}.tc-yl{width:50px;font-size:11px}.tc-x,.pc-vol{margin-right:52px}.pc-vl{right:-52px;width:50px}
 }
 
 /* Learn page */

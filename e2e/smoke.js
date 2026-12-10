@@ -35,10 +35,17 @@ const PAGES = ['home', 'learn', 'market', 'market/BYTE.TQ', 'portfolio', 'profil
     assert.match(await p.locator('h1').first().innerText(), /^Passed/, 'lesson 1 quiz passes');
 
     /* Buy and sell on a company page. */
-    await p.goto(B + '#market/BYTE.TQ'); await p.waitForSelector('.tchart');
+    await p.goto(B + '#market/BYTE.TQ'); await p.waitForSelector('.pchart');
     await p.fill('#qty', '5'); await p.click('[data-a=reviewOrder]'); await p.click('[data-a=confirmOrder]'); await p.waitForSelector('.note.ok');
     await p.click('[data-a=side][data-v=sell]'); await p.fill('#qty', '2'); await p.click('[data-a=reviewOrder]'); await p.click('[data-a=confirmOrder]');
     await p.waitForFunction(() => document.querySelectorAll('.trow').length >= 2, null, {timeout: 10000});
+    /* Both trades show as chart markers, distinct for buy and sell, with details on tap; they survive a reload. */
+    await p.click('[data-a=range][data-v="1D"]'); await p.waitForFunction(() => document.querySelectorAll('.pc-mk').length >= 2, null, {timeout: 10000});
+    assert.equal(await p.locator('.pc-mk.buy').count(), 1); assert.equal(await p.locator('.pc-mk.sell').count(), 1);
+    await p.locator('.pc-mk.sell').click(); assert.match(await p.locator('.pc-pop').innerText(), /^Sold 2 shares at \$[\d,.]+ · .+ · total/);
+    await p.reload(); await p.waitForFunction(() => document.querySelectorAll('.pc-mk').length >= 2, null, {timeout: 10000});
+    await p.click('[data-a=chartType][data-v=line]'); await p.waitForSelector('.pchart polyline');
+    await p.focus('.pc-plot'); await p.keyboard.press('Home'); assert.match(await p.locator('.pc-read').innerText(), /O \$/);
     await p.goto(B + '#portfolio'); await p.waitForSelector('a.hrow'); assert.match(await p.locator('a.hrow').first().innerText(), /BYTE\.TQ/);
     await p.goto(B + '#home'); await p.waitForSelector('.hero'); assert.match(await p.locator('h1').first().innerText(), /Welcome back/);
 

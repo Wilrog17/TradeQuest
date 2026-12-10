@@ -188,3 +188,29 @@ test('server: a new account starts its performance history at sign-up', async t 
   assert.ok(pts[0].t >= before - 1000, 'no history from before the account existed');
   assert.ok(pts.every(p => p.value === 10000));
 });
+test('server: a repeated order id (double tap, retry) trades once and writes one log row', async t => {
+  const {call, cookie} = await boot(t);
+  const a = await call('buy', {k:'BYTE.TQ', qty:4, oid:'order-0001-aaaa'}, cookie);
+  const b = await call('buy', {k:'BYTE.TQ', qty:4, oid:'order-0001-aaaa'}, cookie);
+  const [c] = await Promise.all([call('buy', {k:'BYTE.TQ', qty:1, oid:'order-0002-bbbb'}, cookie), call('buy', {k:'BYTE.TQ', qty:1, oid:'order-0002-bbbb'}, cookie)]);
+  assert.equal(a.status, 200); assert.equal(b.status, 200); assert.equal(c.status, 200);
+  assert.equal(b.result.duplicate, true); assert.deepEqual(b.result.trade, a.result.trade);
+  assert.equal(b.view.hold['BYTE.TQ'], 4);
+  assert.equal((await call('state', {}, cookie)).view.hold['BYTE.TQ'], 5, 'the parallel pair bought one share, not two');
+  assert.equal((await call('trades', {}, cookie)).result.trades.length, 2, 'exactly one row per order id');
+  assert.equal((await call('buy', {k:'BYTE.TQ', qty:1, oid:'bad id!'}, cookie)).status, 400);
+});
+test('server: chart markers ask for one company since a time; news and company risk endpoints', async t => {
+  const {call, cookie} = await boot(t);
+  await call('buy', {k:'MEDI.TQ', qty:2}, cookie); await call('buy', {k:'FARM.TQ', qty:1}, cookie);
+  const all = (await call('trades', {k:'MEDI.TQ', limit:500, since:0}, cookie)).result.trades;
+  assert.equal(all.length, 1); assert.equal(all[0].k, 'MEDI.TQ');
+  assert.equal((await call('trades', {k:'MEDI.TQ', limit:500, since:Date.now()+DAY}, cookie)).result.trades.length, 0);
+  const n = await call('news', {k:'MEDI.TQ', days:90}, cookie);
+  assert.equal(n.status, 200); assert.equal(n.result.fictional, true);
+  assert.ok(n.result.news.every(e => e.fictional && (e.k===null || e.k==='MEDI.TQ') && e.t <= Date.now()));
+  assert.equal((await call('news', {k:'NOPE'}, cookie)).status, 400);
+  const co = (await call('company', {k:'BYTE.TQ'}, cookie)).result.risk;
+  assert.ok(co.beta > 1 && co.volatility > 0.3, 'technology is the high-beta, high-volatility sector');
+  assert.equal((await call('company', {k:'NOPE'}, cookie)).status, 400);
+});

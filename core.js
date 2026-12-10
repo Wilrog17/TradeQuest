@@ -404,7 +404,8 @@ function change(s, name, a, ctx, day) {
   if (name==='buy' || name==='sell') {
     /* An order id makes a repeated submit (double tap, retry after a dropped connection) return the first result
        instead of trading twice. The last 20 ids are kept. */
-    const oid = typeof a.oid==='string' && /^[\w-]{8,64}$/.test(a.oid) ? a.oid : null;
+    if (a.oid!==undefined && !(typeof a.oid==='string' && /^[\w-]{8,64}$/.test(a.oid))) return err('That order could not be read. Please review it again.');
+    const oid = a.oid===undefined ? null : a.oid;
     const prior = oid && (s.orders||[]).find(o=>o.oid===oid);
     if (prior) return {trade:prior.trade, duplicate:true};
     const price = ctx.price, qty = a.qty===undefined ? 1 : a.qty;

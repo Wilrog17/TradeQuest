@@ -61,6 +61,52 @@ function time(points, {label='Price chart', base=null, axis='date', tip='date'}=
     + ticks.map(t => `<span class="tc-yl" style="top:${((hi-t)/(hi-lo)*100).toFixed(2)}%">${fmtMoney(t, whole)}</span>`).join('') + `</div>`
     + `<div class="tc-x" aria-hidden="true">${xt.map(i => shortDate(pts[i].t, axis)).map((l,j,all) => `<span>${j && l===all[j-1] ? '' : esc(l)}</span>`).join('')}</div></figure>`;
 }
+/* Interactive price chart: candlesticks or a line, a volume pane, an OHLC readout that follows the pointer (or the
+   arrow keys), and markers for the learner's trades and for fictional news, each a button with details.
+   bars: [{t (end of bar), o, h, l, c, v}] from the simulator. trades: [{t, side, qty, price, total}]. news: [{t, title, why, direction}]. */
+const fmtNum = n => n.toLocaleString('en-US');
+const barIndex = (bars, t) => { // the bar whose interval (previous end, own end] contains t
+  for (let i = 0; i < bars.length; i++) if (t <= bars[i].t) return i;
+  return bars.length - 1;
+};
+function readout(b, tip) { return `<b>${fmtTime(b.t, tip)}</b> <span>O ${fmtMoney(b.o)}</span> <span>H ${fmtMoney(b.h)}</span> <span>L ${fmtMoney(b.l)}</span> <span>C ${fmtMoney(b.c)}</span> <span>Vol ${fmtNum(b.v)}</span>`; }
+function price(bars, {label='Price chart', type='candle', axis='date', tip='date', trades=[], news=[]}={}) {
+  bars = (bars||[]).filter(b => [b.t,b.o,b.h,b.l,b.c].every(Number.isFinite));
+  if (bars.length < 2) return '<p class="mut">Not enough data for a chart yet.</p>';
+  const first = bars[0], start = bars.length > 1 ? first.t - (bars[1].t - first.t) : first.t, last = bars.at(-1);
+  /* A trade newer than the last bar (prices are cached for a short time) belongs to that latest, still-forming bar. */
+  trades = trades.filter(x => x.t > start); news = news.filter(x => x.t > start);
+  let lo = Math.min(...bars.map(b => type==='line' ? b.c : b.l), ...trades.map(x=>x.price)), hi = Math.max(...bars.map(b => type==='line' ? b.c : b.h), ...trades.map(x=>x.price));
+  const pad = (hi-lo)*0.1 || hi*0.01 || 1; lo -= pad; hi += pad;
+  const n = bars.length, W = 1000, H = 300, VH = 70, cx = i => (i+0.5)/n*W, Y = x => (hi-x)/(hi-lo)*H, up = last.c >= first.o, col = up ? '#2fd48f' : '#ff7d7d';
+  const vmax = Math.max(...bars.map(b => b.v), 1), bw = Math.max(1, W/n*0.62);
+  const body = type==='line'
+    ? `<polygon fill="${col}" fill-opacity=".12" points="${cx(0)},${H} ${bars.map((b,i)=>cx(i).toFixed(1)+','+Y(b.c).toFixed(1)).join(' ')} ${cx(n-1)},${H}"/><polyline fill="none" stroke="${col}" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round" points="${bars.map((b,i)=>cx(i).toFixed(1)+','+Y(b.c).toFixed(1)).join(' ')}"/>`
+    : bars.map((b,i) => { const g = b.c >= b.o, c = g ? '#2fd48f' : '#ff7d7d', top = Y(Math.max(b.o,b.c)), h = Math.max(1, Math.abs(Y(b.o)-Y(b.c)));
+        return `<line x1="${cx(i).toFixed(1)}" x2="${cx(i).toFixed(1)}" y1="${Y(b.h).toFixed(1)}" y2="${Y(b.l).toFixed(1)}" stroke="${c}" vector-effect="non-scaling-stroke"/><rect x="${(cx(i)-bw/2).toFixed(1)}" y="${top.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" fill="${c}"${g?' fill-opacity=".85"':''}/>`; }).join('');
+  const vol = bars.map((b,i) => `<rect x="${(cx(i)-bw/2).toFixed(1)}" y="${(VH - b.v/vmax*VH).toFixed(1)}" width="${bw.toFixed(1)}" height="${(b.v/vmax*VH).toFixed(1)}" fill="${b.c>=b.o?'#2fd48f':'#ff7d7d'}" fill-opacity=".45"/>`).join('');
+  const ticks = [0.5,1.5,2.5,3.5].map(j => hi-(hi-lo)*j/4), xt = [0,1,2,3].map(j => Math.round(j/3*(n-1))), whole = hi >= 1000;
+  const pct = x => (x*100).toFixed(2)+'%';
+  /* One marker per bar and side (several trades in one bar list together); a buy and a sell in the same bar sit side by side. */
+  const tradeText = x => `${x.side==='buy'?'Bought':'Sold'} ${fmtNum(x.qty)} share${x.qty===1?'':'s'} at ${fmtMoney(x.price)} · ${fmtTime(x.t,'datetime')} · total ${fmtMoney(x.total)}${x.realized!=null?` · realized ${x.realized<0?'−':'+'}${fmtMoney(Math.abs(x.realized))}`:''}`;
+  const groups = new Map(); trades.forEach(x => { const key = barIndex(bars, x.t)+x.side; groups.set(key, [...(groups.get(key)||[]), x]); });
+  const mk = [...groups.values()].map(g => { const i = barIndex(bars, g[0].t), side = g[0].side, both = groups.has(i+(side==='buy'?'sell':'buy'));
+    const y = g.reduce((a,x) => a+x.price, 0)/g.length, detail = g.sort((a,b) => a.t-b.t).map(tradeText).join('\n');
+    const aria = g.length > 1 ? `${g.length} ${side==='buy'?'buys':'sells'}: ${detail.replace(/\n/g,'; ')}` : detail;
+    return `<button type="button" class="pc-mk ${side}" style="left:${pct((i+0.5)/n)};top:${pct(Math.min(1,Math.max(0,(hi-y)/(hi-lo))))}${both?`;transform:translateX(${side==='buy'?-12:12}px)`:''}" data-detail="${esc(detail)}" aria-label="${esc(aria)}"><span aria-hidden="true">${g.length>1?g.length:side==='buy'?'B':'S'}</span></button>`; }).join('');
+  const nm = news.map(e => { const i = barIndex(bars, e.t), detail = `Fictional news, ${fmtTime(e.t,'datetime')}: ${e.title}. ${e.why}`;
+    return `<button type="button" class="pc-news ${e.direction}" style="left:${pct((i+0.5)/n)}" data-detail="${esc(detail)}" aria-label="${esc(detail)}"><span aria-hidden="true">N</span></button>`; }).join('');
+  const summary = `${label}. ${bars.length} ${type==='line'?'points':'candles'} from ${fmtTime(start,tip)} to ${fmtTime(last.t,tip)}. Opened ${fmtMoney(first.o)}, now ${fmtMoney(last.c)}, high ${fmtMoney(Math.max(...bars.map(b=>b.h)))}, low ${fmtMoney(Math.min(...bars.map(b=>b.l)))}.${trades.length?` ${trades.length} of your trades are marked.`:''} Use the left and right arrow keys to read each ${type==='line'?'point':'candle'}.`;
+  return `<figure class="pchart" data-bars="${bars.map(b=>[b.t,b.o,b.h,b.l,b.c,b.v].join('_')).join(' ')}" data-tip="${tip}" data-lo="${lo}" data-hi="${hi}">`
+    + `<div class="pc-read" aria-live="polite">${readout(last, tip)}</div>`
+    + `<div class="pc-plot" tabindex="0" role="img" aria-label="${esc(summary)}"><div class="pc-area"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">`
+    + ticks.map(t => `<line x1="0" x2="${W}" y1="${Y(t).toFixed(1)}" y2="${Y(t).toFixed(1)}" class="tc-grid" vector-effect="non-scaling-stroke"/>`).join('') + body + `</svg>`
+    + `<i class="pc-cross" hidden></i>${mk}${nm}</div>` + ticks.map(t => `<span class="tc-yl" style="top:${((hi-t)/(hi-lo)*100).toFixed(2)}%">${fmtMoney(t, whole)}</span>`).join('') + `</div>`
+    + `<div class="pc-vol" aria-hidden="true"><svg viewBox="0 0 ${W} ${VH}" preserveAspectRatio="none">${vol}</svg><span class="pc-vl">Volume</span></div>`
+    + `<div class="tc-x" aria-hidden="true">${xt.map(i => shortDate(bars[i].t, axis)).map((l,j,all) => `<span>${j && l===all[j-1] ? '' : esc(l)}</span>`).join('')}</div>`
+    + `<div class="pc-pop" role="status" hidden></div></figure>`;
+}
+
 /* Pointer readout: move a finger or the mouse across a chart to read a value. */
 if (typeof document !== 'undefined') {
   const parsed = new WeakMap();
@@ -81,7 +127,23 @@ if (typeof document !== 'undefined') {
   document.addEventListener('pointermove', e => { const p = e.target.closest && e.target.closest('.tc-plot'); if (p) show(p, e.clientX); else hide(); });
   document.addEventListener('pointerdown', e => { const p = e.target.closest && e.target.closest('.tc-plot'); if (p) show(p, e.clientX); });
   document.addEventListener('scroll', hide, {passive:true});
+  /* Price chart: the readout follows the pointer or the arrow keys; a marker opens its details. */
+  const pbars = new WeakMap();
+  const barsOf = fig => { let b = pbars.get(fig); if (!b) { b = fig.dataset.bars.split(' ').map(s => { const [t,o,h,l,c,v] = s.split('_').map(Number); return {t,o,h,l,c,v}; }); pbars.set(fig, b); } return b; };
+  const point = (fig, i) => { const bars = barsOf(fig); i = Math.max(0, Math.min(bars.length-1, i)); fig.dataset.i = i;
+    fig.querySelector('.pc-read').innerHTML = readout(bars[i], fig.dataset.tip);
+    const cr = fig.querySelector('.pc-cross'); cr.style.left = ((i+0.5)/bars.length*100)+'%'; cr.hidden = false; };
+  document.addEventListener('pointermove', e => { const a = e.target.closest && e.target.closest('.pc-area'); if (!a || e.target.closest('.pc-mk,.pc-news')) return;
+    const fig = a.closest('.pchart'), r = a.getBoundingClientRect(), n = barsOf(fig).length; point(fig, Math.floor((e.clientX-r.left)/r.width*n)); });
+  document.addEventListener('keydown', e => { const p = e.target.closest && e.target.closest('.pc-plot'); if (!p || !['ArrowLeft','ArrowRight','Home','End'].includes(e.key)) return;
+    e.preventDefault(); const fig = p.closest('.pchart'), n = barsOf(fig).length, i = fig.dataset.i === undefined ? n-1 : +fig.dataset.i;
+    point(fig, e.key==='Home' ? 0 : e.key==='End' ? n-1 : i + (e.key==='ArrowLeft' ? -1 : 1)); });
+  document.addEventListener('click', e => { const m = e.target.closest && e.target.closest('.pc-mk,.pc-news'); const figs = document.querySelectorAll('.pc-pop:not([hidden])');
+    if (!m) { if (!e.target.closest('.pc-pop')) figs.forEach(p => p.hidden = true); return; }
+    const pop = m.closest('.pchart').querySelector('.pc-pop'), same = !pop.hidden && pop.dataset.from === m.dataset.detail;
+    figs.forEach(p => p.hidden = true); if (same) return;
+    pop.textContent = m.dataset.detail; pop.dataset.from = m.dataset.detail; pop.className = 'pc-pop ' + (m.classList.contains('buy') ? 'buy' : m.classList.contains('sell') ? 'sell' : 'news'); pop.hidden = false; });
 }
-const Charts = {spark, line, shares, multi, bars, time, fmtTime};
+const Charts = {spark, line, shares, multi, bars, time, price, fmtTime, barIndex};
 if (typeof module!=='undefined') module.exports = Charts; else root.Charts = Charts;
 })(this);
