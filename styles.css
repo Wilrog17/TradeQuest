@@ -491,7 +491,9 @@ table.compare td:first-child{width:60%}
 .card,.phase,.stats4 .stat{background:linear-gradient(180deg,var(--card-hi),transparent 38%),linear-gradient(180deg,var(--solid-1),var(--solid-2));box-shadow:var(--edge),var(--shadow-soft)}
 .card.missing{box-shadow:0 0 0 2px rgba(242,195,91,.25),var(--shadow-soft)}
 /* Feature glass: translucent, lightly blurred where supported, with an opaque fallback first. */
-.glass,.hero,.reward,.kc-intro,.plans .card.plan-now{position:relative}
+.hero,.reward,.kc-intro{position:relative}
+.card.reward{background:var(--sheen),radial-gradient(120% 90% at 50% 0%,rgba(47,212,143,.16),transparent 60%),linear-gradient(180deg,var(--glass-1),var(--glass-2));box-shadow:var(--edge),var(--shadow-2)}
+.card.kc-intro{background:var(--sheen),linear-gradient(160deg,rgba(47,212,143,.14),rgba(14,26,52,.8) 60%);box-shadow:var(--edge),var(--shadow-1)}
 @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
   .hero,.reward,.kc-intro{-webkit-backdrop-filter:var(--blur-soft);backdrop-filter:var(--blur-soft)}
 }
