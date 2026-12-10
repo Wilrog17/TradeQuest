@@ -91,7 +91,12 @@ const LIB = {
   brokerDealers: ["U.S. Securities and Exchange Commission (Investor.gov)","Broker-Dealers (glossary)","https://www.investor.gov/introduction-investing/investing-basics/glossary/broker-dealers"],
   circuitBreakers: ["U.S. Securities and Exchange Commission (Investor.gov)","Market Volatility Procedures and Circuit Breakers (glossary)","https://www.investor.gov/introduction-investing/investing-basics/glossary/market-volatility-procedures-and-circuit-breakers"],
   ipo: ["U.S. Securities and Exchange Commission (Investor.gov)","Investing in an IPO: Investor Bulletin","https://www.investor.gov/additional-resources/news-alerts/alerts-bulletins/investor-bulletin-investing-ipo"],
-  nav: ["U.S. Securities and Exchange Commission (Investor.gov)","Net Asset Value (glossary)","https://www.investor.gov/introduction-investing/investing-basics/glossary/net-asset-value"]
+  nav: ["U.S. Securities and Exchange Commission (Investor.gov)","Net Asset Value (glossary)","https://www.investor.gov/introduction-investing/investing-basics/glossary/net-asset-value"],
+  exDividend: ["U.S. Securities and Exchange Commission (Investor.gov)","Ex-Dividend Dates: When Are You Entitled to Stock and Cash Dividends","https://www.investor.gov/introduction-investing/investing-basics/glossary/ex-dividend-dates-when-are-you-entitled-stock-and-cash-dividends"],
+  exDateNyse: ["New York Stock Exchange","Ex-Date Dividends","https://www.nyse.com/ex-date-dividends"],
+  stockSplits: ["U.S. Securities and Exchange Commission (Investor.gov)","Stock Splits (glossary)","https://www.investor.gov/introduction-investing/investing-basics/glossary/stock-splits"],
+  preferred: ["U.S. Securities and Exchange Commission (Investor.gov)","Preferred Stock (glossary)","https://www.investor.gov/introduction-investing/investing-basics/glossary/preferred-stock"],
+  voting: ["U.S. Securities and Exchange Commission (Investor.gov)","Shareholder Voting","https://www.investor.gov/introduction-investing/investing-basics/glossary/shareholder-voting"]
 };
 const pick = (...keys) => Object.fromEntries(keys.map(k => { if (!LIB[k]) throw new Error("unknown source " + k); return [k, LIB[k]]; }));
 module.exports = {LIB, pick};
