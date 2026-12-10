@@ -7,6 +7,7 @@ const {createServer} = require('../server');
 const {createMarket} = require('../market');
 const {createMailer} = require('../mailer');
 const TQ = require('../core');
+const L = require('./lesson');
 
 const WIDTHS = [['phone', 390, 844], ['tablet', 820, 1180], ['tablet-landscape', 1024, 768], ['desktop', 1440, 900]];
 const PAGES = ['home', 'learn', 'market', 'market/BYTE.TQ', 'portfolio', 'profile', 'plans'];
@@ -27,11 +28,7 @@ const PAGES = ['home', 'learn', 'market', 'market/BYTE.TQ', 'portfolio', 'profil
     assert.equal(await p.locator('nav svg.ico').count(), 5, 'nav uses SVG icons');
 
     /* Pass lesson 1's quiz. */
-    await p.click('[data-a=continue] >> nth=0'); await p.waitForSelector('[data-a=quiz]'); await p.click('[data-a=quiz]'); await p.waitForSelector('[data-a=quizAnswer]');
-    for (let n = 0; n < 20 && await p.locator('[data-a=quizAnswer]').count(); n++) {
-      const qt = await p.locator('.card h3').first().innerText(), ok = TQ.LESSONS[0].quiz.find(x => x.q === qt).o[0];
-      await p.locator('label', {hasText: ok}).first().click(); await p.click('[data-a=quizAnswer]'); await p.click('[data-a=quizNext]'); await p.waitForTimeout(150);
-    }
+    await p.click('[data-a=continue] >> nth=0'); await L.readLesson(p); await L.takeCheck(p, 0);
     assert.match(await p.locator('h1').first().innerText(), /^Passed/, 'lesson 1 quiz passes');
 
     /* Buy and sell on a company page. */

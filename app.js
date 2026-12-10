@@ -247,12 +247,11 @@ learn() {
   if (page?.type==='drill') return `${back}<h1 style="margin-top:14px">${page.r.title} drill</h1>${note()}<form class="card" id="drillForm"><p>${page.r.q}</p>${page.done?`<p class="${page.done.correct?'up':'down'}">${page.done.correct?'Correct, +5 XP.':'Not quite.'}</p><p>${page.done.how}</p><button type="button" class="btn" data-a="drill" data-v="${page.r.kind}">Another one</button>`:'<div class="row"><input id="drillAnswer" inputmode="decimal" aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></div>'}</form><p class="mut">Drill numbers are made up for practice.</p>`;
   if (page?.type==='lesson') { const {i,r}=page;
     if (r.placeholder) return `${back}<h1 style="margin-top:14px">${V.units[Math.floor(i/10)]}: ${V.kinds[i%10]}</h1>${note()}<div class="card"><p>This lesson has not been written yet. Moving past it earns no XP and does not count as learning.</p><button class="btn alt" data-a="passOver">Move to the next lesson</button></div>`;
-    const l=r.lesson, n=V.quizRule;
-    return `${back}<p class="eyebrow" style="margin-top:14px">Unit ${Math.floor(i/10)+1}, lesson ${i%10+1} · ${l.level} · about ${l.minutes} minutes</p><h1>${l.title}</h1>${note()}${LessonView.render(l)}
-    <div class="card cta"><h3>Ready to check what you learned?</h3><p>The quiz draws ${n.size} questions at random from a bank of ${l.quizBank}. Pass with ${n.pass} of ${n.size}. You answer one question at a time and see the explanation right after each one.${r.best?` Your best score so far: ${r.best.best}/${n.size}.`:''}</p><button class="btn" data-a="quiz">Take the quiz</button></div>`; }
+    const l=r.lesson;
+    return `${back}<p class="eyebrow" style="margin-top:14px">Unit ${Math.floor(i/10)+1}, lesson ${i%10+1} · ${l.level} · about ${l.minutes} minutes${V.done.includes(i)?' · <span class="up">✓ Passed</span>':''}</p><h1>${l.title}</h1>${note()}${LessonView.render(l, {done:V.done.includes(i), step:r.step, quizRule:V.quizRule, best:r.best, quizOpen:r.quizOpen})}`; }
   if (page?.type==='quiz') { const r=page.r.rule, j=page.idx||0, q=page.r.questions[j], fb=page.fb;
     const title=V.lessonTitles[Math.floor(page.i/10)][page.i%10];
-    return `${back}<p class="eyebrow" style="margin-top:14px"><span class="tag">QUIZ</span> One attempt per question</p><h1>${title}: quiz</h1><p class="mut">Question ${j+1} of ${r.size}. Pass with ${r.pass}. You answer once, then the right answer and the explanation appear. Questions are drawn at random from the lesson’s bank.</p>${bar(j+(fb?1:0), r.size, j)}${note()}
+    return `<button class="btn alt" data-a="lessonAgain">Back to the lesson</button><p class="eyebrow" style="margin-top:14px"><span class="tag">KNOWLEDGE CHECK</span> One attempt per question</p><h1>${title}: knowledge check</h1><p class="mut">Question ${j+1} of ${r.size}. Pass with ${r.pass}. You answer once, then the right answer and the explanation appear. Questions are drawn at random from the lesson’s bank.</p>${bar(j+(fb?1:0), r.size, j)}${note()}
     <div class="card"><div class="row sp"><h3>${q.q}</h3><span class="tag">${LEVEL[q.level]}</span></div>
     ${fb ? q.options.map(o=>`<div class="q ${o===fb.correct?'right':o===fb.chosen?'wrong':'plain'}">${o===fb.correct?'✓ ':o===fb.chosen?'✗ ':''}${o}</div>`).join('') : radios('q',q.options)}
     ${fb ? `<p class="fb ${fb.ok?'up':'down'}"><b>${fb.ok?'Correct.':'Not correct.'}</b> ${fb.ok?'':`The right answer is: <b>${fb.correct}</b>. `}${fb.why}</p><button class="btn" data-a="quizNext">${fb.final?'See your result':'Next question'}</button>` : `<button class="btn" data-a="quizAnswer">Lock in answer</button>`}</div>`; }
@@ -377,7 +376,7 @@ function render() {
   m.innerHTML=views[r]();
   if (revealCharts) { CHART_KINDS.forEach(k => m.querySelectorAll(`[data-kind="${k}"]`).forEach(e => e.classList.add('reveal'))); revealCharts=false; }
   was.forEach(u=>m.querySelector(`details[data-u="${u}"]`)?.setAttribute('open',''));
-  if (page?.type==='lesson' && page.r.lesson) LessonView.init(m, V);
+  if (page?.type==='lesson' && page.r.lesson) { const i=page.i; LessonView.init(m, V, {onStep: at => saveStep(i, at)}); }
   hydrate(m);
 }
 const newOid = () => 'o-'+Date.now().toString(36)+'-'+[...crypto.getRandomValues(new Uint32Array(2))].map(x=>x.toString(36)).join('');
@@ -407,9 +406,32 @@ async function call(name, body) {
   msg=r.error||''; if (r.error) msgKind='err';
   return r.error ? null : r.result||{};
 }
-async function openLesson(i) {
+/* A lesson and its knowledge check live in the address (#learn/lesson/12, #learn/check/12), so a refresh,
+   the browser's back button or a saved link returns to the same place. The server keeps the screen reached. */
+const lessonHash = (kind, i) => `#learn/${kind}/${i}`;
+function setHash(h, push) { if (location.hash!==h) history[push?'pushState':'replaceState'](null,'',h); }
+async function openLesson(i, push=true) {
   const r=await call('lesson',{i});
-  if (r) { page={type:'lesson',i,r}; scrollTo(0,0); }
+  if (r) { page={type:'lesson',i,r}; setHash(lessonHash('lesson',i), push && !/^#learn\/(lesson|check)\//.test(location.hash)); scrollTo(0,0); }
+}
+function saveStep(i, at) {
+  if (page?.type==='lesson' && page.i===i) { const p=page.r.step||[0,0]; page.r.step=[at, Math.max(p[1], at)]; }
+  api('lessonStep',{i,at}).then(r => { if (r.result?.step && page?.type==='lesson' && page.i===i) page.r.step=r.result.step; });
+}
+async function startCheck(i) {
+  const r=await call('quizStart',{i});
+  if (!r) return false;
+  /* Resume at the first question not answered yet; answers already given stay as they were. */
+  const given=r.given||{}, idx=r.questions.findIndex(q=>!given[q.id]);
+  page={type:'quiz', i, r, idx:Math.max(0, idx)}; setHash(lessonHash('check',i));
+  scrollTo(0,0); return true;
+}
+/* Opens whatever the address names: used on load and when the browser goes back or forward. */
+async function fromHash() {
+  const [h0,kind,n]=hashParts(), i=Number(n);
+  if (h0!=='learn' || !['lesson','check'].includes(kind) || !Number.isInteger(i) || i<0 || i>799) return false;
+  if (kind==='check' && await startCheck(i)) return true;
+  msg=''; await openLesson(i, false); return true;
 }
 function toLearn() { if (route()!=='learn') history.pushState(null,'','#learn'); scrollTo(0,0); }
 document.addEventListener('submit', async e => {
@@ -424,7 +446,7 @@ document.addEventListener('submit', async e => {
   if (id==='resetForm') { const r=await call('resetConfirm',{token:hashParts()[1], password:val('newpw')}); if (r) { history.replaceState(null,'','#home'); say('Your password is changed. You are signed in.','ok'); } render(); return; }
   if (['pwForm','emailForm','deleteForm'].includes(id)) { await accountSubmit(id, val); return; }
   await call(authMode, {email:val('email'), password:val('pw'), birth:val('birth')});
-  if (V) { render(); return; }
+  if (V) { await fromHash(); render(); return; }
   // Keep what was typed; only show the message.
   $id('main').querySelector('.note')?.remove();
   $id('auth').insertAdjacentHTML('beforebegin', note());
@@ -437,21 +459,21 @@ document.addEventListener('click', async e => {
   else if (a==='verifySend') { if (await call('verifyRequest')) say('A confirmation link is on its way. It works for 24 hours.','ok'); }
   else if (a==='export') { const r=await call('export'); if (r) { const url=URL.createObjectURL(new Blob([JSON.stringify(r,null,2)],{type:'application/json'})); const l=document.createElement('a'); l.href=url; l.download='tradequest-data.json'; l.click(); setTimeout(()=>URL.revokeObjectURL(url),1000); say('Your data was downloaded as tradequest-data.json.','ok'); } }
   else if (a==='acct') acctOpen=acctOpen===v?null:v;
-  else if (a==='back') page=null;
+  else if (a==='back') { page=null; if (route()==='learn') setHash('#learn'); }
   else if (a==='open') await openLesson(+v);
-  else if (a==='continue') { if (V.frontier<800) { await openLesson(V.frontier); toLearn(); } }
-  else if (a==='check') { await openLesson(V.done[0] ?? 0); toLearn(); }
+  else if (a==='continue') { if (V.frontier<800) await openLesson(V.frontier); }
+  else if (a==='check') await openLesson(V.done[0] ?? 0);
   else if (a==='drill') { const r=await call('drillStart',{kind:v}); if (r) { page={type:'drill',r}; toLearn(); } }
   else if (a==='passOver') { const {i}=page; if (await call('passOver',{i})) { page=null; if (i<799) await openLesson(i+1); } }
-  else if (a==='quiz') { const i=page.i; const r=await call('quizStart',{i}); if (r) { page={type:'quiz',i,r}; scrollTo(0,0); } }
+  else if (a==='quiz') await startCheck(page.i);
   else if (a==='quizAnswer') {
     const q=page.r.questions[page.idx||0], ans=picked('q');
     if (ans===undefined) say('Choose an answer first. You only get one attempt on a quiz question.','info');
-    else { msg=''; const r=await call('quizAnswer',{i:page.i,id:q.id,answer:ans}); if (r) { page.fb={...r}; if (r.final) page.final=r.final; } }
+    else { msg=''; const r=await call('quizAnswer',{i:page.i,id:q.id,answer:ans}); if (r) { page.fb={...r}; (page.r.given||(page.r.given={}))[q.id]=r; if (r.final) page.final=r.final; } }
   }
   else if (a==='quizNext') {
-    if (page.final) page={type:'result',kind:'quiz',i:page.i,r:page.final};
-    else { page.idx=(page.idx||0)+1; page.fb=null; }
+    if (page.final) { page={type:'result',kind:'quiz',i:page.i,r:page.final}; setHash(lessonHash('lesson',page.i)); }
+    else { const g=page.r.given||{}, qs=page.r.questions, j=page.idx||0; let k=qs.findIndex((x,n)=>n>j && !g[x.id]); if (k<0) k=qs.findIndex(x=>!g[x.id]); page.idx=k<0?j+1:k; page.fb=null; }
     scrollTo(0,0);
   }
   else if (a==='examSubmit') {
@@ -459,8 +481,8 @@ document.addEventListener('click', async e => {
     if (answers.some(x=>x.answer===null)) { say(`Answer all ${answers.length} questions, then submit.`,'info'); }
     else { const r=await call(a,{u:page.u,answers}); if (r) { page={type:'result',kind:'exam',i:page.i,u:page.u,r}; scrollTo(0,0); } }
   }
-  else if (a==='lessonAgain') await openLesson(page.i);
-  else if (a==='nextLesson') await openLesson(page.i+1);
+  else if (a==='lessonAgain') await openLesson(page.i, false);
+  else if (a==='nextLesson') await openLesson(page.i+1, false);
   else if (a==='skip') { const r=await call('skipStart'); if (r) { page={type:'skip',r}; scrollTo(0,0); } }
   else if (a==='skipSubmit') {
     const answers=page.r.questions.map((_,j)=>picked('s'+j));
@@ -472,7 +494,7 @@ document.addEventListener('click', async e => {
   else if (a==='range') { chartRange=v; revealCharts=true; }
   else if (a==='tipDismiss') await call('tipDismiss',{id:v});
   else if (a==='tipsReset') { if (await call('tipsReset')) say('Tips will show again on the market screens.'); }
-  else if (a==='tipLesson') { await openLesson(+v); toLearn(); }
+  else if (a==='tipLesson') await openLesson(+v);
   else if (a==='marketFilter') marketFilter=v==='watch'?'watch':'all';
   else if (a==='chartType') { chartType=v==='line'?'line':'candle'; revealCharts=true; }
   else if (a==='perfRange') { perfRange=v; revealCharts=true; }
@@ -500,7 +522,7 @@ document.addEventListener('click', async e => {
   else await call(a, {k:v});
   render();
 });
-addEventListener('hashchange', () => { msg=''; page=null; resetAsk=false; tradeLimit=20; if (order) order.stage='edit'; render(); scrollTo(0,0); });
+addEventListener('hashchange', async () => { msg=''; page=null; resetAsk=false; tradeLimit=20; if (order) order.stage='edit'; if (V) await fromHash(); render(); scrollTo(0,0); });
 /* Typing a quantity updates the estimate without redrawing the page. */
 document.addEventListener('input', e => { if (e.target.id==='qty' && order) { order.qty=e.target.value; $id('est').innerHTML=estimate(order.k); } });
 document.addEventListener('keydown', e => { if (e.target.id==='qty' && e.key==='Enter') { e.preventDefault(); document.querySelector('[data-a="reviewOrder"]')?.click(); } });
@@ -520,4 +542,4 @@ async function verifyFromLink() {
   const s=await api('state'); if (s.view) V=s.view;
 }
 addEventListener('hashchange', async () => { if (hashParts()[0]==='verify') { await verifyFromLink(); render(); } });
-(async () => { await verifyFromLink(); const r=await api('state'); if (r.view) V=r.view; render(); })();
+(async () => { await verifyFromLink(); const r=await api('state'); if (r.view) { V=r.view; await fromHash(); } render(); })();

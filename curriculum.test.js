@@ -2,6 +2,8 @@
    (knowledge checks: two tries; quizzes: one attempt per question; exams: one attempt per sitting). */
 const test = require('node:test'), assert = require('node:assert'), fs = require('node:fs'), os = require('node:os'), path = require('node:path');
 const TQ = require('./core'), MAP = require('./curriculum/map'), registry = require('./curriculum/registry'), S = require('./curriculum/schema');
+/* Lessons must be read screen by screen before their knowledge check opens (see lessonStep in core.js). */
+const start = (s, i) => { if (TQ.LESSONS[i]) for (let k=0;k<TQ.lessonSteps(TQ.LESSONS[i]);k++) TQ.act(s,'lessonStep',{i,at:k}); return TQ.act(s,'quizStart',{i}); };
 const V = require('./tools/validate'), {compute, FORMULAS} = require('./tools/formulas'), gen = require('./curriculum/gen'), tool = require('./tools/curriculum');
 const ACT = require('./curriculum/activities'), {LessonView} = require('./lessons');
 
@@ -173,11 +175,11 @@ test('knowledge checks: exactly two attempts, then the answer is revealed', () =
 test('knowledge checks render with a label, a reason for each wrong option, and a state for the two-try flow', () => {
   LessonView.setView({companies: TQ.COMPANIES, quotes: []});
   const html = LessonView.render(records[0].unit.lessons[0]);
-  assert.match(html, /KNOWLEDGE CHECK/); assert.match(html, /data-tries="0"/); assert.match(html, /data-reason="[^"]{20,}"/); assert.ok(!/QUIZ|UNIT EXAM/.test(html), 'lessons must not use the quiz or exam labels');
+  assert.match(html, /QUICK CHECK/); assert.match(html, /data-tries="0"/); assert.match(html, /data-reason="[^"]{20,}"/); assert.ok(!/QUIZ|UNIT EXAM/.test(html), 'lessons must not use the quiz or exam labels');
   const checks = html.match(/data-check /g) || []; assert.ok(checks.length >= 1);
 });
 test('formal quiz: one attempt per question, answer revealed at once, no retry or change', () => {
-  const s = TQ.fresh(), r = TQ.act(s, 'quizStart', {i: 0}), list = bank(0), q0 = r.questions[0];
+  const s = TQ.fresh(), r = start(s, 0), list = bank(0), q0 = r.questions[0];
   const first = TQ.act(s, 'quizAnswer', {i: 0, id: q0.id, answer: wrongOf(list, q0.id)});
   assert.equal(first.ok, false); assert.equal(first.correct, correct(list, q0.id)); assert.ok(first.why.length > 40); assert.equal(first.answered, 1);
   const retry = TQ.act(s, 'quizAnswer', {i: 0, id: q0.id, answer: correct(list, q0.id)});
@@ -187,31 +189,31 @@ test('formal quiz: one attempt per question, answer revealed at once, no retry o
   assert.equal(merged.score, 7);
 });
 test('formal quiz: answering all questions one by one finishes it, records the result, and cannot be replayed', () => {
-  const s = TQ.fresh(), r = TQ.act(s, 'quizStart', {i: 0}), list = bank(0); let last;
+  const s = TQ.fresh(), r = start(s, 0), list = bank(0); let last;
   r.questions.forEach((q, k) => { last = TQ.act(s, 'quizAnswer', {i: 0, id: q.id, answer: k < 6 ? correct(list, q.id) : wrongOf(list, q.id)}); assert.equal(last.answered, k + 1); assert.equal(!!last.final, k === 7); });
   assert.equal(last.final.score, 6); assert.equal(last.final.passed, true); assert.deepEqual(s.done, [0]); assert.equal(s.xp, 20); assert.deepEqual(s.quiz[0], {best: 6, attempts: 1});
   assert.ok(TQ.act(s, 'quizAnswer', {i: 0, id: r.questions[0].id, answer: correct(list, r.questions[0].id)}).error, 'finished quiz cannot be replayed');
   assert.equal(s.xp, 20);
 });
 test('formal quiz: a question that is not part of the quiz, or an invalid answer, is refused', () => {
-  const s = TQ.fresh(), r = TQ.act(s, 'quizStart', {i: 0});
+  const s = TQ.fresh(), r = start(s, 0);
   assert.ok(TQ.act(s, 'quizAnswer', {i: 0, id: '9.99', answer: 'x'}).error); assert.ok(TQ.act(s, 'quizAnswer', {i: 0, id: r.questions[0].id, answer: 5}).error);
   assert.ok(TQ.act(TQ.fresh(), 'quizAnswer', {i: 0, id: '0.1', answer: 'x'}).error, 'no quiz started');
 });
 test('formal quiz progress survives saving between questions (as the server stores it)', () => {
-  let s = TQ.fresh(); const r = TQ.act(s, 'quizStart', {i: 0}), list = bank(0);
+  let s = TQ.fresh(); const r = start(s, 0), list = bank(0);
   TQ.act(s, 'quizAnswer', {i: 0, id: r.questions[0].id, answer: wrongOf(list, r.questions[0].id)});
   s = TQ.migrate(JSON.parse(JSON.stringify(s)));
   assert.ok(TQ.act(s, 'quizAnswer', {i: 0, id: r.questions[0].id, answer: correct(list, r.questions[0].id)}).error, 'still one attempt after a reload');
   const next = TQ.act(s, 'quizAnswer', {i: 0, id: r.questions[1].id, answer: correct(list, r.questions[1].id)}); assert.equal(next.answered, 2);
 });
 test('a failed quiz is recorded, awards nothing, and a new quiz is a fresh set', () => {
-  const s = TQ.fresh(); let r = TQ.act(s, 'quizStart', {i: 0}), list = bank(0), fin;
+  const s = TQ.fresh(); let r = start(s, 0), list = bank(0), fin;
   for (const q of r.questions) fin = TQ.act(s, 'quizAnswer', {i: 0, id: q.id, answer: wrongOf(list, q.id)}).final;
   assert.equal(fin.passed, false); assert.equal(s.xp, 0); assert.deepEqual(s.done, []); assert.deepEqual(s.quiz[0], {best: 0, attempts: 1});
-  r = TQ.act(s, 'quizStart', {i: 0}); assert.equal(r.questions.length, 8);
+  r = start(s, 0); assert.equal(r.questions.length, 8);
 });
-function toExam(s) { for (let i = 0; i < 10; i++) { const r = TQ.act(s, 'quizStart', {i}); const out = TQ.act(s, 'quizSubmit', {i, answers: r.questions.map(q => ({id: q.id, answer: correct(bank(i), q.id)}))}); assert.equal(out.passed, true); } }
+function toExam(s) { for (let i = 0; i < 10; i++) { const r = start(s, i); const out = TQ.act(s, 'quizSubmit', {i, answers: r.questions.map(q => ({id: q.id, answer: correct(bank(i), q.id)}))}); assert.equal(out.passed, true); } }
 const exam = () => TQ.EXAMS[0];
 test('unit exam: one attempt per sitting; answers and explanations only after submitting, and only for missed questions', () => {
   const s = TQ.fresh(); toExam(s); const r = TQ.act(s, 'examStart', {u: 0});
@@ -246,4 +248,25 @@ test('validation stays fast at full scale (800 lessons, 12,800+ questions)', () 
   const rnd = () => Math.random().toString(36).slice(2, 8), words = n => Array.from({length: n}, rnd).join(' ');
   const recs = MAP.units.map(m => ({map: m, status: 'complete', unit: {unit: m.index, title: m.title, sources: {}, lessons: Array.from({length: 10}, () => ({sections: [{h: 'x', blocks: [{p: words(600)}]}], quiz: Array.from({length: 16}, () => ({q: words(18), o: ['a', 'b', 'c', 'd'], why: 'x'}))})), exam: Array.from({length: 40}, () => ({q: words(18), o: ['a', 'b', 'c', 'd'], why: 'x'}))}}));
   const t = Date.now(), r = V.validateAll(recs); assert.equal(r.errors.length, 0); assert.ok(Date.now() - t < 30000, 'took ' + (Date.now() - t) + ' ms');
+});
+
+test('every published lesson renders as screens: overview, its sections, practice, recap, then the knowledge check', () => {
+  LessonView.setView({companies: TQ.COMPANIES, quotes: []});
+  for (const [i, l] of Object.entries(TQ.LESSONS)) {
+    const html = LessonView.render({...l, quizBank: l.quiz.length}, {quizRule: {size: 8, pass: 6}}), n = TQ.lessonSteps(l);
+    assert.equal((html.match(/<section class="lstep/g) || []).length, n, 'lesson ' + i);
+    assert.equal(LessonView.stepTitles(l).length, n); assert.equal(LessonView.stepTitles(l).at(-1), 'Knowledge check');
+    assert.match(html, /data-act="match" data-req/, 'every lesson has a matching activity');
+    assert.equal((html.match(/ hidden>/g) || []).length >= n - 1, true, 'only one screen shows at a time');
+    assert.match(html, /data-a="quiz"/); assert.ok(!/QUIZ|UNIT EXAM/.test(html));
+    for (const s of l.sections) assert.ok(html.includes(s.h.replace(/&/g, '&amp;')), 'section heading kept: ' + s.h);
+  }
+});
+test('generated practice: ordered steps only for chained worked examples; work-it-out answers come from the example', () => {
+  const chainedCalc = {title: 't', given: [], steps: ['A: 10 − 4 = 6.', 'B: 6 × 2 = 12.', 'C: 12 ÷ 3 = 4.']};
+  assert.equal(LessonView.chained(chainedCalc), true);
+  assert.equal(LessonView.chained({...chainedCalc, steps: ['A: 10 − 4 = 6.', 'B: 7 × 2 = 14.', 'C: 6 + 14 = 20.']}), false, 'independent steps could be done in either order');
+  const w = LessonView.workable({title: 't', given: [], steps: ['Change: 5,280 − 4,800 = 480 points.', 'Percent: 480 ÷ 4,800 = 10%.']});
+  assert.equal(w.k, 1); assert.equal(w.m[4], '10'); assert.equal(w.m[5].trim(), '%');
+  assert.equal(LessonView.workable({title: 't', given: [], steps: ['No arithmetic here.']}), null);
 });

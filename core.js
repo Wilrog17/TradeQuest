@@ -133,7 +133,7 @@ const START_CASH = 10000, MAX_QTY = 100000;
 const PUBLISHED_IN = {0:1, 1:2, 2:3, 3:4, 4:5, 5:6, 6:7, 7:8, 8:9, 9:10, 10:11, 11:12, 12:13, 13:14, 14:15, 15:16, 16:17, 17:18, 18:19, 19:20, 20:21, 21:22, 22:23, 23:24}, CV = Math.max(...Object.values(PUBLISHED_IN));
 /* Short tips shown in Markets and Portfolio. A learner can dismiss each one; only these ids are accepted. */
 const TIPS = ['market-sim','chart-candles','order-review','portfolio-diversify','portfolio-costs','news-fictional','profile-ratios','risk-volatility'];
-const fresh = (now=null) => ({cv:CV, tips:[], orders:[], xp:0, done:[], passed:[], skipped:[], exams:[], failed:{}, quiz:{}, cash:START_CASH, hold:{}, watch:[], trades:0, sub:null, days:{}, activeDays:0, drills:0, drill:null, pending:null, earned:{},
+const fresh = (now=null) => ({cv:CV, tips:[], orders:[], xp:0, done:[], passed:[], skipped:[], exams:[], failed:{}, quiz:{}, cash:START_CASH, hold:{}, watch:[], trades:0, sub:null, days:{}, activeDays:0, drills:0, drill:null, pending:null, earned:{}, lsteps:{}, qhold:{},
   basis:{}, realized:0, round:0, start:{t:now, cash:START_CASH, hold:{}}});
 const cents = x => Math.round(x*100)/100;
 const renameKeys = o => Object.fromEntries(Object.entries(o||{}).map(([k,v])=>[canon(k),v]));
@@ -204,6 +204,10 @@ function grade(bank, ids, answers) {
     return {id, q:x.q, level:x.level, type:x.type, options:x.o, chosen, correct:x.o[0], ok:chosen===x.o[0], why:x.why}; });
   return {score:review.filter(r=>r.ok).length, total:ids.length, review};
 }
+/* Screens in a lesson: overview, one per section, practice, recap, knowledge check. LessonView builds the same list. */
+const lessonSteps = l => l.sections.length + 4;
+/* Moves a quiz with answers in it aside before another quiz or exam takes its place. */
+function park(s) { const p = s.pending; if (p && p.kind==='quiz' && p.given && Object.keys(p.given).length) s.qhold[p.i] = {ids:p.ids, given:p.given}; }
 const answersOk = (a, ids) => Array.isArray(a) && a.length<=ids.length && a.every(x=>x && typeof x.id==='string' && ids.includes(x.id) && (x.answer===null || typeof x.answer==='string'));
 function finishQuiz(s, i, l, p, answers, day) {
   s.pending = null;
@@ -276,7 +280,7 @@ function career(s) {
 }
 
 function view(s, now, tz) {
-  const day = dayKey(now,tz), d = today(s,day), {drill, pending, days, orders, ...rest} = s;
+  const day = dayKey(now,tz), d = today(s,day), {drill, pending, days, orders, lsteps, qhold, ...rest} = s;
   return {...rest, frontier:frontier(s), ent:entitlement(s.sub, now),
     goal:{target:GOAL, count:d.lessons+d.exams+Object.values(d.drills).reduce((a,b)=>a+b,0)},
     missions:missions(s,day), career:career(s), streak:streakView(s.streak||{count:0}, day),
@@ -302,16 +306,38 @@ function change(s, name, a, ctx, day) {
     if (!unlocked(s,i)) return err(locked);
     const l = LESSONS[i];
     if (!l) return {placeholder:true};
-    const {quiz, ...content} = l;
-    return {lesson:{...content, quizBank:quiz.length}, best:s.quiz[i]||null};
+    const {quiz, ...content} = l, p = s.pending;
+    return {lesson:{...content, quizBank:quiz.length}, best:s.quiz[i]||null, step:s.lsteps[i]||null, steps:lessonSteps(l),
+      quizOpen: p && p.kind==='quiz' && p.i===i ? Object.keys(p.given||{}).length : (s.qhold[i] ? Object.keys(s.qhold[i].given).length : null)};
+  }
+  if (name==='lessonStep') {
+    /* Where the learner is in a lesson's screens: [current, furthest reached]. The furthest never goes back. */
+    if (!unlocked(s,i)) return err(locked);
+    const l = LESSONS[i]; if (!l) return err('This lesson is not written yet.');
+    const last = lessonSteps(l)-1, clamp = v => Number.isInteger(v) ? Math.max(0, Math.min(last, v)) : null;
+    const at = clamp(a.at), prev = s.lsteps[i] || [0,0];
+    if (at===null) return err('That step was not understood.');
+    /* The furthest step can only move forward one screen at a time, so the knowledge check cannot be reached by skipping. */
+    const max = Math.max(prev[1], Math.min(at, prev[1]+1));
+    s.lsteps[i] = [Math.min(at, max), max];
+    return {step:s.lsteps[i]};
   }
   if (name==='quizStart') {
     if (!unlocked(s,i)) return err(locked);
     const l = LESSONS[i];
     if (!l) return err('This lesson is not written yet, so it has no quiz.');
-    const picked = shuffle(l.quiz).slice(0,QUIZ_N);
-    s.pending = {kind:'quiz', i, ids:picked.map(x=>x.id)};
-    return {questions:picked.map(deliver), rule:{size:QUIZ_N, pass:QUIZ_PASS}};
+    if (!s.done.includes(i) && (s.lsteps[i]||[0,0])[1] < lessonSteps(l)-1) return err('Work through every section of the lesson first. The knowledge check is the last step.');
+    /* A quiz already under way is resumed with the same questions and the answers already given, so leaving
+       or refreshing never deals a fresh set. A quiz left for another one is kept and picked up again later. */
+    let p = s.pending;
+    if (!(p && p.kind==='quiz' && p.i===i)) {
+      park(s);
+      if (s.qhold[i]) { p = s.pending = {kind:'quiz', i, ...s.qhold[i]}; delete s.qhold[i]; }
+      else p = s.pending = {kind:'quiz', i, ids:shuffle(l.quiz).slice(0,QUIZ_N).map(x=>x.id)};
+    }
+    const byId = new Map(l.quiz.map(x=>[x.id,x])), given = p.given || {};
+    return {questions:p.ids.map(id=>deliver(byId.get(id))), rule:{size:QUIZ_N, pass:QUIZ_PASS},
+      given:Object.fromEntries(Object.entries(given).map(([id,ch])=>{ const x=byId.get(id); return [id, {ok:ch===x.o[0], chosen:ch, correct:x.o[0], why:x.why}]; }))};
   }
   if (name==='quizAnswer') {
     /* Formal quiz: one attempt per question. The answer is recorded and the right answer revealed in the same reply;
@@ -375,6 +401,7 @@ function change(s, name, a, ctx, day) {
     if (EXAMS[u]) {
       if (name==='examStart') {
         const picked = examPick(EXAMS[u]);
+        park(s);
         s.pending = {kind:'exam', u, ids:picked.map(x=>x.id)};
         return {questions:picked.map(deliver), rule:{size:EXAM_N, pass:EXAM_PASS}};
       }
@@ -455,6 +482,6 @@ function perfTimes(range, now, startT) {
   if (times[0]>from) times.unshift(from);
   return times;
 }
-const TQ = {MAP, fresh, migrate, CV, PUBLISHED_IN, TIPS, extendStreak, streakView, REST, canon, performance, perfTimes, PERF_RANGES, START_CASH, MAX_QTY, view, act, age, entitlement, frontier, career, Q, COMPANIES, DRILLS, DAY, LESSONS, EXAMS, QUIZ_N, QUIZ_PASS, EXAM_N, EXAM_PASS};
+const TQ = {lessonSteps, MAP, fresh, migrate, CV, PUBLISHED_IN, TIPS, extendStreak, streakView, REST, canon, performance, perfTimes, PERF_RANGES, START_CASH, MAX_QTY, view, act, age, entitlement, frontier, career, Q, COMPANIES, DRILLS, DAY, LESSONS, EXAMS, QUIZ_N, QUIZ_PASS, EXAM_N, EXAM_PASS};
 if (typeof module!=='undefined') module.exports = TQ; else root.TQ = TQ;
 })(this);

@@ -6,7 +6,10 @@ const registry = require('./curriculum/registry');
 const published = registry.all().filter(r => r.status === 'complete');
 /* A unit may be split over several files (unit01.js, unit01-quizzes.js): bundle every file that starts with its number. */
 const prefixes = published.map(r => 'unit' + registry.pad(r.map.n));
-const mods = ['./map', './q', './gen', ...fs.readdirSync(__dirname + '/curriculum').filter(f => prefixes.some(p => f.startsWith(p)) && f.endsWith('.js')).map(f => './' + f.slice(0, -3))].filter(m => fs.existsSync(__dirname + '/curriculum/' + m.slice(2) + '.js'));
+const seed = ['./map', './q', './gen', ...fs.readdirSync(__dirname + '/curriculum').filter(f => prefixes.some(p => f.startsWith(p)) && f.endsWith('.js')).map(f => './' + f.slice(0, -3))].filter(m => fs.existsSync(__dirname + '/curriculum/' + m.slice(2) + '.js'));
+/* Follow every require('./x') from those files too (compact.js, sources.js, ...), so a new shared module is never left out. */
+const mods = [];
+for (const m of seed) if (!mods.includes(m)) { mods.push(m); for (const [, d] of read('curriculum/' + m.slice(2) + '.js').matchAll(/require\('(\.\/[\w-]+)'\)/g)) if (!seed.includes(d) && !mods.includes(d)) seed.push(d); }
 /* Index of published units is generated from the registry, exactly as curriculum/index.js does at run time. */
 const indexSrc = 'module.exports={units:{' + published.map(r => `${r.unit.unit}:require('./unit${registry.pad(r.map.n)}')`).join(',') + '}};';
 const cur = `window.TQ_CURRICULUM=(()=>{const f={},c={};

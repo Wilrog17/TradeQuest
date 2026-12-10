@@ -9,6 +9,7 @@ const {createServer} = require('../server');
 const {createMarket} = require('../market');
 const {createMailer} = require('../mailer');
 const TQ = require('../core');
+const L = require('./lesson');
 
 const cents = x => Math.round(x * 100) / 100;
 const money = x => '$' + x.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
@@ -34,11 +35,7 @@ const money = x => '$' + x.toLocaleString('en-US', {minimumFractionDigits: 2, ma
     let v = await state(); assert.equal(v.xp, 0); assert.equal(v.cash, 10000); step(1, 'signed up with $10,000.00 virtual cash and 0 XP');
 
     /* 2-3. Complete lesson 1 and earn XP. */
-    await p.click('[data-a=continue] >> nth=0'); await p.waitForSelector('[data-a=quiz]'); await p.click('[data-a=quiz]'); await p.waitForSelector('[data-a=quizAnswer]');
-    for (let n = 0; n < 20 && await p.locator('[data-a=quizAnswer]').count(); n++) {
-      const qt = await p.locator('.card h3').first().innerText(), ok = TQ.LESSONS[0].quiz.find(x => x.q === qt).o[0];
-      await p.locator('label', {hasText: ok}).first().click(); await p.click('[data-a=quizAnswer]'); await p.click('[data-a=quizNext]'); await p.waitForTimeout(120);
-    }
+    await p.click('[data-a=continue] >> nth=0'); await L.readLesson(p); await L.takeCheck(p, 0);
     assert.match(await p.locator('h1').first().innerText(), /^Passed/);
     /* The first pass earns an achievement: it is celebrated once in a dismissable toast. */
     await p.waitForSelector('.ach-toast'); assert.equal(await p.locator('.ach-toast b').innerText(), 'First lesson passed');

@@ -86,26 +86,172 @@ function block(b) {
   if (b.calc) { const c=b.calc; return `<div class="calc"><h4>${esc(c.title)}</h4><p class="mut">Given</p><ul>${c.given.map(x=>`<li>${fmt(x)}</li>`).join('')}</ul><p class="mut">Steps</p><ol>${c.steps.map(x=>`<li>${fmt(x)}</li>`).join('')}</ol><p class="result">${fmt(c.result)}</p></div>`; }
   if (b.think) return `<details class="think"><summary>Think about it: ${fmt(b.think.prompt)}</summary><p>${fmt(b.think.reveal)}</p></details>`;
   if (b.check) { const c=b.check;
-    return `<div class="inline kcheck" data-check data-tries="0" data-why="${esc(c.why)}"><p><span class="tag">KNOWLEDGE CHECK</span> <span class="mut">Two tries. Not graded.</span></p><p>${fmt(c.q)}</p><div class="opts">${shuffle(c.o.map((t,i)=>[t,i===0,i===0?'':(c.wrong&&c.wrong[i-1])||''])).map(([t,ok,r])=>`<button type="button" class="btn alt sm" data-lv="check" data-ok="${ok?1:0}" data-reason="${esc(r)}">${fmt(t)}</button>`).join('')}</div><p class="fb" hidden></p></div>`; }
-  if (b.classify) { const c=b.classify; return `<div class="inline kcheck"><p><span class="tag">KNOWLEDGE CHECK</span> <span class="mut">Two tries per item. Not graded.</span></p><p><b>${esc(c.prompt)}</b></p>${c.items.map(([t,ans,why])=>`<div class="item" data-ans="${ans}" data-tries="0"><p>${fmt(t)}</p><div class="opts">${c.labels.map((l,i)=>`<button type="button" class="btn alt sm" data-lv="cls" data-i="${i}">${esc(l)}</button>`).join('')}</div><p class="fb" hidden data-why="${esc(why)}" data-label="${esc(c.labels[ans])}"></p></div>`).join('')}</div>`; }
+    return `<div class="inline kcheck" data-check data-tries="0" data-why="${esc(c.why)}"><p><span class="tag">QUICK CHECK</span> <span class="mut">Two tries. Not graded.</span></p><p>${fmt(c.q)}</p><div class="opts">${shuffle(c.o.map((t,i)=>[t,i===0,i===0?'':(c.wrong&&c.wrong[i-1])||''])).map(([t,ok,r])=>`<button type="button" class="btn alt sm" data-lv="check" data-ok="${ok?1:0}" data-reason="${esc(r)}">${fmt(t)}</button>`).join('')}</div><p class="fb" hidden></p></div>`; }
+  if (b.classify) { const c=b.classify; return `<div class="inline kcheck"><p><span class="tag">QUICK CHECK</span> <span class="mut">Two tries per item. Not graded.</span></p><p><b>${esc(c.prompt)}</b></p>${c.items.map(([t,ans,why])=>`<div class="item" data-ans="${ans}" data-tries="0"><p>${fmt(t)}</p><div class="opts">${c.labels.map((l,i)=>`<button type="button" class="btn alt sm" data-lv="cls" data-i="${i}">${esc(l)}</button>`).join('')}</div><p class="fb" hidden data-why="${esc(why)}" data-label="${esc(c.labels[ans])}"></p></div>`).join('')}</div>`; }
   if (b.tool) return `<div class="tool" data-tool="${b.tool}">${TOOLS[b.tool].html()}</div>`;
   return '';
 }
-function render(l) {
-  return `<div class="card"><h3>What you will learn</h3><ul>${l.objectives.map(o=>`<li>${fmt(o)}</li>`).join('')}</ul></div><p class="lead">${fmt(l.intro)}</p>`
-    + l.sections.map(s=>`<section class="lsec"><h2>${esc(s.h)}</h2>${s.blocks.map(block).join('')}</section>`).join('')
-    + `<section class="lsec"><h2>Recap</h2><ul>${l.recap.map(x=>`<li>${fmt(x)}</li>`).join('')}</ul></section>`
-    + `<section class="lsec"><h2>Key terms</h2><dl>${l.terms.map(([t,d])=>`<dt>${esc(t)}</dt><dd>${fmt(d)}</dd>`).join('')}</dl></section>`
-    + `<section class="lsec"><h2>Sources and further reading</h2><ul>${l.sources.map(([o,t,u])=>`<li>${esc(o)}: <a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t)}</a></li>`).join('')}</ul><p class="mut">All company names and prices in examples are fictional or DEMO. This is education, not personal investment advice.</p></section>`;
+/* ---------- Practice activities generated from the lesson's own content ---------- */
+/* Match terms to definitions: built from the lesson's key terms (every lesson has at least three). */
+function matchAct(l) {
+  const t = shuffle(l.terms.map((x,k)=>[...x,k])).slice(0,4);
+  return `<div class="act" data-act="match" data-req data-left="${t.length}"><h3 class="act-h"><span class="tag">PRACTICE</span> Match each term to its meaning</h3><p class="mut">Tap a term, then tap the definition that fits it.</p>
+    <div class="match"><div class="mcol">${t.map(([term,,k])=>`<button type="button" class="btn alt sm mt" data-lv="mterm" data-k="${k}">${esc(term)}</button>`).join('')}</div>
+    <div class="mcol">${shuffle(t).map(([term,def,k])=>`<button type="button" class="btn alt sm md" data-lv="mdef" data-k="${k}" data-term="${esc(term)}">${fmt(def)}</button>`).join('')}</div></div><p class="fb" hidden aria-live="polite"></p></div>`;
 }
-function init(container, view) {
-  V = view;
+/* A worked example whose steps depend on each other: each step uses the result of the one before. */
+const lastNum = t => { const m = String(t).split('=').pop().match(/\d[\d,]*(?:\.\d+)?/); return m ? m[0].replace(/,/g,'') : null; };
+const nums = t => (String(t).match(/\d[\d,]*(?:\.\d+)?/g)||[]).map(x=>x.replace(/,/g,''));
+const chained = c => c.steps.length>=3 && c.steps.every(x=>x.includes('=')) && c.steps.slice(1).every((x,k)=>{ const prev=lastNum(c.steps[k]); return prev && nums(x.split('=')[0]).includes(prev); });
+function orderAct(c) {
+  return `<div class="act" data-act="order" data-req data-next="0" data-n="${c.steps.length}"><h3 class="act-h"><span class="tag">PRACTICE</span> Put the steps in order</h3><p class="mut">${esc(c.title)}. ${c.given.map(x=>fmt(x)).join(' ')} Tap the steps in the order you would work them out.</p>
+    <ol class="ord-done"></ol><div class="opts ord">${shuffle(c.steps.map((x,k)=>[x,k])).map(([x,k])=>`<button type="button" class="btn alt sm" data-lv="ord" data-k="${k}">${fmt(x)}</button>`).join('')}</div><p class="fb" hidden aria-live="polite"></p></div>`;
+}
+/* Work it out: the last calculation of a worked example, with its answer left blank. */
+const WORK = /^(.*[−+×÷*\/^]\s*[^=]*=\s*)([−-])?(\$)?(\d[\d,]*(?:\.\d+)?)(\s*%)?(.*)$/;
+function workable(c) {
+  for (let k=c.steps.length-1; k>=0; k--) { const m = c.steps[k].match(WORK); if (m && !m[6].includes('=')) return {c, k, m}; }
+  return null;
+}
+function workAct({c, k, m}) {
+  const ans = m[4].replace(/,/g,''), dp = (ans.split('.')[1]||'').length;
+  return `<div class="act" data-act="work" data-req data-tries="0" data-ans="${ans}" data-dp="${dp}" data-pct="${m[5]?1:0}" data-step="${esc(c.steps[k])}"><h3 class="act-h"><span class="tag">PRACTICE</span> Work it out</h3><p class="mut">${esc(c.title)}</p><ul>${c.given.map(x=>`<li>${fmt(x)}</li>`).join('')}</ul>${k?`<ol>${c.steps.slice(0,k).map(x=>`<li>${fmt(x)}</li>`).join('')}</ol>`:''}
+    <div class="work"><span>${fmt(m[1])}${m[2]?'−':''}${m[3]||''}</span><input type="text" inputmode="decimal" autocomplete="off" aria-label="Your answer" data-k="work"><span>${m[5]?'%':''}${fmt(m[6].replace(/[.]$/,''))}</span><button type="button" class="btn sm" data-lv="work">Check</button></div><p class="fb" hidden aria-live="polite"></p></div>`;
+}
+function practice(l) {
+  const calcs = l.sections.flatMap(s=>s.blocks.filter(b=>b.calc).map(b=>b.calc));
+  const ord = calcs.find(chained), work = ord ? null : calcs.map(workable).find(Boolean);
+  return (ord ? orderAct(ord) : work ? workAct(work) : '') + matchAct(l);
+}
+
+/* ---------- The lesson as a sequence of screens ----------
+   Overview, one screen per section, practice, recap, then the knowledge check (the server's quiz).
+   core.js lessonSteps() counts the same screens; the server keeps the furthest one reached. */
+function stepTitles(l) { return ['Overview', ...l.sections.map(s=>s.h), 'Practice', 'Recap and key terms', 'Knowledge check']; }
+function render(l, o={}) {
+  const titles = stepTitles(l), n = titles.length, last = n-1, rule = o.quizRule || {size:8, pass:6};
+  const max = o.done ? last : Math.min(last, Math.max(0, (o.step||[0,0])[1])), at = Math.min(max, Math.max(0, (o.step||[0,0])[0]));
+  const screens = [
+    `<div class="card"><h3>What you will learn</h3><ul>${l.objectives.map(x=>`<li>${fmt(x)}</li>`).join('')}</ul></div><p class="lead">${fmt(l.intro)}</p><p class="mut">This lesson has ${n-1} short screens, then the knowledge check. Your place is saved as you go.</p>`,
+    ...l.sections.map(s=>s.blocks.map(block).join('')),
+    `<p>Practice what you just read. These activities are not graded, but finish them to move on to the knowledge check.</p>${practice(l)}`,
+    `<div class="card"><h3>Recap</h3><ul>${l.recap.map(x=>`<li>${fmt(x)}</li>`).join('')}</ul></div><h3>Key terms</h3><dl class="terms">${l.terms.map(([t,d])=>`<div><dt>${esc(t)}</dt><dd>${fmt(d)}</dd></div>`).join('')}</dl>
+     <h3>Sources and further reading</h3><ul>${l.sources.map(([org,t,u])=>`<li>${esc(org)}: <a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t)}</a></li>`).join('')}</ul><p class="mut">All company names and prices in examples are fictional or DEMO. This is education, not personal investment advice.</p>`,
+    `<div class="card kc-intro"><p class="eyebrow"><span class="tag">KNOWLEDGE CHECK</span> Final step</p><h3>Show what you learned</h3>
+      <ul class="kc-rules"><li><b>${rule.size} questions</b>, drawn from a bank of ${l.quizBank||'several'}</li><li>Answer <b>every question</b> to finish. Pass with <b>${rule.pass} of ${rule.size}</b>.</li><li>One attempt per question. The explanation appears right after each answer.</li></ul>
+      ${o.quizOpen ? `<p class="kc-resume">You have answered <b>${o.quizOpen} of ${rule.size}</b>. ${rule.size-o.quizOpen} to go: pick up where you left off.</p>` : ''}
+      ${o.best ? `<p class="mut">Your best score so far: ${o.best.best}/${rule.size}.${o.done?' You have passed this lesson, so a retake is for practice and earns no more XP.':''}</p>` : ''}
+      <button class="btn" data-a="quiz">${o.quizOpen ? 'Resume the knowledge check' : o.done ? 'Retake the knowledge check' : 'Start the knowledge check'}</button></div>`
+  ];
+  return `<div class="lstepper" data-at="${at}" data-max="${max}" data-n="${n}">
+    <div class="ltopics" role="navigation" aria-label="Lesson topics"><ol>${titles.map((t,k)=>`<li><button type="button" data-lv="goto" data-s="${k}" ${k===last?'class="kc"':''}><span class="lt-n" aria-hidden="true">${k+1}</span><span class="lt-t">${esc(t)}</span></button></li>`).join('')}</ol></div>
+    <div class="lbody"><div class="lhead"><p class="lcount" aria-live="polite"></p><div class="lprog" aria-hidden="true">${titles.map(()=>'<i></i>').join('')}</div></div>
+    ${screens.map((h,k)=>`<section class="lstep${k===last?' kc-step':''}" data-s="${k}" ${k===at?'':'hidden'}><h2 tabindex="-1">${esc(titles[k])}</h2>${h}</section>`).join('')}
+    <div class="lnav"><button type="button" class="btn alt" data-lv="prev">Back</button><p class="lgate" hidden></p><button type="button" class="btn" data-lv="next">Next</button></div></div></div>`;
+}
+let onStep = null;
+/* Required activities on a screen that are not finished yet. Only the furthest screen reached is gated. */
+const pending = sec => [...sec.querySelectorAll('[data-req]')].filter(x=>!x.dataset.done);
+function show(st, at, moved) {
+  const n = +st.dataset.n, max = +st.dataset.max, last = n-1, secs = st.querySelectorAll('.lstep');
+  st.dataset.at = at;
+  secs.forEach(sec => { const on = +sec.dataset.s===at; sec.hidden = !on; sec.classList.toggle('lstep-in', on && !!moved); });
+  const title = secs[at].querySelector('h2').textContent;
+  st.querySelector('.lcount').innerHTML = `Section <b>${at+1}</b> of ${n} · ${at===last ? '<b>Knowledge check</b>, the final step' : esc(title)}`;
+  st.querySelectorAll('.lprog i').forEach((b,k) => { b.className = k===at ? 'cur' : k<=max ? 'on' : ''; });
+  st.querySelectorAll('.ltopics button').forEach((b,k) => {
+    b.classList.toggle('cur', k===at); b.classList.toggle('seen', k<=max && k!==at); b.disabled = k>max;
+    k===at ? b.setAttribute('aria-current','step') : b.removeAttribute('aria-current');
+    b.setAttribute('aria-label', `${k===last?'Knowledge check':'Section '+(k+1)}: ${b.querySelector('.lt-t').textContent}${k>max?' (locked)':k===at?' (current)':''}`);
+  });
+  /* Keep the current topic in view in the scrolling row of topic chips (phones and tablets). */
+  const ol = st.querySelector('.ltopics ol'), cb = ol.children[at];
+  if (ol.scrollWidth > ol.clientWidth && cb) ol.scrollLeft = cb.offsetLeft - ol.offsetLeft - (ol.clientWidth - cb.offsetWidth)/2;
+  const prev = st.querySelector('[data-lv="prev"]'), next = st.querySelector('[data-lv="next"]');
+  prev.hidden = at===0; next.hidden = at===last;
+  if (at<last) next.textContent = at===last-1 ? 'Next: knowledge check' : 'Next';
+  gate(st);
+  if (moved) {
+    const top = st.getBoundingClientRect().top + scrollY - 76;
+    if (scrollY > top) scrollTo(0, Math.max(0, top));
+    secs[at].querySelector('h2').focus({preventScroll:true});
+  }
+}
+function gate(st, loud) {
+  const at = +st.dataset.at, max = +st.dataset.max, sec = st.querySelector(`.lstep[data-s="${at}"]`), g = st.querySelector('.lgate');
+  const left = at===max ? pending(sec) : [];
+  st.querySelector('[data-lv="next"]').setAttribute('aria-disabled', left.length ? 'true' : 'false');
+  g.hidden = !left.length || !loud && !g.dataset.shown;
+  if (left.length) g.textContent = `Finish ${left.length===1?'the activity':`the ${left.length} activities`} on this screen to continue.`;
+  if (loud && left.length) { g.dataset.shown = '1'; left[0].scrollIntoView({block:'center', behavior:'smooth'}); left[0].classList.remove('nudge'); void left[0].offsetWidth; left[0].classList.add('nudge'); }
+  if (!left.length) delete g.dataset.shown;
+  return !left.length;
+}
+function go(st, at) {
+  const max = +st.dataset.max, n = +st.dataset.n;
+  if (at<0 || at>=n || at>max+1) return;
+  if (at===max+1) { if (!gate(st, true)) return; st.dataset.max = at; }
+  show(st, at, true);
+  if (onStep) onStep(at);
+}
+function done(box) { box.dataset.done = '1'; const st = box.closest('.lstepper'); if (st) gate(st); }
+
+function init(container, view, opts={}) {
+  V = view; onStep = opts.onStep || null;
   container.querySelectorAll('[data-tool]').forEach(el => TOOLS[el.dataset.tool].run(el));
+  /* Quick checks and sort-it items count as activities on their screen. */
+  container.querySelectorAll('.lstep [data-check], .lstep .item[data-ans]').forEach(x => x.setAttribute('data-req',''));
+  const st = container.querySelector('.lstepper'); if (st) show(st, +st.dataset.at, false);
+}
+const near = (a, b, dp) => Math.abs(a-b) <= Math.max(Math.abs(b)*0.005, 0.5*10**-dp, 1e-9);
+function activity(b) {
+  const box = b.closest('[data-act]'); if (!box || box.dataset.done) return;
+  const fb = box.querySelector(':scope > .fb'); fb.hidden = false;
+  const kind = box.dataset.act;
+  if (kind==='match') {
+    if (b.dataset.lv==='mterm') { box.querySelectorAll('.mt').forEach(x=>x.classList.toggle('sel', x===b)); box.dataset.sel = b.dataset.k; fb.className='fb'; fb.textContent = `Now tap the meaning of “${b.textContent}”.`; return; }
+    if (box.dataset.sel===undefined) { fb.className='fb'; fb.textContent='Tap a term on the left first.'; return; }
+    const term = box.querySelector(`.mt[data-k="${box.dataset.sel}"]`);
+    if (b.dataset.k===box.dataset.sel) {
+      [term, b].forEach(x=>{ x.classList.remove('sel'); x.classList.add('right'); x.disabled = true; });
+      delete box.dataset.sel; box.dataset.left = +box.dataset.left - 1;
+      fb.className='fb up'; fb.innerHTML = `Correct. <b>${esc(term.textContent)}</b>: ${b.innerHTML}`;
+      if (+box.dataset.left===0) { fb.innerHTML += ' <b>All matched.</b>'; done(box); }
+    } else {
+      b.classList.add('wrong'); setTimeout(()=>b.classList.remove('wrong'), 700);
+      fb.className='fb down'; fb.innerHTML = `Not a match. That is the meaning of <b>${esc(b.dataset.term)}</b>. Try another definition for “${esc(term.textContent)}”.`;
+    }
+    return;
+  }
+  if (kind==='order') {
+    const want = +box.dataset.next;
+    if (+b.dataset.k===want) {
+      box.querySelector('.ord-done').insertAdjacentHTML('beforeend', `<li>${b.innerHTML}</li>`); b.remove(); box.dataset.next = want+1;
+      fb.className='fb up'; fb.textContent = want+1===+box.dataset.n ? 'Correct order. Each step uses the result of the one before it.' : 'Correct. What comes next?';
+      if (want+1===+box.dataset.n) done(box);
+    } else { b.classList.add('wrong'); setTimeout(()=>b.classList.remove('wrong'), 700); fb.className='fb down';
+      fb.textContent = want===0 ? 'Not first. Start with the step that uses only the numbers you are given.' : 'Not yet. That step needs a number you have not worked out yet. Which step uses the result you just found?'; }
+    return;
+  }
+  if (kind==='work') {
+    const inp = box.querySelector('input'), raw = inp.value.replace(/[$,%\s]/g,'').replace('−','-'), v = parseFloat(raw), ans = +box.dataset.ans, dp = +box.dataset.dp;
+    if (!Number.isFinite(v)) { fb.className='fb'; fb.textContent='Type a number first.'; inp.focus(); return; }
+    const ok = near(Math.abs(v), ans, dp) || (box.dataset.pct==='1' && near(Math.abs(v)*100, ans, dp));
+    const step = checkStep(+box.dataset.tries, ok); box.dataset.tries = step.tries;
+    if (step.outcome==='correct') { fb.className='fb up'; fb.innerHTML = `Correct. ${fmt(box.dataset.step)}`; inp.classList.add('right'); }
+    else if (step.outcome==='retry') { fb.className='fb down'; fb.textContent = 'Not quite. Check the numbers you are combining and do the arithmetic again. One more try.'; inp.select(); }
+    else { fb.className='fb down'; fb.innerHTML = `Not this time. The working is: ${fmt(box.dataset.step)}`; inp.classList.add('wrong'); }
+    if (step.done) { inp.disabled = true; b.disabled = true; done(box); }
+  }
 }
 if (typeof document !== 'undefined') {
+  document.addEventListener('keydown', e => { if (e.key==='Enter' && e.target.dataset?.k==='work') { e.preventDefault(); e.target.closest('[data-act]')?.querySelector('[data-lv="work"]')?.click(); } });
   document.addEventListener('input', e => { const el=e.target.closest('[data-tool]'); if (el && V) TOOLS[el.dataset.tool].run(el); });
   document.addEventListener('click', e => {
     const b=e.target.closest('[data-lv]'); if (!b || b.disabled) return;
+    const lv=b.dataset.lv, st=b.closest('.lstepper');
+    if (st && (lv==='next' || lv==='prev' || lv==='goto')) { go(st, lv==='goto' ? +b.dataset.s : +st.dataset.at + (lv==='next'?1:-1)); return; }
+    if (['mterm','mdef','ord','work'].includes(lv)) { activity(b); return; }
     const isCheck = b.dataset.lv==='check', box = isCheck ? b.closest('[data-check]') : b.closest('.item');
     if (!box || box.dataset.done) return;
     const fb = isCheck ? box.querySelector('.fb') : box.querySelector('.fb');
@@ -121,8 +267,8 @@ if (typeof document !== 'undefined') {
       const right = isCheck ? [...box.querySelectorAll('[data-ok="1"]')][0] : [...box.querySelectorAll('[data-i]')][+box.dataset.ans];
       if (right) right.classList.add('right');
       fb.textContent = `Not this time. The correct answer is: ${isCheck ? right.textContent : label}. ${why}`; }
-    if (step.done) { box.dataset.done='1'; box.querySelectorAll('button').forEach(x=>x.disabled=true); }
+    if (step.done) { box.querySelectorAll('button').forEach(x=>x.disabled=true); done(box); }
   });
 }
-root.LessonView = {render, init, setView: v => { V = v; }, checkStep, MAX_CHECK_TRIES};
+root.LessonView = {render, init, setView: v => { V = v; }, checkStep, MAX_CHECK_TRIES, stepTitles, practice, chained, workable};
 })(this);
