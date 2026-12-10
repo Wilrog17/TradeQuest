@@ -82,3 +82,33 @@ Branch `claude/mvp-phase3-learning-journey`.
 - `npm test`: the unit and server tests. They need no browser.
 - `npm run curriculum:validate`: checks the curriculum content.
 - `npm run build-model`: builds the offline clickable model.
+
+## Phase 4: UI/UX polish
+Branch `claude/mvp-phase4-ui-polish`, stacked on Phase 3.
+
+**What changed**
+- The navigation now uses inline SVG line icons instead of text glyphs.
+- First-time visitors see "Welcome to TradeQuest" and a three-step explanation of how the app works. Returning learners see "Welcome back".
+- The "Not built yet…" developer note on Home is gone.
+- The Subscription page is renamed Plans and shows no Plus prices. It says Plus is not available and that no payment details are ever asked for. It no longer claims Free includes "all 80 units".
+- Touch targets are at least 44px on touch devices and on screens up to 1100px wide.
+- There is a tablet layout from 761px to 1100px. The Market overview tiles show two columns below desktop width.
+- The duplicate 700px phone breakpoint is gone; 760px is the only one left.
+- Missions grammar is fixed: "an earnings per share drill".
+
+**Tests**
+- `npm run e2e` runs `e2e/smoke.js`. It needs Chromium and is kept out of `npm test`. It does the following:
+  - signs up;
+  - passes lesson 1's quiz;
+  - buys and sells;
+  - checks the portfolio;
+  - loads seven pages at 390, 820, 1024 and 1440px.
+- It fails if any of these happen:
+  - the page scrolls sideways;
+  - a touch target is under 44px at a touch width;
+  - the console shows an error.
+- Result: passes.
+- To save screenshots of each page and width, set `SHOTS=<dir>`.
+
+**Escaping**
+- Text inserted into the page comes from the app's own content or from server responses that `esc()` already covers, such as symbols. Learners cannot enter free text that is displayed, so no new escaping was needed.

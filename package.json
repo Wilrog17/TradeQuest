@@ -11,6 +11,7 @@
     "build:model": "node build-model.js",
     "curriculum:validate": "node tools/curriculum.js validate",
     "curriculum:report": "node tools/curriculum.js report",
-    "build-model": "node build-model.js"
+    "build-model": "node build-model.js",
+    "e2e": "node e2e/smoke.js"
   }
 }

@@ -248,7 +248,7 @@ const missionKinds = day => { const k=Object.keys(DRILLS), n=Math.floor(Date.par
 function missions(s, day) {
   const d = today(s,day);
   return [{text:'Pass a lesson quiz (reviews count)', done:d.lessons>0},
-    ...missionKinds(day).map(k => ({text:`Solve a ${DRILLS[k].title.toLowerCase()} drill`, drill:k, done:!!d.drills[k]}))];
+    ...missionKinds(day).map(k => ({text:`Solve ${/^[aeiou]/i.test(DRILLS[k].title)?"an":"a"} ${DRILLS[k].title.toLowerCase()} drill`, drill:k, done:!!d.drills[k]}))];
 }
 
 const ACHIEVEMENTS = [

@@ -130,13 +130,24 @@ const stat = (label, value, cls='') => `<div class="stat"><span>${label}</span><
 const streakLine = () => { const st=V.streak||{count:0}; if (!st.count) return `<p class="streak">Learn today to start a streak.${st.best?` Your best: ${plural(st.best,'day')}.`:''}</p>`;
   const rest = st.learnedToday ? 'You learned today.' : st.restLeft>0 ? `Rest days are fine: your streak holds for ${plural(st.restLeft,'more day')} without learning.` : 'Learn today to keep it going.';
   return `<p class="streak"><b>${plural(st.count,'learning day')}</b> in your streak. <span class="mut">${rest}</span></p>`; };
+/* Inline line icons (24px grid), drawn with the current text color. */
+const ICONS = {
+  home: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/>',
+  learn: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/>',
+  market: '<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
+  portfolio: '<circle cx="12" cy="12" r="9"/><path d="M12 3v9l7 5"/>',
+  profile: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>'
+};
+const icon = k => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICONS[k]}</svg>`;
+const isNew = () => !V.xp && !V.done.length && !(V.passed||[]).length && !V.trades && !V.drills;
 const views = {
 home() {
   const g=V.goal, c=V.career, f=V.frontier, h=holdings(), t=totalValue(h), recent=V.achievements.filter(a=>a.done).sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,3);
   const watched=V.watch.length?V.watch:[];
-  return `${note()}<section class="hero"><div><p class="eyebrow">${c.ranks[c.level]}</p><h1>Welcome back</h1><p class="mut">Level ${1+Math.floor(V.xp/100)}, ${V.xp} XP</p>${streakLine()}
+  return `${note()}<section class="hero"><div><p class="eyebrow">${c.ranks[c.level]}</p><h1>${isNew()?'Welcome to TradeQuest':'Welcome back'}</h1><p class="mut">Level ${1+Math.floor(V.xp/100)}, ${V.xp} XP</p>${streakLine()}
     ${nextLesson()?`<button class="btn" data-a="continue">Continue learning</button><p class="mut">Next: ${nextLesson()}${V.written.includes(f)?'':' (not written yet)'}</p>`:''}</div>
     <div class="ring" style="--p:${Math.min(1,g.count/g.target)}" role="img" aria-label="Daily goal ${g.count} of ${g.target}"><b>${Math.min(g.count,g.target)}/${g.target}</b><span>daily goal</span></div></section>
+  ${isNew()?`<section class="card welcome"><h3>How TradeQuest works</h3><ol><li><b>Learn</b> short lessons, then pass a quiz to unlock the next one.</li><li><b>Practice</b> with $10,000 of virtual cash in a simulated market of fictional companies. No real money is ever used.</li><li><b>Build a streak</b> by learning a little most days. Rest days do not break it.</li></ol><button class="btn" data-a="continue">Start the first lesson</button></section>`:''}
   <div class="dash">
     <section class="card"><h3>Today’s missions</h3>${V.missions.map(m=>`<div class="line"><span>${m.done?'<b class="up">✓</b>':'○'} ${m.text}</span>${m.done?'':m.drill?`<button class="btn alt sm" data-a="drill" data-v="${m.drill}">Start</button>`:'<button class="btn alt sm" data-a="continue">Start</button>'}</div>`).join('')}</section>
     <section class="card"><h3>Career path</h3><ol class="ladder">${c.ranks.map((r,i)=>`<li class="${i<c.level?'past':i===c.level?'now':''}">${r}</li>`).join('')}</ol><p class="mut">${c.next}</p></section>
@@ -144,8 +155,7 @@ home() {
     <section class="card"><h3>Virtual portfolio</h3><div class="price">${t===null?'Unavailable':money(t)}</div>${t===null?'':`<div class="${tone(t-START)}">${signed(t-START)} (${pct((t-START)/START*100)}) since start</div>`}<p class="mut">Simulated. Cash ${money(V.cash)}, ${plural(h.length,'holding')}.</p><a class="up" href="#portfolio">View portfolio</a></section>
     <section class="card"><h3>Watchlist</h3>${watched.length?watched.map(k=>`<a class="line" href="#market/${esc(k)}"><b>${esc(k)}</b><span>${priceText(quote(k))} ${changeChip(quote(k))}</span></a>`).join(''):'<p class="mut">Star a company in Markets to follow it here.</p>'}</section>
     <section class="card wide"><h3>Recent achievements</h3>${recent.length?`<div class="row">${recent.map(a=>`<span class="chip">★ ${a.name}</span>`).join('')}</div>`:'<p class="mut">Finish a lesson or a drill to earn your first.</p>'}</section>
-  </div>
-  <p class="mut">Not built yet: Analyst Desk, weekly research challenges, and earnings and economic events.</p>`;
+  </div>`;
 },
 learn() {
   if (page?.type==='drill') return `${back}<h1 style="margin-top:14px">${page.r.title} drill</h1>${note()}<form class="card" id="drillForm"><p>${page.r.q}</p>${page.done?`<p class="${page.done.correct?'up':'down'}">${page.done.correct?'Correct, +5 XP.':'Not quite.'}</p><p>${page.done.how}</p><button type="button" class="btn" data-a="drill" data-v="${page.r.kind}">Another one</button>`:'<div class="row"><input id="drillAnswer" inputmode="decimal" aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></div>'}</form><p class="mut">Drill numbers are made up for practice.</p>`;
@@ -230,11 +240,11 @@ portfolio() {
 },
 profile() {
   return `<h1>Profile</h1>${note()}<div class="card"><p class="eyebrow">${V.career.ranks[V.career.level]}</p><b>Level ${1+Math.floor(V.xp/100)}</b>, ${V.xp} XP<div class="mut">${V.done.length} lessons, ${V.exams.length} exams, ${V.drills} drills, ${V.trades} practice trades</div><div class="mut">Learning streak: ${plural(V.streak?.count||0,'day')} now, best ${plural(V.streak?.best||0,'day')}. Up to ${V.streak?.rest??2} rest days in a row never break a streak.</div></div><h2>Achievements</h2><div class="grid">${V.achievements.map(a=>`<div class="card ${a.done?'best':''}"><h3>${a.name}</h3><div class="mut">${a.done?'Earned'+(a.date?' '+a.date:''):'Not yet'}</div></div>`).join('')}</div>
-  <h2>Account</h2><div class="row">${local?'<button class="foot" data-a="reset">Reset the model</button>':'<button class="foot" data-a="logout">Log out</button><button class="foot" data-a="delete">Delete account</button>'}<a class="foot" href="#plans">Subscription</a></div>`;
+  <h2>Account</h2><div class="row">${local?'<button class="foot" data-a="reset">Reset the model</button>':'<button class="foot" data-a="logout">Log out</button><button class="foot" data-a="delete">Delete account</button>'}<a class="foot" href="#plans">Plans</a></div>`;
 },
 plans() {
   const card=(name,price,terms)=>`<div class="card"><h3>${name}</h3><div class="price">${price}</div><div class="mut">${terms}</div></div>`;
-  return `<h1>Subscription</h1><p>You are on TradeQuest Free. All lessons and exams are included, with no ads.</p><div class="grid plans">${card('Free','$0','Forever. All 80 units, lessons, exams, simulated trading, watchlists, basic analytics, XP and achievements.')}${card('Plus Monthly','$4.99','per month. Not on sale yet.')}${card('Plus Annual','$39.99','per year. Not on sale yet.')}</div>
+  return `<h1>Plans</h1><p>You are on TradeQuest Free. All lessons and exams are included, with no ads. Plus is not available yet: nothing can be bought, and no payment details are ever asked for.</p><div class="grid plans">${card('Free','$0','Forever. Every published unit, lesson and exam, simulated trading, watchlists, basic analytics, XP and achievements.')}${card('Plus (planned)','Coming later','Pricing has not been set.')}</div>
   <p class="mut">Plus is planned to add an AI tutor, advanced analysis and modeling tools, custom learning paths, extra research challenges and detailed reports. If you are under 18, a parent or guardian will need to make any purchase.</p>`;
 }
 };
@@ -249,7 +259,7 @@ function render() {
   }
   const r=route();
   nav.hidden=false;
-  nav.innerHTML='<div class="brand">TradeQuest</div>'+[['home','Home','⌂'],['learn','Learn','▤'],['market','Markets','↗'],['portfolio','Portfolio','◔'],['profile','Profile','◉']].map(([k,t,i])=>`<a href="#${k}" ${k===r?'aria-current="page"':''}><span aria-hidden="true">${i}</span>${t}</a>`).join('');
+  nav.innerHTML='<div class="brand">TradeQuest</div>'+[['home','Home'],['learn','Learn'],['market','Markets'],['portfolio','Portfolio'],['profile','Profile']].map(([k,t])=>`<a href="#${k}" ${k===r?'aria-current="page"':''}>${icon(k)}${t}</a>`).join('');
   const was=[...m.querySelectorAll('details[open]')].map(d=>d.dataset.u);
   m.innerHTML=views[r]();
   was.forEach(u=>m.querySelector(`details[data-u="${u}"]`)?.setAttribute('open',''));

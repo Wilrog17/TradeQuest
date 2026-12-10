@@ -24,7 +24,6 @@ input,select{font:inherit;background:var(--bg);color:var(--fg);border:1px solid 
 .tag{font-size:11px;font-weight:700;color:var(--em);background:var(--emd);padding:2px 7px;border-radius:99px}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{text-align:left;padding:7px 8px 7px 0;border-bottom:1px solid var(--line)}.scroll{overflow-x:auto}
 ul{padding-left:18px;margin:4px 0}summary{cursor:pointer;font-weight:600}
-@media(max-width:700px){.app{grid-template-columns:minmax(0,1fr);gap:0}nav{position:fixed;top:auto;bottom:0;left:0;right:0;z-index:5;display:flex;justify-content:space-around;background:var(--panel);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}nav .brand{display:none}nav a{padding:8px 6px;font-size:13px}}
 
 .locked{opacity:.4}.foot{background:none;border:0;color:var(--mut);text-decoration:underline;cursor:pointer;font:13px var(--body);padding:0}label.q{display:block}.q input{margin-right:6px}
 body{margin:0}[hidden]{display:none!important}
@@ -165,3 +164,14 @@ a.tile,a.line{color:var(--fg);text-decoration:none}a.tile{display:block;border-r
 .soon{padding:4px 0 12px}.soon ul{margin:4px 0 0;padding-left:18px;color:var(--mut);font-size:14px;columns:2;column-gap:24px}.soon li{break-inside:avoid;margin:2px 0}
 .streak{margin:6px 0}
 @media(max-width:600px){.soon ul{columns:1}.phase>summary{grid-template-columns:minmax(0,1fr) auto}.ph-n{grid-column:1/-1}}
+
+/* Phase 4: touch targets, icons, welcome and tablet layout */
+.btn,.foot,nav a,.lesson-btn,summary,.seg button,.backlink{min-height:44px}
+.btn,.foot{display:inline-flex;align-items:center;justify-content:center}.btn.sm{min-height:36px}
+@media(pointer:coarse),(max-width:1100px){.btn.sm{min-height:44px}}
+input,select{min-height:44px}
+.ico{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav a[aria-current=page] .ico{stroke:var(--em)}
+.welcome ol{margin:8px 0 14px;padding-left:20px}.welcome li{margin:4px 0}
+@media(min-width:761px) and (max-width:1100px){.app{grid-template-columns:180px minmax(0,1fr)}.dash{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}@media(min-width:1101px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
