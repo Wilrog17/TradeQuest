@@ -4,10 +4,10 @@ Running record for the "complete Units 5–80" milestone. Updated with every uni
 
 ## Status
 
-- **Last completed unit:** Unit 21 — How Businesses Make Money
-- **Next unit to build:** Unit 22 — Business Models and Competitive Advantages
-- **Published:** Units 1–21 (210 of 800 lessons)
-- **Remaining:** Units 22–80 (still placeholders; served as "not written yet", skippable only by the skip test)
+- **Last completed unit:** Unit 22 — Business Models and Competitive Advantages
+- **Next unit to build:** Unit 23 — Revenue, Expenses, and Profit
+- **Published:** Units 1–22 (220 of 800 lessons)
+- **Remaining:** Units 23–80 (still placeholders; served as "not written yet", skippable only by the skip test)
 
 ## Unit shape: the compact tier
 
@@ -50,7 +50,8 @@ learners' places on placeholder lessons (as "passed", no credit) and moves place
 | 18 | Real Estate and REITs | 3f465bb |
 | 19 | Cryptocurrency and Digital Assets | 488a55c |
 | 20 | Comparing Investment Opportunities | 535eeb4 |
-| 21 | How Businesses Make Money | see git log |
+| 21 | How Businesses Make Money | b3edb04 |
+| 22 | Business Models and Competitive Advantages | see git log |
 
 ## Remaining batches
 
