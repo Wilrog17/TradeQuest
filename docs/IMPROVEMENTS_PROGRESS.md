@@ -10,7 +10,7 @@ The curriculum work (Units 25–80) is paused while these are done; Unit 25 is n
 | 3 | Motivation and completion rewards | Done | 8316660 |
 | 4 | Faster, more visible simulated price movement | Done | 6f2efca |
 | 5 | Subscription structure (no payments) | Done | ae08f11 |
-| 6 | Subtle glossy visual refinement | Done | 209f055 |
+| 6 | Subtle glossy visual refinement | Done | 209f055, 1cd4f1b |
 
 **Last completed:** Improvement 5. **Next:** Improvement 6.
 
@@ -169,4 +169,6 @@ subtle glass:
 Tests: `npm test` 147 pass; every e2e script passes (smoke covers 7 pages at 4 widths). Screenshots were reviewed for
 home, learn, a lesson, the knowledge check with an answer selected, the lesson-complete card, markets, a company
 chart, portfolio and plans at 390px (iPhone), 820px (iPad) and 1440px (desktop) in the offline build, with no page
-errors.
+errors. These are Chromium viewports at phone, tablet and desktop widths, not Safari on real devices; real-device
+checks are listed in the launch checklist. A computed-style check confirms glass and blur on the three feature
+surfaces and solid fills elsewhere. `npm run curriculum:validate`: 0 errors, 0 warnings.
