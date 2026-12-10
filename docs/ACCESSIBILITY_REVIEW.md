@@ -27,3 +27,21 @@ axe-core 4 was run against WCAG 2.0 A and AA and WCAG 2.1 AA, in Chromium at 128
 - Contrast of muted text on the panel gradients. axe passed, but gradients are sampled unreliably.
 - Whether the time limits that exist (the session expires after 7 days) need warnings.
 - Whether quiz and exam feedback should move focus or announce the result through a live region.
+
+## Markets & Complete Curriculum milestone (2026-12-10)
+- axe-core was run again on 11 screens. It found 0 WCAG 2.0/2.1 A and AA violations. The screens were:
+  - sign-up;
+  - home;
+  - learn;
+  - markets;
+  - a company page;
+  - order review;
+  - a chart with trade markers and details open;
+  - portfolio;
+  - profile;
+  - a lesson;
+  - a quiz.
+- **Problem found and fixed:** the chart's focusable summary had `role="img"` and held the marker buttons, which is a nested-interactive violation. The summary is now a separate focus layer.
+- **Keyboard:** Tab reaches the chart. Left, Right, Home and End move the price readout. Every marker is a button, and Enter or Space opens its details.
+- **Touch:** markers have a 44 px hit area. A tap on the chart moves the readout.
+- **Motion:** the highlighted trade-history row uses an outline instead of an animation under `prefers-reduced-motion`.

@@ -216,3 +216,104 @@ Branch `claude/mvp-phase6-release-readiness`, stacked on Phase 5.
   - A class signing in from one school network would be blocked after the 20th student.
   - Recommended fix: count only failed logins, or group attempts by IP address plus email. This is unchanged from before Phase 6, but it should be decided before launch.
 - **Unit 2 source to check.** The Social Security number guidance in lesson 9 follows FTC wording from "Identity theft can happen to anyone" (consumer.ftc.gov). That page is not yet among the lesson's cited sources, so add it during the Unit 2 accuracy review.
+
+## Markets & Complete Curriculum milestone
+Branch `claude/markets-curriculum-milestone`, based on the Phase 6 head `ac8d119`. Plan and decisions: `docs/MARKETS_CURRICULUM_PLAN.md`. Nothing is merged into `main` and nothing is deployed. All trading is simulated, with virtual money only.
+
+**Market engine (`sim.js` v2)**
+- From the epoch (2026-12-10 05:00 UTC), each price combines:
+  - a market-wide factor;
+  - a per-company beta;
+  - company-specific volatility;
+  - fictional educational events (whole-market and company news, each with a "what this teaches" line).
+- Before the epoch, v1 prices are unchanged. A golden fixture checks them: `fixtures/sim-v1-golden.json`.
+- Prices are still deterministic. They survive restarts, every user sees the same values, and there is no jump at the epoch.
+- Ranges: 1D, 1W, 1M, 3M, 6M, 1Y and ALL, each capped near 100 bars. Daily bars are cached in memory.
+- Measured yearly volatility (600 days):
+  - FARM 0.21 (lowest);
+  - BYTE 0.45 (highest);
+  - largest daily move 11%.
+
+**Charts and company pages**
+- **Chart controls**
+  - Candles or line, with a volume pane.
+  - HTML price and date labels.
+  - An OHLC and volume readout that follows the pointer, a tap, or the arrow, Home and End keys.
+- **Trade markers**
+  - BUY (green circle) and SELL (amber square) markers sit at the bar and price of the trade. Several trades in one bar are grouped and side by side.
+  - Each marker is a 44 px button with an aria-label.
+  - Tapping opens the details, with a link that scrolls to and highlights the trade's row in the history.
+  - Markers persist after a refresh.
+- **News markers** show on ranges up to 3M.
+- **Company profile**
+  - Fictional fundamentals in `core.js` `FACTS`.
+  - Ratios computed from the live simulated price: market value, EPS, P/E, P/S, dividend yield, debt to equity.
+  - Simulated beta and typical yearly swing.
+- **Fictional news** cards on Markets and on each company page.
+
+**Trading and portfolio**
+- **Retry-safe orders**
+  - Each reviewed order carries an id (`oid`), so a double tap or a retry after a dropped connection trades once and writes one log row.
+  - The server keeps the last 20 ids per learner. Malformed ids are refused.
+- The confirm button shows "Placing order…" and is disabled while the order is pending.
+- The insufficient-cash error now names the current price and the cash available.
+- **New on the Portfolio page**
+  - A trade analytics card: trades, buys/sells, totals, sales at a gain, best and worst sale, most traded.
+  - A watchlist filter on Markets.
+- The offline model (`tradequest.html`) supports `news`, `company`, `trades` with `since`, and duplicate orders.
+
+**Learning links**
+- Eight dismissible tips connect market screens to lessons:
+  - simulated markets;
+  - candlesticks;
+  - order costs;
+  - diversification;
+  - realized versus unrealized gains;
+  - risk and volatility;
+  - fictional news;
+  - ratios.
+- A tip links a lesson only if it is published and unlocked. Otherwise it names the lesson and says it unlocks later, or names the later unit as "coming later".
+- Dismissals are stored on the account. Profile → Market tips brings them back.
+
+**Curriculum**
+- `docs/CURRICULUM_AUDIT.md` maps the brief's topic list onto the 80 units.
+- Two unwritten units were retitled in place. No unit was renumbered.
+  - Unit 70 is now "Taxes and Investing".
+  - Unit 73 is now "Market History and Financial Crises". Fiscal policy moves into Unit 71.
+- `docs/UNIT_STANDARD.md` documents Unit 1 as the benchmark and the publishing steps.
+- **Unit 3 is complete and published**: Budgeting, Saving, and Emergency Funds.
+  - 10 lessons of 499–704 words each.
+  - 160 quiz questions and a 40-question exam.
+  - The correct answer is the longest option in 34% of text questions.
+  - Sources: CFPB, FTC, FINRA, FDIC, NCUA, Investor.gov and the Federal Reserve. Their titles and URLs were checked by search on 2026-12-10.
+  - Content version 3: completions of Unit 3 placeholders saved earlier keep their place but give no credit.
+- Published total: **3 of 80 units, 30 of 800 lessons.** Units 4–80 are planned only and give no credit.
+
+**Tests** (all run on this branch)
+- `npm test`: 130 pass, 0 fail. New tests cover:
+  - the v1 golden prices;
+  - correlation and volatility;
+  - news;
+  - chart markers;
+  - order idempotency, including parallel duplicates;
+  - exact cost basis with partial sells down to zero;
+  - tips;
+  - watchlist and tip persistence across sign-in;
+  - Unit 3 publication.
+- Older tests that assumed exactly two published units now read the published count.
+- `npm run e2e`: `smoke ok: 7 pages at 4 widths` and `journey ok: 12 steps`. The journey runs at phone size (390 × 844, touch).
+  - It moves the simulated clock three hours between the buy and the sell.
+  - It checks cash, holdings, cost basis and realized gain to the cent, before and after a reload.
+  - It confirms that XP and the lesson frontier do not change with trading.
+- `npm run curriculum:validate`: 0 errors, 0 warnings.
+- axe-core: 0 WCAG 2.1 AA violations on 11 screens, including order review and the chart with markers open.
+
+**Migration and backup**
+- No database schema change. Learner records gain `tips` and `orders`, filled in by `fresh()` and `migrate()`.
+- The content version moves from 2 to 3 for Unit 3.
+- Run `npm run backup` before deploying, as for every release.
+
+**Still open** (see `docs/LAUNCH_CHECKLIST.md`)
+- Units 4–80.
+- A human review of Unit 2's lengthened distractors and of Unit 3's time-sensitive figures.
+- Everything listed under Phase 6.
