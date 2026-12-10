@@ -114,7 +114,8 @@ const LIB = {
   cftcEtp: ["Commodity Futures Trading Commission","Customer Advisory: Learn About Risks Before Investing in Commodity ETPs or Funds","https://www.cftc.gov/LearnAndProtect/AdvisoriesAndArticles/CustomerAdvisory_CommodityETPs.htm"],
   reitBasics: ["U.S. Securities and Exchange Commission (Investor.gov)","Real Estate Investment Trusts (REITs)","https://www.investor.gov/introduction-investing/investing-basics/investment-products/real-estate-investment-trusts-reits"],
   nonTradedReits: ["U.S. Securities and Exchange Commission (Investor.gov)","Investor Bulletin: Non-Traded REITs","https://www.investor.gov/additional-resources/news-alerts/alerts-bulletins/investor-bulletin-non-traded-reits"],
-  irsDigital: ["Internal Revenue Service","Digital assets","https://www.irs.gov/filing/digital-assets"]
+  irsDigital: ["Internal Revenue Service","Digital assets","https://www.irs.gov/filing/digital-assets"],
+  read10k: ["U.S. Securities and Exchange Commission (Investor.gov)","How to Read a 10-K","https://www.investor.gov/introduction-investing/getting-started/researching-investments/how-read-10-k"]
 };
 const pick = (...keys) => Object.fromEntries(keys.map(k => { if (!LIB[k]) throw new Error("unknown source " + k); return [k, LIB[k]]; }));
 module.exports = {LIB, pick};

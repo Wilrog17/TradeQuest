@@ -4,10 +4,10 @@ Running record for the "complete Units 5–80" milestone. Updated with every uni
 
 ## Status
 
-- **Last completed unit:** Unit 23 — Revenue, Expenses, and Profit
-- **Next unit to build:** Unit 24 — Understanding Financial Statements
-- **Published:** Units 1–23 (230 of 800 lessons)
-- **Remaining:** Units 24–80 (still placeholders; served as "not written yet", skippable only by the skip test)
+- **Last completed unit:** Unit 24 — Understanding Financial Statements
+- **Next unit to build:** Unit 25 — Income Statements
+- **Published:** Units 1–24 (240 of 800 lessons)
+- **Remaining:** Units 25–80 (still placeholders; served as "not written yet", skippable only by the skip test)
 
 ## Unit shape: the compact tier
 
@@ -52,7 +52,8 @@ learners' places on placeholder lessons (as "passed", no credit) and moves place
 | 20 | Comparing Investment Opportunities | 535eeb4 |
 | 21 | How Businesses Make Money | b3edb04 |
 | 22 | Business Models and Competitive Advantages | 2782bda |
-| 23 | Revenue, Expenses, and Profit | see git log |
+| 23 | Revenue, Expenses, and Profit | c9a0f63 |
+| 24 | Understanding Financial Statements | see git log |
 
 ## Remaining batches
 
