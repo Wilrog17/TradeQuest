@@ -4,10 +4,10 @@ Running record for the "complete Units 5–80" milestone. Updated with every uni
 
 ## Status
 
-- **Last completed unit:** Unit 25 — Income Statements
-- **Next unit to build:** Unit 26 — Balance Sheets
-- **Published:** Units 1–25 (250 of 800 lessons)
-- **Remaining:** Units 26–80 (still placeholders; served as "not written yet", skippable only by the skip test)
+- **Last completed unit:** Unit 26 — Balance Sheets
+- **Next unit to build:** Unit 27 — Cash Flow Statements
+- **Published:** Units 1–26 (260 of 800 lessons)
+- **Remaining:** Units 27–80 (still placeholders; served as "not written yet", skippable only by the skip test)
 
 ## Unit shape: the compact tier
 
@@ -54,7 +54,8 @@ learners' places on placeholder lessons (as "passed", no credit) and moves place
 | 22 | Business Models and Competitive Advantages | 2782bda |
 | 23 | Revenue, Expenses, and Profit | c9a0f63 |
 | 24 | Understanding Financial Statements | d6a8b3e |
-| 25 | Income Statements | see git log |
+| 25 | Income Statements | fe73464 |
+| 26 | Balance Sheets | see git log |
 
 ## Remaining batches
 
