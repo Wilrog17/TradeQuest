@@ -10,7 +10,7 @@ The curriculum work (Units 25–80) is paused while these are done; Unit 25 is n
 | 3 | Motivation and completion rewards | Done | 8316660 |
 | 4 | Faster, more visible simulated price movement | Done | 6f2efca |
 | 5 | Subscription structure (no payments) | Done | ae08f11 |
-| 6 | Subtle glossy visual refinement | Done | see below |
+| 6 | Subtle glossy visual refinement | Done | 209f055 |
 
 **Last completed:** Improvement 5. **Next:** Improvement 6.
 
