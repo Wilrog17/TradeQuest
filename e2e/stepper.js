@@ -92,7 +92,7 @@ const SHOTS = process.env.SHOTS;
     await p.goto(B + '#learn/lesson/0'); await p.waitForSelector('.kc-resume');
     assert.match(await p.locator('.kc-resume').innerText(), /3 of 8/);
     await L.takeCheck(p, 0);
-    assert.match(await p.locator('h1').first().innerText(), /^Passed/);
+    assert.match(await p.locator('h1').first().innerText(), /^Lesson complete/);
     ok('a refresh mid-check resumes the same questions at question 4; the lesson shows 3 of 8 answered');
 
     /* No way round: lesson 2's check cannot be opened by address before its screens are read. */

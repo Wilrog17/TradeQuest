@@ -36,7 +36,7 @@ const money = x => '$' + x.toLocaleString('en-US', {minimumFractionDigits: 2, ma
 
     /* 2-3. Complete lesson 1 and earn XP. */
     await p.click('[data-a=continue] >> nth=0'); await L.readLesson(p); await L.takeCheck(p, 0);
-    assert.match(await p.locator('h1').first().innerText(), /^Passed/);
+    assert.match(await p.locator('h1').first().innerText(), /^Lesson complete/);
     /* The first pass earns an achievement: it is celebrated once in a dismissable toast. */
     await p.waitForSelector('.ach-toast'); assert.equal(await p.locator('.ach-toast b').innerText(), 'First lesson passed');
     await p.click('.ach-x'); await p.waitForSelector('.ach-toast', {state: 'detached'});

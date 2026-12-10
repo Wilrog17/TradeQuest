@@ -266,11 +266,22 @@ function missions(s, day) {
     ...missionKinds(day).map(k => ({text:`Solve ${/^[aeiou]/i.test(DRILLS[k].title)?"an":"a"} ${DRILLS[k].title.toLowerCase()} drill`, drill:k, done:!!d.drills[k]}))];
 }
 
+/* Lessons passed in each written unit, and the units with all ten passed. */
+const unitCounts = s => { const c = {}; for (const i of s.done) if (LESSONS[i]) c[Math.floor(i/10)] = (c[Math.floor(i/10)]||0)+1; return c; };
+const unitsDone = s => Object.entries(unitCounts(s)).filter(([,n])=>n===10).map(([u])=>+u);
+const level = xp => 1 + Math.floor(xp/100);
+/* [id, name, earned?, progress toward it as [have, need] (optional)]. Earning never depends on portfolio results. */
 const ACHIEVEMENTS = [
-  ['lesson','First lesson passed', s=>s.done.length>0], ['exam','First exam passed', s=>realExams(s).length>0], ['exams5','Five exams passed', s=>realExams(s).length>=5],
-  ['drill','First calculation drill', s=>s.drills>0], ['drill25','25 drills solved', s=>s.drills>=25], ['testout','Tested out of a course', s=>s.skipped.length>0],
-  ['days5','Learned on five different days', s=>s.activeDays>=5], ['trade','First practice trade', s=>s.trades>0], ['watch3','Three companies watched', s=>s.watch.length>=3],
-  ['quiz10','Ten lesson quizzes passed', s=>s.done.length>=10]];
+  ['lesson','First lesson passed', s=>s.done.length>0], ['exam','First exam passed', s=>realExams(s).length>0], ['exams5','Five exams passed', s=>realExams(s).length>=5, s=>[realExams(s).length,5]],
+  ['drill','First calculation drill', s=>s.drills>0], ['drill25','25 drills solved', s=>s.drills>=25, s=>[s.drills,25]], ['testout','Tested out of a course', s=>s.skipped.length>0],
+  ['days5','Learned on five different days', s=>s.activeDays>=5, s=>[s.activeDays,5]], ['trade','First practice trade', s=>s.trades>0], ['watch3','Three companies watched', s=>s.watch.length>=3, s=>[s.watch.length,3]],
+  ['quiz10','Ten lesson quizzes passed', s=>s.done.length>=10, s=>[s.done.length,10]],
+  ['unit','First unit completed', s=>unitsDone(s).length>0, s=>[Math.max(0,...Object.values(unitCounts(s))),10]],
+  ['streak3','Three-day learning streak', s=>((s.streak||{}).best||0)>=3, s=>[(s.streak||{}).count||0,3]],
+  ['streak7','Seven-day learning streak', s=>((s.streak||{}).best||0)>=7, s=>[(s.streak||{}).count||0,7]],
+  ['lessons25','25 lessons passed', s=>s.done.length>=25, s=>[s.done.length,25]],
+  ['level5','Reached level 5', s=>level(s.xp)>=5, s=>[s.xp,400]],
+  ['lessons100','100 lessons passed', s=>s.done.length>=100, s=>[s.done.length,100]]];
 
 /* Rank depends only on learning and, later, research. Never on portfolio results. */
 const RANKS = ['Investment Student','Junior Research Analyst','Equity Research Analyst','Portfolio Analyst','Senior Investment Analyst','Investment Strategist'];
@@ -284,7 +295,7 @@ function view(s, now, tz) {
   return {...rest, frontier:frontier(s), ent:entitlement(s.sub, now),
     goal:{target:GOAL, count:d.lessons+d.exams+Object.values(d.drills).reduce((a,b)=>a+b,0)},
     missions:missions(s,day), career:career(s), streak:streakView(s.streak||{count:0}, day),
-    achievements:ACHIEVEMENTS.map(([id,name,test]) => ({id, name, done:id in s.earned || test(s), date:s.earned[id]||null})),
+    achievements:ACHIEVEMENTS.map(([id,name,test,prog]) => { const done = id in s.earned || test(s); return {id, name, done, date:s.earned[id]||null, progress:!done && prog ? prog(s).map((x,k)=>k?x:Math.min(x, prog(s)[1])) : null}; }),
     drillKinds:Object.entries(DRILLS).map(([k,v])=>[k,v.title]),
     written:Object.keys(LESSONS).map(Number), examUnits:Object.keys(EXAMS).map(Number),
     lessonTitles:Object.fromEntries(Object.values(CUR.units).map(u=>[u.unit,u.lessons.map(l=>l.title)])),
@@ -298,7 +309,15 @@ function view(s, now, tz) {
 function act(s, name, a={}, ctx={}) {
   const now = ctx.now || Date.now(), day = dayKey(now, a.tz);
   const had = ACHIEVEMENTS.filter(([,,t])=>t(s)).map(([id])=>id);
+  const xp0 = s.xp, streak0 = (s.streak||{}).count||0, units0 = unitsDone(s);
   const result = change(s, name, a, ctx, day);
+  /* What this action earned, for the celebration on screen. XP only ever changes the first time something is done,
+     so a refresh or a repeat shows no reward. */
+  if (!result.error && s.xp!==xp0) {
+    const st = (s.streak||{}).count||0, unit = unitsDone(s).find(u=>!units0.includes(u));
+    result.reward = {xp:s.xp-xp0, total:s.xp, level:level(s.xp), levelUp:level(s.xp)>level(xp0), toNext:100-s.xp%100,
+      streak:st, streakUp:st>streak0, unitDone:unit===undefined ? null : unit};
+  }
   if (!result.error) for (const [id,,t] of ACHIEVEMENTS) if (!(id in s.earned) && t(s)) s.earned[id] = had.includes(id) ? null : day;
   return result;
 }
@@ -489,6 +508,6 @@ function perfTimes(range, now, startT) {
   if (times[0]>from) times.unshift(from);
   return times;
 }
-const TQ = {lessonSteps, MAP, fresh, migrate, CV, PUBLISHED_IN, TIPS, extendStreak, streakView, REST, canon, performance, perfTimes, PERF_RANGES, START_CASH, MAX_QTY, view, act, age, entitlement, frontier, career, Q, COMPANIES, DRILLS, DAY, LESSONS, EXAMS, QUIZ_N, QUIZ_PASS, EXAM_N, EXAM_PASS};
+const TQ = {lessonSteps, level, unitsDone, ACHIEVEMENTS, MAP, fresh, migrate, CV, PUBLISHED_IN, TIPS, extendStreak, streakView, REST, canon, performance, perfTimes, PERF_RANGES, START_CASH, MAX_QTY, view, act, age, entitlement, frontier, career, Q, COMPANIES, DRILLS, DAY, LESSONS, EXAMS, QUIZ_N, QUIZ_PASS, EXAM_N, EXAM_PASS};
 if (typeof module!=='undefined') module.exports = TQ; else root.TQ = TQ;
 })(this);

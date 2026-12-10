@@ -74,16 +74,25 @@ const SHOTS = process.env.SHOTS;
     await p.click('[data-a=quiz]'); await p.waitForSelector('[data-a=quizAnswer]');
     assert.match(await track(), /0 answered · 8 remaining/, 'a new attempt starts empty');
     for (let k = 0; k < 8; k++) await answer(true);
-    await p.waitForSelector('h1:has-text("Passed")'); assert.equal(await p.locator('[data-a=nextLesson]').count(), 1);
+    await p.waitForSelector('h1:has-text("Lesson complete")'); assert.equal(await p.locator('[data-a=nextLesson]').count(), 1);
     v = await state(); assert.deepEqual([v.xp, v.done, v.frontier], [20, [0], 1]);
+    /* The reward: +20 XP, the level bar, this unit's progress and the streak, shown once. */
+    assert.equal(await p.locator('.reward .xp-pop').innerText(), '+20 XP');
+    assert.match(await p.locator('.reward .xpbar').innerText(), /Level 1[\s\S]*20 \/ 100 XP · 80 to level 2/);
+    assert.match(await p.locator('.reward .uprog').innerText(), /Unit 1: Introduction to Investing\s+1 of 10 lessons/); assert.equal(await p.locator('.reward .udots li.on').count(), 1);
+    assert.match(await p.locator('.reward').innerText(), /1 learning day in your streak/);
+    assert.match(await p.locator('[data-a=nextLesson]').innerText(), new RegExp('Next lesson: ' + TQ.LESSONS[1].title));
+    if (SHOTS) { await p.waitForTimeout(900); await p.screenshot({path: path.join(SHOTS, 'reward-phone.png')}); }
     await p.reload(); await p.waitForSelector('.lstepper');
     assert.match(await p.locator('.eyebrow').first().innerText(), /Passed/i);
-    ok('passing awards 20 XP once, offers Next lesson, and shows Passed after a reload');
+    assert.equal(await p.locator('.reward').count(), 0, 'a reload shows the lesson, not the reward again');
+    ok('passing shows +20 XP, the level bar, unit progress and streak, offers the next lesson by name, and shows Passed after a reload');
 
     /* Retake a passed lesson: no more XP. */
     await p.locator('.ltopics button').last().click(); await L.takeCheck(p, 0);
-    await p.waitForSelector('h1:has-text("Passed")'); v = await state(); assert.equal(v.xp, 20);
-    ok('retaking a passed lesson awards no more XP');
+    await p.waitForSelector('h1:has-text("Lesson complete")'); v = await state(); assert.equal(v.xp, 20);
+    assert.equal(await p.locator('.reward .xp-pop').count(), 0); assert.match(await p.locator('.reward').innerText(), /already earned the XP/);
+    ok('retaking a passed lesson awards no more XP and says so; no reward is shown again');
 
     /* Unit exam: unanswered questions are marked, answers already chosen are kept. */
     const db = new DatabaseSync(dbf), row = db.prepare('SELECT id, state FROM users').get(), st = JSON.parse(row.state);
@@ -98,8 +107,13 @@ const SHOTS = process.env.SHOTS;
     if (SHOTS) await p.screenshot({path: path.join(SHOTS, 'exam-missing-phone.png')});
     for (let j = n - 3; j < n; j++) await pick(j);
     assert.equal(await p.locator('.card.missing').count(), 0);
-    await p.click('[data-a=examSubmit]'); await p.waitForSelector('h1:has-text("Passed")');
-    ok(`unit exam: 3 unanswered of ${n} marked on submit, earlier answers kept, then passed`);
+    await p.click('[data-a=examSubmit]'); await p.waitForSelector('h1:has-text("Unit exam passed")');
+    assert.equal(await p.locator('.reward .xp-pop').innerText(), '+50 XP');
+    ok(`unit exam: 3 unanswered of ${n} marked on submit, earlier answers kept, then passed with +50 XP`);
+    /* Profile: milestones not yet earned show progress. */
+    await p.goto(B + '#profile'); await p.waitForSelector('.ach');
+    assert.match(await p.locator('.ach').innerText(), /25 lessons passed\s*10 of 25/);
+    ok('Profile shows progress toward milestones not yet earned');
     assert.deepEqual(problems, [], 'no browser errors');
     console.log('check ok');
   } catch (e) { console.error(e); console.error(problems); process.exitCode = 1; }

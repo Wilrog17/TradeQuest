@@ -446,3 +446,25 @@ test('a unit exam is graded only when every question is answered', () => {
   assert.deepEqual(s.exams, []);
   assert.equal(TQ.act(s,'examSubmit',{u:0, answers:ans}).passed, true);
 });
+
+/* ---------- rewards and milestones (Improvement 3) ---------- */
+test('a reward is reported only when XP is earned, never for a repeat', () => {
+  const s = TQ.fresh(), list = bank(0); let r = start(s,0), last;
+  for (const q of r.questions) last = TQ.act(s,'quizAnswer',{i:0,id:q.id,answer:correct(list,q.id)});
+  assert.deepEqual(last.reward, {xp:20, total:20, level:1, levelUp:false, toNext:80, streak:1, streakUp:true, unitDone:null});
+  r = TQ.act(s,'quizStart',{i:0}); for (const q of r.questions) last = TQ.act(s,'quizAnswer',{i:0,id:q.id,answer:correct(list,q.id)});
+  assert.equal(last.final.passed, true); assert.equal(last.reward, undefined, 'a retake earns nothing and reports nothing'); assert.equal(s.xp, 20);
+  const failed = TQ.fresh(); r = start(failed,0);
+  for (const q of r.questions) last = TQ.act(failed,'quizAnswer',{i:0,id:q.id,answer:'no'});
+  assert.equal(last.reward, undefined);
+});
+test('rewards report a level-up and a completed unit; milestones show progress until earned', () => {
+  const s = TQ.fresh(); let out;
+  for (let i=0;i<10;i++) { const r = start(s,i); out = TQ.act(s,'quizSubmit',{i, answers:r.questions.map(q=>({id:q.id,answer:correct(bank(i),q.id)}))}); }
+  assert.equal(out.reward.unitDone, 0); assert.equal(out.reward.total, 200); assert.equal(out.reward.levelUp, true); assert.equal(out.reward.level, 3);
+  const v = TQ.view(s, Date.now()), a = id => v.achievements.find(x=>x.id===id);
+  assert.equal(a('unit').done, true); assert.equal(a('quiz10').done, true);
+  assert.deepEqual(a('lessons25').progress, [10,25]); assert.deepEqual(a('level5').progress, [200,400]);
+  assert.equal(a('unit').progress, null, 'no progress bar once earned');
+  assert.ok(s.earned.unit, 'earned with a date');
+});

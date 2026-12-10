@@ -29,7 +29,7 @@ const PAGES = ['home', 'learn', 'market', 'market/BYTE.TQ', 'portfolio', 'profil
 
     /* Pass lesson 1's quiz. */
     await p.click('[data-a=continue] >> nth=0'); await L.readLesson(p); await L.takeCheck(p, 0);
-    assert.match(await p.locator('h1').first().innerText(), /^Passed/, 'lesson 1 quiz passes');
+    assert.match(await p.locator('h1').first().innerText(), /^Lesson complete/, 'lesson 1 quiz passes');
 
     /* Buy and sell on a company page. */
     await p.goto(B + '#market/BYTE.TQ'); await p.waitForSelector('.pchart');

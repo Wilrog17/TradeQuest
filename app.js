@@ -204,6 +204,14 @@ const stat = (label, value, cls='') => `<div class="stat"><span>${label}</span><
 const streakLine = () => { const st=V.streak||{count:0}; if (!st.count) return `<p class="streak">Learn today to start a streak.${st.best?` Your best: ${plural(st.best,'day')}.`:''}</p>`;
   const rest = st.learnedToday ? 'You learned today.' : st.restLeft>0 ? `Rest days are fine: your streak holds for ${plural(st.restLeft,'more day')} without learning.` : 'Learn today to keep it going.';
   return `<p class="streak"><b>${plural(st.count,'learning day')}</b> in your streak. <span class="mut">${rest}</span></p>`; };
+/* Level and XP: 100 XP a level. The bar can grow from an earlier amount (a reward that was just earned). */
+const levelOf = xp => 1+Math.floor(xp/100);
+const xpBar = (xp, from) => `<div class="xpbar"><div class="row sp"><b>Level ${levelOf(xp)}</b><span class="mut">${xp%100} / 100 XP · ${100-xp%100} to level ${levelOf(xp)+1}</span></div>${bar(xp%100, 100, from===undefined||levelOf(from)!==levelOf(xp)?undefined:from%100)}</div>`;
+/* A unit's ten lessons as dots: passed, the next one, or still to come. */
+const unitDots = u => `<ol class="udots" aria-label="Lessons in this unit">${[...Array(10)].map((_,l)=>{ const i=u*10+l; return `<li class="${V.done.includes(i)?'on':i===V.frontier?'cur':''}" title="Lesson ${l+1}"></li>`; }).join('')}</ol>`;
+const unitLine = u => { const d=[...Array(10)].filter((_,l)=>V.done.includes(u*10+l)).length; return `<div class="uprog"><div class="row sp"><b>Unit ${u+1}: ${esc(V.units[u])}</b><span class="mut">${d} of 10 lessons</span></div>${unitDots(u)}</div>`; };
+/* The next milestone with the most progress, so there is always a near goal in view. */
+const nextMilestone = () => V.achievements.filter(a=>!a.done && a.progress).sort((a,b)=>b.progress[0]/b.progress[1]-a.progress[0]/a.progress[1])[0];
 /* Inline line icons (24px grid), drawn with the current text color. */
 const ICONS = {
   home: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/>',
@@ -238,13 +246,15 @@ const views = {
 home() {
   const g=V.goal, c=V.career, f=V.frontier, h=holdings(), t=totalValue(h), recent=V.achievements.filter(a=>a.done).sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,3);
   const watched=V.watch.length?V.watch:[];
-  return `${note()}<section class="hero"><div><p class="eyebrow">${c.ranks[c.level]}</p><h1>${isNew()?'Welcome to TradeQuest':'Welcome back'}</h1><p class="mut">Level ${1+Math.floor(V.xp/100)}, ${V.xp} XP</p>${streakLine()}
+  return `${note()}<section class="hero"><div><p class="eyebrow">${c.ranks[c.level]}</p><h1>${isNew()?'Welcome to TradeQuest':'Welcome back'}</h1>${xpBar(V.xp)}${streakLine()}
     ${nextLesson()?`<button class="btn" data-a="continue">Continue learning</button><p class="mut">Next: ${nextLesson()}${V.written.includes(f)?'':' (not written yet)'}</p>`:''}</div>
     <div class="ring" style="--p:${Math.min(1,g.count/g.target)}" role="img" aria-label="Daily goal ${g.count} of ${g.target}"><b>${Math.min(g.count,g.target)}/${g.target}</b><span>daily goal</span></div></section>
   ${isNew()?`<section class="card welcome"><h3>How TradeQuest works</h3><ol><li><b>Learn</b> short lessons, then pass a quiz to unlock the next one.</li><li><b>Practice</b> with $10,000 of virtual cash in a simulated market of fictional companies. No real money is ever used.</li><li><b>Build a streak</b> by learning a little most days. Rest days do not break it.</li></ol><button class="btn" data-a="continue">Start the first lesson</button></section>`:''}
   <div class="dash">
     <section class="card"><h3>Today’s missions</h3>${V.missions.map(m=>`<div class="line"><span>${m.done?'<b class="up">✓</b>':'○'} ${m.text}</span>${m.done?'':m.drill?`<button class="btn alt sm" data-a="drill" data-v="${m.drill}">Start</button>`:'<button class="btn alt sm" data-a="continue">Start</button>'}</div>`).join('')}</section>
     <section class="card"><h3>Career path</h3><ol class="ladder">${c.ranks.map((r,i)=>`<li class="${i<c.level?'past':i===c.level?'now':''}">${r}</li>`).join('')}</ol><p class="mut">${c.next}</p></section>
+    ${V.lessonTitles[Math.floor(Math.min(f,799)/10)]?`<section class="card"><h3>Unit progress</h3>${unitLine(Math.floor(Math.min(f,799)/10))}<p class="mut">Pass all ten lessons to open the unit exam (+50 XP).</p></section>`:''}
+    ${nextMilestone()?(m=>`<section class="card"><h3>Next milestone</h3><p><b>★ ${m.name}</b></p>${bar(m.progress[0],m.progress[1])}<p class="mut">${m.progress[0]} of ${m.progress[1]}</p></section>`)(nextMilestone()):''}
     <section class="card wide"><div class="row sp"><h3>Market overview</h3><a class="up" href="#market">Open markets</a></div><div class="tiles">${V.companies.slice(0,4).map(x=>{const q=quote(x.k);return `<a class="tile" href="#market/${esc(x.k)}"><b>${esc(x.k)}</b> <span>${priceText(q)}</span> ${changeChip(q)}${Charts.spark(q.spark||x.h)}</a>`}).join('')}</div><p class="mut">${sourceLine(quote(V.companies[0].k))}</p></section>
     <section class="card"><h3>Virtual portfolio</h3><div class="price">${t===null?'Unavailable':money(t)}</div>${t===null?'':`<div class="${tone(t-START)}">${signed(t-START)} (${pct((t-START)/START*100)}) since start</div>`}<p class="mut">Simulated. Cash ${money(V.cash)}, ${plural(h.length,'holding')}.</p><a class="up" href="#portfolio">View portfolio</a></section>
     <section class="card"><h3>Watchlist</h3>${watched.length?watched.map(k=>`<a class="line" href="#market/${esc(k)}"><b>${esc(k)}</b><span>${priceText(quote(k))} ${changeChip(quote(k))}</span></a>`).join(''):'<p class="mut">Star a company in Markets to follow it here.</p>'}</section>
@@ -252,7 +262,7 @@ home() {
   </div>`;
 },
 learn() {
-  if (page?.type==='drill') return `${back}<h1 style="margin-top:14px">${page.r.title} drill</h1>${note()}<form class="card" id="drillForm"><p>${page.r.q}</p>${page.done?`<p class="${page.done.correct?'up':'down'}">${page.done.correct?'Correct, +5 XP.':'Not quite.'}</p><p>${page.done.how}</p><button type="button" class="btn" data-a="drill" data-v="${page.r.kind}">Another one</button>`:'<div class="row"><input id="drillAnswer" inputmode="decimal" aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></div>'}</form><p class="mut">Drill numbers are made up for practice.</p>`;
+  if (page?.type==='drill') return `${back}<h1 style="margin-top:14px">${page.r.title} drill</h1>${note()}<form class="card" id="drillForm"><p>${page.r.q}</p>${page.done?`<p class="${page.done.correct?'up':'down'}">${page.done.correct?`Correct. <span class="xp-pop sm">+${page.done.reward?.xp??5} XP</span>`:'Not quite.'}</p><p>${page.done.how}</p><button type="button" class="btn" data-a="drill" data-v="${page.r.kind}">Another one</button>`:'<div class="row"><input id="drillAnswer" inputmode="decimal" aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></div>'}</form><p class="mut">Drill numbers are made up for practice.</p>`;
   if (page?.type==='lesson') { const {i,r}=page;
     if (r.placeholder) return `${back}<h1 style="margin-top:14px">${V.units[Math.floor(i/10)]}: ${V.kinds[i%10]}</h1>${note()}<div class="card"><p>This lesson has not been written yet. Moving past it earns no XP and does not count as learning.</p><button class="btn alt" data-a="passOver">Move to the next lesson</button></div>`;
     const l=r.lesson;
@@ -265,9 +275,18 @@ learn() {
     ${fb ? `<p class="fb ${fb.ok?'up':'down'}"><b>${fb.ok?'Correct.':'Not correct.'}</b> ${fb.ok?'':`The right answer is: <b>${fb.correct}</b>. `}${fb.why}</p><button class="btn" data-a="quizNext">${fb.final?'See your result':'Next question'}</button>` : `<button class="btn" data-a="quizAnswer" aria-disabled="true">Lock in answer</button>`}</div>`; }
   if (page?.type==='exam' && page.r.questions) { const r=page.r.rule;
     return `${back}<p class="eyebrow" style="margin-top:14px"><span class="tag">UNIT EXAM</span> One attempt per sitting. No answers until you submit.</p><h1>Unit exam: ${V.units[page.u]}</h1><p class="mut">${r.size} questions. Pass with ${r.pass}. The exam covers all ten lessons. You will see your score and the explanations for any questions you miss after you submit. If you do not pass, a new sitting gives you a fresh set.</p>${note()}${examCount()}${page.r.questions.map((q,j)=>{ const miss=page.missing&&!page.ans?.[j]; return `<div class="card${miss?' missing':''}" data-q="${j}"><div class="row sp"><h3>${j+1}. ${q.q}</h3><span class="tag">${LEVEL[q.level]}</span></div>${miss?'<p class="miss-note">Not answered yet</p>':''}${radios('q'+j,q.options,page.ans?.[j])}</div>`; }).join('')}<button class="btn" data-a="examSubmit">Submit exam</button>`; }
-  if (page?.type==='result') { const {kind,r}=page, ex=kind==='exam';
-    return `${back}<h1 style="margin-top:14px"${r.passed?' class="win"':''}>${r.passed?'Passed':'Not passed yet'}: ${r.score} of ${r.total}</h1><p>${r.passed?(ex?'Unit exam passed, +50 XP the first time.':'Lesson complete, +20 XP the first time.'):`You need ${r.pass}. Read the explanations, review the lesson, and try again. You will get a fresh set of questions.`}</p>
-    <div class="row" style="margin:12px 0">${r.passed?(!ex&&page.i<799?'<button class="btn" data-a="nextLesson">Next lesson</button>':''):`<button class="btn" data-a="${ex?'exam':'quiz'}" data-v="${ex?page.u:''}">Try again</button>`}${ex?'':'<button class="btn alt" data-a="lessonAgain">Review the lesson</button>'}</div>
+  if (page?.type==='result') { const {kind,r}=page, ex=kind==='exam', w=r.reward, u=ex?page.u:Math.floor(page.i/10);
+    const title=ex?`Unit exam: ${esc(V.units[u])}`:esc(V.lessonTitles[u]?.[page.i%10]||'');
+    const next=r.passed&&!ex&&page.i<799&&V.lessonTitles[Math.floor((page.i+1)/10)]?V.lessonTitles[Math.floor((page.i+1)/10)][(page.i+1)%10]:null;
+    const won = r.passed ? `<section class="card reward${w?' fresh':''}" aria-live="polite"><div class="medal" aria-hidden="true">${ex?'★':'✓'}</div>
+      <p class="eyebrow">${title}</p><h1>${ex?'Unit exam passed':'Lesson complete'}</h1><p>You scored <b>${r.score} of ${r.total}</b>${r.score===r.total?', a perfect score':''}.</p>
+      ${w?`<div class="xp-pop">+${w.xp} XP</div>`:`<p class="mut">You already earned the XP for this ${ex?'exam':'lesson'}. XP is earned once, so retakes are just for practice.</p>`}
+      ${w?.levelUp?`<p class="milestone">Level ${w.level} reached</p>`:''}${w?.unitDone!=null?`<p class="milestone">Unit ${w.unitDone+1} complete: all ten lessons passed. The unit exam is open.</p>`:''}
+      ${xpBar(V.xp, w?V.xp-w.xp:undefined)}${!ex&&V.lessonTitles[u]?unitLine(u):''}${w?.streakUp?`<p class="streak"><b>${plural(w.streak,'learning day')}</b> in your streak.</p>`:''}
+      <div class="row actions">${next?`<button class="btn" data-a="nextLesson">Next lesson: ${esc(next)}</button>`:''}${w?.unitDone!=null&&V.examUnits.includes(w.unitDone)?`<button class="btn${next?' alt':''}" data-a="exam" data-v="${w.unitDone}">Take the unit exam</button>`:''}${ex?'<button class="btn alt" data-a="back">Back to lessons</button>':'<button class="btn alt" data-a="lessonAgain">Review the lesson</button>'}</div></section>`
+    : `<section class="card retry"><p class="eyebrow">${title}</p><h1>Not passed yet: ${r.score} of ${r.total}</h1><p>You need ${r.pass} of ${r.total}. Read the explanations below, review the lesson, and try again: you will get a fresh set of questions. Nothing is lost by trying again.</p>
+      <div class="row"><button class="btn" data-a="${ex?'exam':'quiz'}" data-v="${ex?page.u:''}">Try again</button>${ex?'':'<button class="btn alt" data-a="lessonAgain">Review the lesson</button>'}</div></section>`;
+    return `${back}${won}<h2>${r.passed?'Your answers':'Review your answers'}</h2>
     ${r.review.map((x,j)=>`<div class="card ${x.ok?'right':'wrong'}"><div class="row sp"><b>${j+1}. ${x.ok?'✓ Correct':'✗ Incorrect'}</b><span class="tag">${LEVEL[x.level]}</span></div><p>${x.q}</p><p class="mut">Your answer: ${x.chosen===null?'none':x.chosen}</p>${x.ok?'':`<p>Correct answer: <b>${x.correct}</b></p><p class="why">${x.why}</p>`}</div>`).join('')}`; }
   if (page?.type==='skip') return `${back}<h1 style="margin-top:14px">Skip test: ${V.courses[page.r.course]}</h1><p>Get ${V.passMark} of 10 right to skip this course. You can still open its lessons later.</p>${note()}${page.r.questions.map((q,j)=>`<div class="card"><h3>${j+1}. ${q.q}</h3>${radios('s'+j,q.options)}</div>`).join('')}<button class="btn" data-a="skipSubmit">Submit test</button>`;
   const f=V.frontier, cur=Math.min(Math.floor(f/100),7), pub=V.written, passedPub=pub.filter(i=>V.done.includes(i)).length;
@@ -339,7 +358,7 @@ portfolio() {
     ${resetAsk?`<p><b>Reset your simulated portfolio now?</b></p><div class="row"><button class="btn danger" data-a="portfolioReset">Yes, reset portfolio</button><button class="btn alt" data-a="resetCancel">Keep my portfolio</button></div>`:'<button class="btn alt" data-a="resetAsk">Reset portfolio</button>'}</div>`;
 },
 profile() {
-  return `<h1>Profile</h1>${note()}<div class="card"><p class="eyebrow">${V.career.ranks[V.career.level]}</p><b>Level ${1+Math.floor(V.xp/100)}</b>, ${V.xp} XP<div class="mut">${plural(V.done.length,'lesson')}, ${plural(V.exams.length,'exam')}, ${plural(V.drills,'drill')}, ${plural(V.trades,'practice trade')}</div><div class="mut">Learning streak: ${plural(V.streak?.count||0,'day')} now, best ${plural(V.streak?.best||0,'day')}. Up to ${V.streak?.rest??2} rest days in a row never break a streak.</div></div><h2>Achievements</h2><div class="grid ach">${V.achievements.map(a=>`<div class="card ${a.done?'best':''}"><h3>${a.name}</h3><div class="mut">${a.done?'Earned'+(a.date?' '+a.date:''):'Not yet'}</div></div>`).join('')}</div>
+  return `<h1>Profile</h1>${note()}<div class="card"><p class="eyebrow">${V.career.ranks[V.career.level]}</p>${xpBar(V.xp)}<div class="mut">${V.xp} XP in total. ${plural(V.done.length,'lesson')}, ${plural(V.exams.length,'exam')}, ${plural(V.drills,'drill')}, ${plural(V.trades,'practice trade')}</div><div class="mut">Learning streak: ${plural(V.streak?.count||0,'day')} now, best ${plural(V.streak?.best||0,'day')}. Up to ${V.streak?.rest??2} rest days in a row never break a streak.</div></div><h2>Achievements</h2><div class="grid ach">${V.achievements.map(a=>`<div class="card ${a.done?'best':''}"><h3>${a.name}</h3><div class="mut">${a.done?'Earned'+(a.date?' '+a.date:''):a.progress?`${a.progress[0]} of ${a.progress[1]}`:'Not yet'}</div>${!a.done&&a.progress?bar(a.progress[0],a.progress[1]):''}</div>`).join('')}</div>
   <h2>Account</h2>${local?'<div class="row"><button class="foot" data-a="reset">Reset the model</button><a class="foot" href="#plans">Plans</a></div>':accountView()}`;
 },
 plans() {
@@ -393,10 +412,10 @@ const newOid = () => 'o-'+Date.now().toString(36)+'-'+[...crypto.getRandomValues
 const toasts = document.body.appendChild(Object.assign(document.createElement('div'), {className:'toasts', role:'status'}));
 toasts.setAttribute('aria-live','polite');
 const earnedIds = v => new Set((v?.achievements||[]).filter(a=>a.done).map(a=>a.id));
-function celebrate(list) {
+function celebrate(list, label='Achievement earned') {
   list.forEach((a, n) => {
     const t=document.createElement('div'); t.className='ach-toast'; t.style.setProperty('--n', n);
-    t.innerHTML=`<span class="ach-medal" aria-hidden="true">★<i></i><i></i><i></i><i></i><i></i><i></i></span><span><small>Achievement earned</small><b>${esc(a.name)}</b></span><button class="ach-x" aria-label="Dismiss achievement: ${esc(a.name)}">×</button>`;
+    t.innerHTML=`<span class="ach-medal" aria-hidden="true">★<i></i><i></i><i></i><i></i><i></i><i></i></span><span><small>${esc(a.label||label)}</small><b>${esc(a.name)}</b></span><button class="ach-x" aria-label="Dismiss achievement: ${esc(a.name)}">×</button>`;
     let timer; const go=()=>{ t.classList.add('out'); setTimeout(()=>t.remove(), matchMedia('(prefers-reduced-motion: reduce)').matches?0:260); };
     const arm=()=>{ clearTimeout(timer); timer=setTimeout(go, 6000); };
     t.querySelector('.ach-x').onclick=go;
@@ -410,6 +429,8 @@ async function call(name, body) {
   const r=await api(name,body);
   if (r.view) { const before=V&&earnedIds(V), now=earnedIds(r.view); V=r.view;
     if (before) { const fresh=r.view.achievements.filter(a=>now.has(a.id)&&!before.has(a.id)); if (fresh.length) celebrate(fresh); } }
+  /* A level reached outside a lesson or exam (a drill) gets a toast; lesson and exam results show it on the page. */
+  if (r.result?.reward?.levelUp && !['quizAnswer','quizSubmit','examSubmit'].includes(name)) celebrate([{name:`Level ${r.result.reward.level} reached`, label:'Milestone'}]);
   if (r.status===401 && name!=='login') { V=null; page=null; }
   msg=r.error||''; if (r.error) msgKind='err';
   return r.error ? null : r.result||{};
@@ -491,7 +512,7 @@ document.addEventListener('click', async e => {
   else if (a==='quizAnswer') {
     const q=page.r.questions[page.idx||0], ans=picked('q');
     if (ans===undefined) say('Choose an answer first. You only get one attempt on a quiz question.','info');
-    else { msg=''; const r=await call('quizAnswer',{i:page.i,id:q.id,answer:ans}); if (r) { page.fb={...r}; (page.r.given||(page.r.given={}))[q.id]=r; if (r.final) page.final=r.final; } }
+    else { msg=''; const r=await call('quizAnswer',{i:page.i,id:q.id,answer:ans}); if (r) { page.fb={...r}; (page.r.given||(page.r.given={}))[q.id]=r; if (r.final) page.final={...r.final, reward:r.reward}; } }
   }
   else if (a==='quizNext') {
     if (page.final) { page={type:'result',kind:'quiz',i:page.i,r:page.final}; setHash(lessonHash('lesson',page.i)); }

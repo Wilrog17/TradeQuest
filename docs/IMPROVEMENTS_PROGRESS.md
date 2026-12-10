@@ -7,12 +7,12 @@ The curriculum work (Units 25–80) is paused while these are done; Unit 25 is n
 |---|---|---|---|
 | 1 | Lesson experience: one screen per topic | Done | c08418b, 12a025c |
 | 2 | Knowledge check completion requirements | Done | cf22e3d |
-| 3 | Motivation and completion rewards | Next | |
-| 4 | Faster, more visible simulated price movement | Not started | |
+| 3 | Motivation and completion rewards | Done | see git log |
+| 4 | Faster, more visible simulated price movement | Next | |
 | 5 | Subscription structure (no payments) | Not started | |
 | 6 | Subtle glossy visual refinement | Not started | |
 
-**Last completed:** Improvement 2. **Next:** Improvement 3.
+**Last completed:** Improvement 3. **Next:** Improvement 4.
 
 ## 1. Lesson experience
 
@@ -70,3 +70,21 @@ it until every screen is read.
 Tests: unit tests for required answers (checks and exams) and the open-check list; `e2e/check.js` covers the markers
 and counts, the held lock-in button, the Learn list tag, the locked next lesson, a fail, a pass that survives a
 reload, a retake with no extra XP, and the exam's unanswered marking.
+
+## 3. Motivation and completion rewards
+
+- The server reports what an action earned (`reward`: XP gained, new total, level and whether it went up, XP to the
+  next level, the streak and whether it grew, and a unit completed by it). XP still changes only the first time a lesson
+  or exam is passed, so a refresh, a retake or a repeat shows no reward and cannot add XP.
+- Passing a knowledge check shows a "Lesson complete" card: a medal, the score, "+20 XP", the level bar filling from
+  the old amount to the new one, the unit's ten lessons as a progress strip, the streak, and a button naming the next
+  lesson. A level-up or a completed unit gets its own line, and a completed unit offers its exam. A unit exam pass shows
+  "+50 XP". A retake says the XP was already earned. A fail is worded as a next step, with the explanations below.
+- New milestone achievements: first unit completed, 3- and 7-day learning streaks, 25 and 100 lessons, level 5. Counted
+  achievements show progress (for example "10 of 25") on Profile, and Home shows the closest next milestone, the
+  current unit's progress, and the level bar. Achievement toasts are unchanged; a level reached from a drill gets a
+  "Milestone" toast. None of this depends on portfolio results.
+- Motion is short and plays once when the result appears (the medal, the XP chip, the bar); none with reduced motion.
+
+Tests: unit tests for the reward (first pass, retake, fail, level-up, unit completion) and milestone progress;
+`e2e/check.js` checks the reward card, that a reload and a retake show no reward, the exam's +50 XP, and Profile progress.
