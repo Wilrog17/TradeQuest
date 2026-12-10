@@ -426,3 +426,19 @@ dl.terms dt{font:700 15px var(--head);color:var(--em);margin:0 0 4px}dl.terms dd
 .match .btn,.ord .btn{justify-content:flex-start}
 .match .btn.right,.match .btn.right:disabled{border-color:var(--stroke-em);background:var(--emd);color:var(--em);opacity:1}
 @media(pointer:coarse),(max-width:1100px){.ltopics button{min-height:44px}}
+/* ---------- Knowledge check and exam completion (Improvement 2) ---------- */
+.kc-track{border-color:var(--stroke-em)}.kc-track .row{gap:6px 12px;flex-wrap:wrap}.kc-track p{margin:8px 0 0}.fg{color:var(--fg)}
+.qdots{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0;padding:0}
+.qdots li{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;font:700 13px var(--head);border:1.5px dashed rgba(150,180,235,.45);color:var(--mut)}
+.qdots li.cur{border:2px solid var(--em);color:var(--em);background:var(--em-wash)}
+.qdots li.right{border:1.5px solid var(--stroke-em);background:var(--emd);color:var(--em)}
+.qdots li.wrong{border:1.5px solid rgba(255,125,125,.55);background:rgba(255,90,110,.12);color:#f0a5b4}
+.kc-q .sm-note{font-size:13px;margin:0 0 8px}
+.btn[aria-disabled="true"]{opacity:.5;box-shadow:none;filter:saturate(.6)}
+.lesson-btn .kc-tag{background:rgba(242,195,91,.14);color:var(--amb);border-color:rgba(242,195,91,.4)}
+.exam-count{position:sticky;top:0;z-index:5;margin:0 0 10px;padding:8px 12px;border-radius:var(--r-md);background:var(--float);border:1px solid var(--stroke);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur)}
+.card.missing{border-color:rgba(242,195,91,.7);box-shadow:0 0 0 2px rgba(242,195,91,.25),var(--shadow-1)}
+.miss-note{margin:0 0 6px;color:var(--amb);font-weight:600;font-size:13px}
+/* Answer options: the radio sits beside its text, the whole row is the tap target. */
+label.q{display:flex;align-items:flex-start;gap:10px;min-height:44px;cursor:pointer}
+label.q input[type=radio]{flex:none;width:18px;height:18px;min-height:0;margin:2px 0 0;padding:0;accent-color:var(--em)}

@@ -61,7 +61,15 @@ const holdings = () => V.companies.filter(c=>V.hold[c.k]).map(c=>{ const q=quote
 const totalValue = h => h.some(x=>x.val===null) ? null : V.cash+h.reduce((a,x)=>a+x.val,0);
 const bar = (n,of,from) => `<div class="bar${from===undefined?'':' live'}"><i style="width:${Math.min(100,n/of*100)}%${from===undefined?'':`;--from:${Math.min(100,from/of*100)}%`}"></i></div>`;
 const nextLesson = () => { const f=V.frontier, lt=V.lessonTitles[Math.floor(f/10)]; return f<800 ? (lt ? `${V.units[Math.floor(f/10)]}: ${lt[f%10]}` : `${V.units[Math.floor(f/10)]}, lesson ${f%10+1}`) : null; };
-const radios = (name, opts) => opts.map(o=>`<label class="q"><input type="radio" name="${name}" value="${o.replace(/"/g,'&quot;')}">${o}</label>`).join('');
+const radios = (name, opts, sel) => opts.map(o=>`<label class="q"><input type="radio" name="${name}" value="${o.replace(/"/g,'&quot;')}"${o===sel?' checked':''}>${o}</label>`).join('');
+/* One marker per knowledge-check question: correct, not correct, current, or not answered yet. */
+function checkTrack(p) {
+  const g=p.r.given||{}, qs=p.r.questions, j=p.idx||0, n=qs.length, answered=qs.filter(q=>g[q.id]).length, right=qs.filter(q=>g[q.id]?.ok).length, rule=p.r.rule;
+  const dot=(q,k)=>{ const x=g[q.id], cls=x?(x.ok?'right':'wrong'):k===j?'cur':'todo';
+    return `<li class="${cls}" aria-label="Question ${k+1}: ${x?(x.ok?'correct':'not correct'):k===j?'current, not answered yet':'not answered yet'}">${x?(x.ok?'✓':'✗'):k+1}</li>`; };
+  return `<div class="card kc-track"><div class="row sp"><b>Question ${j+1} of ${n}</b><span class="mut" aria-live="polite"><b class="fg">${answered}</b> answered · <b class="fg">${n-answered}</b> remaining · ${right} correct so far</span></div>
+    <ol class="qdots" aria-label="Questions">${qs.map(dot).join('')}</ol><p class="mut">Answer all ${n} to finish. Pass with ${rule.pass} of ${n}. The next lesson opens when you pass.</p></div>`;
+}
 const picked = name => document.querySelector(`input[name="${name}"]:checked`)?.value;
 const back = '<button class="btn alt" data-a="back">Back to lessons</button>';
 const LEVEL = {F:'Foundational', A:'Applied', N:'Analytical'};
@@ -251,12 +259,12 @@ learn() {
     return `${back}<p class="eyebrow" style="margin-top:14px">Unit ${Math.floor(i/10)+1}, lesson ${i%10+1} · ${l.level} · about ${l.minutes} minutes${V.done.includes(i)?' · <span class="up">✓ Passed</span>':''}</p><h1>${l.title}</h1>${note()}${LessonView.render(l, {done:V.done.includes(i), step:r.step, quizRule:V.quizRule, best:r.best, quizOpen:r.quizOpen})}`; }
   if (page?.type==='quiz') { const r=page.r.rule, j=page.idx||0, q=page.r.questions[j], fb=page.fb;
     const title=V.lessonTitles[Math.floor(page.i/10)][page.i%10];
-    return `<button class="btn alt" data-a="lessonAgain">Back to the lesson</button><p class="eyebrow" style="margin-top:14px"><span class="tag">KNOWLEDGE CHECK</span> One attempt per question</p><h1>${title}: knowledge check</h1><p class="mut">Question ${j+1} of ${r.size}. Pass with ${r.pass}. You answer once, then the right answer and the explanation appear. Questions are drawn at random from the lesson’s bank.</p>${bar(j+(fb?1:0), r.size, j)}${note()}
-    <div class="card"><div class="row sp"><h3>${q.q}</h3><span class="tag">${LEVEL[q.level]}</span></div>
+    return `<button class="btn alt" data-a="lessonAgain">Back to the lesson</button><p class="eyebrow" style="margin-top:14px"><span class="tag">KNOWLEDGE CHECK</span> The final step of the lesson</p><h1>${title}</h1>${checkTrack(page)}${note()}
+    <div class="card kc-q"><p class="mut sm-note">One attempt. After you lock in an answer, the right answer and the explanation appear.</p><div class="row sp"><h3>${q.q}</h3><span class="tag">${LEVEL[q.level]}</span></div>
     ${fb ? q.options.map(o=>`<div class="q ${o===fb.correct?'right':o===fb.chosen?'wrong':'plain'}">${o===fb.correct?'✓ ':o===fb.chosen?'✗ ':''}${o}</div>`).join('') : radios('q',q.options)}
-    ${fb ? `<p class="fb ${fb.ok?'up':'down'}"><b>${fb.ok?'Correct.':'Not correct.'}</b> ${fb.ok?'':`The right answer is: <b>${fb.correct}</b>. `}${fb.why}</p><button class="btn" data-a="quizNext">${fb.final?'See your result':'Next question'}</button>` : `<button class="btn" data-a="quizAnswer">Lock in answer</button>`}</div>`; }
+    ${fb ? `<p class="fb ${fb.ok?'up':'down'}"><b>${fb.ok?'Correct.':'Not correct.'}</b> ${fb.ok?'':`The right answer is: <b>${fb.correct}</b>. `}${fb.why}</p><button class="btn" data-a="quizNext">${fb.final?'See your result':'Next question'}</button>` : `<button class="btn" data-a="quizAnswer" aria-disabled="true">Lock in answer</button>`}</div>`; }
   if (page?.type==='exam' && page.r.questions) { const r=page.r.rule;
-    return `${back}<p class="eyebrow" style="margin-top:14px"><span class="tag">UNIT EXAM</span> One attempt per sitting. No answers until you submit.</p><h1>Unit exam: ${V.units[page.u]}</h1><p class="mut">${r.size} questions. Pass with ${r.pass}. The exam covers all ten lessons. You will see your score and the explanations for any questions you miss after you submit. If you do not pass, a new sitting gives you a fresh set.</p>${note()}${page.r.questions.map((q,j)=>`<div class="card"><div class="row sp"><h3>${j+1}. ${q.q}</h3><span class="tag">${LEVEL[q.level]}</span></div>${radios('q'+j,q.options)}</div>`).join('')}<button class="btn" data-a="examSubmit">Submit exam</button>`; }
+    return `${back}<p class="eyebrow" style="margin-top:14px"><span class="tag">UNIT EXAM</span> One attempt per sitting. No answers until you submit.</p><h1>Unit exam: ${V.units[page.u]}</h1><p class="mut">${r.size} questions. Pass with ${r.pass}. The exam covers all ten lessons. You will see your score and the explanations for any questions you miss after you submit. If you do not pass, a new sitting gives you a fresh set.</p>${note()}${examCount()}${page.r.questions.map((q,j)=>{ const miss=page.missing&&!page.ans?.[j]; return `<div class="card${miss?' missing':''}" data-q="${j}"><div class="row sp"><h3>${j+1}. ${q.q}</h3><span class="tag">${LEVEL[q.level]}</span></div>${miss?'<p class="miss-note">Not answered yet</p>':''}${radios('q'+j,q.options,page.ans?.[j])}</div>`; }).join('')}<button class="btn" data-a="examSubmit">Submit exam</button>`; }
   if (page?.type==='result') { const {kind,r}=page, ex=kind==='exam';
     return `${back}<h1 style="margin-top:14px"${r.passed?' class="win"':''}>${r.passed?'Passed':'Not passed yet'}: ${r.score} of ${r.total}</h1><p>${r.passed?(ex?'Unit exam passed, +50 XP the first time.':'Lesson complete, +20 XP the first time.'):`You need ${r.pass}. Read the explanations, review the lesson, and try again. You will get a fresh set of questions.`}</p>
     <div class="row" style="margin:12px 0">${r.passed?(!ex&&page.i<799?'<button class="btn" data-a="nextLesson">Next lesson</button>':''):`<button class="btn" data-a="${ex?'exam':'quiz'}" data-v="${ex?page.u:''}">Try again</button>`}${ex?'':'<button class="btn alt" data-a="lessonAgain">Review the lesson</button>'}</div>
@@ -267,7 +275,7 @@ learn() {
   /* One unit with its lessons. Units without written content stay compact unless the learner is in one. */
   const unitCard = u => { const ids=V.kinds.map((_,l)=>u*10+l), d=ids.filter(cleared).length, written=!!V.lessonTitles[u];
     return `<details class="card unit" data-u="${u}" ${ids.includes(f)?'open':''}><summary><span>Unit ${u+1}: ${esc(V.units[u])}</span><span class="mut">${written?`${ids.filter(i=>V.done.includes(i)).length}/10 passed`:'not written yet'}</span></summary>
-    <ol class="lessons">${ids.map((i,l)=>{ const open=cleared(i)||i===f; return `<li><button class="lesson-btn ${V.done.includes(i)?'done':''}" data-a="open" data-v="${i}" ${open?'':'disabled'}><span class="ln">${V.done.includes(i)?'✓':l+1}</span>${esc((V.lessonTitles[u]||V.kinds)[l])}${i===f?' <span class="tag">NEXT</span>':''}${open?'':' <span class="mut">locked</span>'}</button></li>`; }).join('')}</ol>
+    <ol class="lessons">${ids.map((i,l)=>{ const open=cleared(i)||i===f; return `<li><button class="lesson-btn ${V.done.includes(i)?'done':''}" data-a="open" data-v="${i}" ${open?'':'disabled'}><span class="ln">${V.done.includes(i)?'✓':l+1}</span>${esc((V.lessonTitles[u]||V.kinds)[l])}${i===f?' <span class="tag">NEXT</span>':''}${V.checksOpen?.[i]?` <span class="tag kc-tag">CHECK ${V.checksOpen[i]}/${V.quizRule.size}</span>`:''}${open?'':' <span class="mut">locked</span>'}</button></li>`; }).join('')}</ol>
     <div class="row">${V.examUnits.includes(u)?`<button class="btn" data-a="exam" data-v="${u}" ${d===10?'':'disabled'}>${V.exams.includes(u)?'✓ Exam passed':'Unit exam'}</button>${d===10?'':'<span class="mut">Opens when all 10 lessons are passed.</span>'}`:'<span class="mut">This unit’s lessons and exam are still being written. Moving past it earns nothing.</span>'}</div></details>`; };
   return `<h1>Learn</h1>${note()}
   <div class="card journey"><div class="row sp"><h3>Your progress</h3><span class="mut">${V.xp} XP${st.count?` · ${st.count}-day streak`:''}</span></div>
@@ -491,8 +499,8 @@ document.addEventListener('click', async e => {
     scrollTo(0,0);
   }
   else if (a==='examSubmit') {
-    const answers=page.r.questions.map((q,j)=>({id:q.id, answer:picked('q'+j)??null}));
-    if (answers.some(x=>x.answer===null)) { say(`Answer all ${answers.length} questions, then submit.`,'info'); }
+    const answers=page.r.questions.map((q,j)=>({id:q.id, answer:page.ans?.[j]??picked('q'+j)??null})), left=answers.filter(x=>x.answer===null).length;
+    if (left) { page.missing=true; say(`Answer all ${answers.length} questions, then submit. ${left} ${left===1?'question is':'questions are'} still unanswered, marked below.`,'info'); render(); document.querySelector('.card.missing')?.scrollIntoView({block:'center'}); return; }
     else { const r=await call(a,{u:page.u,answers}); if (r) { page={type:'result',kind:'exam',i:page.i,u:page.u,r}; scrollTo(0,0); } }
   }
   else if (a==='lessonAgain') await openLesson(page.i, false);
@@ -548,6 +556,14 @@ setInterval(async () => {
   const r=await api('state'); if (!r.view) return;
   V=r.view; forget('c:'); forget('pc:'); forget('p:'); render();
 }, 30000);
+function examCount() { const n=page.r.questions.length, a=Object.keys(page.ans||{}).length; return `<p class="exam-count" id="examCount" aria-live="polite"><b>${a} of ${n}</b> answered${a<n?` · ${n-a} to go`:' · ready to submit'}</p>`; }
+/* Choosing an answer: the exam remembers it across redraws; the knowledge check's lock-in button becomes active. */
+document.addEventListener('change', e => {
+  const t=e.target; if (t.type!=='radio') return;
+  if (page?.type==='exam' && /^q\d+$/.test(t.name)) { const j=+t.name.slice(1); (page.ans||(page.ans={}))[j]=t.value;
+    const c=t.closest('.card'); c.classList.remove('missing'); c.querySelector('.miss-note')?.remove(); $id('examCount').outerHTML=examCount(); }
+  if (page?.type==='quiz' && t.name==='q') document.querySelector('[data-a="quizAnswer"]')?.setAttribute('aria-disabled','false');
+});
 async function verifyFromLink() {
   const [h0,tok]=hashParts(); if (h0!=='verify' || !tok) return;
   const r=await api('verifyConfirm',{token:tok});

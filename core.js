@@ -288,6 +288,8 @@ function view(s, now, tz) {
     drillKinds:Object.entries(DRILLS).map(([k,v])=>[k,v.title]),
     written:Object.keys(LESSONS).map(Number), examUnits:Object.keys(EXAMS).map(Number),
     lessonTitles:Object.fromEntries(Object.values(CUR.units).map(u=>[u.unit,u.lessons.map(l=>l.title)])),
+    /* Knowledge checks started and not finished, with how many questions are answered: {lesson: answered}. */
+    checksOpen:Object.fromEntries([...Object.entries(qhold||{}).map(([i,q])=>[i, Object.keys(q.given).length]), ...(pending && pending.kind==='quiz' ? [[pending.i, Object.keys(pending.given||{}).length]] : [])].filter(x=>x[1]>0)),
     quizRule:{size:QUIZ_N, pass:QUIZ_PASS, attemptsPerQuestion:1}, examRule:{size:EXAM_N, pass:EXAM_PASS, attemptsPerSitting:1},
     courses:NAMES, units:UNITS, kinds:KINDS, companies:COMPANIES, passMark:PASS};
 }
@@ -361,6 +363,9 @@ function change(s, name, a, ctx, day) {
     const given = p.given || {};
     /* Anything already answered one question at a time stays as recorded. */
     const merged = p.ids.map(id => ({id, answer: Object.hasOwn(given,id) ? given[id] : ((a.answers.find(x=>x.id===id)||{}).answer ?? null)}));
+    /* Every question must be answered: a check with gaps is not graded, and nothing is used up. */
+    const missing = merged.filter(x=>x.answer===null).length;
+    if (missing) return err(`Answer all ${p.ids.length} questions to finish the knowledge check. ${missing} ${missing===1?'is':'are'} still unanswered.`);
     return finishQuiz(s, i, l, p, merged, day);
   }
   if (name==='passOver') {
@@ -408,6 +413,8 @@ function change(s, name, a, ctx, day) {
       const p = s.pending;
       if (!p || p.kind!=='exam' || p.u!==u) return err('That exam is out of date. Start it again.');
       if (!answersOk(a.answers, p.ids)) return err('The answers were not understood.');
+      const missing = p.ids.filter(id => !a.answers.some(x=>x.id===id && x.answer!==null)).length;
+      if (missing) return err(`Answer all ${p.ids.length} questions, then submit. ${missing} ${missing===1?'is':'are'} still unanswered.`);
       s.pending = null;
       const r = grade(EXAMS[u], p.ids, a.answers), passed = r.score>=EXAM_PASS;
       if (passed && !s.exams.includes(u)) { s.exams.push(u); s.xp+=50; log(s,day,d=>d.exams++); }

@@ -424,3 +424,25 @@ test('the clickable model bundles every curriculum module it needs and runs the 
   assert.equal(Object.keys(ctx.TQ_CURRICULUM.units).length, Object.keys(TQ.LESSONS).length / 10, 'every published unit is in the model');
   return ctx.TQ_LOCAL('lessonStep', {i: 0, at: 1}).then(r => assert.deepEqual(r.result.step, [1, 1]));
 });
+
+/* ---------- knowledge check completion (Improvement 2) ---------- */
+test('a knowledge check is graded only when every question is answered; gaps use nothing up', () => {
+  const s = TQ.fresh(), list = bank(0), r = start(s,0), all = r.questions.map(q=>({id:q.id, answer:correct(list,q.id)}));
+  const gap = TQ.act(s,'quizSubmit',{i:0, answers:all.slice(0,7)});
+  assert.match(gap.error, /Answer all 8 questions.*1 is still unanswered/);
+  assert.match(TQ.act(s,'quizSubmit',{i:0, answers:all.map((x,k)=>k<3?{...x,answer:null}:x)}).error, /3 are still unanswered/);
+  assert.deepEqual([s.done, s.xp, s.quiz[0]], [[], 0, undefined], 'no attempt recorded, no XP');
+  TQ.act(s,'quizAnswer',{i:0, id:all[0].id, answer:all[0].answer});
+  assert.deepEqual(TQ.view(s, Date.now()).checksOpen, {0: 1}, 'the Learn list can show a check in progress');
+  const fin = TQ.act(s,'quizSubmit',{i:0, answers:all});
+  assert.equal(fin.passed, true); assert.deepEqual([s.done, s.xp], [[0], 20]);
+  assert.deepEqual(TQ.view(s, Date.now()).checksOpen, {});
+  assert.equal(TQ.frontier(s), 1, 'the next lesson opens only after the check is finished');
+});
+test('a unit exam is graded only when every question is answered', () => {
+  const s = TQ.fresh(); passUnit(s);
+  const r = TQ.act(s,'examStart',{u:0}), ans = r.questions.map(q=>({id:q.id, answer:TQ.EXAMS[0].find(x=>x.id===q.id).o[0]}));
+  assert.match(TQ.act(s,'examSubmit',{u:0, answers:ans.slice(1)}).error, /1 is still unanswered/);
+  assert.deepEqual(s.exams, []);
+  assert.equal(TQ.act(s,'examSubmit',{u:0, answers:ans}).passed, true);
+});

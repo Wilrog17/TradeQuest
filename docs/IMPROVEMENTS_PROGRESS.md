@@ -6,13 +6,13 @@ The curriculum work (Units 25–80) is paused while these are done; Unit 25 is n
 | # | Improvement | Status | Commit |
 |---|---|---|---|
 | 1 | Lesson experience: one screen per topic | Done | c08418b |
-| 2 | Knowledge check completion requirements | Next | |
-| 3 | Motivation and completion rewards | Not started | |
+| 2 | Knowledge check completion requirements | Done | see git log |
+| 3 | Motivation and completion rewards | Next | |
 | 4 | Faster, more visible simulated price movement | Not started | |
 | 5 | Subscription structure (no payments) | Not started | |
 | 6 | Subtle glossy visual refinement | Not started | |
 
-**Last completed:** Improvement 1. **Next:** Improvement 2.
+**Last completed:** Improvement 2. **Next:** Improvement 3.
 
 ## 1. Lesson experience
 
@@ -48,3 +48,25 @@ screens automatically, because the screens are built from the lesson data, not w
 Tests: unit tests for screen progress, the server gate, resuming, and rendering every published lesson as screens;
 `e2e/stepper.js` walks a full-tier and a compact lesson in a browser at phone, tablet and desktop widths, including
 refresh, Back, the topic list, the held Next button, typing the check's address early, and resuming the check.
+
+## 2. Knowledge check completion requirements
+
+Built on Improvement 1, which already made the check the last screen, kept it in progress across refreshes, and closed
+it until every screen is read.
+
+- The check page shows one marker per question (✓ correct, ✗ not correct, the current one ringed, dashed ones not
+  answered yet), "Question 4 of 8", "3 answered · 5 remaining · 2 correct so far", and the rule: answer all 8, pass with
+  6, and the next lesson opens when you pass. Feedback and the explanation appear right after each answer, as before.
+- "Lock in answer" looks inactive until an answer is chosen, and tapping it early says to choose an answer first.
+- The server grades a check only when every question has an answer; a submission with gaps is refused, says how many
+  are unanswered, and uses nothing up. Unit exams follow the same rule.
+- The Learn list marks a lesson whose check is under way ("CHECK 3/8"). The next lesson stays locked until the check is
+  passed, including by typing its address.
+- Unit exams: a live "17 of 20 answered · 3 to go" bar stays at the top while scrolling. Submitting with gaps marks each
+  unanswered question and scrolls to the first; answers already chosen are kept (before, the page redraw cleared them).
+- XP and progression are unchanged: 20 XP the first time a lesson is passed, nothing for a fail or a retake.
+- Answer options now sit beside their radio button, with the whole row as a 44px tap target.
+
+Tests: unit tests for required answers (checks and exams) and the open-check list; `e2e/check.js` covers the markers
+and counts, the held lock-in button, the Learn list tag, the locked next lesson, a fail, a pass that survives a
+reload, a retake with no extra XP, and the exam's unanswered marking.
