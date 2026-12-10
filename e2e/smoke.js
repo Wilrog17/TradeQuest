@@ -4,6 +4,8 @@
 const {chromium} = require('playwright');
 const fs = require('fs'), os = require('os'), path = require('path'), assert = require('assert');
 const {createServer} = require('../server');
+const {createMarket} = require('../market');
+const {createMailer} = require('../mailer');
 const TQ = require('../core');
 
 const WIDTHS = [['phone', 390, 844], ['tablet', 820, 1180], ['tablet-landscape', 1024, 768], ['desktop', 1440, 900]];
@@ -11,7 +13,9 @@ const PAGES = ['home', 'learn', 'market', 'market/BYTE.TQ', 'portfolio', 'profil
 
 (async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tq-e2e-'));
-  const srv = createServer(path.join(dir, 'e2e.db')); await new Promise(r => srv.listen(0, r));
+  const mailer = createMailer({log: () => {}, production: false});
+  const srv = createServer(path.join(dir, 'e2e.db'), createMarket(), mailer); await new Promise(r => srv.listen(0, r));
+  const link = kind => mailer.outbox.at(-1).text.match(new RegExp(`#${kind}/[0-9a-f]{64}`))[0];
   const B = `http://localhost:${srv.address().port}/`;
   const b = await chromium.launch(); const problems = [];
   const watch = (p, tag) => { p.on('pageerror', e => problems.push(`${tag}: ${e.message}`)); p.on('console', m => m.type() === 'error' && !/401/.test(m.text()) && problems.push(`${tag}: ${m.text()}`)); };
@@ -37,6 +41,18 @@ const PAGES = ['home', 'learn', 'market', 'market/BYTE.TQ', 'portfolio', 'profil
     await p.waitForFunction(() => document.querySelectorAll('.trow').length >= 2, null, {timeout: 10000});
     await p.goto(B + '#portfolio'); await p.waitForSelector('a.hrow'); assert.match(await p.locator('a.hrow').first().innerText(), /BYTE\.TQ/);
     await p.goto(B + '#home'); await p.waitForSelector('.hero'); assert.match(await p.locator('h1').first().innerText(), /Welcome back/);
+
+    /* Account: confirm email from the link, change password, download data. */
+    await p.goto(B + link('verify')); await p.waitForSelector('.note.ok'); assert.match(await p.locator('.note').innerText(), /confirmed/);
+    await p.click('[data-a=acct][data-v=password]'); await p.fill('#curPw', 'correct horse battery'); await p.fill('#newPw', 'an even better passphrase');
+    await p.click('#pwForm button'); await p.waitForSelector('.note.ok'); assert.match(await p.locator('.note').innerText(), /password is changed/);
+    await p.click('[data-a=acct][data-v=data]');
+    const [dl] = await Promise.all([p.waitForEvent('download'), p.click('[data-a=export]')]);
+    const data = JSON.parse(fs.readFileSync(await dl.path(), 'utf8')); assert.equal(data.account.email, 'smoke@example.test'); assert.ok(data.trades.length >= 2);
+    /* Forgot password from the login screen, then the reset link. */
+    await p.click('[data-a=logout]'); await p.waitForSelector('#auth');
+    await p.click('[data-a=authMode][data-v=forgot]'); await p.fill('#email', 'smoke@example.test'); await p.click('#forgotForm button'); await p.waitForSelector('.note.ok');
+    await p.goto(B + link('reset')); await p.fill('#newpw', 'correct horse battery'); await p.click('#resetForm button'); await p.waitForSelector('.hero');
 
     /* Every page at every width: no horizontal scroll, touch targets under 44px on touch widths. */
     const cookies = await ctx.cookies();

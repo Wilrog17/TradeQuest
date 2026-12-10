@@ -112,3 +112,52 @@ Branch `claude/mvp-phase4-ui-polish`, stacked on Phase 3.
 
 **Escaping**
 - Text inserted into the page comes from the app's own content or from server responses that `esc()` already covers, such as symbols. Learners cannot enter free text that is displayed, so no new escaping was needed.
+
+## Phase 5: Account completeness
+Branch `claude/mvp-phase5-accounts`, stacked on Phase 4.
+
+**What changed**
+- **Profile, Account section.** Change email, change password, download your data and delete account each open in their own panel. The section also shows whether the email is confirmed and has a "Send confirmation link" button.
+- **Changing your password** needs the current password. This device stays signed in; other devices are signed out.
+- **Changing your email** needs the password. If email can be sent, the change applies only once the link sent to the new address is opened.
+- **Deleting the account** needs the password. It removes trades and sessions as well.
+- **Data export** downloads `tradequest-data.json`, with the account details, progress and every simulated trade. It leaves out password hashes and session tokens.
+- **Forgot password** is on the login screen.
+  - The reply is the same whether or not the email has an account.
+  - The reset link works once, for one hour.
+  - Saving a new password ends every old session.
+- **Email confirmation.**
+  - Signing up sends a confirmation link that lasts 24 hours.
+  - Only a hash of each token is stored.
+  - Existing accounts start unconfirmed.
+- **Rate limits.** Reset requests and the password-checked account actions count toward the same per-IP limit as logins.
+- **Less birth-date data.**
+  - New adult accounts store no birth date at all.
+  - Learners aged 13 to 17 store only the date they turn 18.
+  - Existing rows are not changed.
+  - A non-string birth value is now refused with a 400 instead of a server error.
+- **Database.**
+  - New `tokens` table.
+  - New `users.verified` and `users.created` columns, added with `ALTER TABLE ADD COLUMN`. No rows are removed.
+  - A test upgrades an older database.
+
+**Tests**
+- New: `account.test.js`, 8 tests.
+- Intentional changes:
+  - In `test.js` and `trading.test.js`, `delete` now sends the password.
+  - `test.js` also checks that a wrong password gets a 403.
+- `npm run e2e` now also:
+  - confirms the email from the link;
+  - changes the password;
+  - downloads the data;
+  - runs forgot password and the reset link.
+- Results:
+  - `npm test`: 102 pass.
+  - `npm run e2e`: passes.
+
+**Needs a human decision**
+- **Email provider.** `mailer.js` only writes to the log. Choosing a provider such as Postmark, SES or Resend needs a paid account and its credentials. Until one is connected:
+  - in production, password reset and email confirmation report that they are unavailable;
+  - in production, an email change applies straight away and is left unconfirmed.
+- **Under-13 block cookie.** `tq_age` still blocks signup in that browser for a day after an under-13 birth date. That includes an adult who mistyped. This kind of neutral age screen is common practice under COPPA. Shortening or removing it is a legal or compliance decision, so it was not changed.
+- **Old `adult_on` values.** Accounts created before this phase still store their `adult_on` date. Clearing it for existing adults is possible, but it permanently removes data, so it was left for you to decide.

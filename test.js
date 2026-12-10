@@ -271,7 +271,9 @@ test('accounts, lessons, quizzes and progress over the API', async t => {
   assert.equal(b.view.quiz[0].best, 8);
   assert.equal(JSON.stringify(b.view).includes('"pending"'), false);
   assert.equal((await call('checkout',{},b.cookie)).status, 501);
-  await call('delete',{},b.cookie);
+  /* Deleting needs the password (Phase 5). */
+  assert.equal((await call('delete',{password:'wrong-password'},b.cookie)).status, 403);
+  await call('delete',{password:who.password},b.cookie);
   assert.equal((await call('login',who)).status, 401);
 });
 

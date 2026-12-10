@@ -140,6 +140,25 @@ const ICONS = {
 };
 const icon = k => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICONS[k]}</svg>`;
 const isNew = () => !V.xp && !V.done.length && !(V.passed||[]).length && !V.trades && !V.drills;
+/* Account settings on the Profile page. One panel opens at a time. */
+let acctOpen=null;
+function accountView() {
+  const me=V.me||{}, panel=(k,title,body)=>`<div class="card acct"><button class="acct-h" data-a="acct" data-v="${k}" aria-expanded="${acctOpen===k}">${title}</button>${acctOpen===k?body:''}</div>`;
+  const pw=(id,label='Current password',ac='current-password')=>`<label>${label}<br><input id="${id}" type="password" required autocomplete="${ac}"></label>`;
+  return `<div class="card"><div class="row sp"><div><b>${esc(me.email||'')}</b><div class="mut">${me.verified?'Email confirmed.':'Email not confirmed yet.'}</div></div>
+    ${me.verified||!me.mail?'':'<button class="btn alt sm" data-a="verifySend">Send confirmation link</button>'}</div></div>
+  ${panel('email','Change email',`<form class="form" id="emailForm"><label>New email<br><input id="newEmail" type="email" required autocomplete="email"></label>${pw('emailPw')}<p class="mut">${me.mail?'We will send a link to the new address. The change applies once you open it.':'The change applies right away.'}</p><button class="btn">Change email</button></form>`)}
+  ${panel('password','Change password',`<form class="form" id="pwForm">${pw('curPw')}${pw('newPw','New password (at least 10 characters)','new-password')}<p class="mut">Other devices will be signed out.</p><button class="btn">Change password</button></form>`)}
+  ${panel('data','Download your data',`<p class="mut">A JSON file with your account details, learning progress and simulated trade history.</p><button class="btn alt" data-a="export">Download my data</button>`)}
+  ${panel('delete','Delete account',`<form class="form" id="deleteForm"><p>This permanently deletes your account, progress and trade history. It cannot be undone.</p>${pw('delPw','Enter your password to confirm')}<button class="btn danger">Delete my account</button></form>`)}
+  <div class="row"><button class="foot" data-a="logout">Log out</button><a class="foot" href="#plans">Plans</a></div>`;
+}
+async function accountSubmit(id, val) {
+  if (id==='pwForm') { if (await call('changePassword',{current:val('curPw'), password:val('newPw')})) { acctOpen=null; say('Your password is changed. Other devices were signed out.','ok'); } }
+  if (id==='emailForm') { const r=await call('changeEmail',{email:val('newEmail'), password:val('emailPw')}); if (r) { acctOpen=null; say(r.pending?`Open the link we sent to ${r.pending} to finish the change.`:'Your email is changed.','ok'); const s=await api('state'); if (s.view) V=s.view; } }
+  if (id==='deleteForm') { if (await call('delete',{password:val('delPw')})) { V=null; page=null; authMode='signup'; acctOpen=null; say('Your account and all its data were deleted.','ok'); } }
+  render();
+}
 const views = {
 home() {
   const g=V.goal, c=V.career, f=V.frontier, h=holdings(), t=totalValue(h), recent=V.achievements.filter(a=>a.done).sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,3);
@@ -239,8 +258,8 @@ portfolio() {
     ${resetAsk?`<p><b>Reset your simulated portfolio now?</b></p><div class="row"><button class="btn danger" data-a="portfolioReset">Yes, reset portfolio</button><button class="btn alt" data-a="resetCancel">Keep my portfolio</button></div>`:'<button class="btn alt" data-a="resetAsk">Reset portfolio</button>'}</div>`;
 },
 profile() {
-  return `<h1>Profile</h1>${note()}<div class="card"><p class="eyebrow">${V.career.ranks[V.career.level]}</p><b>Level ${1+Math.floor(V.xp/100)}</b>, ${V.xp} XP<div class="mut">${V.done.length} lessons, ${V.exams.length} exams, ${V.drills} drills, ${V.trades} practice trades</div><div class="mut">Learning streak: ${plural(V.streak?.count||0,'day')} now, best ${plural(V.streak?.best||0,'day')}. Up to ${V.streak?.rest??2} rest days in a row never break a streak.</div></div><h2>Achievements</h2><div class="grid">${V.achievements.map(a=>`<div class="card ${a.done?'best':''}"><h3>${a.name}</h3><div class="mut">${a.done?'Earned'+(a.date?' '+a.date:''):'Not yet'}</div></div>`).join('')}</div>
-  <h2>Account</h2><div class="row">${local?'<button class="foot" data-a="reset">Reset the model</button>':'<button class="foot" data-a="logout">Log out</button><button class="foot" data-a="delete">Delete account</button>'}<a class="foot" href="#plans">Plans</a></div>`;
+  return `<h1>Profile</h1>${note()}<div class="card"><p class="eyebrow">${V.career.ranks[V.career.level]}</p><b>Level ${1+Math.floor(V.xp/100)}</b>, ${V.xp} XP<div class="mut">${plural(V.done.length,'lesson')}, ${plural(V.exams.length,'exam')}, ${plural(V.drills,'drill')}, ${plural(V.trades,'practice trade')}</div><div class="mut">Learning streak: ${plural(V.streak?.count||0,'day')} now, best ${plural(V.streak?.best||0,'day')}. Up to ${V.streak?.rest??2} rest days in a row never break a streak.</div></div><h2>Achievements</h2><div class="grid ach">${V.achievements.map(a=>`<div class="card ${a.done?'best':''}"><h3>${a.name}</h3><div class="mut">${a.done?'Earned'+(a.date?' '+a.date:''):'Not yet'}</div></div>`).join('')}</div>
+  <h2>Account</h2>${local?'<div class="row"><button class="foot" data-a="reset">Reset the model</button><a class="foot" href="#plans">Plans</a></div>':accountView()}`;
 },
 plans() {
   const card=(name,price,terms)=>`<div class="card"><h3>${name}</h3><div class="price">${price}</div><div class="mut">${terms}</div></div>`;
@@ -251,10 +270,13 @@ plans() {
 
 function render() {
   const m=$id('main'), nav=$id('nav');
-  if (!V) {
+  const [h0,tok]=hashParts();
+  if (!V || (h0==='reset' && tok)) {
     const up=authMode==='signup';
     nav.hidden=true;
-    m.innerHTML=`<div class="brand">TradeQuest</div><h1>${up?'Create your account':'Log in'}</h1>${note()}<form class="card" id="auth" style="display:grid;gap:10px;max-width:360px"><label>Email<br><input id="email" type="email" required autocomplete="email"></label><label>Password<br><input id="pw" type="password" required autocomplete="${up?'new-password':'current-password'}"></label>${up?'<label>Date of birth<br><input id="birth" type="date" required></label>':''}<button class="btn">${up?'Sign up':'Log in'}</button></form><button class="foot" data-a="switch">${up?'I already have an account':'Create an account'}</button>`;
+    if (h0==='reset' && tok) { m.innerHTML=`<div class="brand">TradeQuest</div><h1>Choose a new password</h1>${note()}<form class="card form" id="resetForm"><label>New password<br><input id="newpw" type="password" required minlength="10" autocomplete="new-password"></label><p class="mut">At least 10 characters. Signing in elsewhere ends when you save it.</p><button class="btn">Save new password</button></form>`; return; }
+    if (authMode==='forgot') { m.innerHTML=`<div class="brand">TradeQuest</div><h1>Reset your password</h1>${note()}<form class="card form" id="forgotForm"><label>Email<br><input id="email" type="email" required autocomplete="email"></label><button class="btn">Send reset link</button></form><button class="foot" data-a="authMode" data-v="login">Back to log in</button>`; return; }
+    m.innerHTML=`<div class="brand">TradeQuest</div><h1>${up?'Create your account':'Log in'}</h1>${note()}<form class="card form" id="auth"><label>Email<br><input id="email" type="email" required autocomplete="email"></label><label>Password<br><input id="pw" type="password" required autocomplete="${up?'new-password':'current-password'}"></label>${up?'<label>Date of birth<br><input id="birth" type="date" required></label>':''}<button class="btn">${up?'Sign up':'Log in'}</button></form><div class="row"><button class="foot" data-a="switch">${up?'I already have an account':'Create an account'}</button>${up||local?'':'<button class="foot" data-a="authMode" data-v="forgot">Forgot password?</button>'}</div>`;
     return;
   }
   const r=route();
@@ -285,7 +307,11 @@ document.addEventListener('submit', async e => {
     if (r) page.done=r;
     render(); return;
   }
-  await call(authMode, {email:$id('email').value, password:$id('pw').value, birth:$id('birth')?.value});
+  const id=e.target.id, val=x=>$id(x)?.value;
+  if (id==='forgotForm') { if (await call('resetRequest',{email:val('email')})) say('If that email has an account, a reset link is on its way. It works for one hour.','ok'); render(); return; }
+  if (id==='resetForm') { const r=await call('resetConfirm',{token:hashParts()[1], password:val('newpw')}); if (r) { history.replaceState(null,'','#home'); say('Your password is changed. You are signed in.','ok'); } render(); return; }
+  if (['pwForm','emailForm','deleteForm'].includes(id)) { await accountSubmit(id, val); return; }
+  await call(authMode, {email:val('email'), password:val('pw'), birth:val('birth')});
   if (V) { render(); return; }
   // Keep what was typed; only show the message.
   $id('main').querySelector('.note')?.remove();
@@ -295,6 +321,10 @@ document.addEventListener('click', async e => {
   const b=e.target.closest('[data-a]'); if (!b) return;
   const {a,v}=b.dataset; msg='';
   if (a==='switch') authMode=authMode==='signup'?'login':'signup';
+  else if (a==='authMode') authMode=v;
+  else if (a==='verifySend') { if (await call('verifyRequest')) say('A confirmation link is on its way. It works for 24 hours.','ok'); }
+  else if (a==='export') { const r=await call('export'); if (r) { const url=URL.createObjectURL(new Blob([JSON.stringify(r,null,2)],{type:'application/json'})); const l=document.createElement('a'); l.href=url; l.download='tradequest-data.json'; l.click(); setTimeout(()=>URL.revokeObjectURL(url),1000); say('Your data was downloaded as tradequest-data.json.','ok'); } }
+  else if (a==='acct') acctOpen=acctOpen===v?null:v;
   else if (a==='back') page=null;
   else if (a==='open') await openLesson(+v);
   else if (a==='continue') { if (V.frontier<800) { await openLesson(V.frontier); toLearn(); } }
@@ -346,8 +376,7 @@ document.addEventListener('click', async e => {
   else if (a==='resetAsk') resetAsk=true;
   else if (a==='resetCancel') resetAsk=false;
   else if (a==='portfolioReset') { resetAsk=false; if (await call(a)) { say(`Your simulated portfolio was reset to ${money(START)}.`); forget('t:'); forget('p:'); } }
-  else if (a==='delete' && !b.dataset.sure) { b.dataset.sure=1; b.textContent='Tap again to delete everything'; return; }
-  else if (a==='logout' || a==='delete') { if (await call(a)) { V=null; page=null; authMode='login'; } }
+  else if (a==='logout') { if (await call(a)) { V=null; page=null; authMode='login'; } }
   else await call(a, {k:v});
   render();
 });
@@ -363,4 +392,12 @@ setInterval(async () => {
   const r=await api('state'); if (!r.view) return;
   V=r.view; forget('c:'); forget('p:'); render();
 }, 30000);
-(async () => { const r=await api('state'); if (r.view) V=r.view; render(); })();
+async function verifyFromLink() {
+  const [h0,tok]=hashParts(); if (h0!=='verify' || !tok) return;
+  const r=await api('verifyConfirm',{token:tok});
+  history.replaceState(null,'','#profile');
+  if (r.error) say(r.error,'err'); else say('Your email is confirmed.','ok');
+  const s=await api('state'); if (s.view) V=s.view;
+}
+addEventListener('hashchange', async () => { if (hashParts()[0]==='verify') { await verifyFromLink(); render(); } });
+(async () => { await verifyFromLink(); const r=await api('state'); if (r.view) V=r.view; render(); })();

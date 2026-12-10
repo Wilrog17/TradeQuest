@@ -148,7 +148,7 @@ test('server: trades are logged with the record, listed newest first, and delete
   assert.equal((await call('trades', {k:'FARM.TQ'}, cookie)).result.trades.length, 0);
   assert.equal((await call('trades', {k:'NOPE'}, cookie)).status, 400);
   assert.equal(JSON.stringify(sold.view).includes('"side"'), false, 'the log is not sent with every response');
-  await call('delete', {}, cookie);
+  await call('delete', {password:'long-enough-pw'}, cookie);
   const db = new DatabaseSync(file);
   assert.equal(db.prepare('SELECT COUNT(*) n FROM trades').get().n, 0, 'account deletion removes trade history');
   assert.equal(db.prepare('SELECT COUNT(*) n FROM users').get().n, 0);

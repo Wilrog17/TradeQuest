@@ -175,3 +175,8 @@ nav a[aria-current=page] .ico{stroke:var(--em)}
 .welcome ol{margin:8px 0 14px;padding-left:20px}.welcome li{margin:4px 0}
 @media(min-width:761px) and (max-width:1100px){.app{grid-template-columns:180px minmax(0,1fr)}.dash{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}@media(min-width:1101px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.form{display:grid;gap:10px;max-width:380px}.form input{width:100%;box-sizing:border-box}
+.acct{padding:0;overflow:hidden}.acct>.form,.acct>p,.acct>.btn{margin:0 16px 16px}
+.acct-h{width:100%;text-align:left;background:none;border:0;color:var(--fg);font:600 15px var(--body);padding:12px 16px;min-height:48px;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+.acct-h::after{content:"+";color:var(--mut);font-size:18px}.acct-h[aria-expanded=true]::after{content:"−"}
+.grid.ach{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.ach .card{padding:10px 12px;margin:0}.ach h3{font-size:14px;margin:0 0 2px}

@@ -3,10 +3,11 @@ const {promisify} = require('node:util');
 const {DatabaseSync} = require('node:sqlite');
 const TQ = require('./core');
 const {createMarket} = require('./market');
+const {createMailer} = require('./mailer');
 const scrypt = promisify(crypto.scrypt);
 const WEEK = 7*TQ.DAY;
 
-function createServer(dbFile = process.env.DB_FILE || path.join(__dirname,'tradequest.db'), market = createMarket()) {
+function createServer(dbFile = process.env.DB_FILE || path.join(__dirname,'tradequest.db'), market = createMarket(), mailer = createMailer()) {
   const db = new DatabaseSync(dbFile);
   db.exec(`PRAGMA foreign_keys=ON;
     CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY, email TEXT UNIQUE NOT NULL, salt BLOB NOT NULL, hash BLOB NOT NULL,
@@ -14,12 +15,37 @@ function createServer(dbFile = process.env.DB_FILE || path.join(__dirname,'trade
     CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, expires INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS trades(id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, round INTEGER NOT NULL,
       t INTEGER NOT NULL, k TEXT NOT NULL, side TEXT NOT NULL, qty INTEGER NOT NULL, price REAL NOT NULL, total REAL NOT NULL, realized REAL, cash REAL NOT NULL);
-    CREATE INDEX IF NOT EXISTS trades_user ON trades(user_id, round, t);`);
+    CREATE INDEX IF NOT EXISTS trades_user ON trades(user_id, round, t);
+    CREATE TABLE IF NOT EXISTS tokens(hash TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, kind TEXT NOT NULL,
+      expires INTEGER NOT NULL, email TEXT);`);
+  /* Columns added after launch. Adding a column keeps every existing row; older accounts start unverified. */
+  const cols = db.prepare('PRAGMA table_info(users)').all().map(c=>c.name);
+  if (!cols.includes('verified')) db.exec('ALTER TABLE users ADD COLUMN verified INTEGER NOT NULL DEFAULT 0');
+  if (!cols.includes('created')) db.exec('ALTER TABLE users ADD COLUMN created INTEGER');
+  const APP_URL = (process.env.APP_URL || 'http://localhost:'+(process.env.PORT||3000)).replace(/\/+$/,'');
+  const HOUR = 36e5;
+  const validEmail = e => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e) && e.length<=254;
+  const validPw = p => p.length>=10 && p.length<=200;
+  const checkPw = async (u, pw) => crypto.timingSafeEqual(await scrypt(String(pw||''), u.salt, 64), u.hash);
   /* Simulated trades only. Rows are written in the same transaction as the learner record that they change. */
   const addTrade = db.prepare('INSERT INTO trades(user_id,round,t,k,side,qty,price,total,realized,cash) VALUES(?,?,?,?,?,?,?,?,?,?)');
   const tradeCols = 'round,t,k,side,qty,price,total,realized,cash';
   const sha = t => crypto.createHash('sha256').update(t).digest('hex');
   const hits = new Map();
+  /* One-time links for password reset and email verification. Only a hash of the token is stored. */
+  const issue = (userId, kind, ttl, email=null) => {
+    const token = crypto.randomBytes(32).toString('hex');
+    db.prepare('DELETE FROM tokens WHERE (user_id=? AND kind=?) OR expires<=?').run(userId, kind, Date.now());
+    db.prepare('INSERT INTO tokens VALUES(?,?,?,?,?)').run(sha(token), userId, kind, Date.now()+ttl, email);
+    return token;
+  };
+  const redeem = (token, kind) => {
+    const row = typeof token==='string' && token.length<200 && db.prepare('SELECT * FROM tokens WHERE hash=? AND kind=? AND expires>?').get(sha(token), kind, Date.now());
+    if (row) db.prepare('DELETE FROM tokens WHERE hash=?').run(row.hash);
+    return row || null;
+  };
+  const sendVerify = (u, email=u.email) => mailer.send(email, 'Confirm your TradeQuest email',
+    `Confirm this email address for your TradeQuest account by opening this link within 24 hours:\n${APP_URL}/#verify/${issue(u.id,'verify',24*HOUR,email)}\n\nIf you did not ask for this, you can ignore this message.`);
   const limited = ip => { const now=Date.now(), h=(hits.get(ip)||[]).filter(t=>now-t<600000); h.push(now); hits.set(ip,h); return h.length>20; };
   const secure = process.env.NODE_ENV==='production' ? '; Secure' : '';
   const cookie = (name,val,maxAge) => `${name}=${val}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${maxAge}${secure}`;
@@ -46,14 +72,46 @@ function createServer(dbFile = process.env.DB_FILE || path.join(__dirname,'trade
       const cookies = Object.fromEntries((req.headers.cookie||'').split(';').map(c=>c.trim().split('=')));
 
       const symbols = TQ.COMPANIES.map(c=>c.k);
-      const viewOf = (state, quotes) => ({...TQ.view(state,now,body.tz), quotes});
+      const meOf = id => { const u = db.prepare('SELECT email, verified FROM users WHERE id=?').get(id); return u ? {email:u.email, verified:!!u.verified, mail:mailer.available} : null; };
+      const viewOf = (state, quotes, id) => ({...TQ.view(state,now,body.tz), quotes, me: id ? meOf(id) : undefined});
       const login = async (id, state) => {
         const quotes = await market.quotes(symbols);
         db.prepare('DELETE FROM sessions WHERE expires<=?').run(now);
         const token = crypto.randomBytes(32).toString('hex');
         db.prepare('INSERT INTO sessions VALUES(?,?,?)').run(sha(token), id, now+WEEK);
-        send(200,{view:viewOf(state,quotes)},{'Set-Cookie':cookie('tq',token,WEEK/1000)});
+        send(200,{view:viewOf(state,quotes,id)},{'Set-Cookie':cookie('tq',token,WEEK/1000)});
       };
+      if (name==='resetRequest') {
+        /* Same answer whether or not the email has an account, so the form cannot be used to find accounts. */
+        if (limited(req.socket.remoteAddress)) return send(429,{error:'Too many tries. Wait a few minutes.'});
+        if (!mailer.available) return send(503,{error:'Password reset by email is not available yet. Contact support for help.'});
+        const u = db.prepare('SELECT * FROM users WHERE email=?').get(String(body.email||'').trim().toLowerCase());
+        if (u) mailer.send(u.email, 'Reset your TradeQuest password',
+          `Open this link within one hour to choose a new password:\n${APP_URL}/#reset/${issue(u.id,'reset',HOUR)}\n\nIf you did not ask for this, you can ignore this message. Your password has not changed.`);
+        return send(200,{result:{sent:true}});
+      }
+      if (name==='resetConfirm') {
+        if (limited(req.socket.remoteAddress)) return send(429,{error:'Too many tries. Wait a few minutes.'});
+        const pw = String(body.password||'');
+        if (!validPw(pw)) return send(400,{error:'Use a password of at least 10 characters.'});
+        const row = redeem(body.token,'reset');
+        if (!row) return send(400,{error:'This reset link has expired or was already used. Ask for a new one.'});
+        const salt = crypto.randomBytes(16), hash = await scrypt(pw,salt,64);
+        db.prepare('UPDATE users SET salt=?, hash=? WHERE id=?').run(salt,hash,row.user_id);
+        db.prepare('DELETE FROM sessions WHERE user_id=?').run(row.user_id); // every old session ends
+        const u = db.prepare('SELECT * FROM users WHERE id=?').get(row.user_id);
+        return login(u.id, TQ.migrate(JSON.parse(u.state)));
+      }
+      if (name==='verifyConfirm') {
+        const row = redeem(body.token,'verify');
+        if (!row) return send(400,{error:'This confirmation link has expired or was already used.'});
+        const u = db.prepare('SELECT * FROM users WHERE id=?').get(row.user_id);
+        if (row.email && row.email!==u.email) {
+          try { db.prepare('UPDATE users SET email=?, verified=1 WHERE id=?').run(row.email, u.id); }
+          catch { return send(409,{error:'That email already has an account.'}); }
+        } else db.prepare('UPDATE users SET verified=1 WHERE id=?').run(u.id);
+        return send(200,{result:{verified:true}});
+      }
       if (name==='signup' || name==='login') {
         if (limited(req.socket.remoteAddress)) return send(429,{error:'Too many tries. Wait a few minutes.'});
         const email = String(body.email||'').trim().toLowerCase(), pw = String(body.password||'');
@@ -67,21 +125,58 @@ function createServer(dbFile = process.env.DB_FILE || path.join(__dirname,'trade
         if (years===null) return send(400,{error:'Enter your date of birth.'});
         // Under 13: store nothing about the child, and remember the answer in this browser for a day.
         if (cookies.tq_age || years<13) return send(403,{error:'TradeQuest is for ages 13 and up.'},{'Set-Cookie':cookie('tq_age','1',86400)});
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length>254) return send(400,{error:'Enter a valid email address.'});
-        if (pw.length<10 || pw.length>200) return send(400,{error:'Use a password of at least 10 characters.'});
+        if (!validEmail(email)) return send(400,{error:'Enter a valid email address.'});
+        if (!validPw(pw)) return send(400,{error:'Use a password of at least 10 characters.'});
         const salt = crypto.randomBytes(16), hash = await scrypt(pw,salt,64), state = TQ.fresh(now);
-        const adultOn = (Number(body.birth.slice(0,4))+18)+body.birth.slice(4);
-        let id; try { id = db.prepare('INSERT INTO users(email,salt,hash,adult_on,state) VALUES(?,?,?,?,?)').run(email,salt,hash,adultOn,JSON.stringify(state)).lastInsertRowid; }
+        /* Only learners under 18 need a date kept: the day they turn 18. Adults keep no birth date at all. */
+        const birth = String(body.birth), adultOn = years>=18 ? '' : (Number(birth.slice(0,4))+18)+birth.slice(4,10);
+        let id; try { id = db.prepare('INSERT INTO users(email,salt,hash,adult_on,state,created) VALUES(?,?,?,?,?,?)').run(email,salt,hash,adultOn,JSON.stringify(state),now).lastInsertRowid; }
         catch { return send(409,{error:'That email already has an account. Log in instead.'}); }
+        sendVerify({id, email});
         return login(id,state);
       }
 
       const session = () => cookies.tq && db.prepare('SELECT u.* FROM users u JOIN sessions s ON s.user_id=u.id WHERE s.token=? AND s.expires>?').get(sha(cookies.tq), now);
       if (!session()) return send(401,{error:'Please log in.'});
-      if (name==='logout' || name==='delete') {
-        if (name==='logout') db.prepare('DELETE FROM sessions WHERE token=?').run(sha(cookies.tq));
-        else db.prepare('DELETE FROM users WHERE id=?').run(session().id);
+      /* Account changes that need the current password. Wrong guesses count toward the same limit as logins. */
+      if (['delete','changePassword','changeEmail'].includes(name)) {
+        if (limited(req.socket.remoteAddress)) return send(429,{error:'Too many tries. Wait a few minutes.'});
+        const u = session();
+        if (!await checkPw(u, name==='changePassword' ? body.current : body.password)) return send(403,{error:'Your current password is not correct.'});
+        if (name==='delete') { db.prepare('DELETE FROM users WHERE id=?').run(u.id); return send(200,{},{'Set-Cookie':cookie('tq','',0)}); }
+        if (name==='changePassword') {
+          const pw = String(body.password||'');
+          if (!validPw(pw)) return send(400,{error:'Use a new password of at least 10 characters.'});
+          const salt = crypto.randomBytes(16), hash = await scrypt(pw,salt,64);
+          db.prepare('UPDATE users SET salt=?, hash=? WHERE id=?').run(salt,hash,u.id);
+          db.prepare('DELETE FROM sessions WHERE user_id=? AND token<>?').run(u.id, sha(cookies.tq)); // other devices are signed out
+          return send(200,{result:{changed:true}});
+        }
+        const email = String(body.email||'').trim().toLowerCase();
+        if (!validEmail(email)) return send(400,{error:'Enter a valid email address.'});
+        if (email===u.email) return send(400,{error:'That is already your email address.'});
+        if (db.prepare('SELECT 1 FROM users WHERE email=?').get(email)) return send(409,{error:'That email already has an account.'});
+        /* With email available, the change takes effect when the new address is confirmed. Without it, it applies now, unverified. */
+        if (mailer.available) { sendVerify(u, email); return send(200,{result:{pending:email}}); }
+        db.prepare('UPDATE users SET email=?, verified=0 WHERE id=?').run(email,u.id);
+        return send(200,{result:{changed:email}});
+      }
+      if (name==='logout') {
+        db.prepare('DELETE FROM sessions WHERE token=?').run(sha(cookies.tq));
         return send(200,{},{'Set-Cookie':cookie('tq','',0)});
+      }
+      if (name==='verifyRequest') {
+        const u = session();
+        if (u.verified) return send(200,{result:{verified:true}});
+        if (!mailer.available) return send(503,{error:'Email confirmation is not available yet.'});
+        sendVerify(u); return send(200,{result:{sent:true}});
+      }
+      if (name==='export') {
+        /* Everything stored about the learner, as JSON. Password hashes and session tokens are left out. */
+        const u = session();
+        const trades = db.prepare(`SELECT ${tradeCols} FROM trades WHERE user_id=? ORDER BY id`).all(u.id);
+        return send(200,{result:{exported:new Date(now).toISOString(), account:{email:u.email, verified:!!u.verified, created:u.created?new Date(u.created).toISOString():null, adultOn:u.adult_on||null},
+          progress:TQ.migrate(JSON.parse(u.state)), trades}});
       }
       // No payment provider yet. Only a verified provider webhook may ever write state.sub.
       if (name==='checkout') return send(501,{error:'Payments are not available yet. You have not been charged.'});
@@ -120,7 +215,7 @@ function createServer(dbFile = process.env.DB_FILE || path.join(__dirname,'trade
       const q = quotes.find(x=>x.symbol===body.k);
       const price = q && !q.error && !q.stale ? q.price : null;
       const result = name==='state' ? {} : TQ.act(state,name,body,{now,price});
-      if (result.error) return send(400,{...result, view:viewOf(state,quotes)});
+      if (result.error) return send(400,{...result, view:viewOf(state,quotes,user.id)});
       db.exec('BEGIN');
       try {
         db.prepare('UPDATE users SET state=? WHERE id=?').run(JSON.stringify(state), user.id);
@@ -128,7 +223,7 @@ function createServer(dbFile = process.env.DB_FILE || path.join(__dirname,'trade
         if (x) addTrade.run(user.id, x.round, x.t, x.k, x.side, x.qty, x.price, x.total, x.realized, x.cash);
         db.exec('COMMIT');
       } catch (e) { db.exec('ROLLBACK'); throw e; }
-      send(200,{result, view:viewOf(state,quotes)});
+      send(200,{result, view:viewOf(state,quotes,user.id)});
     } catch (e) { console.error(e); if (!res.headersSent) send(500,{error:'Something went wrong. Try again.'}); }
   });
 }
