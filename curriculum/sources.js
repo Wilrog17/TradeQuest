@@ -108,7 +108,10 @@ const LIB = {
   cryptoScams: ["U.S. Securities and Exchange Commission (Investor.gov)","Crypto Scams (investor alert)","https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-alerts/crypto-scams"],
   finraCrypto: ["FINRA","Crypto Assets – Risks","https://www.finra.org/investors/investing/investment-products/crypto-assets/risks"],
   finStatements: ["U.S. Securities and Exchange Commission","Beginners’ Guide to Financial Statements","https://www.sec.gov/about/reports-publications/beginners-guide-financial-statements"],
-  finraStatements: ["FINRA","Using Financial Statements to Evaluate Investment Opportunities","https://www.finra.org/investors/insights/financial-statements-investment-opportunities"]
+  finraStatements: ["FINRA","Using Financial Statements to Evaluate Investment Opportunities","https://www.finra.org/investors/insights/financial-statements-investment-opportunities"],
+  cftcMetals: ["Commodity Futures Trading Commission","Fraud Advisory: Precious Metals Fraud","https://www.cftc.gov/LearnAndProtect/AdvisoriesAndArticles/Fraudadv_preciousmetals.html"],
+  cftcMetals10: ["Commodity Futures Trading Commission","Customer Advisory: 10 Things to Ask Before Buying Physical Gold, Silver, or Other Metals","https://www.cftc.gov/LearnAndProtect/AdvisoriesAndArticles/Metals10Things.html"],
+  cftcEtp: ["Commodity Futures Trading Commission","Customer Advisory: Learn About Risks Before Investing in Commodity ETPs or Funds","https://www.cftc.gov/LearnAndProtect/AdvisoriesAndArticles/CustomerAdvisory_CommodityETPs.htm"]
 };
 const pick = (...keys) => Object.fromEntries(keys.map(k => { if (!LIB[k]) throw new Error("unknown source " + k); return [k, LIB[k]]; }));
 module.exports = {LIB, pick};

@@ -4,10 +4,10 @@ Running record for the "complete Units 5–80" milestone. Updated with every uni
 
 ## Status
 
-- **Last completed unit:** Unit 16 — Index Funds and Market Benchmarks
-- **Next unit to build:** Unit 17 — Commodities and Precious Metals
-- **Published:** Units 1–16 (160 of 800 lessons)
-- **Remaining:** Units 17–80 (still placeholders; served as "not written yet", skippable only by the skip test)
+- **Last completed unit:** Unit 17 — Commodities and Precious Metals
+- **Next unit to build:** Unit 18 — Real Estate and REITs
+- **Published:** Units 1–17 (170 of 800 lessons)
+- **Remaining:** Units 18–80 (still placeholders; served as "not written yet", skippable only by the skip test)
 
 ## Unit shape: the compact tier
 
@@ -45,7 +45,7 @@ learners' places on placeholder lessons (as "passed", no credit) and moves place
 | 13 | Understanding Stocks | fe36de2 |
 | 14 | Bonds and Fixed Income | 1dc7cfc |
 | 15 | ETFs and Mutual Funds | 3f02e10 |
-| 16 | Index Funds and Market Benchmarks | see git log |
+| 16 | Index Funds and Market Benchmarks | 564dbb0 |
 
 ## Remaining batches
 
