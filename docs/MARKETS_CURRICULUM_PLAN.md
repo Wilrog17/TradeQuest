@@ -53,5 +53,5 @@ Phases 1–6 left the following in place.
 ## Status (2026-12-10)
 - Milestones 1, 2, 3 and 5 are done and tested. See `docs/PHASE_LOG.md`.
 - Milestone 4 (curriculum) is in progress. The audit and the unit standard are written.
-- Unit 3 is published, so 3 of 80 units are complete.
-- Units 4 onward continue in order, one validated commit per unit.
+- Units 3 and 4 are published, so 4 of 80 units are complete.
+- Units 5 onward continue in order, one validated commit per unit.

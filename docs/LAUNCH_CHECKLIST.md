@@ -18,7 +18,7 @@ Status key:
 | Portfolio: cost basis, realized and unrealized gains, analytics | ✅ | 12-step journey checks to the cent |
 | Watchlists, fictional news, market tips linked to lessons | ✅ | |
 | Every trading screen labelled simulated; no real money, brokerage or order routing | ✅ | No payment or brokerage code exists |
-| Curriculum: 80 units to the Unit 1 standard | ⏳ | **3 of 80 units published (30 of 800 lessons).** Next is Unit 4, Banking and the Financial System |
+| Curriculum: 80 units to the Unit 1 standard | ⏳ | **4 of 80 units published (40 of 800 lessons).** Next is Unit 5, Understanding Interest Rates |
 | Unit 2: review the distractors that were lengthened to pass the answer-length check | 👤 | About 105 options; some now read as obviously wrong |
 | Unit 2 and Unit 3: yearly check of figures that change | 👤 | Tax brackets, FICA wage base, FDIC/NCUA limits, Federal Reserve SHED figures |
 | Unit 2 lesson 9: add the FTC identity-theft page to its sources | 👤 | See Phase 6 |

@@ -79,6 +79,22 @@ test('every unit with a written exam is listed in PUBLISHED_IN, and CV is the ne
   for (const i of Object.keys(TQ.LESSONS)) assert.ok(Math.floor(i/10) in TQ.PUBLISHED_IN, `lesson ${+i+1}'s unit needs a PUBLISHED_IN entry`);
   assert.equal(TQ.CV, Math.max(...Object.values(TQ.PUBLISHED_IN)));
 });
+test('publishing Unit 4: placeholder completions saved before it keep their place but earn no credit; XP is kept', () => {
+  /* Saved under content version 3, when Unit 4 had placeholder lessons that could be moved past. */
+  const old = {cv:3, xp:810, done:[...Array(30).keys(), 30, 31], passed:[32], exams:[0,1,2,3]};
+  const s = TQ.migrate(old);
+  assert.deepEqual(s.done, [...Array(30).keys()], 'Units 1 to 3 keep their credit');
+  assert.deepEqual([30,31,32].filter(i => s.passed.includes(i)), [30,31,32], 'Unit 4 placeholder lessons are kept as passed');
+  assert.ok(!s.exams.includes(3) && s.legacyExams.includes(3), 'a placeholder Unit 4 exam pass no longer counts');
+  assert.deepEqual(s.exams, [0,1,2], 'real exam passes for Units 1 to 3 are kept');
+  assert.equal(s.xp, 810, 'no XP is taken away');
+  assert.equal(TQ.frontier(s), 33, 'the learner keeps their place');
+  assert.equal(s.cv, TQ.CV); assert.ok(TQ.CV >= 4);
+  assert.ok(TQ.LESSONS[30] && TQ.LESSONS[39] && TQ.EXAMS[3], 'Unit 4 content is published');
+  assert.equal(pass(s, 30).passed, true); assert.ok(s.done.includes(30));
+  const after = TQ.migrate({cv:4, done:[...Array(33).keys()], exams:[0,1,2,3]});
+  assert.deepEqual(after.done, [...Array(33).keys()]); assert.deepEqual(after.exams, [0,1,2,3]);
+});
 test('publishing Unit 3: placeholder completions saved before it keep their place but earn no credit; XP is kept', () => {
   /* Saved under content version 2, when Unit 3 had placeholder lessons that could be moved past. */
   const old = {cv:2, xp:520, done:[...Array(20).keys(), 20, 21, 22], passed:[23], exams:[0,1,2]};
@@ -88,7 +104,7 @@ test('publishing Unit 3: placeholder completions saved before it keep their plac
   assert.ok(!s.exams.includes(2) && s.legacyExams.includes(2), 'a placeholder Unit 3 exam pass no longer counts');
   assert.equal(s.xp, 520, 'no XP is taken away');
   assert.equal(TQ.frontier(s), 24, 'the learner keeps their place');
-  assert.equal(s.cv, 3); assert.equal(TQ.CV, 3);
+  assert.equal(s.cv, TQ.CV); assert.ok(TQ.CV >= 3);
   /* The real Unit 3 lessons can be passed for credit and the frontier moves on. */
   assert.ok(TQ.LESSONS[20] && TQ.LESSONS[29] && TQ.EXAMS[2], 'Unit 3 content is published');
   assert.equal(pass(s, 20).passed, true); assert.ok(s.done.includes(20));

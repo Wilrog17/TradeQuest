@@ -287,7 +287,12 @@ Branch `claude/markets-curriculum-milestone`, based on the Phase 6 head `ac8d119
   - The correct answer is the longest option in 34% of text questions.
   - Sources: CFPB, FTC, FINRA, FDIC, NCUA, Investor.gov and the Federal Reserve. Their titles and URLs were checked by search on 2026-12-10.
   - Content version 3: completions of Unit 3 placeholders saved earlier keep their place but give no credit.
-- Published total: **3 of 80 units, 30 of 800 lessons.** Units 4–80 are planned only and give no credit.
+- **Unit 4 is complete and published**: Banking and the Financial System.
+  - 10 lessons: what banks do; banks, credit unions and online banks; checking and savings; deposit insurance; what insurance does not cover; bank failures; payment methods; fraud rights (Regulations E and Z); the Federal Reserve; choosing a bank and linking it to investing.
+  - 160 quiz questions and a 40-question exam. The correct answer is the longest option in 27% of text questions.
+  - Sources: FDIC, NCUA, CFPB (Regulations E and Z, the 2023 payment-app spotlight, overdraft opt-in), the Federal Reserve, Nacha, Federal Reserve Financial Services (FedNow) and SIPC. Facts were checked by search on 2026-12-10. Figures that change over time are listed at the top of `curriculum/unit04.js`.
+  - Content version 4: completions of Unit 4 placeholders saved earlier keep their place but give no credit (tested).
+- Published total: **4 of 80 units, 40 of 800 lessons.** Units 5–80 are planned only and give no credit.
 
 **Tests** (all run on this branch)
 - `npm test`: 130 pass, 0 fail. New tests cover:

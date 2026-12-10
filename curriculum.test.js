@@ -33,7 +33,7 @@ test('the app reads unit and phase names from the map', () => {
 test('registry: only units marked complete are published; samples and drafts stay out of the app', () => {
   const pub = registry.published();
   for (const r of records) assert.equal(r.status === 'complete', r.unit ? r.unit.unit in pub : false);
-  assert.ok(0 in pub); assert.ok(1 in pub, 'Unit 2 is complete and served'); assert.ok(2 in pub, 'Unit 3 is complete and served');
+  assert.ok(0 in pub); assert.ok(1 in pub, 'Unit 2 is complete and served'); assert.ok(2 in pub, 'Unit 3 is complete and served'); assert.ok(3 in pub, 'Unit 4 is complete and served');
   const n = Object.keys(pub).length, L = n*10;
   assert.deepEqual(Object.keys(pub).map(Number), [...Array(n).keys()], 'units are published in order, with no gaps');
   assert.equal(Object.keys(TQ.LESSONS).length, L); assert.ok((L-1) in TQ.LESSONS); assert.ok(!(L in TQ.LESSONS));
