@@ -162,12 +162,12 @@ module.exports = SRC => [
     ]},
     {h: 'Rates and stocks', blocks: [
       {p: 'Rates can affect stocks too, but less mechanically. Higher rates raise borrowing costs for companies and households, which can slow profits. They also raise the return available on safe assets such as savings and Treasuries, so investors may demand more from stocks before buying them, which can push stock prices down. Lower rates tend to work the other way. These are tendencies: profits, expectations and many other forces move stock prices, and the effect can be swamped by other news.'},
-      {p: 'TradeQuest’s simulated market is fictional and does not model interest rates. Its prices come from a random process with a market-wide factor, so you will not see the effects in this lesson in the simulator. They are real-world tendencies to watch for as you learn.'},
+      {p: 'TradeQuest’s simulated market is fictional and has no bonds or yield curve. It does include occasional fictional news events, such as a practice central bank raising or cutting its interest rate, which move simulated prices across the market in the directions described here: a rate rise tends to weigh on prices, a cut tends to lift them. Watch for them in the market news. Real markets respond to many forces at once, so real reactions are less predictable.'},
       {think: {prompt: 'A saver says: “Higher rates are good for me and bad for my bond fund. Is that a contradiction?”', reveal: 'No. New deposits and new bonds earn the higher rate, which helps a saver going forward. Bonds already owned, with lower fixed coupons, fall in price because new bonds pay more. Over time, a bond fund reinvests at the higher rates too.'}}
     ]}
   ],
   terms: [['Bond', 'A loan to a government or company that pays interest and repays face value at maturity.'], ['Coupon', 'The fixed interest a bond pays, as a percentage of face value.'], ['Interest rate risk', 'The risk that a bond’s price falls because market interest rates rise.'], ['Present value', 'What a future payment is worth today at a given interest rate.'], ['Face value', 'The amount a bond repays at maturity.']],
-  recap: ['When rates rise, fixed-rate bond prices fall, and vice versa.', 'Present value = future amount ÷ (1 + rate)^years.', 'Long maturities and low coupons are most sensitive to rate changes.', 'Rates can influence stock prices, but not mechanically; TradeQuest’s simulator does not model rates.'],
+  recap: ['When rates rise, fixed-rate bond prices fall, and vice versa.', 'Present value = future amount ÷ (1 + rate)^years.', 'Long maturities and low coupons are most sensitive to rate changes.', 'Rates can influence stock prices, but not mechanically; TradeQuest shows this through fictional rate news events.'],
   sources: [SRC.rateRisk, SRC.stlBonds]
 }
 ];
