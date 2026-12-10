@@ -97,7 +97,18 @@ const LIB = {
   stockSplits: ["U.S. Securities and Exchange Commission (Investor.gov)","Stock Splits (glossary)","https://www.investor.gov/introduction-investing/investing-basics/glossary/stock-splits"],
   preferred: ["U.S. Securities and Exchange Commission (Investor.gov)","Preferred Stock (glossary)","https://www.investor.gov/introduction-investing/investing-basics/glossary/preferred-stock"],
   voting: ["U.S. Securities and Exchange Commission (Investor.gov)","Shareholder Voting","https://www.investor.gov/introduction-investing/investing-basics/glossary/shareholder-voting"],
-  tdMarketable: ["TreasuryDirect","Marketable Securities (Treasury bills, notes, bonds, TIPS and FRNs)","https://www.treasurydirect.gov/marketable-securities"]
+  tdMarketable: ["TreasuryDirect","Marketable Securities (Treasury bills, notes, bonds, TIPS and FRNs)","https://www.treasurydirect.gov/marketable-securities"],
+  /* Units 16-30 (verified 2026-12-10). */
+  indexFunds: ["U.S. Securities and Exchange Commission (Investor.gov)","Investor Bulletin: Index Funds","https://www.investor.gov/additional-resources/news-alerts/alerts-bulletins/investor-bulletin-index-funds"],
+  smartBeta: ["U.S. Securities and Exchange Commission (Investor.gov)","Smart Beta, Quant Funds and Other Non-Traditional Index Funds","https://www.investor.gov/introduction-investing/basics/investment-products/smart-beta-quant-funds-other-non-traditional-index"],
+  cftcFutures: ["Commodity Futures Trading Commission","Basics of Futures Trading","https://www.cftc.gov/LearnAndProtect/EducationCenter/FuturesMarketBasics/index.htm"],
+  reits: ["U.S. Securities and Exchange Commission (Investor.gov)","Investor Bulletin: Publicly Traded REITs","https://www.investor.gov/additional-resources/news-alerts/alerts-bulletins/investor-bulletin-publicly-traded-reits"],
+  cryptoAlert: ["U.S. Securities and Exchange Commission (Investor.gov)","Exercise Caution with Crypto Asset Securities: Investor Alert","https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-alerts/crypto-asset-securities"],
+  cryptoCustody: ["U.S. Securities and Exchange Commission (Investor.gov)","Crypto Asset Custody Basics for Retail Investors – Investor Bulletin","https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins/crypto-asset-custody-basics-retail-investors-investor-bulletin-0"],
+  cryptoScams: ["U.S. Securities and Exchange Commission (Investor.gov)","Crypto Scams (investor alert)","https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-alerts/crypto-scams"],
+  finraCrypto: ["FINRA","Crypto Assets – Risks","https://www.finra.org/investors/investing/investment-products/crypto-assets/risks"],
+  finStatements: ["U.S. Securities and Exchange Commission","Beginners’ Guide to Financial Statements","https://www.sec.gov/about/reports-publications/beginners-guide-financial-statements"],
+  finraStatements: ["FINRA","Using Financial Statements to Evaluate Investment Opportunities","https://www.finra.org/investors/insights/financial-statements-investment-opportunities"]
 };
 const pick = (...keys) => Object.fromEntries(keys.map(k => { if (!LIB[k]) throw new Error("unknown source " + k); return [k, LIB[k]]; }));
 module.exports = {LIB, pick};
