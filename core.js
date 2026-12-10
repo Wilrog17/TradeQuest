@@ -138,6 +138,8 @@ function migrate(old) {
      achievements or goals. They are kept in legacyExams, and the XP they gave is kept. */
   const legacyExams = s.exams.filter(u => !EXAMS[u]);
   if (legacyExams.length) { s.legacyExams = [...new Set([...(s.legacyExams||[]), ...legacyExams])]; s.exams = s.exams.filter(u => EXAMS[u]); }
+  /* Streak from the learning days already on record (the last 14 days are kept). */
+  if (!s.streak) s.streak = Object.keys(s.days).sort().reduce((st,day)=>extendStreak(st,day), {count:0,best:0,last:null});
   /* A record from before trade history: the current round starts from the position it already holds. */
   if (legacy) s.start = {t:null, cash:s.cash, hold:{...s.hold}};
   return s;
@@ -199,8 +201,23 @@ function examPick(bank) {
 /* "Today" in the learner's own time zone. tz is Date.getTimezoneOffset() in minutes. */
 const dayKey = (now, tz) => new Date(now - (Number.isInteger(tz) && Math.abs(tz)<=840 ? tz : 0)*60000).toISOString().slice(0,10);
 const today = (s,day) => ({lessons:0, exams:0, drills:{}, ...s.days[day]});
+/* Streaks count learning days. Up to REST days in a row can be skipped without losing the streak, so a day off is
+   never a failure. Nothing is taken away when a streak ends; the best streak is kept. */
+const REST = 2;
+const dayNum = day => Math.round(Date.parse(day+'T00:00:00Z')/DAY);
+function extendStreak(st, day) {
+  if (st.last===day) return st;
+  const gap = st.last ? dayNum(day)-dayNum(st.last) : Infinity;
+  if (gap<1) return st;
+  const count = gap<=REST+1 ? st.count+1 : 1;
+  return {count, best:Math.max(st.best||0, count), last:day};
+}
+function streakView(st, day) {
+  const gap = st.last ? dayNum(day)-dayNum(st.last) : Infinity, alive = gap<=REST+1;
+  return {count: alive ? st.count : 0, best: st.best||0, learnedToday: gap===0, restLeft: alive && gap>0 ? REST+1-gap : REST, rest: REST};
+}
 function log(s, day, fn) {
-  if (!s.days[day]) s.activeDays++;
+  if (!s.days[day]) { s.activeDays++; s.streak = extendStreak(s.streak||{count:0,best:0,last:null}, day); }
   const d = today(s,day); fn(d); s.days[day] = d;
   for (const k of Object.keys(s.days).sort().slice(0,-14)) delete s.days[k];
 }
@@ -237,7 +254,7 @@ function view(s, now, tz) {
   const day = dayKey(now,tz), d = today(s,day), {drill, pending, days, ...rest} = s;
   return {...rest, frontier:frontier(s), ent:entitlement(s.sub, now),
     goal:{target:GOAL, count:d.lessons+d.exams+Object.values(d.drills).reduce((a,b)=>a+b,0)},
-    missions:missions(s,day), career:career(s),
+    missions:missions(s,day), career:career(s), streak:streakView(s.streak||{count:0}, day),
     achievements:ACHIEVEMENTS.map(([id,name,test]) => ({id, name, done:id in s.earned || test(s), date:s.earned[id]||null})),
     drillKinds:Object.entries(DRILLS).map(([k,v])=>[k,v.title]),
     written:Object.keys(LESSONS).map(Number), examUnits:Object.keys(EXAMS).map(Number),
@@ -402,6 +419,6 @@ function perfTimes(range, now, startT) {
   if (times[0]>from) times.unshift(from);
   return times;
 }
-const TQ = {MAP, fresh, migrate, canon, performance, perfTimes, PERF_RANGES, START_CASH, MAX_QTY, view, act, age, entitlement, frontier, career, Q, COMPANIES, DRILLS, DAY, LESSONS, EXAMS, QUIZ_N, QUIZ_PASS, EXAM_N, EXAM_PASS};
+const TQ = {MAP, fresh, migrate, extendStreak, streakView, REST, canon, performance, perfTimes, PERF_RANGES, START_CASH, MAX_QTY, view, act, age, entitlement, frontier, career, Q, COMPANIES, DRILLS, DAY, LESSONS, EXAMS, QUIZ_N, QUIZ_PASS, EXAM_N, EXAM_PASS};
 if (typeof module!=='undefined') module.exports = TQ; else root.TQ = TQ;
 })(this);

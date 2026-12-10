@@ -148,3 +148,20 @@ a.tile,a.line{color:var(--fg);text-decoration:none}a.tile{display:block;border-r
   .trow .c-when{grid-area:when;font-size:12px}.trow .c-what{grid-area:what}.trow .c-tot{grid-area:tot}.trow .c-px{grid-area:px;color:var(--mut);font-size:13px}.trow .c-real{grid-area:real}
   .stock-head{flex-wrap:wrap}.tc-area{right:52px}.tc-yl{width:50px;font-size:11px}.tc-x{margin-right:52px}
 }
+
+/* Learn page */
+.journey p{margin:8px 0}.journey .bar{margin:6px 0 10px}
+.phase{border:1px solid var(--line);border-radius:12px;margin-bottom:10px;background:linear-gradient(180deg,#13213d,var(--panel))}
+.phase>summary{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:14px;list-style:none;min-height:56px}
+.phase>summary::-webkit-details-marker{display:none}.phase>summary::after{content:'▾';color:var(--mut);grid-column:3;grid-row:1;justify-self:end;display:none}
+.ph-n{font:700 12px var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--em)}.ph-t{font:700 16px var(--head)}
+.phase[open]>summary{border-bottom:1px solid var(--line)}
+.phase>.card,.phase>.soon{margin:10px 14px}
+.unit>summary{display:flex;justify-content:space-between;gap:10px;min-height:32px;align-items:center}
+.lessons{list-style:none;padding:0;margin:10px 0;display:grid;gap:6px}
+.lesson-btn{width:100%;display:flex;align-items:center;gap:10px;text-align:left;background:#0e1a33;color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;font:500 14px var(--body);cursor:pointer}
+.lesson-btn:disabled{opacity:.5;cursor:default}.lesson-btn.done{border-color:#1f7a57}
+.lesson-btn .ln{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--line);font-size:12px;font-weight:700}.lesson-btn.done .ln{background:var(--emd);color:var(--em)}
+.soon{padding:4px 0 12px}.soon ul{margin:4px 0 0;padding-left:18px;color:var(--mut);font-size:14px;columns:2;column-gap:24px}.soon li{break-inside:avoid;margin:2px 0}
+.streak{margin:6px 0}
+@media(max-width:600px){.soon ul{columns:1}.phase>summary{grid-template-columns:minmax(0,1fr) auto}.ph-n{grid-column:1/-1}}
