@@ -4,10 +4,10 @@ Running record for the "complete Units 5–80" milestone. Updated with every uni
 
 ## Status
 
-- **Last completed unit:** Unit 11 — How Financial Markets Work
-- **Next unit to build:** Unit 12 — Stock Markets and Exchanges
-- **Published:** Units 1–11 (110 of 800 lessons)
-- **Remaining:** Units 12–80 (still placeholders; served as "not written yet", skippable only by the skip test)
+- **Last completed unit:** Unit 24 — Understanding Financial Statements
+- **Next unit to build:** Unit 25 — Income Statements
+- **Published:** Units 1–24 (240 of 800 lessons)
+- **Remaining:** Units 25–80 (still placeholders; served as "not written yet", skippable only by the skip test)
 
 ## Unit shape: the compact tier
 
@@ -40,11 +40,24 @@ learners' places on placeholder lessons (as "passed", no credit) and moves place
 | 8 | Understanding Debt and Credit | 3122a4b |
 | 9 | Retirement Accounts and Long-Term Planning | 6f4d9cc |
 | 10 | Building Your Personal Financial Plan | 8344565 |
-| 11 | How Financial Markets Work | (this commit) |
+| 11 | How Financial Markets Work | 5c83feb |
+| 12 | Stock Markets and Exchanges | 473813b |
+| 13 | Understanding Stocks | fe36de2 |
+| 14 | Bonds and Fixed Income | 1dc7cfc |
+| 15 | ETFs and Mutual Funds | 3f02e10 |
+| 16 | Index Funds and Market Benchmarks | 564dbb0 |
+| 17 | Commodities and Precious Metals | b4d4777 |
+| 18 | Real Estate and REITs | 3f465bb |
+| 19 | Cryptocurrency and Digital Assets | 488a55c |
+| 20 | Comparing Investment Opportunities | 535eeb4 |
+| 21 | How Businesses Make Money | b3edb04 |
+| 22 | Business Models and Competitive Advantages | 2782bda |
+| 23 | Revenue, Expenses, and Profit | c9a0f63 |
+| 24 | Understanding Financial Statements | see git log |
 
 ## Remaining batches
 
-- Batch 1: Units 12–15 (How Financial Markets Work → ETFs and Mutual Funds)
+- Batch 1: Units 6–15 — **complete**
 - Batch 2: Units 16–30
 - Batch 3: Units 31–45
 - Batch 4: Units 46–60
@@ -55,7 +68,7 @@ Titles and order come from `curriculum/map.js` and are not changed.
 ## Checks after each unit
 
 `npm test`, `npm run curriculum:validate` (0 errors, 0 warnings). After each batch also `npm run e2e` and
-`npm run build-model`. Last full run (after Unit 10): 134 tests pass; validate 0/0; smoke ok (7 pages × 4 widths);
+`npm run build-model`. Last full run (after Unit 15, end of batch 1): 134 tests pass; validate 0/0; smoke ok (7 pages × 4 widths);
 journey ok (12 steps).
 
 ## Notes for the product owner

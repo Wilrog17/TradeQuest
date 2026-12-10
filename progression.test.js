@@ -45,12 +45,14 @@ test('after the written lessons, the skip test still skips the unwritten rest of
   assert.equal(TQ.frontier(s), (c+1)*100); assert.equal(s.xp, xp);
 });
 test('a skipped course never clears written lessons, even in an old record', () => {
-  const s = TQ.migrate({skipped:[0], done:[]});
+  /* c is the first course that still has unwritten lessons, so skipping it leaves something to skip. */
+  const c = Math.floor(WRITTEN/100); if (WRITTEN >= 800) return;
+  const s = TQ.migrate({skipped:[c], done:[]});
   assert.equal(TQ.frontier(s), 0, 'Unit 1 must still be passed');
   passUnit1(s);
   assert.equal(TQ.frontier(s), 10, 'Unit 2 is written, so it must be passed too');
   for (let i=10;i<WRITTEN;i++) assert.equal(pass(s,i).passed, true);
-  assert.equal(TQ.frontier(s), 100, 'the rest of the skipped course stays skipped');
+  assert.equal(TQ.frontier(s), (c+1)*100, 'the rest of the skipped course stays skipped');
 });
 test('migration: placeholder exam credit stops counting but is kept, XP and earned badges are kept, and it is safe to repeat', () => {
   const old = {xp:330, done:[0,1,2,3,4,5,6,7,8,9,10,11], exams:[0,1,2,3,4], passed:[12], earned:{exam:'2026-11-01', exams5:'2026-11-20'}};

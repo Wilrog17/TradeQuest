@@ -91,7 +91,31 @@ const LIB = {
   brokerDealers: ["U.S. Securities and Exchange Commission (Investor.gov)","Broker-Dealers (glossary)","https://www.investor.gov/introduction-investing/investing-basics/glossary/broker-dealers"],
   circuitBreakers: ["U.S. Securities and Exchange Commission (Investor.gov)","Market Volatility Procedures and Circuit Breakers (glossary)","https://www.investor.gov/introduction-investing/investing-basics/glossary/market-volatility-procedures-and-circuit-breakers"],
   ipo: ["U.S. Securities and Exchange Commission (Investor.gov)","Investing in an IPO: Investor Bulletin","https://www.investor.gov/additional-resources/news-alerts/alerts-bulletins/investor-bulletin-investing-ipo"],
-  nav: ["U.S. Securities and Exchange Commission (Investor.gov)","Net Asset Value (glossary)","https://www.investor.gov/introduction-investing/investing-basics/glossary/net-asset-value"]
+  nav: ["U.S. Securities and Exchange Commission (Investor.gov)","Net Asset Value (glossary)","https://www.investor.gov/introduction-investing/investing-basics/glossary/net-asset-value"],
+  exDividend: ["U.S. Securities and Exchange Commission (Investor.gov)","Ex-Dividend Dates: When Are You Entitled to Stock and Cash Dividends","https://www.investor.gov/introduction-investing/investing-basics/glossary/ex-dividend-dates-when-are-you-entitled-stock-and-cash-dividends"],
+  exDateNyse: ["New York Stock Exchange","Ex-Date Dividends","https://www.nyse.com/ex-date-dividends"],
+  stockSplits: ["U.S. Securities and Exchange Commission (Investor.gov)","Stock Splits (glossary)","https://www.investor.gov/introduction-investing/investing-basics/glossary/stock-splits"],
+  preferred: ["U.S. Securities and Exchange Commission (Investor.gov)","Preferred Stock (glossary)","https://www.investor.gov/introduction-investing/investing-basics/glossary/preferred-stock"],
+  voting: ["U.S. Securities and Exchange Commission (Investor.gov)","Shareholder Voting","https://www.investor.gov/introduction-investing/investing-basics/glossary/shareholder-voting"],
+  tdMarketable: ["TreasuryDirect","Marketable Securities (Treasury bills, notes, bonds, TIPS and FRNs)","https://www.treasurydirect.gov/marketable-securities"],
+  /* Units 16-30 (verified 2026-12-10). */
+  indexFunds: ["U.S. Securities and Exchange Commission (Investor.gov)","Investor Bulletin: Index Funds","https://www.investor.gov/additional-resources/news-alerts/alerts-bulletins/investor-bulletin-index-funds"],
+  smartBeta: ["U.S. Securities and Exchange Commission (Investor.gov)","Smart Beta, Quant Funds and Other Non-Traditional Index Funds","https://www.investor.gov/introduction-investing/basics/investment-products/smart-beta-quant-funds-other-non-traditional-index"],
+  cftcFutures: ["Commodity Futures Trading Commission","Basics of Futures Trading","https://www.cftc.gov/LearnAndProtect/EducationCenter/FuturesMarketBasics/index.htm"],
+  reits: ["U.S. Securities and Exchange Commission (Investor.gov)","Investor Bulletin: Publicly Traded REITs","https://www.investor.gov/additional-resources/news-alerts/alerts-bulletins/investor-bulletin-publicly-traded-reits"],
+  cryptoAlert: ["U.S. Securities and Exchange Commission (Investor.gov)","Exercise Caution with Crypto Asset Securities: Investor Alert","https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-alerts/crypto-asset-securities"],
+  cryptoCustody: ["U.S. Securities and Exchange Commission (Investor.gov)","Crypto Asset Custody Basics for Retail Investors – Investor Bulletin","https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins/crypto-asset-custody-basics-retail-investors-investor-bulletin-0"],
+  cryptoScams: ["U.S. Securities and Exchange Commission (Investor.gov)","Crypto Scams (investor alert)","https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-alerts/crypto-scams"],
+  finraCrypto: ["FINRA","Crypto Assets – Risks","https://www.finra.org/investors/investing/investment-products/crypto-assets/risks"],
+  finStatements: ["U.S. Securities and Exchange Commission","Beginners’ Guide to Financial Statements","https://www.sec.gov/about/reports-publications/beginners-guide-financial-statements"],
+  finraStatements: ["FINRA","Using Financial Statements to Evaluate Investment Opportunities","https://www.finra.org/investors/insights/financial-statements-investment-opportunities"],
+  cftcMetals: ["Commodity Futures Trading Commission","Fraud Advisory: Precious Metals Fraud","https://www.cftc.gov/LearnAndProtect/AdvisoriesAndArticles/Fraudadv_preciousmetals.html"],
+  cftcMetals10: ["Commodity Futures Trading Commission","Customer Advisory: 10 Things to Ask Before Buying Physical Gold, Silver, or Other Metals","https://www.cftc.gov/LearnAndProtect/AdvisoriesAndArticles/Metals10Things.html"],
+  cftcEtp: ["Commodity Futures Trading Commission","Customer Advisory: Learn About Risks Before Investing in Commodity ETPs or Funds","https://www.cftc.gov/LearnAndProtect/AdvisoriesAndArticles/CustomerAdvisory_CommodityETPs.htm"],
+  reitBasics: ["U.S. Securities and Exchange Commission (Investor.gov)","Real Estate Investment Trusts (REITs)","https://www.investor.gov/introduction-investing/investing-basics/investment-products/real-estate-investment-trusts-reits"],
+  nonTradedReits: ["U.S. Securities and Exchange Commission (Investor.gov)","Investor Bulletin: Non-Traded REITs","https://www.investor.gov/additional-resources/news-alerts/alerts-bulletins/investor-bulletin-non-traded-reits"],
+  irsDigital: ["Internal Revenue Service","Digital assets","https://www.irs.gov/filing/digital-assets"],
+  read10k: ["U.S. Securities and Exchange Commission (Investor.gov)","How to Read a 10-K","https://www.investor.gov/introduction-investing/getting-started/researching-investments/how-read-10-k"]
 };
 const pick = (...keys) => Object.fromEntries(keys.map(k => { if (!LIB[k]) throw new Error("unknown source " + k); return [k, LIB[k]]; }));
 module.exports = {LIB, pick};
