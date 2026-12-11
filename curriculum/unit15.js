@@ -232,7 +232,7 @@ const lessons = [
   quiz: [
     q('F', 'concept', 'What does an active fund manager try to do?', 'Beat a benchmark', ['Match an index', 'Avoid all trading', 'Hold only cash'], 'Active managers select securities aiming to outperform.'),
     q('F', 'concept', 'What does fund turnover measure?', 'How much is traded yearly', ['The fund’s age', 'The number of owners', 'The NAV level'], 'Turnover shows the share of holdings bought and sold in a year.'),
-    c('A', 'The index returned 9.0% and an index fund charging 0.04% matched it before costs. About what did investors get?', 'diff', [9, 0.04], 'pct2', [9.04, 8.6, 0.04], ok => `Subtract the cost from the index return: 9.00 − 0.04 = ${ok}.`),
+    c('A', 'An index returned 9.0%. A fund charging 0.04% matched it before costs. About what did investors get?', 'diff', [9, 0.04], 'pct2', [9.04, 8.6, 0.04], ok => `Subtract the cost from the index return: 9.00 − 0.04 = ${ok}.`),
     c('A', 'An active fund earns 9.5% before a 1.2% expense ratio. What is its after-fee return?', 'diff', [9.5, 1.2], 'pct1', [10.7, 9.5, 1.2], ok => `Subtract the cost: 9.5 − 1.2 = ${ok}, below an index return of 9%.`),
     q('A', 'scenario', 'A fund topped the rankings last year. What does evidence suggest about next year?', 'It may not repeat', ['It must win again', 'It is guaranteed safe', 'It will double'], 'Past winners often fail to stay on top in later years.'),
     q('A', 'scenario', 'Ann wants low costs and market returns for her core holding. Which fits?', 'A broad index fund', ['A high-fee active fund', 'One hot stock', 'A sector bet'], 'Broad index funds deliver market returns at low cost.'),

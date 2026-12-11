@@ -41,7 +41,7 @@ const lessons = [
     c('A', 'Gross profit is $80 million and operating expenses $50 million. What is operating income in millions?', 'diff', [80, 50], 'num1', [130, 50, 1.6], ok => `Subtract operating expenses from gross profit: 80 − 50 = ${ok} million.`),
     q('A', 'scenario', 'Mia wants to know if a store profits on what it sells. Which line should she check?', 'Gross profit', ['Interest expense', 'Share count', 'Tax rate'], 'Gross profit shows whether sales cover the cost of the goods sold.'),
     q('A', 'scenario', 'A café shows only “total costs” and “profit.” Which layout is that?', 'Single-step', ['Multi-step', 'Common-size', 'Cash flow'], 'One total for costs and one subtraction is the single-step layout.'),
-    q('N', 'reasoning', 'Why do analysts prefer a multi-step layout?', 'It shows where profit is lost', ['It always shows more profit', 'It removes all taxes', 'It is never audited'], 'Separate stages reveal whether pricing, overhead or debt is the problem.'),
+    q('N', 'reasoning', 'Why do analysts prefer a multi-step layout?', 'It shows where profit is lost', ['It always shows a higher profit', 'It leaves out the cost of sales', 'It combines all costs in one line'], 'Separate stages reveal whether pricing, overhead or debt is the problem.'),
     q('N', 'reasoning', 'Gross profit rose but operating income fell. What most likely grew?', 'Operating expenses', ['Revenue only', 'Cost of goods sold', 'Share count'], 'If more gross profit reaches less operating income, running costs grew faster.')
   ]
 },
@@ -96,12 +96,12 @@ const lessons = [
   sources: [SRC.finStatements],
   quiz: [
     q('F', 'concept', 'Where do non-operating items appear on a multi-step statement?', 'Below operating income', ['Above revenue', 'In the share count', 'In the cover page'], 'They come after operating income and before income taxes.'),
-    q('F', 'concept', 'Which is a non-operating item?', 'Interest earned on cash', ['Sales to customers', 'Store rent', 'Staff wages'], 'Interest earned comes from holding cash, not from the main business.'),
+    q('F', 'concept', 'Which is a non-operating item?', 'Interest earned on cash', ['Sales to everyday customers', 'Rent paid for the shops', 'Wages paid to store staff'], 'Interest earned comes from holding cash, not from the main business.'),
     c('A', 'Operating income is $30 million and interest expense $6 million. What is pre-tax income in millions?', 'diff', [30, 6], 'num1', [36, 6, 5], ok => `Subtract interest from operating income: 30 − 6 = ${ok} million.`),
     c('A', 'Pre-tax income is $40 million; $10 million came from selling investments. What share is that?', 'pctOf', [10, 40], 'pct1', [40, 10, 400], ok => `Divide the gain by pre-tax income: 10 ÷ 40 = ${ok}.`),
     q('A', 'scenario', 'Net income doubled after a firm sold a building it owned. Did the business improve?', 'Not necessarily', ['Yes, certainly', 'Only if sales fell', 'Only if taxes rose'], 'A one-off sale boosts profit without the core business doing better.'),
     q('A', 'scenario', 'A toy maker loses money when the euro falls. What kind of item is that?', 'Non-operating', ['Operating', 'Revenue', 'Cost of goods sold'], 'Currency losses come from exchange rates, not from making toys.'),
-    q('N', 'reasoning', 'Why focus on operating income when judging a business?', 'It reflects the core activity', ['It is always larger', 'It includes all gains', 'It excludes all costs'], 'Operating income leaves out financing and investment swings.'),
+    q('N', 'reasoning', 'Why focus on operating income when judging a business?', 'It reflects the core activity', ['It is always the largest figure', 'It includes one-off gains in full', 'It is the only audited number'], 'Operating income leaves out financing and investment swings.'),
     q('N', 'reasoning', 'A firm with high debt has strong operating income but low net income. Why?', 'Interest costs are high', ['Sales are zero', 'Taxes are negative', 'Shares were split'], 'Interest on debt is paid out of operating income before net income.')
   ]
 },
@@ -125,7 +125,7 @@ const lessons = [
   recap: ['Lawsuits, restructurings, impairments and asset sales are common one-time items.', 'Adding back true one-offs shows the trend.', 'Repeated “one-time” items are regular costs.'],
   sources: [SRC.read10k, SRC.finStatements],
   quiz: [
-    q('F', 'concept', 'What is an impairment?', 'Writing down a lost value', ['A new share sale', 'A tax refund', 'A price increase'], 'An impairment reduces an asset’s value on the books after it loses value.'),
+    q('F', 'concept', 'What is an impairment?', 'Writing down a lost value', ['Selling new shares to investors', 'A refund of taxes paid earlier', 'Raising prices for customers'], 'An impairment reduces an asset’s value on the books after it loses value.'),
     q('F', 'concept', 'Which is usually a one-time item?', 'A legal settlement', ['Monthly rent', 'Staff salaries', 'Product sales'], 'A settlement ends a specific dispute and is not expected every year.'),
     c('A', 'Operating income is $40 million after a $15 million restructuring charge. What is it without the charge?', 'sum', [40, 15], 'num1', [25, 15, 2.7], ok => `Add the charge back: 40 + 15 = ${ok} million.`),
     c('A', 'Net income is $90 million, including a $30 million gain on selling a division. What is it without the gain?', 'diff', [90, 30], 'num1', [120, 30, 3], ok => `Remove the one-off gain: 90 − 30 = ${ok} million.`),
@@ -155,13 +155,13 @@ const lessons = [
   recap: ['Effective rate = tax expense ÷ pre-tax income.', 'State, foreign taxes and credits move the rate.', 'Tax expense and cash tax paid can differ.'],
   sources: [SRC.finStatements],
   quiz: [
-    q('F', 'concept', 'What is the effective tax rate?', 'Tax expense ÷ pre-tax income', ['Revenue ÷ shares', 'Net income ÷ assets', 'Price ÷ earnings'], 'It shows what share of pre-tax profit went to income taxes.'),
+    q('F', 'concept', 'What is the effective tax rate?', 'Tax expense ÷ pre-tax income', ['Tax owed ÷ total revenue', 'The top rate in the tax law', 'Tax paid ÷ number of shares'], 'It shows what share of pre-tax profit went to income taxes.'),
     q('F', 'concept', 'What does a tax credit do?', 'Lowers the tax owed', ['Raises revenue', 'Adds new shares', 'Increases debt'], 'A credit reduces the tax bill directly, dollar for dollar.'),
     c('A', 'Pre-tax income is $80 million and tax expense $18 million. What is the effective tax rate?', 'pctOf', [18, 80], 'pct1', [18, 44.4, 4.4], ok => `Divide tax by pre-tax income: 18 ÷ 80 = ${ok}.`),
     c('A', 'Pre-tax income is $60 million and tax expense $15 million. What is net income in millions?', 'diff', [60, 15], 'num1', [75, 15, 4], ok => `Subtract tax from pre-tax income: 60 − 15 = ${ok} million.`),
-    q('A', 'scenario', 'Two similar firms have tax rates of 15% and 25%. What could explain it?', 'Different credits or countries', ['Different logos', 'Different stock tickers', 'Different CEOs’ ages'], 'Where a company earns and which credits it gets change its rate.'),
+    q('A', 'scenario', 'Two similar firms have tax rates of 15% and 25%. What could explain it?', 'Different credits or countries', ['One reports revenue twice', 'One has more shareholders', 'Their share prices differ'], 'Where a company earns and which credits it gets change its rate.'),
     q('A', 'scenario', 'Kai sees tax expense of $20 million but $12 million paid in cash. Is that possible?', 'Yes, timing differs', ['No, it’s fraud', 'Only for banks', 'Only in a loss year'], 'Accounting and tax rules count some items at different times.'),
-    q('N', 'reasoning', 'Why can a falling tax rate overstate business improvement?', 'Profit rises without more sales', ['Sales always fall', 'Costs always rise', 'Shares always rise'], 'Lower taxes boost net income even when the business is unchanged.'),
+    q('N', 'reasoning', 'Why can a falling tax rate overstate business improvement?', 'Profit rises without more sales', ['Lower taxes always mean lower sales', 'The tax line is never audited', 'Tax savings raise revenue directly'], 'Lower taxes boost net income even when the business is unchanged.'),
     q('N', 'reasoning', 'Which statement shows the cash actually paid for taxes?', 'The cash flow statement', ['The income statement', 'The proxy statement', 'The press release'], 'The cash flow statement records cash paid, which can differ from tax expense.')
   ]
 },
@@ -185,13 +185,13 @@ const lessons = [
   recap: ['EPS = net income ÷ weighted average shares.', 'Buybacks raise EPS; new shares dilute it.', 'Check profit and share count together.'],
   sources: [SRC.finStatements],
   quiz: [
-    q('F', 'concept', 'Why does EPS use a weighted average share count?', 'Shares change during the year', ['It makes EPS higher', 'The law bans averages', 'Shares never change'], 'Buybacks and new shares change the count, so EPS averages it over time.'),
-    q('F', 'concept', 'What is a buyback?', 'A firm buying its own shares', ['A customer refund', 'A new loan', 'A tax payment'], 'A company buys back shares from the market, so fewer remain.'),
+    q('F', 'concept', 'Why does EPS use a weighted average share count?', 'Shares change during the year', ['It always makes EPS look higher', 'Only year-end shares are legal', 'Shares count only on paydays'], 'Buybacks and new shares change the count, so EPS averages it over time.'),
+    q('F', 'concept', 'What is a buyback?', 'A firm buying its own shares', ['A customer returning a product', 'A loan repaid to the bank', 'A dividend paid in new shares'], 'A company buys back shares from the market, so fewer remain.'),
     c('A', 'Net income is $100 million and shares fall from 50 million to 40 million. What is the new EPS?', 'eps', [100, 40], 'usd2', [2, 0.4, 4000], ok => `Divide profit by the new share count: 100 ÷ 40 = ${ok}.`),
     c('A', 'EPS rose from $2.00 to $2.50 with profit flat. What is the EPS growth?', 'pctChange', [2, 2.5], 'pct1', [20, 50, 125], ok => `Divide the 50-cent rise by $2.00: 0.50 ÷ 2.00 = ${ok}.`),
     q('A', 'scenario', 'A firm issues many shares to pay its staff. What happens to EPS if profit is flat?', 'It falls', ['It rises', 'It doubles', 'It can’t change'], 'More shares share the same profit, so each gets less.'),
     q('A', 'scenario', 'EPS rose 10% but net income was flat. What most likely changed?', 'The share count fell', ['Sales doubled', 'Taxes rose', 'Costs rose'], 'With profit unchanged, only fewer shares can raise EPS.'),
-    q('N', 'reasoning', 'Why check net income alongside rising EPS?', 'EPS can rise without growth', ['EPS is never audited', 'Net income ignores costs', 'Shares never change'], 'A smaller share count can lift EPS even when the business is flat.'),
+    q('N', 'reasoning', 'Why check net income alongside rising EPS?', 'EPS can rise without growth', ['Net income is never audited', 'EPS already includes dividends', 'EPS ignores the share count'], 'A smaller share count can lift EPS even when the business is flat.'),
     q('N', 'reasoning', 'Profit grew 10% but EPS stayed flat. What is the likely cause?', 'More shares were issued', ['Fewer shares existed', 'Revenue fell to zero', 'Taxes were refunded'], 'New shares spread the higher profit thinner.')
   ]
 },
@@ -215,14 +215,14 @@ const lessons = [
   recap: ['Discontinued operations are shown on a separate line, after tax.', 'Net income = continuing + discontinued.', 'Use continuing operations to judge the future.'],
   sources: [SRC.read10k],
   quiz: [
-    q('F', 'concept', 'What is a discontinued operation?', 'A major unit sold or closed', ['A new product launch', 'A paused website', 'A late tax payment'], 'It is a major part of the business that the company has left or will leave.'),
-    q('F', 'concept', 'How are discontinued results shown?', 'On a separate line, after tax', ['Mixed into revenue', 'Only in the share count', 'Not at all'], 'They appear on their own line, with their taxes already taken out.'),
+    q('F', 'concept', 'What is a discontinued operation?', 'A major unit sold or closed', ['A product put on short pause', 'A new unit about to launch', 'A business line with a bad year'], 'It is a major part of the business that the company has left or will leave.'),
+    q('F', 'concept', 'How are discontinued results shown?', 'On a separate line, after tax', ['Added into revenue as normal', 'Hidden inside interest costs', 'Only in the notes, not the statement'], 'They appear on their own line, with their taxes already taken out.'),
     c('A', 'Continuing operations earned $70 million and discontinued ones $25 million. What is net income in millions?', 'sum', [70, 25], 'num1', [45, 25, 70], ok => `Add the two lines: 70 + 25 = ${ok} million.`),
     c('A', 'Net income is $95 million, with $25 million from discontinued operations. What share is that?', 'pctOf', [25, 95], 'pct1', [25, 73.7, 38], ok => `Divide the discontinued part by net income: 25 ÷ 95 = ${ok}.`),
     q('A', 'scenario', 'Noor wants to estimate next year’s profit. Which line should she start from?', 'Continuing operations', ['Discontinued operations', 'Total assets', 'Cash on hand'], 'Only the businesses the company keeps will earn next year.'),
     q('A', 'scenario', 'A firm sold its hotel unit mid-year. Where do the hotel’s results go?', 'Discontinued operations', ['Revenue as usual', 'Interest expense', 'Share count'], 'A major unit that was sold is reported as discontinued.'),
-    q('N', 'reasoning', 'Why report discontinued operations separately?', 'To show the ongoing business', ['To hide all losses', 'To lower taxes', 'To raise the share count'], 'Separating them shows the earnings of the business that will continue.'),
-    q('N', 'reasoning', 'Why can net income overstate future profit after a sale?', 'It includes a unit that’s gone', ['It ignores revenue', 'It counts too few shares', 'It is never audited'], 'Results from the sold unit won’t recur, so net income looks higher than next year’s base.')
+    q('N', 'reasoning', 'Why report discontinued operations separately?', 'To show the ongoing business', ['To hide losses from investors', 'To lower the tax rate legally', 'To make revenue look larger'], 'Separating them shows the earnings of the business that will continue.'),
+    q('N', 'reasoning', 'Why can net income overstate future profit after a sale?', 'It includes a unit that’s gone', ['It leaves out this year’s revenue', 'It counts too few shares in total', 'It is reported before taxes'], 'Results from the sold unit won’t recur, so net income looks higher than next year’s base.')
   ]
 },
 {
@@ -245,12 +245,12 @@ const lessons = [
   sources: [SRC.finraStatements],
   quiz: [
     q('F', 'concept', 'In a common-size income statement, what equals 100%?', 'Revenue', ['Net income', 'Total assets', 'Share count'], 'Every line is divided by revenue, so revenue is 100%.'),
-    q('F', 'concept', 'What is the main benefit of common-size figures?', 'Comparing firms of any size', ['Lowering taxes', 'Adding new shares', 'Removing all costs'], 'Percentages put a small and a large company on the same scale.'),
+    q('F', 'concept', 'What is the main benefit of common-size figures?', 'Comparing firms of any size', ['They remove taxes from every line', 'They show figures in exact dollars', 'They make small firms look larger'], 'Percentages put a small and a large company on the same scale.'),
     c('A', 'Operating expenses are $300 million on $2,000 million of revenue. What is that as a percent?', 'pctOf', [300, 2000], 'pct1', [30, 6.7, 66.7], ok => `Divide the line by revenue: 300 ÷ 2,000 = ${ok}.`),
     c('A', 'Operating income is $3 million on revenue of $20 million. What is that as a percent?', 'pctOf', [3, 20], 'pct1', [6.7, 30, 60], ok => `Divide the line by revenue: 3 ÷ 20 = ${ok}.`),
     q('A', 'scenario', 'Operating expenses went from 20% to 26% of sales. What does that mean?', 'Costs grew faster than sales', ['Sales grew faster than costs', 'Costs fell in dollars', 'Nothing changed'], 'A larger share of each sales dollar now goes to running costs.'),
     q('A', 'scenario', 'Two firms each keep 15% as operating income. Must their costs look the same?', 'No', ['Yes, always', 'Only if sales match', 'Only in one year'], 'They can split costs differently between making products and running the business.'),
-    q('N', 'reasoning', 'Why can dollar growth in every line still hide a problem?', 'Costs may grow faster than sales', ['Dollars are never accurate', 'Revenue is never audited', 'Percentages ignore costs'], 'Common-size figures reveal when costs take a bigger share of sales.'),
+    q('N', 'reasoning', 'Why can dollar growth in every line still hide a problem?', 'Costs may grow faster than sales', ['Dollars are never adjusted for size', 'Revenue isn’t audited each year', 'Percentages ignore all the costs'], 'Common-size figures reveal when costs take a bigger share of sales.'),
     q('N', 'reasoning', 'Firm A’s cost of goods is 70% of sales; Firm B’s is 60%. What can you infer?', 'B keeps more per sale', ['A has more customers', 'B pays more tax', 'A has fewer shares'], 'A lower cost share leaves more gross profit from each dollar of sales.')
   ]
 },
@@ -273,7 +273,7 @@ const lessons = [
   recap: ['Compare each line across several years.', 'Costs growing faster than sales squeeze margins.', 'Trust steady patterns more than one-year jumps.'],
   sources: [SRC.finraStatements, SRC.read10k],
   quiz: [
-    q('F', 'concept', 'What is trend analysis?', 'Comparing figures across years', ['Guessing next week’s price', 'Counting shareholders', 'Reading the logo'], 'It looks at the same lines over several periods.'),
+    q('F', 'concept', 'What is trend analysis?', 'Comparing figures across years', ['Guessing next week’s share price', 'Comparing two firms in one year', 'Counting how many owners a firm has'], 'It looks at the same lines over several periods.'),
     q('F', 'concept', 'How many years do income statements usually show side by side?', 'Three', ['One', 'Ten', 'Twenty'], 'Annual reports commonly show three years for comparison.'),
     c('A', 'Revenue rose from $400 million to $440 million. What is the growth rate?', 'pctChange', [400, 440], 'pct1', [40, 9.1, 110], ok => `Divide the $40 million rise by $400 million: 40 ÷ 400 = ${ok}.`),
     c('A', 'Operating expenses rose from $100 million to $115 million. What is the growth rate?', 'pctChange', [100, 115], 'pct1', [115, 13, 1.5], ok => `Divide the $15 million rise by $100 million: 15 ÷ 100 = ${ok}.`),
@@ -320,20 +320,20 @@ const exam = [
   x(2, 'F', 'concept', 'What does a regional revenue split show?', 'Where sales come from', ['How many shares exist', 'Who audits the firm', 'What the logo means'], 'Splitting by region shows which places bring in the money.'),
   xc(2, 'A', 'Services sales rose from $50 million to $60 million. What is the growth?', 'pctChange', [50, 60], 'pct1', [10, 16.7, 120], ok => `Divide the $10 million rise by $50 million: 10 ÷ 50 = ${ok}.`),
   x(3, 'A', 'scenario', 'A software firm earns interest on its cash. Where does that go?', 'Below operating income', ['In revenue', 'In cost of goods sold', 'In the share count'], 'Interest earned is a non-operating item.'),
-  x(3, 'N', 'reasoning', 'Why can investment gains make a firm look better than it is?', 'They aren’t the core business', ['They are always fake', 'They raise share counts', 'They are never taxed'], 'Gains from investments say little about how the main business performs.'),
+  x(3, 'N', 'reasoning', 'Why can investment gains make a firm look better than it is?', 'They aren’t the core business', ['They are always made up', 'They are taxed twice over', 'They reduce the share count'], 'Gains from investments say little about how the main business performs.'),
   xc(4, 'A', 'Operating income is $25 million after a $10 million impairment. What is it without the impairment?', 'sum', [25, 10], 'num1', [15, 10, 2.5], ok => `Add the charge back: 25 + 10 = ${ok} million.`),
   x(4, 'F', 'concept', 'What is a restructuring charge?', 'The cost of reorganizing', ['A sales bonus', 'A tax refund', 'A dividend'], 'It covers costs such as closing sites or cutting jobs.'),
   xc(5, 'A', 'Pre-tax income is $50 million and tax expense $10 million. What is the effective tax rate?', 'pctOf', [10, 50], 'pct1', [10, 50, 500], ok => `Divide tax by pre-tax income: 10 ÷ 50 = ${ok}.`),
-  x(5, 'N', 'reasoning', 'Why might a low tax rate one year not repeat?', 'It may be a one-off benefit', ['Taxes never change', 'Rates are set by the firm', 'Profit is always zero'], 'A one-time tax benefit lowers the rate once without changing the business.'),
+  x(5, 'N', 'reasoning', 'Why might a low tax rate one year not repeat?', 'It may be a one-off benefit', ['Firms choose their own tax rate', 'Tax rates must rise by law yearly', 'Low taxes always cut future sales'], 'A one-time tax benefit lowers the rate once without changing the business.'),
   xc(6, 'A', 'Net income is $60 million on 30 million shares. What is EPS?', 'eps', [60, 30], 'usd2', [0.5, 30, 1800], ok => `Divide net income by shares: 60 ÷ 30 = ${ok}.`),
-  x(6, 'F', 'concept', 'What is dilution?', 'Less profit per share from new shares', ['A lower tax bill', 'A rise in revenue', 'A share buyback'], 'Issuing new shares spreads profit across more shares.'),
+  x(6, 'F', 'concept', 'What is dilution?', 'Less profit per share from new shares', ['A lower tax bill after a credit', 'A rise in sales from new products', 'Fewer shares after a buyback'], 'Issuing new shares spreads profit across more shares.'),
   x(7, 'F', 'concept', 'What are continuing operations?', 'The businesses being kept', ['Units already sold', 'Future products', 'Tax payments'], 'Continuing operations are the parts of the company that remain.'),
-  x(7, 'A', 'scenario', 'Half of net income came from a unit that was sold. What should Eli do?', 'Focus on continuing results', ['Double the net income', 'Ignore the statement', 'Count the unit twice'], 'The sold unit won’t earn next year, so continuing results matter more.'),
+  x(7, 'A', 'scenario', 'Half of net income came from a unit that was sold. What should Eli do?', 'Focus on continuing results', ['Count the sold unit’s profit twice', 'Ignore the statement entirely', 'Treat all profit as ongoing'], 'The sold unit won’t earn next year, so continuing results matter more.'),
   xc(8, 'A', 'Cost of goods sold is $1,400 million on revenue of $2,000 million. What is it as a percent?', 'pctOf', [1400, 2000], 'pct1', [30, 142.9, 14], ok => `Divide by revenue: 1,400 ÷ 2,000 = ${ok}.`),
   x(8, 'N', 'reasoning', 'Why use common-size figures to compare a small and a big firm?', 'Percentages share one scale', ['Dollars are banned', 'Big firms hide data', 'Small firms pay no tax'], 'Turning lines into shares of revenue removes the size difference.'),
   x(9, 'A', 'scenario', 'Costs rose faster than sales three years running. What is happening?', 'Margin pressure', ['Margin growth', 'A share split', 'A tax refund'], 'Costs catching up with sales squeeze the profit left from each sale.'),
   xc(9, 'A', 'Operating income rose from $60 million to $63 million. What is the growth?', 'pctChange', [60, 63], 'pct1', [3, 4.8, 105], ok => `Divide the $3 million rise by $60 million: 3 ÷ 60 = ${ok}.`),
-  x(10, 'N', 'reasoning', 'Why read revenue, margins and one-offs before EPS?', 'They explain what drove EPS', ['EPS is never reported', 'EPS ignores profit', 'Revenue includes EPS'], 'EPS is the end result; the lines above it show why it moved.'),
+  x(10, 'N', 'reasoning', 'Why read revenue, margins and one-offs before EPS?', 'They explain what drove EPS', ['EPS is only reported once a decade', 'EPS already removes all one-offs', 'Revenue is part of EPS by law'], 'EPS is the end result; the lines above it show why it moved.'),
   xc(10, 'A', 'Revenue rose from $500 million to $550 million. What is the growth?', 'pctChange', [500, 550], 'pct1', [50, 9.1, 110], ok => `Divide the $50 million rise by $500 million: 50 ÷ 500 = ${ok}.`)
 ];
 

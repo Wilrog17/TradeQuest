@@ -111,7 +111,9 @@ const SHOTS = process.env.SHOTS;
     assert.equal(await p.locator('.reward .xp-pop').innerText(), '+50 XP');
     ok(`unit exam: 3 unanswered of ${n} marked on submit, earlier answers kept, then passed with +50 XP`);
     /* Profile: milestones not yet earned show progress. */
-    await p.goto(B + '#profile'); await p.waitForSelector('.ach');
+    await p.goto(B + '#profile'); await p.waitForSelector('#achSec summary');
+    if (!(await p.locator('#achSec').getAttribute('open') !== null)) await p.click('#achSec summary');
+    await p.waitForSelector('.ach');
     assert.match(await p.locator('.ach').innerText(), /25 lessons passed\s*10 of 25/);
     ok('Profile shows progress toward milestones not yet earned');
     assert.deepEqual(problems, [], 'no browser errors');

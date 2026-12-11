@@ -32,12 +32,12 @@ const lessons = [
   sources: [SRC.stocks, SRC.intro],
   quiz: [
     q('F', 'concept', 'What does a share of stock represent?', 'Part ownership', ['A loan to the firm', 'A savings deposit', 'A tax credit'], 'A share is a unit of ownership in the company.'),
-    q('F', 'concept', 'In a bankruptcy, who is usually paid last?', 'Common shareholders', ['Bondholders', 'Secured lenders', 'Employees’ wages'], 'Common shareholders have the residual claim and come after all creditors.'),
+    q('F', 'concept', 'In a bankruptcy, who is usually paid last?', 'Common shareholders', ['Bondholders of the company', 'Secured lenders', 'Employees’ wages'], 'Common shareholders have the residual claim and come after all creditors.'),
     c('A', 'A company has 40,000,000 shares and you own 20,000. What percent do you own?', 'pctOf', [20000, 40000000], 'pct2', [0.5, 2, 20], ok => `Divide your shares by the total: 20,000 ÷ 40,000,000 = ${ok}.`),
     q('A', 'scenario', 'A company you own shares in is sued for more than it is worth. Can creditors take your car?', 'No', ['Yes, always', 'Only if you voted', 'Only if shares fell'], 'Limited liability protects shareholders’ personal assets.'),
-    q('A', 'scenario', 'A firm’s profits triple over five years. Who gains most from the extra value?', 'Its shareholders', ['Its bondholders', 'Its landlord', 'Its bank'], 'Lenders get fixed interest; owners keep the added value.'),
-    q('A', 'scenario', 'Why do investors usually expect higher returns from a firm’s stock than its bonds?', 'Stocks carry more risk', ['Stocks are insured', 'Bonds never pay', 'Stocks have fixed pay'], 'Being paid last means more risk, so investors expect more reward.'),
-    q('N', 'reasoning', 'Why does limited liability help companies raise money?', 'Investors’ losses are capped', ['It removes all risk', 'It guarantees dividends', 'It lowers taxes'], 'Knowing they can lose only what they invest makes people more willing to buy shares.'),
+    q('A', 'scenario', 'A firm’s profits triple over five years. Who gains most from the extra value?', 'Its shareholders', ['Its bondholders and lenders', 'Its landlord', 'Its bank'], 'Lenders get fixed interest; owners keep the added value.'),
+    q('A', 'scenario', 'Why do investors usually expect higher returns from a firm’s stock than its bonds?', 'Stocks carry more risk', ['Stocks are insured by the government', 'Bonds never pay', 'Stocks have fixed pay'], 'Being paid last means more risk, so investors expect more reward.'),
+    q('N', 'reasoning', 'Why does limited liability help companies raise money?', 'Investors’ losses are capped', ['It removes all risk for investors', 'It guarantees dividends', 'It lowers taxes'], 'Knowing they can lose only what they invest makes people more willing to buy shares.'),
     q('N', 'reasoning', 'Why is a residual claim both risky and attractive?', 'Last paid, all upside', ['First paid, fixed upside', 'No risk, no reward', 'Guaranteed returns'], 'Owners bear losses first but keep all extra value when the firm does well.')
   ]
 },
@@ -65,8 +65,8 @@ const lessons = [
     q('A', 'scenario', 'Dev wants the most growth potential from a company’s success. Which shares fit?', 'Common stock', ['Preferred stock', 'A savings account', 'A CD'], 'Common holders keep the upside; preferred dividends are usually fixed.'),
     q('A', 'scenario', 'A cumulative preferred skipped $4 of dividends. What must happen before common holders get a dividend?', 'The $4 is paid', ['Nothing', 'Common gets paid first', 'The preferred is canceled'], 'Missed cumulative dividends must be made up before common dividends.'),
     q('A', 'scenario', 'Interest rates rise sharply. Which is likely to fall more like a bond?', 'Preferred stock', ['Cash', 'A savings account', 'A checking account'], 'Fixed dividends make preferred prices sensitive to rates, like bonds.'),
-    q('N', 'reasoning', 'Why do preferred holders usually give up voting rights?', 'They get payment priority', ['Votes are illegal', 'They own more shares', 'They pay no tax'], 'Priority on dividends and in liquidation is traded for less control.'),
-    q('N', 'reasoning', 'Why check which class of common stock you own?', 'Voting rights can differ', ['All classes are equal', 'Classes set taxes', 'Classes pay interest'], 'Some companies give different classes very different voting power.')
+    q('N', 'reasoning', 'Why do preferred holders usually give up voting rights?', 'They get payment priority', ['Voting is not allowed for them by law', 'They own more shares', 'They pay no tax'], 'Priority on dividends and in liquidation is traded for less control.'),
+    q('N', 'reasoning', 'Why check which class of common stock you own?', 'Voting rights can differ', ['All classes are exactly the same', 'Classes set taxes', 'Classes pay interest'], 'Some companies give different classes very different voting power.')
   ]
 },
 {
@@ -88,13 +88,13 @@ const lessons = [
   recap: ['Shareholders elect the board and vote on major changes.', 'Most voting happens by proxy.', 'The proxy statement explains pay, board members and proposals.'],
   sources: [SRC.voting, SRC.stocks],
   quiz: [
-    q('F', 'concept', 'Who do common shareholders usually elect?', 'The board of directors', ['The CEO directly', 'The SEC commissioners', 'The auditors’ staff'], 'Shareholders elect the directors, who then oversee management.'),
+    q('F', 'concept', 'Who do common shareholders usually elect?', 'The board of directors', ['The CEO directly, each year', 'The SEC commissioners', 'The auditors’ staff'], 'Shareholders elect the directors, who then oversee management.'),
     q('F', 'concept', 'Which document explains the items in a shareholder vote?', 'The proxy statement', ['A W-2', 'A bank statement', 'A trade confirmation'], 'The proxy statement describes proposals, board nominees and executive pay.'),
     q('F', 'concept', 'How many votes does a common share usually carry?', 'One', ['Ten', 'None', 'It varies by day'], 'Voting is usually one vote per share, though some classes differ.'),
     c('A', 'Ravi owns 1,500 shares of a company with 3,000,000 voting shares. What percent of the vote is his?', 'pctOf', [1500, 3000000], 'pct2', [0.5, 1.5, 2], ok => `Divide his shares by the total: 1,500 ÷ 3,000,000 = ${ok}.`),
-    q('A', 'scenario', 'Mia holds shares through her broker. How does she usually vote?', 'Voting instruction form', ['Mailing cash', 'Calling the exchange', 'She cannot vote'], 'Brokers send instruction forms and submit votes for their customers.'),
+    q('A', 'scenario', 'Mia holds shares through her broker. How does she usually vote?', 'Voting instruction form', ['Mailing cash to the company', 'Calling the exchange', 'She cannot vote'], 'Brokers send instruction forms and submit votes for their customers.'),
     q('A', 'scenario', 'A shareholder strongly disagrees with the board but cannot win a vote. What option remains?', 'Sell the shares', ['Sue the SEC', 'Stop paying taxes', 'Seize the company'], 'Owners can always exit by selling their shares.'),
-    q('N', 'reasoning', 'Why do large funds have so much voting influence?', 'They hold many shares', ['They vote twice', 'They write laws', 'They own boards'], 'One vote per share means large holdings carry many votes.'),
+    q('N', 'reasoning', 'Why do large funds have so much voting influence?', 'They hold many shares', ['They get two votes for each share', 'They write laws', 'They own boards'], 'One vote per share means large holdings carry many votes.'),
     q('N', 'reasoning', 'Why read the executive pay section of a proxy?', 'To judge pay incentives', ['It sets your dividend', 'It is your tax bill', 'It lists your trades'], 'Pay design shows whether managers are rewarded for creating value for owners.')
   ]
 },

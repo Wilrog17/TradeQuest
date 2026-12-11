@@ -132,10 +132,10 @@ const START_CASH = 10000, MAX_QTY = 100000;
 /* Content version: bumped each time a unit's full lessons are published. PUBLISHED_IN says in which version each
    unit got its full lessons (Unit 1 was written before versions were tracked). A record saved under an older version
    may hold completions of a unit's placeholder lessons; migrate() turns those into "passed" (place kept, no credit). */
-const PUBLISHED_IN = {0:1, 1:2, 2:3, 3:4, 4:5, 5:6, 6:7, 7:8, 8:9, 9:10, 10:11, 11:12, 12:13, 13:14, 14:15, 15:16, 16:17, 17:18, 18:19, 19:20, 20:21, 21:22, 22:23, 23:24, 24:25, 25:26, 26:27, 27:28, 28:29, 29:30, 30:31, 31:32, 32:33, 33:34, 34:35, 35:36, 36:37}, CV = Math.max(...Object.values(PUBLISHED_IN));
+const PUBLISHED_IN = {0:1, 1:2, 2:3, 3:4, 4:5, 5:6, 6:7, 7:8, 8:9, 9:10, 10:11, 11:12, 12:13, 13:14, 14:15, 15:16, 16:17, 17:18, 18:19, 19:20, 20:21, 21:22, 22:23, 23:24, 24:25, 25:26, 26:27, 27:28, 28:29, 29:30, 30:31, 31:32, 32:33, 33:34, 34:35, 35:36, 36:37, 37:38, 38:39, 39:40, 40:41, 41:42, 42:43, 43:44, 44:45, 45:46, 46:47, 47:48, 48:49, 49:50, 50:51, 51:52, 52:53, 53:54, 54:55, 55:56, 56:57, 57:58, 58:59, 59:60, 60:61, 61:62, 62:63, 63:64, 64:65, 65:66, 66:67, 67:68, 68:69, 69:70, 70:71, 71:72, 72:73, 73:74, 74:75, 75:76, 76:77, 77:78, 78:79, 79:80}, CV = Math.max(...Object.values(PUBLISHED_IN));
 /* Short tips shown in Markets and Portfolio. A learner can dismiss each one; only these ids are accepted. */
 const TIPS = ['market-sim','chart-candles','order-review','portfolio-diversify','portfolio-costs','news-fictional','profile-ratios','risk-volatility'];
-const fresh = (now=null) => ({cv:CV, tips:[], orders:[], xp:0, done:[], passed:[], skipped:[], exams:[], failed:{}, quiz:{}, cash:START_CASH, hold:{}, watch:[], trades:0, sub:null, days:{}, activeDays:0, drills:0, drill:null, pending:null, earned:{}, lsteps:{}, qhold:{},
+const fresh = (now=null) => ({cv:CV, tips:[], orders:[], xp:0, done:[], passed:[], skipped:[], exams:[], failed:{}, quiz:{}, cash:START_CASH, hold:{}, watch:[], prefs:{}, trades:0, sub:null, days:{}, activeDays:0, drills:0, drill:null, pending:null, earned:{}, lsteps:{}, lacts:{}, qhold:{},
   basis:{}, realized:0, round:0, start:{t:now, cash:START_CASH, hold:{}}});
 const cents = x => Math.round(x*100)/100;
 const renameKeys = o => Object.fromEntries(Object.entries(o||{}).map(([k,v])=>[canon(k),v]));
@@ -155,6 +155,7 @@ function migrate(old) {
     if (ex.length) { s.legacyExams = [...new Set([...(s.legacyExams||[]), ...ex])]; s.exams = s.exams.filter(u => !ex.includes(u)); }
   }
   s.cv = CV;
+  if (!s.prefs || typeof s.prefs!=='object') s.prefs = {};
   const unwritten = s.done.filter(i => !LESSONS[i]);
   if (unwritten.length) { s.passed = [...new Set([...s.passed, ...unwritten])]; s.done = s.done.filter(i => LESSONS[i]); }
   /* Old tickers become .TQ tickers. Running this again changes nothing. */
@@ -185,6 +186,8 @@ const unlocked = (s,i) => Number.isInteger(i) && i>=0 && i<800 && (cleared(s,i) 
    subscription (s.sub) can only ever be written by a verified provider webhook, which is not built. A one-time,
    7-day Premium preview needs no payment details and is the only way to see Premium today. */
 const PREVIEW_DAYS = 7;
+/* The planned Premium price. Shown only: there is no checkout, and nothing is ever charged. */
+const PREMIUM_PRICE = {amount:4.99, currency:'USD', per:'month', label:'$4.99/month'};
 const FEATURES = [
   // [id, name, free, premium, built]
   ['lessons','Every lesson, knowledge check and unit exam','Included','Included',true],
@@ -192,11 +195,13 @@ const FEATURES = [
   ['tracking','Portfolio tracking: holdings, performance, trade history','Included','Included',true],
   ['rewards','XP, streaks, milestones and achievements','Included','Included',true],
   ['drills','Calculation drills and market tips','Included','Included',true],
+  ['exercises','Extra practice drills: dividend yield, position sizing, portfolio weight','—','Included',true],
   ['insights','Portfolio insights: risk, concentration and diversification','—','Included',true],
   ['scenarios','Scenario simulations: how a market fall would hit your portfolio','—','Included',true],
   ['charting','Advanced charting: moving-average overlays','—','Included',true],
   ['stats','Detailed performance statistics: drawdown, best and worst days','—','Included',true],
-  ['challenges','Investment challenges','—','Planned',false]];
+  ['challenges','Investment challenges','—','Planned',false],
+  ['marketScenarios','Advanced simulated market scenarios','—','Planned',false]];
 function entitlement(sub, now, preview=null) {
   const paid = !sub ? {plus:false, state:'free'}
     : now >= sub.end + (sub.pastDue ? 7*DAY : 0) ? {plus:false, state:'expired'}
@@ -251,7 +256,7 @@ function finishQuiz(s, i, l, p, answers, day) {
   if (passed) {
     if (!s.done.includes(i)) { s.done.push(i); s.xp+=20; }
     s.passed = s.passed.filter(x=>x!==i);
-    log(s,day,d=>d.lessons++);
+    log(s,day,d=>d.lessons++,'lessons');
   }
   return {...r, passed, pass:rule.pass, attempts:q.attempts};
 }
@@ -280,8 +285,9 @@ function streakView(st, day) {
   const gap = st.last ? dayNum(day)-dayNum(st.last) : Infinity, alive = gap<=REST+1;
   return {count: alive ? st.count : 0, best: st.best||0, learnedToday: gap===0, restLeft: alive && gap>0 ? REST+1-gap : REST, rest: REST};
 }
-function log(s, day, fn) {
-  if (!s.days[day]) { s.activeDays++; s.streak = extendStreak(s.streak||{count:0,best:0,last:null}, day); }
+function log(s, day, fn, wkey) {
+  if (!s.days[day]) { s.activeDays++; s.streak = extendStreak(s.streak||{count:0,best:0,last:null}, day); bumpWeek(s, day, 'days'); }
+  if (wkey) bumpWeek(s, day, wkey);
   const d = today(s,day); fn(d); s.days[day] = d;
   for (const k of Object.keys(s.days).sort().slice(0,-14)) delete s.days[k];
 }
@@ -292,14 +298,77 @@ const DRILLS = {
   pe: {title:'Price to earnings', make() { const e=rnd(2,9), p=e*rnd(8,30); return {q:`A share costs $${p}. Earnings per share are $${e}. What is the P/E ratio?`, answer:p/e, how:`P/E = price ÷ earnings per share = ${p} ÷ ${e} = ${p/e}`}; }},
   margin: {title:'Gross margin', make() { const rev=rnd(2,20)*100, m=rnd(4,16)*5, cost=rev*(100-m)/100; return {q:`Revenue is $${rev} million and cost of revenue is $${cost} million. What is the gross margin, in percent?`, answer:m, how:`Gross margin = (revenue − cost of revenue) ÷ revenue = (${rev} − ${cost}) ÷ ${rev} = ${m}%`}; }},
   eps: {title:'Earnings per share', make() { const sh=rnd(2,20)*5, e=rnd(1,8), ni=sh*e; return {q:`Net income is $${ni} million and there are ${sh} million shares (no preferred stock). What is EPS, in dollars?`, answer:e, how:`EPS = net income ÷ shares = ${ni} ÷ ${sh} = $${e}`}; }},
-  ret: {title:'Simple return', make() { const a=rnd(2,20)*10, r=rnd(1,8)*5, b=a*(100+r)/100; return {q:`An investment goes from $${a} to $${b} with no income paid. What is the return, in percent?`, answer:r, how:`Return = (end − start) ÷ start = (${b} − ${a}) ÷ ${a} = ${r}%`}; }}
+  ret: {title:'Simple return', make() { const a=rnd(2,20)*10, r=rnd(1,8)*5, b=a*(100+r)/100; return {q:`An investment goes from $${a} to $${b} with no income paid. What is the return, in percent?`, answer:r, how:`Return = (end − start) ÷ start = (${b} − ${a}) ÷ ${a} = ${r}%`}; }},
+  dy: {prem:true, title:'Dividend yield', make() { const p=rnd(4,20)*10, y=rnd(1,12)*0.5, d=+(p*y/100).toFixed(2); return {q:`A share costs $${p} and pays $${d.toFixed(2)} in dividends a year. What is the dividend yield, in percent?`, answer:y, how:`Dividend yield = yearly dividend ÷ price × 100 = ${d.toFixed(2)} ÷ ${p} × 100 = ${y}%`}; }},
+  size: {prem:true, title:'Position sizing', make() { const stop=rnd(1,8), n=rnd(2,12)*5, risk=n*stop; return {q:`You will risk $${risk} on a trade. Your stop is $${stop} below the entry price. How many shares can you buy?`, answer:n, how:`Shares = amount at risk ÷ loss per share = ${risk} ÷ ${stop} = ${n} shares.`}; }},
+  weight: {prem:true, title:'Portfolio weight', make() { const t=rnd(4,20)*500, w=rnd(1,16)*5, v=t*w/100; return {q:`A holding is worth $${v} in a $${t} portfolio. What is its weight, in percent?`, answer:w, how:`Weight = holding ÷ total × 100 = ${v} ÷ ${t} × 100 = ${w}%`}; }},
 };
-const missionKinds = day => { const k=Object.keys(DRILLS), n=Math.floor(Date.parse(day)/DAY); return [k[n%4], k[(n+1)%4]]; };
+const FREE_DRILLS = Object.keys(DRILLS).filter(k => !DRILLS[k].prem);
+/* ---------- Daily missions and weekly challenges ----------
+   Progress comes from today's learning log (s.days) and today's extras (s.dayx: trades, Market of the Day answers,
+   simulated challenges), which do not start a streak day. Rewards are claimed by the learner, once each, through act(),
+   so XP only moves inside the same saved change. Unclaimed missions simply expire: nothing is ever taken away. */
+const MISSION_XP = 10, WEEKLY_XP = 50, WEEKS_KEPT = 26;
+const extras = (s,day) => (s.dayx && s.dayx.day===day) ? s.dayx : {day, trades:0, motd:0, challenges:0};
+function bumpExtra(s, day, key) { const x = extras(s,day); s.dayx = {...x, [key]:(x[key]||0)+1}; bumpWeek(s, day, key); }
+const drillTotal = d => Object.values(d.drills||{}).reduce((a,b)=>a+b,0);
+const missionKinds = day => { const k=FREE_DRILLS, n=Math.floor(Date.parse(day)/DAY); return [k[n%k.length], k[(n+1)%k.length]]; };
+/* Rotating missions: each is [id, text, need, have(today, extras)]. All are free and stay possible after the last lesson. */
+const MISSION_POOL = day => { const [k] = missionKinds(day); return [
+  ['drill:'+k, `Solve ${/^[aeiou]/i.test(DRILLS[k].title)?"an":"a"} ${DRILLS[k].title.toLowerCase()} drill`, 1, d=>(d.drills||{})[k]||0, k],
+  ['drills3', 'Solve 3 calculation drills', 3, d=>drillTotal(d)],
+  ['trade', 'Place a practice trade in the simulated market', 1, (d,x)=>x.trades],
+  ['motd', 'Answer the Market of the Day question', 1, (d,x)=>x.motd],
+  ['challenge', 'Work through a simulated investing challenge', 1, (d,x)=>x.challenges]]; };
 function missions(s, day) {
-  const d = today(s,day);
-  return [{text:'Pass a lesson quiz (reviews count)', done:d.lessons>0},
-    ...missionKinds(day).map(k => ({text:`Solve ${/^[aeiou]/i.test(DRILLS[k].title)?"an":"a"} ${DRILLS[k].title.toLowerCase()} drill`, drill:k, done:!!d.drills[k]}))];
+  const d = today(s,day), x = extras(s,day), n = dayNum(day), pool = MISSION_POOL(day);
+  const picked = [['learn', 'Pass a lesson quiz or unit exam (reviews count)', 1, d=>d.lessons+d.exams], pool[n%5], pool[(n+2)%5]];
+  const claimed = (s.claims && s.claims.day===day) ? s.claims.ids : [];
+  return picked.map(([id, text, need, have, drill]) => { const h = Math.min(have(d,x), need);
+    return {id, text, need, progress:[h, need], done:h>=need, xp:MISSION_XP, claimed:claimed.includes(id), ...(drill ? {drill} : {})}; });
 }
+/* Weeks start on Monday, from the same day key the streak uses. */
+const weekKey = day => { const n = dayNum(day), mon = n - ((n+3)%7); return new Date(mon*DAY).toISOString().slice(0,10); };
+const emptyWeek = () => ({lessons:0, exams:0, drills:0, trades:0, motd:0, challenges:0, days:0, claimed:false});
+function bumpWeek(s, day, key, by=1) {
+  const wk = weekKey(day); s.weeks = s.weeks || {};
+  const w = s.weeks[wk] = {...emptyWeek(), ...s.weeks[wk]}; w[key] = (w[key]||0) + by;
+  for (const k of Object.keys(s.weeks).sort().slice(0,-WEEKS_KEPT)) delete s.weeks[k];
+}
+const WEEKLY = [
+  ['lessons5', 'Pass 5 lesson quizzes or unit exams (reviews count)', 5, w=>w.lessons+w.exams],
+  ['days4', 'Learn on 4 different days', 4, w=>w.days],
+  ['drills10', 'Solve 10 calculation drills', 10, w=>w.drills],
+  ['motd3', 'Answer 3 Market of the Day questions', 3, w=>w.motd],
+  ['challenge2', 'Complete 2 simulated investing challenges', 2, w=>w.challenges]];
+function weekly(s, day) {
+  const wk = weekKey(day), w = {...emptyWeek(), ...(s.weeks||{})[wk]}, [id, text, need, have] = WEEKLY[Math.floor(dayNum(wk)/7) % WEEKLY.length];
+  const h = Math.min(have(w), need), ends = new Date((dayNum(wk)+6)*DAY).toISOString().slice(0,10);
+  const history = Object.entries(s.weeks||{}).filter(([k])=>k!==wk).sort(([a],[b])=>b.localeCompare(a)).slice(0,8)
+    .map(([k,v])=>({week:k, claimed:!!v.claimed, active:v.days||0}));
+  return {id, week:wk, ends, text, need, progress:[h, need], done:h>=need, claimed:!!w.claimed, xp:WEEKLY_XP, wins:s.weeklyWins||0, history};
+}
+
+/* ---------- Market of the Day ----------
+   A short daily item built only from published, sourced lesson content (labelled Concept), so no new financial claims
+   are made here. The simulated-market part is added on screen from TradeQuest's own fictional prices (labelled Simulated). */
+const seeded = n => () => { n = (n*1103515245 + 12345) % 2147483648; return n/2147483648; };
+/* Units whose lessons still have a source gap (docs/CURRICULUM_PROGRESS.md) are left out until the gap is closed. */
+const MOTD_SKIP_UNITS = [49,50,54,55,56,58,64,69,70,71,73,74,75,76,77].map(n=>n-1);
+const motdIds = () => Object.keys(LESSONS).map(Number).filter(i => !MOTD_SKIP_UNITS.includes(Math.floor(i/10)));
+function motd(s, day) {
+  const ids = motdIds(), n = dayNum(day), i = ids[(n*37) % ids.length], l = LESSONS[i];
+  const rand = seeded(n), qs = l.quiz.filter(x=>x.level==='F'), x = (qs.length ? qs : l.quiz)[Math.floor(rand()*(qs.length||l.quiz.length))];
+  const options = [...x.o].map(o=>[rand(),o]).sort((a,b)=>a[0]-b[0]).map(([,o])=>o);
+  const src = (l.sources||[])[0], answered = s.motdLog && s.motdLog.day===day ? s.motdLog : null;
+  const unit = Math.floor(i/10), term = (l.terms||[])[0];
+  return {day, label:'Concept', lesson:i, unit, title:l.title, term:term ? {name:term[0], meaning:term[1]} : null,
+    takeaway:(l.recap||[]).join(' '), question:x.q, options,
+    source:Array.isArray(src) ? {by:src[0], title:src[1], url:src[2]} : null,
+    answer: answered ? {chosen:answered.chosen, ok:answered.chosen===x.o[0], correct:x.o[0], why:x.why} : null};
+}
+const motdCorrect = day => { const ids = motdIds(), n = dayNum(day), l = LESSONS[ids[(n*37) % ids.length]];
+  const rand = seeded(n), qs = l.quiz.filter(x=>x.level==='F'), x = (qs.length ? qs : l.quiz)[Math.floor(rand()*(qs.length||l.quiz.length))]; return x; };
 
 /* Lessons passed in each written unit, and the units with all ten passed. */
 const unitCounts = s => { const c = {}; for (const i of s.done) if (LESSONS[i]) c[Math.floor(i/10)] = (c[Math.floor(i/10)]||0)+1; return c; };
@@ -316,7 +385,8 @@ const ACHIEVEMENTS = [
   ['streak7','Seven-day learning streak', s=>((s.streak||{}).best||0)>=7, s=>[(s.streak||{}).count||0,7]],
   ['lessons25','25 lessons passed', s=>s.done.length>=25, s=>[s.done.length,25]],
   ['level5','Reached level 5', s=>level(s.xp)>=5, s=>[s.xp,400]],
-  ['lessons100','100 lessons passed', s=>s.done.length>=100, s=>[s.done.length,100]]];
+  ['lessons100','100 lessons passed', s=>s.done.length>=100, s=>[s.done.length,100]],
+  ['weekly1','First weekly challenge completed', s=>(s.weeklyWins||0)>=1], ['weekly4','Four weekly challenges completed', s=>(s.weeklyWins||0)>=4, s=>[s.weeklyWins||0,4]]];
 
 /* Rank depends only on learning and, later, research. Never on portfolio results. */
 const RANKS = ['Investment Student','Junior Research Analyst','Equity Research Analyst','Portfolio Analyst','Senior Investment Analyst','Investment Strategist'];
@@ -326,13 +396,14 @@ function career(s) {
 }
 
 function view(s, now, tz) {
-  const day = dayKey(now,tz), d = today(s,day), {drill, pending, days, orders, lsteps, qhold, ...rest} = s;
+  const day = dayKey(now,tz), d = today(s,day), {drill, pending, days, orders, lsteps, lacts, qhold, dayx, claims, motdLog, weeks, ...rest} = s;
   return {...rest, frontier:frontier(s), ent:{...entitlement(s.sub, now, s.preview), previewUsed:!!s.preview, previewDays:PREVIEW_DAYS},
     features:FEATURES.map(([id,name,free,premium,built])=>({id,name,free,premium,built})),
     goal:{target:GOAL, count:d.lessons+d.exams+Object.values(d.drills).reduce((a,b)=>a+b,0)},
-    missions:missions(s,day), career:career(s), streak:streakView(s.streak||{count:0}, day),
-    achievements:ACHIEVEMENTS.map(([id,name,test,prog]) => { const done = id in s.earned || test(s); return {id, name, done, date:s.earned[id]||null, progress:!done && prog ? prog(s).map((x,k)=>k?x:Math.min(x, prog(s)[1])) : null}; }),
-    drillKinds:Object.entries(DRILLS).map(([k,v])=>[k,v.title]),
+    missions:missions(s,day), weekly:weekly(s,day), motd:motd(s,day), career:career(s), streak:streakView(s.streak||{count:0}, day),
+    /* The skip test cannot be taken now every lesson is written, so its badge shows only to those who earned it. */
+    achievements:ACHIEVEMENTS.filter(([id,,test]) => id!=='testout' || id in s.earned || test(s)).map(([id,name,test,prog]) => { const done = id in s.earned || test(s); return {id, name, done, date:s.earned[id]||null, progress:!done && prog ? prog(s).map((x,k)=>k?x:Math.min(x, prog(s)[1])) : null}; }),
+    drillKinds:Object.entries(DRILLS).map(([k,v])=>[k,v.title,!!v.prem]), price:PREMIUM_PRICE,
     written:Object.keys(LESSONS).map(Number), examUnits:Object.keys(EXAMS).map(Number),
     lessonTitles:Object.fromEntries(Object.values(CUR.units).map(u=>[u.unit,u.lessons.map(l=>l.title)])),
     /* Knowledge checks started and not finished, with how many questions are answered: {lesson: answered}. */
@@ -365,10 +436,20 @@ function change(s, name, a, ctx, day) {
     const l = LESSONS[i];
     if (!l) return {placeholder:true};
     const {quiz, ...content} = l, p = s.pending;
-    return {lesson:{...content, quizBank:quiz.length}, best:s.quiz[i]||null, step:s.lsteps[i]||null, steps:lessonSteps(l),
+    return {lesson:{...content, quizBank:quiz.length}, best:s.quiz[i]||null, step:s.lsteps[i]||null, acts:(s.lacts&&s.lacts[i])||[], steps:lessonSteps(l),
       quizOpen: p && p.kind==='quiz' && p.i===i ? Object.keys(p.given||{}).length : (s.qhold[i] ? Object.keys(s.qhold[i].given).length : null),
       /* The rule of a check already under way, which may be an older 8-question one. */
       openRule: p && p.kind==='quiz' && p.i===i ? quizRule(p) : (s.qhold[i] ? quizRule(s.qhold[i]) : null)};
+  }
+  if (name==='lessonAct') {
+    /* A finished activity on a lesson screen, kept with the account so it stays done in every tab and on every device. */
+    if (!unlocked(s,i)) return err(locked);
+    if (!LESSONS[i]) return err('This lesson is not written yet.');
+    if (typeof a.id!=='string' || !/^\d{1,3}:\d{1,2}$/.test(a.id)) return err('That activity was not understood.');
+    if (!s.lacts || typeof s.lacts!=='object') s.lacts = {};
+    const list = s.lacts[i] || (s.lacts[i] = []);
+    if (!list.includes(a.id) && list.length < 64) list.push(a.id);
+    return {acts:list};
   }
   if (name==='lessonStep') {
     /* Where the learner is in a lesson's screens: [current, furthest reached]. The furthest never goes back. */
@@ -433,6 +514,7 @@ function change(s, name, a, ctx, day) {
   }
   if (name==='drillStart') {
     if (!Object.hasOwn(DRILLS,a.kind)) return err('Unknown drill.');
+    if (DRILLS[a.kind].prem && !entitlement(s.sub, ctx.now||Date.now(), s.preview).premium) return err('This drill is part of Premium.');
     s.drill = {kind:a.kind, ...DRILLS[a.kind].make()};
     return {kind:a.kind, title:DRILLS[a.kind].title, q:s.drill.q};
   }
@@ -442,8 +524,31 @@ function change(s, name, a, ctx, day) {
     if (text==='' || !Number.isFinite(Number(text))) return err('Enter a number.');
     const {kind, answer, how} = s.drill, correct = Math.abs(Number(text)-answer) < 0.05;
     s.drill = null;
-    if (correct) { s.drills++; s.xp+=5; log(s,day,d=>d.drills[kind]=(d.drills[kind]||0)+1); }
+    if (correct) { s.drills++; s.xp+=5; log(s,day,d=>d.drills[kind]=(d.drills[kind]||0)+1,'drills'); }
     return {correct, how};
+  }
+  if (name==='claimMission') {
+    const m = missions(s,day).find(x=>x.id===a.id);
+    if (!m) return err('That mission is not one of today’s missions.');
+    if (m.claimed) return err('You already claimed this mission today.');
+    if (!m.done) return err('Finish the mission first, then claim it.');
+    s.claims = (s.claims && s.claims.day===day) ? {day, ids:[...s.claims.ids, m.id]} : {day, ids:[m.id]};
+    s.xp += MISSION_XP; return {claimed:m.id};
+  }
+  if (name==='claimWeekly') {
+    const w = weekly(s,day);
+    if (w.claimed) return err('You already claimed this week’s challenge.');
+    if (!w.done) return err('Finish this week’s challenge first, then claim it.');
+    bumpWeek(s, day, 'claimed', 0); s.weeks[w.week].claimed = true; s.weeklyWins = (s.weeklyWins||0)+1;
+    s.xp += WEEKLY_XP; return {claimed:w.id};
+  }
+  if (name==='motdAnswer') {
+    if (typeof a.answer!=='string') return err('Choose an answer.');
+    if (s.motdLog && s.motdLog.day===day) return err('You already answered today’s question. A new one arrives tomorrow.');
+    const x = motdCorrect(day);
+    if (!x.o.includes(a.answer)) return err('That answer is not one of the options.');
+    s.motdLog = {day, chosen:a.answer}; bumpExtra(s, day, 'motd');
+    return {ok:a.answer===x.o[0], correct:x.o[0], why:x.why};
   }
   const count = s.done.length + s.passed.length;
   if (name==='skipStart' || name==='skipSubmit') {
@@ -475,7 +580,7 @@ function change(s, name, a, ctx, day) {
       if (missing) return err(`Answer all ${p.ids.length} questions, then submit. ${missing} ${missing===1?'is':'are'} still unanswered.`);
       s.pending = null;
       const r = grade(EXAMS[u], p.ids, a.answers), passed = r.score>=EXAM_PASS;
-      if (passed && !s.exams.includes(u)) { s.exams.push(u); s.xp+=50; log(s,day,d=>d.exams++); }
+      if (passed && !s.exams.includes(u)) { s.exams.push(u); s.xp+=50; log(s,day,d=>d.exams++,'exams'); }
       /* Answers and explanations are shown only after submission, and only for the questions that were missed. */
       return {...r, passed, pass:EXAM_PASS, review:r.review.map(x => x.ok ? {id:x.id, q:x.q, level:x.level, type:x.type, chosen:x.chosen, ok:true} : x)};
     }
@@ -504,6 +609,14 @@ function change(s, name, a, ctx, day) {
   /* Market tips the learner has dismissed (shown again after tipsReset). */
   if (name==='tipDismiss') { if (!TIPS.includes(a.id)) return err('Unknown tip.'); if (!s.tips.includes(a.id)) s.tips.push(a.id); return {}; }
   if (name==='tipsReset') { s.tips = []; return {}; }
+  /* Display preferences that follow the account across devices: appearance (dark, light or system) and whether the
+     Profile achievements section is open. Unknown keys and values are refused, so the record stays small and valid. */
+  if (name==='prefs') {
+    const p = {...(s.prefs||{})};
+    if ('theme' in a) { if (!['dark','light','system'].includes(a.theme)) return err('Unknown appearance.'); p.theme = a.theme; }
+    if ('achOpen' in a) p.achOpen = !!a.achOpen;
+    s.prefs = p; return {prefs:p};
+  }
   const c = COMPANIES.find(x=>x.k===canon(a.k));
   if (!c) return err('Unknown action.');
   if (name==='watch') { s.watch = s.watch.includes(c.k) ? s.watch.filter(k=>k!==c.k) : [...s.watch,c.k]; return {}; }
@@ -531,7 +644,7 @@ function change(s, name, a, ctx, day) {
       if (!s.hold[c.k]) { delete s.hold[c.k]; delete s.basis[c.k]; }
       s.cash = cents(s.cash+total);
     }
-    s.trades++;
+    s.trades++; bumpExtra(s, day, 'trades');
     const trade = {t:ctx.now || Date.now(), round:s.round, k:c.k, side:name, qty, price, total, realized, cash:s.cash};
     if (oid) s.orders = [...(s.orders||[]), {oid, trade}].slice(-20);
     return {trade};
@@ -560,6 +673,6 @@ function perfTimes(range, now, startT) {
   if (times[0]>from) times.unshift(from);
   return times;
 }
-const TQ = {FEATURES, PREVIEW_DAYS, lessonSteps, level, unitsDone, ACHIEVEMENTS, MAP, fresh, migrate, CV, PUBLISHED_IN, TIPS, extendStreak, streakView, REST, canon, performance, perfTimes, PERF_RANGES, START_CASH, MAX_QTY, view, act, age, entitlement, frontier, career, Q, COMPANIES, DRILLS, DAY, LESSONS, EXAMS, QUIZ_N, QUIZ_PASS, EXAM_N, EXAM_PASS};
+const TQ = {missions, weekly, weekKey, motd, MISSION_XP, WEEKLY_XP, FEATURES, PREVIEW_DAYS, PREMIUM_PRICE, lessonSteps, level, unitsDone, ACHIEVEMENTS, MAP, fresh, migrate, CV, PUBLISHED_IN, TIPS, extendStreak, streakView, REST, canon, performance, perfTimes, PERF_RANGES, START_CASH, MAX_QTY, view, act, age, entitlement, frontier, career, Q, COMPANIES, DRILLS, DAY, LESSONS, EXAMS, QUIZ_N, QUIZ_PASS, EXAM_N, EXAM_PASS};
 if (typeof module!=='undefined') module.exports = TQ; else root.TQ = TQ;
 })(this);

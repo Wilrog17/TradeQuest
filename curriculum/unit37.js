@@ -32,14 +32,14 @@ const lessons = [
   recap: ['Growth stocks are priced for fast growth.', 'Value stocks trade at low multiples.', 'Labels describe price, not business quality.'],
   sources: [SRC.stocks, SRC.smartBeta],
   quiz: [
-    q('F', 'concept', 'What usually marks a growth stock?', 'A high P/E and fast growth', ['A low P/E', 'A high yield', 'No sales'], 'Investors pay high multiples for expected fast growth.'),
+    q('F', 'concept', 'What usually marks a growth stock?', 'A high P/E and fast growth', ['A low P/E and very slow growth', 'A high yield', 'No sales'], 'Investors pay high multiples for expected fast growth.'),
     q('F', 'concept', 'What usually marks a value stock?', 'Low multiples', ['Very high P/E', 'No earnings ever', 'Huge growth'], 'Value stocks trade cheaply relative to earnings, sales or assets.'),
     c('A', 'A share costs $72 and EPS is $1.50. What is the P/E?', 'pe', [72, 1.5], 'num1', [108, 73.5, 0.02], ok => `Divide price by EPS: $72 ÷ $1.50 = ${ok}, typical of a growth stock.`),
     c('A', 'A share costs $36 and EPS is $4. What is the P/E?', 'pe', [36, 4], 'num1', [144, 40, 0.1], ok => `Divide price by EPS: $36 ÷ $4 = ${ok}, typical of a value stock.`),
     q('A', 'scenario', 'A great company falls to a low P/E during a scare. Which label might it get?', 'Value', ['Growth', 'Bankrupt', 'No label'], 'Labels follow the price, so a cheap price brings a value label.'),
-    q('A', 'scenario', 'A share is “growth” on one site and “blend” on another. Why?', 'Providers use different rules', ['One site is illegal', 'The share split', 'Prices differ by law'], 'Each provider sets its own style definitions.'),
+    q('A', 'scenario', 'A share is “growth” on one site and “blend” on another. Why?', 'Providers use different rules', ['One of the two sites is not allowed', 'The share split', 'Prices differ by law'], 'Each provider sets its own style definitions.'),
     q('N', 'reasoning', 'Why don’t style labels show business quality?', 'They describe pricing', ['They measure profit only', 'They are random', 'They set taxes'], 'A label reflects how the market prices the share.'),
-    q('N', 'reasoning', 'Why do your own analysis after seeing a label?', 'Labels are rough summaries', ['Labels are always wrong', 'It is required', 'It removes risk'], 'Growth, value and risk still need checking directly.')
+    q('N', 'reasoning', 'Why do your own analysis after seeing a label?', 'Labels are rough summaries', ['Labels are always wrong about shares', 'It is required', 'It removes risk'], 'Growth, value and risk still need checking directly.')
   ]
 },
 {
@@ -61,14 +61,14 @@ const lessons = [
   recap: ['Growth firms reinvest, grow fast and trade at high multiples.', 'Investors pay for future, not current, profits.', 'Durability of growth is the key question.'],
   sources: [SRC.stocks, SRC.indexFunds],
   quiz: [
-    q('F', 'concept', 'Why do many growth firms pay no dividend?', 'They reinvest their cash', ['Dividends are illegal', 'They have no shares', 'They have no customers'], 'Growth firms usually spend cash on expansion.'),
+    q('F', 'concept', 'Why do many growth firms pay no dividend?', 'They reinvest their cash', ['Dividends are banned for growth firms', 'They have no shares', 'They have no customers'], 'Growth firms usually spend cash on expansion.'),
     q('F', 'concept', 'What are growth investors mainly paying for?', 'Future profits', ['Today’s dividend', 'Book value', 'Past sales'], 'High multiples reflect expected profits years ahead.'),
     c('A', 'EPS of $2 grows 24% a year for 5 years. What is EPS then?', 'fv', [2, 0.24, 5], 'usd2', [4.4, 2.48, 12], ok => `Compound for five years: $2 × 1.24⁵ = ${ok}.`),
     c('A', 'A $96 share’s EPS grows to $5.86. What is the P/E on that future EPS?', 'pe', [96, 5.86], 'num1', [48, 562.6, 101.9], ok => `Divide price by future EPS: $96 ÷ $5.86 = ${ok}, far lower than today.`),
-    q('A', 'scenario', 'A growth firm’s sales growth slows from 30% to 10%. What may happen to its P/E?', 'It may fall sharply', ['It must rise', 'No change', 'It doubles'], 'Slower growth undermines the reason for a high multiple.'),
+    q('A', 'scenario', 'A growth firm’s sales growth slows from 30% to 10%. What may happen to its P/E?', 'It may fall sharply', ['It must rise to a new high', 'No change', 'It doubles'], 'Slower growth undermines the reason for a high multiple.'),
     q('A', 'scenario', 'A fast grower is not yet profitable. Which ratio might you use?', 'Price-to-sales', ['P/E', 'Dividend yield', 'Payout ratio'], 'Sales-based ratios still work when profits are negative.'),
-    q('N', 'reasoning', 'Why can high expectations make growth stocks fragile?', 'Small misses can hurt badly', ['Expectations never matter', 'They always grow', 'They have no risk'], 'When much growth is priced in, any shortfall disappoints.'),
-    q('N', 'reasoning', 'Why ask whether growth will be profitable in the end?', 'Value needs eventual profit', ['Sales alone set value', 'Profit is irrelevant', 'It lowers taxes'], 'Growth only creates value if it turns into profit and cash.')
+    q('N', 'reasoning', 'Why can high expectations make growth stocks fragile?', 'Small misses can hurt badly', ['Expectations never matter to prices', 'They always grow', 'They have no risk'], 'When much growth is priced in, any shortfall disappoints.'),
+    q('N', 'reasoning', 'Why ask whether growth will be profitable in the end?', 'Value needs eventual profit', ['Sales alone always set the value', 'Profit is irrelevant', 'It lowers taxes'], 'Growth only creates value if it turns into profit and cash.')
   ]
 },
 {
@@ -90,13 +90,13 @@ const lessons = [
   recap: ['Value stocks have low multiples and modest growth.', 'Returns come from profits, dividends and a rising multiple.', 'Check whether cheapness is temporary or deserved.'],
   sources: [SRC.stocks, SRC.smartBeta],
   quiz: [
-    q('F', 'concept', 'Which industries often contain value stocks?', 'Mature ones like utilities', ['Only new tech', 'Only start-ups', 'None at all'], 'Slow-growing, established industries often trade at low multiples.'),
-    q('F', 'concept', 'What is multiple expansion?', 'A valuation ratio rising', ['Profits falling', 'More shares issued', 'Debt rising'], 'A rising P/E lifts the price even if earnings stay flat.'),
+    q('F', 'concept', 'Which industries often contain value stocks?', 'Mature ones like utilities', ['Only brand-new technology firms', 'Only start-ups', 'None at all'], 'Slow-growing, established industries often trade at low multiples.'),
+    q('F', 'concept', 'What is multiple expansion?', 'A valuation ratio rising', ['Profits falling year after year', 'More shares issued', 'Debt rising'], 'A rising P/E lifts the price even if earnings stay flat.'),
     c('A', 'EPS is $3 and the P/E rises from 9 to 12. How much does the price rise?', 'diff', [36, 27], 'usd', [3, 12, 63], ok => `Price goes from $27 (9 × $3) to $36 (12 × $3), a rise of ${ok}.`),
     c('A', 'A share pays $1.50 a year at a $30 price. What is the dividend yield?', 'pctOf', [1.5, 30], 'pct1', [20, 1.5, 0.5], ok => `Divide the dividend by price: 1.50 ÷ 30 = ${ok} a year.`),
-    q('A', 'scenario', 'A bank is cheap after one bad loan; its finances are otherwise strong. What might it be?', 'A possible value opportunity', ['A certain failure', 'A growth stock', 'Worthless'], 'A temporary, contained problem can make a sound firm cheap.'),
-    q('A', 'scenario', 'A share is cheap because its whole industry is shrinking fast. What is the risk?', 'It stays cheap or falls', ['It must recover', 'No risk', 'It turns into growth'], 'Lasting decline can keep a share cheap for years.'),
-    q('N', 'reasoning', 'How can value investors earn while waiting?', 'From profits and dividends', ['Only from price', 'From taxes', 'From new shares'], 'Steady earnings and dividends reward patience.'),
+    q('A', 'scenario', 'A bank is cheap after one bad loan; its finances are otherwise strong. What might it be?', 'A possible value opportunity', ['A certain failure within a year', 'A growth stock', 'Worthless'], 'A temporary, contained problem can make a sound firm cheap.'),
+    q('A', 'scenario', 'A share is cheap because its whole industry is shrinking fast. What is the risk?', 'It stays cheap or falls', ['None, it must recover soon', 'No risk', 'It turns into growth'], 'Lasting decline can keep a share cheap for years.'),
+    q('N', 'reasoning', 'How can value investors earn while waiting?', 'From profits and dividends', ['Only from a rise in the share price', 'From taxes', 'From new shares'], 'Steady earnings and dividends reward patience.'),
     q('N', 'reasoning', 'Why ask if a problem is temporary?', 'Lasting problems justify low prices', ['All problems vanish', 'It sets the price', 'It lowers debt'], 'Only temporary problems leave room for a recovery.')
   ]
 },
@@ -119,14 +119,14 @@ const lessons = [
   recap: ['Style indexes sort shares using ratios and growth.', 'Definitions differ, so read the rules.', 'Check holdings, industry mix and costs.'],
   sources: [SRC.indexFunds, SRC.smartBeta],
   quiz: [
-    q('F', 'concept', 'What does a style index do?', 'Splits an index by style', ['Picks one stock', 'Sets tax rates', 'Lends money'], 'It divides a broad index into growth and value parts.'),
-    q('F', 'concept', 'Why can two value funds behave differently?', 'They use different rules', ['They must be identical', 'Value is illegal', 'Prices are fixed'], 'Different measures and weights lead to different holdings.'),
+    q('F', 'concept', 'What does a style index do?', 'Splits an index by style', ['Picks one single stock to own', 'Sets tax rates', 'Lends money'], 'It divides a broad index into growth and value parts.'),
+    q('F', 'concept', 'Why can two value funds behave differently?', 'They use different rules', ['Value funds are not allowed', 'They must be identical', 'Prices are fixed'], 'Different measures and weights lead to different holdings.'),
     c('A', 'A style fund costs 0.35% a year on $20,000. What is the yearly cost?', 'feeCost', [20000, 0.35], 'usd', [700, 7000, 35], ok => `Multiply balance by the cost: $20,000 × 0.35% = ${ok} a year.`),
     c('A', 'Financials are $3,600 of a $12,000 value fund. What share is that?', 'pctOf', [3600, 12000], 'pct1', [36, 3.3, 333.3], ok => `Divide the holding by the total: 3,600 ÷ 12,000 = ${ok} of the fund.`),
     q('A', 'scenario', 'A growth fund holds mostly technology shares. What should you note?', 'It is concentrated in one industry', ['It is fully diversified', 'It holds no shares', 'It is a bond fund'], 'Style funds often lean heavily toward certain industries.'),
-    q('A', 'scenario', 'A factor fund has complex rules and higher costs. What should you do first?', 'Read how it works and costs', ['Buy without reading', 'Assume it’s free', 'Ignore the rules'], 'Understanding rules and fees comes before investing.'),
-    q('N', 'reasoning', 'Why does a style fund still carry style risk?', 'It holds one part of the market', ['It owns everything', 'It has no shares', 'It is guaranteed'], 'If its style lags the market, the whole fund lags with it.'),
-    q('N', 'reasoning', 'Why check a fund’s largest holdings?', 'To see what you really own', ['To set its price', 'To lower its fee', 'It is required by law'], 'Holdings reveal concentration that the label may hide.')
+    q('A', 'scenario', 'A factor fund has complex rules and higher costs. What should you do first?', 'Read how it works and costs', ['Buy it without reading anything', 'Assume it’s free', 'Ignore the rules'], 'Understanding rules and fees comes before investing.'),
+    q('N', 'reasoning', 'Why does a style fund still carry style risk?', 'It holds one part of the market', ['It owns every share in the world', 'It has no shares', 'It is guaranteed'], 'If its style lags the market, the whole fund lags with it.'),
+    q('N', 'reasoning', 'Why check a fund’s largest holdings?', 'To see what you really own', ['To set the fund’s share price', 'To lower its fee', 'It is required by law'], 'Holdings reveal concentration that the label may hide.')
   ]
 },
 {
@@ -148,14 +148,14 @@ const lessons = [
   recap: ['Misses can cut both earnings and the multiple.', 'Small earnings drops can cause big price falls.', 'Rising rates hurt far-future value most.'],
   sources: [SRC.stocks, SRC.alloc],
   quiz: [
-    q('F', 'concept', 'What is expectations risk?', 'Results falling short of hopes', ['Taxes rising', 'Shares splitting', 'Dividends rising'], 'High prices assume results that may not arrive.'),
-    q('F', 'concept', 'Why are growth stocks rate-sensitive?', 'Their value lies far ahead', ['They have no profit', 'They pay big dividends', 'They hold bonds'], 'Distant profits lose more value when rates rise.'),
+    q('F', 'concept', 'What is expectations risk?', 'Results falling short of hopes', ['Taxes rising', 'Shares splitting', 'Dividends rising faster than profits'], 'High prices assume results that may not arrive.'),
+    q('F', 'concept', 'Why are growth stocks rate-sensitive?', 'Their value lies far ahead', ['They pay very large dividends', 'They have no profit', 'They hold bonds'], 'Distant profits lose more value when rates rise.'),
     c('A', 'Expected EPS is $2.25 and the P/E falls to 28. What is the implied price?', 'product', [2.25, 28], 'usd2', [70, 30.25, 112], ok => `Multiply EPS by the P/E: $2.25 × 28 = ${ok}.`),
     c('A', 'Expected EPS is $2.50 at a P/E of 40. What is the price?', 'product', [2.5, 40], 'usd2', [42.5, 16, 62.5], ok => `Multiply EPS by the P/E: $2.50 × 40 = ${ok}.`),
-    q('A', 'scenario', 'A growth firm beats estimates slightly but cuts its outlook. What might happen?', 'The share may fall', ['It must rise', 'No change', 'It splits'], 'Lower future growth can outweigh a small beat today.'),
+    q('A', 'scenario', 'A growth firm beats estimates slightly but cuts its outlook. What might happen?', 'The share may fall', ['It must rise on the beat', 'No change', 'It splits'], 'Lower future growth can outweigh a small beat today.'),
     q('A', 'scenario', 'Rates rise and growth shares fall with no company news. Why?', 'Future profits are discounted more', ['The firms failed', 'Dividends rose', 'Taxes fell'], 'Higher rates lower the present value of distant profits.'),
-    q('N', 'reasoning', 'Why can a 10% EPS cut cause a 37% price fall?', 'The multiple shrinks too', ['EPS is the price', 'Prices ignore EPS', 'It is a rounding error'], 'Investors pay a lower P/E once growth looks slower.'),
-    q('N', 'reasoning', 'How can you reduce growth-stock risk?', 'Spread across firms and styles', ['Buy one stock only', 'Borrow to buy more', 'Ignore valuation'], 'Diversification limits damage from any one disappointment.')
+    q('N', 'reasoning', 'Why can a 10% EPS cut cause a 37% price fall?', 'The multiple shrinks too', ['EPS and the price are the same', 'Prices ignore EPS', 'It is a rounding error'], 'Investors pay a lower P/E once growth looks slower.'),
+    q('N', 'reasoning', 'How can you reduce growth-stock risk?', 'Spread across firms and styles', ['Buy one stock and borrow to buy more', 'Ignore valuation', 'Never sell'], 'Diversification limits damage from any one disappointment.')
   ]
 },
 {
@@ -178,13 +178,13 @@ const lessons = [
   sources: [SRC.stocks, SRC.alloc],
   quiz: [
     q('F', 'concept', 'What is a value trap?', 'A cheap share that keeps falling', ['A safe bargain', 'A growth stock', 'A bond'], 'Its low ratios rest on earnings that keep shrinking.'),
-    q('F', 'concept', 'What is a catalyst?', 'An event that changes views', ['A type of tax', 'A share split', 'A dividend cut only'], 'A catalyst could make investors more hopeful about a share.'),
+    q('F', 'concept', 'What is a catalyst?', 'An event that changes views', ['A type of tax on profits', 'A share split', 'A dividend cut only'], 'A catalyst could make investors more hopeful about a share.'),
     c('A', 'EPS fell from $4.00 to $2.40 in two years. What is the percent change?', 'pctChange', [4, 2.4], 'pct1', [-60, -1.6, 66.7], ok => `Change ÷ start: (2.40 − 4.00) ÷ 4.00 = ${ok} in two years.`),
     c('A', 'A share costs $17 and EPS is $2.40. What is the P/E?', 'pe', [17, 2.4], 'num1', [40.8, 14.6, 0.1], ok => `Divide price by EPS: $17 ÷ $2.40 = ${ok}, still low despite the decline.`),
-    q('A', 'scenario', 'A cheap share’s sales have fallen five years in a row as customers switch to new technology. What is it?', 'Likely a value trap', ['A sure bargain', 'A growth stock', 'Risk-free'], 'Structural decline keeps earnings and the price falling.'),
-    q('A', 'scenario', 'A cheap firm has a new product already winning customers. What might this be?', 'A catalyst', ['A trap', 'A tax', 'A split'], 'Evidence of improvement can change the market’s view.'),
-    q('N', 'reasoning', 'Why can a constant low P/E still mean losses?', 'Earnings keep falling', ['P/E never changes', 'Prices are fixed', 'Dividends rise'], 'The price falls along with shrinking earnings.'),
-    q('N', 'reasoning', 'Why does financial strength matter for value stocks?', 'It lets the firm wait it out', ['It raises growth', 'It sets the P/E', 'It lowers taxes'], 'A strong balance sheet survives until problems ease.')
+    q('A', 'scenario', 'A cheap share’s sales have fallen five years in a row as customers switch to new technology. What is it?', 'Likely a value trap', ['A sure bargain at this price', 'A growth stock', 'Risk-free'], 'Structural decline keeps earnings and the price falling.'),
+    q('A', 'scenario', 'A cheap firm has a new product already winning customers. What might this be?', 'A catalyst', ['A trap', 'A tax', 'A split in the shares'], 'Evidence of improvement can change the market’s view.'),
+    q('N', 'reasoning', 'Why can a constant low P/E still mean losses?', 'Earnings keep falling', ['The P/E never changes', 'Prices are fixed by law', 'Dividends rise'], 'The price falls along with shrinking earnings.'),
+    q('N', 'reasoning', 'Why does financial strength matter for value stocks?', 'It lets the firm wait it out', ['It raises growth to a high rate', 'It sets the P/E', 'It lowers taxes'], 'A strong balance sheet survives until problems ease.')
   ]
 },
 {
@@ -207,11 +207,11 @@ const lessons = [
   sources: [SRC.stocks, SRC.smartBeta],
   quiz: [
     q('F', 'concept', 'What does GARP stand for?', 'Growth at a reasonable price', ['Gains and returns plan', 'Growth and risk premium', 'General asset rate policy'], 'It seeks growth without paying extreme prices.'),
-    q('F', 'concept', 'Which PEG level fits GARP best?', 'Around 1 or below', ['Above 4', 'Exactly 10', 'Negative'], 'A PEG near 1 suggests a fair price for the growth.'),
+    q('F', 'concept', 'Which PEG level fits GARP best?', 'Around 1 or below', ['Above 4', 'Exactly 10', 'A negative PEG ratio'], 'A PEG near 1 suggests a fair price for the growth.'),
     c('A', 'A share has a P/E of 18 and growth of 15%. What is its PEG?', 'ratio', [18, 15], 'num1', [270, 33, 0.8], ok => `Divide the P/E by growth: 18 ÷ 15 = ${ok}, close to GARP territory.`),
     c('A', 'A share has a P/E of 9 and growth of 2%. What is its PEG?', 'ratio', [9, 2], 'num1', [18, 11, 0.2], ok => `Divide the P/E by growth: 9 ÷ 2 = ${ok}, too slow for GARP.`),
-    q('A', 'scenario', 'A firm grows 25% a year with a P/E of 60. How does it fit GARP?', 'Probably too pricey', ['A perfect fit', 'A value trap', 'Too slow'], 'A PEG of 2.4 is well above a reasonable level.'),
-    q('A', 'scenario', 'A firm grows 13% with a PEG of 0.9 but has heavy debt. What should you check?', 'The quality and debt risk', ['Nothing else', 'Only the logo', 'Only the dividend'], 'GARP also needs quality, including manageable debt.'),
+    q('A', 'scenario', 'A firm grows 25% a year with a P/E of 60. How does it fit GARP?', 'Probably too pricey', ['A perfect fit for GARP', 'A value trap', 'Too slow'], 'A PEG of 2.4 is well above a reasonable level.'),
+    q('A', 'scenario', 'A firm grows 13% with a PEG of 0.9 but has heavy debt. What should you check?', 'The quality and debt risk', ['Nothing else, it is a clear buy', 'Only the logo', 'Only the dividend'], 'GARP also needs quality, including manageable debt.'),
     q('N', 'reasoning', 'Why aren’t growth and value opposites?', 'Price versus value is what counts', ['They are always opposite', 'Labels set returns', 'It is a tax rule'], 'A fast grower can be cheap, and a slow firm can be dear.'),
     q('N', 'reasoning', 'Which two dangers does GARP try to avoid?', 'Overpaying and value traps', ['Taxes and fees', 'Dividends and splits', 'Bonds and cash'], 'It avoids extreme prices and shrinking businesses.')
   ]
@@ -235,13 +235,13 @@ const lessons = [
   recap: ['Growth and value take turns leading.', 'Rates and the economy influence leadership.', 'A steady mix beats chasing the latest winner.'],
   sources: [SRC.alloc, SRC.stocks],
   quiz: [
-    q('F', 'concept', 'What is performance chasing?', 'Buying recent winners', ['Holding a steady mix', 'Selling everything', 'Paying taxes'], 'It means piling into whatever has done best lately.'),
+    q('F', 'concept', 'What is performance chasing?', 'Buying recent winners', ['Holding a steady mix of shares', 'Selling everything', 'Paying taxes'], 'It means piling into whatever has done best lately.'),
     q('F', 'concept', 'Which style tends to benefit when rates fall?', 'Growth', ['Value only', 'Neither ever', 'Cash'], 'Lower rates make distant profits more valuable.'),
     c('A', '$10,000 grows 7% a year for 10 years. What is it worth?', 'fv', [10000, 0.07, 10], 'usd', [17000, 10700, 70000], ok => `Compound for ten years: $10,000 × 1.07¹⁰ = ${ok}.`),
     c('A', '$10,000 grows 5.5% a year for 10 years. What is it worth?', 'fv', [10000, 0.055, 10], 'usd', [15500, 10550, 55000], ok => `Compound for ten years: $10,000 × 1.055¹⁰ = ${ok}.`),
-    q('A', 'scenario', 'Value has beaten growth for three years. Kai switches all his money to value. What’s the risk?', 'He may arrive as it ends', ['No risk at all', 'Value must keep winning', 'Growth is illegal'], 'Leadership can change suddenly after long runs.'),
+    q('A', 'scenario', 'Value has beaten growth for three years. Kai switches all his money to value. What’s the risk?', 'He may arrive as it ends', ['No risk, value must keep winning', 'Growth is illegal', 'None'], 'Leadership can change suddenly after long runs.'),
     q('A', 'scenario', 'Rates are rising quickly. Which style might be under more pressure?', 'Growth', ['Value', 'Neither', 'Both equally always'], 'Rising rates hit the value of far-future profits hardest.'),
-    q('N', 'reasoning', 'Why are style patterns only tendencies?', 'Many factors drive prices', ['They are fixed laws', 'Rates never change', 'Styles never change'], 'Economic conditions interact in ways no rule captures.'),
+    q('N', 'reasoning', 'Why are style patterns only tendencies?', 'Many factors drive prices', ['They are fixed laws of the market', 'Rates never change', 'Styles never change'], 'Economic conditions interact in ways no rule captures.'),
     q('N', 'reasoning', 'Why does a steady mix help?', 'You needn’t predict the leader', ['It guarantees top returns', 'It avoids all losses', 'It lowers taxes to zero'], 'Holding both styles captures whichever leads.')
   ]
 },
@@ -265,13 +265,13 @@ const lessons = [
   sources: [SRC.alloc, SRC.indexFunds],
   quiz: [
     q('F', 'concept', 'In a style blend, what is drift?', 'Moving away from the target mix', ['A fee', 'A tax', 'A dividend'], 'Uneven returns between styles shift the weights over time.'),
-    q('F', 'concept', 'What does rebalancing a growth–value blend do?', 'Restores the target mix', ['Doubles returns', 'Removes all risk', 'Cancels taxes'], 'It trims the style that grew and adds to the one that lagged.'),
+    q('F', 'concept', 'What does rebalancing a growth–value blend do?', 'Restores the target mix', ['Doubles your returns over time', 'Removes all risk', 'Cancels taxes'], 'It trims the style that grew and adds to the one that lagged.'),
     c('A', 'A 50/50 mix has P/Es of 30 and 12. What is the weighted P/E?', 'weighted', [[[50, 30], [50, 12]]], 'num1', [42, 30, 18], ok => `Average with equal weights: (30 + 12) ÷ 2 = ${ok}.`),
     c('A', 'A 70/30 mix has growth of 15% and 4%. What is the weighted growth?', 'weighted', [[[70, 15], [30, 4]]], 'pct1', [9.5, 19, 4.5], ok => `Weight each: 0.7 × 15 + 0.3 × 4 = ${ok}.`),
     q('A', 'scenario', 'Your 50/50 mix is now 62/38 after growth soared. What does rebalancing involve?', 'Selling growth, buying value', ['Buying more growth', 'Selling everything', 'Doing nothing ever'], 'Rebalancing trims the overweight style and adds to the other.'),
     q('A', 'scenario', 'Mia rebalances only when a weight drifts over 5 points. What is this?', 'A drift band', ['A tax rule', 'Market timing', 'Performance chasing'], 'A set band limits trading while keeping the mix on target.'),
-    q('N', 'reasoning', 'Why is never rebalancing like chasing performance?', 'Winners grow to dominate', ['It lowers risk', 'It is illegal', 'It costs nothing'], 'The portfolio drifts toward whatever has done best.'),
-    q('N', 'reasoning', 'Why keep rebalancing simple?', 'Trades cost money and tax', ['It is required', 'Complex is always better', 'It raises returns'], 'Frequent trading adds costs and possible taxes.')
+    q('N', 'reasoning', 'Why is never rebalancing like chasing performance?', 'Winners grow to dominate', ['It lowers risk every single year', 'It is illegal', 'It costs nothing'], 'The portfolio drifts toward whatever has done best.'),
+    q('N', 'reasoning', 'Why keep rebalancing simple?', 'Trades cost money and tax', ['It is required by your broker', 'Complex is better', 'It raises returns'], 'Frequent trading adds costs and possible taxes.')
   ]
 },
 {
@@ -299,32 +299,32 @@ const lessons = [
     c('A', 'Selwyn’s P/B is 2.5 and the market’s 3.0. How far below is it?', 'pctChange', [3, 2.5], 'pct1', [-0.5, 20, 16.7], ok => `Change ÷ market: (2.5 − 3.0) ÷ 3.0 = ${ok} versus the market.`),
     q('A', 'scenario', 'A share grows twice as fast as the market at a P/E of 50. Which style is it?', 'Growth', ['Value', 'Blend', 'No style'], 'Fast growth with a high multiple is classic growth.'),
     q('A', 'scenario', 'A share grows slowly, has a low P/E and a 6% yield. Which style is it?', 'Value', ['Growth', 'Blend', 'GARP'], 'Low multiples, slow growth and high yield point to value.'),
-    q('N', 'reasoning', 'Why does the style label still matter?', 'It shows what you rely on', ['It sets the price', 'It guarantees returns', 'It replaces analysis'], 'Growth bets rely on growth; value bets on a rerating.'),
-    q('N', 'reasoning', 'Why can a fast-growing share be good value?', 'Its price may be reasonable', ['Growth is always cheap', 'Value means slow', 'Labels decide value'], 'What matters is the gap between price and estimated worth.')
+    q('N', 'reasoning', 'Why does the style label still matter?', 'It shows what you rely on', ['It sets the share price each day', 'It guarantees returns', 'It replaces analysis'], 'Growth bets rely on growth; value bets on a rerating.'),
+    q('N', 'reasoning', 'Why can a fast-growing share be good value?', 'Its price may be reasonable', ['Growth shares are always cheap', 'Value means slow', 'Labels decide value'], 'What matters is the gap between price and estimated worth.')
   ]
 }
 ];
 
 const exam = [
-  x(1, 'F', 'concept', 'What do style labels mainly describe?', 'How shares are priced', ['Business quality', 'The CEO’s skill', 'Tax treatment'], 'Labels reflect valuation and expected growth, not quality.'),
+  x(1, 'F', 'concept', 'What do style labels mainly describe?', 'How shares are priced', ['The quality of the business', 'The CEO’s skill', 'Tax treatment'], 'Labels reflect valuation and expected growth, not quality.'),
   xc(1, 'A', 'A share costs $90 and EPS is $2. What is the P/E?', 'pe', [90, 2], 'num1', [180, 92, 0.02], ok => `Divide price by EPS: $90 ÷ $2 = ${ok}, typical of a growth stock.`),
   x(2, 'A', 'scenario', 'A fast grower is unprofitable. Which ratio suits it better than P/E?', 'Price-to-sales', ['Payout ratio', 'Dividend yield', 'Interest cover'], 'Sales-based ratios still work without profits.'),
-  x(2, 'N', 'reasoning', 'What is the growth investor’s main bet?', 'Profits will catch up', ['Dividends will soar', 'Debt will vanish', 'Prices are fixed'], 'High multiples shrink if profits grow as hoped.'),
+  x(2, 'N', 'reasoning', 'What is the growth investor’s main bet?', 'Profits will catch up', ['Dividends will soar every year', 'Debt will vanish', 'Prices are fixed'], 'High multiples shrink if profits grow as hoped.'),
   xc(3, 'A', 'EPS is $5 and the P/E rises from 8 to 10. By how much does the price rise?', 'diff', [50, 40], 'usd', [2, 5, 90], ok => `Price goes from $40 (8 × $5) to $50 (10 × $5), up ${ok}.`),
   x(3, 'F', 'concept', 'How do value investors earn while they wait?', 'From profits and dividends', ['From taxes', 'From splits', 'From fees'], 'Steady earnings and dividends reward patience.'),
   x(4, 'F', 'concept', 'What is a factor fund?', 'A fund picking stocks by traits', ['A savings account', 'A single stock', 'A bond ladder'], 'It selects or weights shares by traits such as value.'),
-  x(4, 'N', 'reasoning', 'Why read a style fund’s rules?', 'Definitions vary by provider', ['All funds are identical', 'Rules are secret', 'It lowers fees'], 'Different rules mean different holdings and results.'),
+  x(4, 'N', 'reasoning', 'Why read a style fund’s rules?', 'Definitions vary by provider', ['All funds are identical in practice', 'Rules are secret', 'It lowers fees'], 'Different rules mean different holdings and results.'),
   xc(5, 'A', 'Expected EPS is $3 and the P/E falls from 35 to 25. What is the new price?', 'product', [3, 25], 'usd2', [105, 28, 35], ok => `Multiply EPS by the new P/E: $3 × 25 = ${ok}.`),
   x(5, 'A', 'scenario', 'Rates jump and growth shares slide with no company news. Why?', 'Distant profits are worth less', ['The firms failed', 'Dividends were cut', 'Shares split'], 'Higher rates shrink the present value of far-future profits.'),
-  x(6, 'F', 'concept', 'What usually causes a value trap?', 'Earnings keep shrinking', ['Earnings keep rising', 'A share split', 'A new dividend'], 'Falling earnings keep a cheap share falling.'),
+  x(6, 'F', 'concept', 'What usually causes a value trap?', 'Earnings keep shrinking', ['Earnings that keep rising each year', 'A share split', 'A new dividend'], 'Falling earnings keep a cheap share falling.'),
   xc(6, 'A', 'EPS fell from $5 to $3 over three years. What is the percent change?', 'pctChange', [5, 3], 'pct1', [-2, 66.7, -66.7], ok => `Change ÷ start: (3 − 5) ÷ 5 = ${ok} over three years.`),
   xc(7, 'A', 'A share has a P/E of 20 and growth of 20%. What is its PEG?', 'ratio', [20, 20], 'num1', [400, 40, 0], ok => `Divide the P/E by growth: 20 ÷ 20 = ${ok}, a typical GARP level.`),
   x(7, 'N', 'reasoning', 'Why does GARP also check quality?', 'Cheap growth can hide risks', ['Quality sets prices', 'It is required by law', 'Growth needs no checks'], 'Debt or weak returns can undermine apparently cheap growth.'),
-  x(8, 'A', 'scenario', 'Growth beat value for five years; Lee moves all-in to growth. What is the risk?', 'Leadership may change', ['None at all', 'Growth must win', 'Value is illegal'], 'Chasing a long winning run often ends badly.'),
+  x(8, 'A', 'scenario', 'Growth beat value for five years; Lee moves all-in to growth. What is the risk?', 'Leadership may change', ['None at all, growth must win', 'Value is illegal', 'None'], 'Chasing a long winning run often ends badly.'),
   x(8, 'F', 'concept', 'Which conditions can tend to favor value stocks?', 'Rising rates and recovery', ['Falling rates only', 'No economy at all', 'Zero inflation always'], 'Value firms earn more of their profit now and include cyclical sectors.'),
   xc(9, 'A', 'A 60/40 mix has P/Es of 30 and 12. What is the weighted P/E?', 'weighted', [[[60, 30], [40, 12]]], 'num1', [21, 42, 24], ok => `Weight each: 0.6 × 30 + 0.4 × 12 = ${ok}.`),
   x(9, 'N', 'reasoning', 'Why rebalance a style blend?', 'To stop drift toward winners', ['To raise fees', 'To avoid all losses', 'To chase returns'], 'Rebalancing keeps the mix at its target.'),
-  x(10, 'A', 'scenario', 'A share grows faster than the market at a lower P/E. Which label fits?', 'Blend, leaning GARP', ['Pure value', 'Speculative growth', 'Value trap'], 'Above-average growth at a below-average multiple is a GARP-style blend.'),
+  x(10, 'A', 'scenario', 'A share grows faster than the market at a lower P/E. Which label fits?', 'Blend, leaning GARP', ['Pure value', 'Speculative growth stock', 'Value trap'], 'Above-average growth at a below-average multiple is a GARP-style blend.'),
   x(10, 'N', 'reasoning', 'Whatever a share’s style, what is the key question?', 'Is price below value?', ['Is the label popular?', 'Did it rise last week?', 'Is the CEO famous?'], 'Good investing comes down to paying less than estimated worth.')
 ];
 

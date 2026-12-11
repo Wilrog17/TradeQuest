@@ -58,7 +58,8 @@ const changeChip = q => q.change===undefined ? '' : `<span class="chg ${tone(q.c
 const prem = () => !!V.ent?.premium;
 const premTag = '<span class="tag prem">PREMIUM</span>';
 const feature = id => (V.features||[]).find(f=>f.id===id) || {name:id};
-const lockedCard = id => `<div class="locked-prem"><p>${esc(feature(id).name)}. Part of Premium.</p><a class="btn alt sm" href="#plans">See Premium</a></div>`;
+const BENEFIT = {stats:'See your drawdown, best and worst days, and how your results changed over time.', insights:'See how concentrated your holdings are and how a market fall would hit your portfolio.', exercises:'Practice dividend yield, position sizing and portfolio weight with fresh numbers each time.', charting:'Add a 20-day moving average to spot the trend.'};
+const lockedCard = id => `<div class="locked-prem"><p><b>${esc(feature(id).name)}</b></p>${BENEFIT[id]?`<p class="mut">${BENEFIT[id]}</p>`:''}<p class="mut">Part of Premium, ${esc(V.price?.label||'$4.99/month')}. ${V.ent?.previewUsed?'':'Try it free for 7 days, no payment details needed.'}</p><a class="btn alt sm" href="#plans">See Premium</a></div>`;
 const pctS = x => (x*100).toFixed(1)+'%';
 /* Risk of the simulated portfolio from each company's simulated beta and yearly swing. Cash has no market risk. */
 function insights(v) {
@@ -95,7 +96,7 @@ function positionCard(k) { const h=holdings().find(x=>x.k===k); return `${h?`<di
    page never flickers or loses its place; a price that changed flashes once, green up or red down. */
 const LIVE = {
   px: k => priceText(quote(k)), chg: k => changeChip(quote(k)), src: k => sourceLine(quote(k)),
-  pstats: () => portfolioStats(), hlist: () => holdingsList(), homepf: () => homePortfolio(), pos: k => positionCard(k)
+  mover: () => simMover(), pstats: () => portfolioStats(), hlist: () => holdingsList(), homepf: () => homePortfolio(), pos: k => positionCard(k)
 };
 const live = (key, tag='span', cls='') => { const [f,k]=key.split(':'); return `<${tag} class="${cls}" data-live="${esc(key)}">${LIVE[f](k)}</${tag}>`; };
 function livePatch(old) {
@@ -152,9 +153,19 @@ async function fetchSlot(key) {
   /* A price chart needs its candles; its trade and news markers are extras that never block it. */
   const r = many ? (rs[0].error ? rs[0] : {result:{...rs[0].result, trades:rs[1].result?.trades||[], news:rs[2]?.result?.news||[]}}) : rs[0];
   store[key] = {at:Date.now(), value: r.error ? (e?.value ?? {error:r.error}) : r.result};
-  document.querySelectorAll('[data-slot]').forEach(el => { if (el.dataset.slot!==key) return; const fresh=!!el.querySelector(':scope>.skeleton'); el.innerHTML = slotHTML(el.dataset.kind, key, store[key].value); el.classList.toggle('reveal', fresh && CHART_KINDS.includes(el.dataset.kind)); });
+  document.querySelectorAll('[data-slot]').forEach(el => { if (el.dataset.slot!==key) return; const fresh=!!el.querySelector(':scope>.skeleton'); el.innerHTML = slotHTML(el.dataset.kind, key, store[key].value); el.classList.toggle('reveal', fresh && CHART_KINDS.includes(el.dataset.kind)); el.classList.toggle('wipe', fresh); markDraw(el); });
 }
 const CHART_KINDS = ['chart','pricechart','perf'];
+/* Opening animation: the first time a stock's price chart is shown in this visit, its candles draw in from left to right.
+   It plays once per stock: changing range, type or overlay, a refresh and live ticks redraw without replaying it. */
+const drawnCharts = new Set();
+function markDraw(el) {
+  if (el.dataset.kind!=='pricechart') return; const fig=el.querySelector(':scope>.pchart'); if (!fig) return;
+  const k=el.dataset.slot.split(':')[1]; if (drawnCharts.has(k)) return; drawnCharts.add(k);
+  const n=Math.max(1, fig.dataset.bars.split(' ').length);
+  el.classList.remove('reveal','wipe'); el.style.setProperty('--draw-n', n); el.classList.add('draw');
+  setTimeout(() => el.classList.remove('draw'), 1400);
+}
 const hydrate = root => root.querySelectorAll('[data-slot]').forEach(el => fetchSlot(el.dataset.slot));
 const AXIS = {'1D':['time','datetime'], '1W':['date','datetime'], '1M':['date','date'], '3M':['date','date'], '6M':['month','date'], '1Y':['month','date'], 'ALL':['month','date']};
 function slotHTML(kind, key, v) {
@@ -265,7 +276,6 @@ const xpBar = (xp, from) => `<div class="xpbar"><div class="row sp"><b>Level ${l
 const unitDots = u => `<ol class="udots" aria-label="Lessons in this unit">${[...Array(10)].map((_,l)=>{ const i=u*10+l; return `<li class="${V.done.includes(i)?'on':i===V.frontier?'cur':''}" title="Lesson ${l+1}"></li>`; }).join('')}</ol>`;
 const unitLine = u => { const d=[...Array(10)].filter((_,l)=>V.done.includes(u*10+l)).length; return `<div class="uprog"><div class="row sp"><b>Unit ${u+1}: ${esc(V.units[u])}</b><span class="mut">${d} of 10 lessons</span></div>${unitDots(u)}</div>`; };
 /* The next milestone with the most progress, so there is always a near goal in view. */
-const nextMilestone = () => V.achievements.filter(a=>!a.done && a.progress).sort((a,b)=>b.progress[0]/b.progress[1]-a.progress[0]/a.progress[1])[0];
 /* Inline line icons (24px grid), drawn with the current text color. */
 const ICONS = {
   home: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/>',
@@ -296,23 +306,59 @@ async function accountSubmit(id, val) {
   if (id==='deleteForm') { if (await call('delete',{password:val('delPw')})) { V=null; page=null; authMode='signup'; acctOpen=null; say('Your account and all its data were deleted.','ok'); } }
   render();
 }
+/* Profile achievements: one collapsible section (closed by default so Profile stays short). Earned badges come first,
+   then the locked ones with their progress. Open or closed is remembered on the account and in this browser. */
+function achievementsSection() {
+  const list=[...V.achievements].sort((a,b)=>b.done-a.done), got=list.filter(a=>a.done).length;
+  const open=V.prefs?.achOpen ?? (()=>{ try { return localStorage.getItem('tq-ach-open')==='1'; } catch { return false; } })();
+  const card=a=>`<div class="card ${a.done?'best':''}"><h3>${esc(a.name)}</h3><div class="mut">${a.done?'Earned'+(a.date?' '+a.date:''):a.progress?`${a.progress[0]} of ${a.progress[1]}`:'Not yet earned'}</div>${!a.done&&a.progress?bar(a.progress[0],a.progress[1]):''}</div>`;
+  return `<details class="ach-sec card" id="achSec"${open?' open':''}><summary><span class="ach-h"><b>Achievements</b><span class="mut">${got} of ${list.length} earned</span></span><span class="chev" aria-hidden="true"></span></summary>
+  <p class="mut">Badges for milestones in learning and practice. They don’t add XP: XP comes from lessons, quizzes, exams and drills.</p><div class="grid ach">${list.map(card).join('')}</div></details>`;
+}
+/* Appearance: dark (the brand default), light, or follow the device. Saved in this browser and on the account. */
+function appearance() {
+  const cur=window.TQTheme?.get()||'dark';
+  return `<div class="card"><div class="appear"><div><b>Theme</b><p class="mut">Dark is TradeQuest’s default. System follows your device’s setting.</p></div>
+  <div class="seg" role="group" aria-label="Theme">${[['dark','Dark'],['light','Light'],['system','System']].map(([t,n])=>`<button data-a="theme" data-v="${t}" aria-pressed="${t===cur}">${n}</button>`).join('')}</div></div></div>`;
+}
+/* Missions: claim the XP once a mission is done. A Start button takes you to the place to do it. */
+const missionGo = m => m.drill ? `data-a="drill" data-v="${m.drill}"` : m.id==='drills3' ? `data-a="drill" data-v="pe"` : m.id==='trade' ? 'data-a="go" data-v="#market"'
+  : m.id==='motd' ? 'data-a="go" data-v="#motd"' : m.id==='challenge' ? 'data-a="go" data-v="#challenges"' : 'data-a="continueOrReview"';
+const missionLine = m => `<div class="line"><span>${m.claimed?'<b class="up" aria-label="Claimed">✓</b>':m.done?'<b class="up" aria-label="Done">●</b>':'<span aria-label="Not done">○</span>'} ${esc(m.text)}${m.need>1?` <span class="mut">(${m.progress[0]}/${m.need})</span>`:''}</span>
+  ${m.claimed?`<span class="mut">+${m.xp} XP claimed</span>`:m.done?`<button class="btn sm" data-a="claim" data-v="${m.id}">Claim ${m.xp} XP</button>`:`<button class="btn alt sm" ${missionGo(m)}>Start</button>`}</div>`;
+const weeklyLine = () => { const w=V.weekly; if (!w) return '';
+  return `<div class="weekly"><p class="eyebrow">This week’s challenge · resets Monday</p><div class="line"><span>${esc(w.text)} <span class="mut">(${w.progress[0]}/${w.need})</span></span>
+  ${w.claimed?`<span class="mut">+${w.xp} XP claimed</span>`:w.done?`<button class="btn sm" data-a="claimWeekly">Claim ${w.xp} XP</button>`:`<span class="mut">+${w.xp} XP</span>`}</div>${bar(w.progress[0],w.need)}
+  <p class="mut sm-note">${w.wins?`${plural(w.wins,'weekly challenge')} completed so far. `:''}A missed week costs nothing.</p></div>`; };
+/* Market of the Day: a concept from a sourced lesson (labelled Concept) and today's biggest simulated mover (labelled Simulated). */
+function simMover() { const qs=(V.quotes||[]).filter(q=>Number.isFinite(q.price)&&Number.isFinite(q.prevClose)&&q.prevClose);
+  if (!qs.length) return '<p class="mut">Simulated prices are loading.</p>';
+  const m=qs.map(q=>({q, p:(q.price-q.prevClose)/q.prevClose*100})).sort((a,b)=>Math.abs(b.p)-Math.abs(a.p))[0];
+  return `<p><span class="tag">SIMULATED</span> Biggest move today among TradeQuest’s fictional companies: <a href="#market/${esc(m.q.symbol)}">${esc(m.q.symbol)}</a> <span class="${m.p>=0?'up':'down'}">${m.p>=0?'+':''}${m.p.toFixed(2)}%</span>. Fictional prices, not real market data.</p>`; }
+function motdCard() { const m=V.motd; if (!m) return '';
+  const a=m.answer, unit=V.units[m.unit];
+  return `<section class="card wide motd" id="motd"><h3>Market of the Day</h3>
+  <p><span class="tag">CONCEPT</span> From <a href="#" data-a="open" data-v="${m.lesson}">${esc(unit)}: ${esc(m.title)}</a></p>
+  ${m.term?`<p><b>${esc(m.term.name)}:</b> ${esc(m.term.meaning)}</p>`:''}<p class="mut">Takeaway: ${esc(m.takeaway)}</p>
+  <details${a?' open':''}><summary>Today’s question (optional)</summary><p><b>${esc(m.question)}</b></p>
+  ${a?m.options.map(o=>`<div class="q ${o===a.correct?'right':o===a.chosen?'wrong':'plain'}">${o===a.correct?'✓ ':o===a.chosen?'✗ ':''}${esc(o)}</div>`).join('')+`<p class="fb ${a.ok?'up':'down'}"><b>${a.ok?'Correct.':'Not correct.'}</b> ${esc(a.why)}</p>`
+    :`<div class="row wrap">${m.options.map(o=>`<button class="btn alt sm" data-a="motd" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`}</details>
+  ${live('mover','div')}
+  ${m.source?`<p class="mut sm-note">Source for this lesson: <a href="${esc(m.source.url)}" target="_blank" rel="noopener">${esc(m.source.by)}, ${esc(m.source.title)}</a>. Educational only, not advice.</p>`:''}</section>`; }
 const views = {
 home() {
-  const g=V.goal, c=V.career, f=V.frontier, h=holdings(), t=totalValue(h), recent=V.achievements.filter(a=>a.done).sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,3);
-  const watched=V.watch.length?V.watch:[];
+  const g=V.goal, c=V.career, f=V.frontier, u=Math.floor(Math.min(f,799)/10), units=80, examsDone=V.exams.length;
+  const lessonsDone=V.done.length, total=units*10;
   return `${note()}<section class="hero"><div><p class="eyebrow">${c.ranks[c.level]}</p><h1>${isNew()?'Welcome to TradeQuest':'Welcome back'}</h1>${xpBar(V.xp)}${streakLine()}
-    ${nextLesson()?`<button class="btn" data-a="continue">Continue learning</button><p class="mut">Next: ${nextLesson()}${V.written.includes(f)?'':' (not written yet)'}</p>`:''}</div>
+    ${nextLesson()?`<button class="btn" data-a="continue">Continue learning</button><p class="mut">Next: ${nextLesson()}${V.written.includes(f)?'':' (not written yet)'}</p>`:`<p class="milestone">All 800 lessons passed. Course complete.</p><p class="mut">${examsDone<units?`Next: the unit exams you have not passed yet (${examsDone} of ${units}).`:'Keep your skills sharp with missions, simulated challenges and reviews.'}</p><a class="btn" href="#learn">${examsDone<units?'Open unit exams':'Review any unit'}</a>`}</div>
     <div class="ring" style="--p:${Math.min(1,g.count/g.target)}" role="img" aria-label="Daily goal ${g.count} of ${g.target}"><b>${Math.min(g.count,g.target)}/${g.target}</b><span>daily goal</span></div></section>
-  ${isNew()?`<section class="card welcome"><h3>How TradeQuest works</h3><ol><li><b>Learn</b> short lessons, then pass a quiz to unlock the next one.</li><li><b>Practice</b> with $10,000 of virtual cash in a simulated market of fictional companies. No real money is ever used.</li><li><b>Build a streak</b> by learning a little most days. Rest days do not break it.</li></ol><button class="btn" data-a="continue">Start the first lesson</button></section>`:''}
-  <div class="dash">
-    <section class="card"><h3>Today’s missions</h3>${V.missions.map(m=>`<div class="line"><span>${m.done?'<b class="up">✓</b>':'○'} ${m.text}</span>${m.done?'':m.drill?`<button class="btn alt sm" data-a="drill" data-v="${m.drill}">Start</button>`:'<button class="btn alt sm" data-a="continue">Start</button>'}</div>`).join('')}</section>
-    <section class="card"><h3>Career path</h3><ol class="ladder">${c.ranks.map((r,i)=>`<li class="${i<c.level?'past':i===c.level?'now':''}">${r}</li>`).join('')}</ol><p class="mut">${c.next}</p></section>
-    ${V.lessonTitles[Math.floor(Math.min(f,799)/10)]?`<section class="card"><h3>Unit progress</h3>${unitLine(Math.floor(Math.min(f,799)/10))}<p class="mut">Pass all ten lessons to open the unit exam (+50 XP).</p></section>`:''}
-    ${nextMilestone()?(m=>`<section class="card"><h3>Next milestone</h3><p><b>★ ${m.name}</b></p>${bar(m.progress[0],m.progress[1])}<p class="mut">${m.progress[0]} of ${m.progress[1]}</p></section>`)(nextMilestone()):''}
-    <section class="card wide"><div class="row sp"><h3>Market overview</h3><a class="up" href="#market">Open markets</a></div><div class="tiles">${V.companies.slice(0,4).map(x=>{const q=quote(x.k);return `<a class="tile" href="#market/${esc(x.k)}"><b>${esc(x.k)}</b> ${live('px:'+x.k)} ${live('chg:'+x.k)}${Charts.spark(q.spark||x.h)}</a>`}).join('')}</div><p class="mut">${sourceLine(quote(V.companies[0].k))}</p></section>
-    <section class="card"><h3>Virtual portfolio</h3>${live('homepf','div')}<a class="up" href="#portfolio">View portfolio</a></section>
-    <section class="card"><h3>Watchlist</h3>${watched.length?watched.map(k=>`<a class="line" href="#market/${esc(k)}"><b>${esc(k)}</b><span>${live('px:'+k)} ${live('chg:'+k)}</span></a>`).join(''):'<p class="mut">Star a company in Markets to follow it here.</p>'}</section>
-    <section class="card wide"><h3>Recent achievements</h3>${recent.length?`<div class="row">${recent.map(a=>`<span class="chip">★ ${a.name}</span>`).join('')}</div>`:'<p class="mut">Finish a lesson or a drill to earn your first.</p>'}</section>
+  ${isNew()?`<section class="card welcome"><h3>How TradeQuest works</h3><ol><li><b>Learn</b> short lessons, then pass a quiz to unlock the next one.</li><li><b>Practice</b> with $10,000 of virtual cash in a simulated market of fictional companies. No real money is ever used.</li><li><b>Build a streak</b> by learning a little most days. Rest days do not break it.</li></ol></section>`:''}
+  <div class="dash home-dash">
+    <section class="card"><h3>Your progress</h3><p><b>${lessonsDone}</b> of ${total} lessons · <b>${examsDone}</b> of ${units} unit exams</p>${bar(lessonsDone,total)}
+      ${V.lessonTitles[u]?`<p class="mut" style="margin-top:10px">Current unit</p>${unitLine(u)}`:''}<a class="up" href="#learn">See all units</a></section>
+    <section class="card"><h3>Practice trading</h3>${live('homepf','div')}<div class="row"><a class="btn alt sm" href="#market">Open markets</a><a class="btn alt sm" href="#portfolio">View portfolio</a></div></section>
+    <section class="card wide missions"><h3>Today’s missions</h3>${V.missions.map(missionLine).join('')}${weeklyLine()}</section>
+    ${motdCard()}
   </div>`;
 },
 learn() {
@@ -355,7 +401,8 @@ learn() {
     <p><b>${passedPub} of ${pub.length}</b> published lessons passed${V.exams.length?`, ${plural(V.exams.length,'unit exam')} passed`:''}.</p>${bar(passedPub, Math.max(1,pub.length))}
     <p class="mut">${pubUnits.length===1?'Unit 1 is available now.':`Units ${pubUnits.map(u=>u+1).join(', ')} are available now.`} More units are being written and will appear here when they are ready.</p>
     ${f<800?`<div class="row"><button class="btn" data-a="open" data-v="${f}">Continue: ${esc(nextLesson())}</button>${V.written.includes(f)?'':'<button class="btn alt" data-a="skip">Take a test to skip ahead</button>'}</div>`:'<p>You have reached the end of the lessons.</p>'}</div>
-  <div class="card"><h3>Calculation drills</h3><p class="mut">Quick practice with made-up numbers. Each correct answer earns 5 XP.</p><div class="row">${V.drillKinds.map(([k,t])=>`<button class="btn alt sm" data-a="drill" data-v="${k}">${esc(t)}</button>`).join('')}</div></div>
+  <div class="card"><h3>Calculation drills</h3><p class="mut">Quick practice with made-up numbers. Each correct answer earns 5 XP.</p><div class="row">${V.drillKinds.filter(d=>!d[2]).map(([k,t])=>`<button class="btn alt sm" data-a="drill" data-v="${k}">${esc(t)}</button>`).join('')}</div>
+    <div class="row sp" style="margin-top:12px"><b>Extra practice</b>${premTag}</div>${prem()?`<div class="row">${V.drillKinds.filter(d=>d[2]).map(([k,t])=>`<button class="btn alt sm" data-a="drill" data-v="${k}">${esc(t)}</button>`).join('')}</div>`:lockedCard('exercises')}</div>
   <h2>Course map</h2>
   ${V.courses.map((c,ci)=>{ const units=[...Array(10)].map((_,j)=>ci*10+j), written=units.filter(u=>V.lessonTitles[u]), here=units.find(u=>Math.floor(f/10)===u);
     const show=[...new Set([...written, ...(here!==undefined&&!V.lessonTitles[here]?[here]:[])])].sort((a,b)=>a-b), soon=units.filter(u=>!show.includes(u));
@@ -414,7 +461,9 @@ portfolio() {
     ${resetAsk?`<p><b>Reset your simulated portfolio now?</b></p><div class="row"><button class="btn danger" data-a="portfolioReset">Yes, reset portfolio</button><button class="btn alt" data-a="resetCancel">Keep my portfolio</button></div>`:'<button class="btn alt" data-a="resetAsk">Reset portfolio</button>'}</div>`;
 },
 profile() {
-  return `<h1>Profile</h1>${note()}<div class="card"><p class="eyebrow">${V.career.ranks[V.career.level]}</p>${xpBar(V.xp)}<div class="mut">${V.xp} XP in total. ${plural(V.done.length,'lesson')}, ${plural(V.exams.length,'exam')}, ${plural(V.drills,'drill')}, ${plural(V.trades,'practice trade')}</div><div class="mut">Learning streak: ${plural(V.streak?.count||0,'day')} now, best ${plural(V.streak?.best||0,'day')}. Up to ${V.streak?.rest??2} rest days in a row never break a streak.</div></div><div class="card row sp plan-line"><span>Plan: <b>${V.ent.state==='preview'?'Premium preview':V.ent.premium?'Premium':'Free'}</b>${V.ent.state==='preview'?` <span class="mut">until ${new Date(V.ent.until).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</span>`:''}</span><a class="btn alt sm" href="#plans">Compare plans</a></div><h2>Achievements</h2><div class="grid ach">${V.achievements.map(a=>`<div class="card ${a.done?'best':''}"><h3>${a.name}</h3><div class="mut">${a.done?'Earned'+(a.date?' '+a.date:''):a.progress?`${a.progress[0]} of ${a.progress[1]}`:'Not yet'}</div>${!a.done&&a.progress?bar(a.progress[0],a.progress[1]):''}</div>`).join('')}</div>
+  return `<h1>Profile</h1>${note()}<div class="card"><p class="eyebrow">${V.career.ranks[V.career.level]}</p>${xpBar(V.xp)}<div class="mut">${V.xp} XP in total. ${plural(V.done.length,'lesson')}, ${plural(V.exams.length,'exam')}, ${plural(V.drills,'drill')}, ${plural(V.trades,'practice trade')}</div><div class="mut">Learning streak: ${plural(V.streak?.count||0,'day')} now, best ${plural(V.streak?.best||0,'day')}. Up to ${V.streak?.rest??2} rest days in a row never break a streak.</div></div><div class="card row sp plan-line"><span>Plan: <b>${V.ent.state==='preview'?'Premium preview':V.ent.premium?'Premium':'Free'}</b>${V.ent.state==='preview'?` <span class="mut">until ${new Date(V.ent.until).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</span>`:''}</span><a class="btn alt sm" href="#plans">Compare plans</a></div>${achievementsSection()}
+  <h2>Career path</h2><div class="card"><ol class="ladder">${V.career.ranks.map((r,i)=>`<li class="${i<V.career.level?'past':i===V.career.level?'now':''}">${r}</li>`).join('')}</ol><p class="mut">${V.career.next}</p></div>
+  <h2>Appearance</h2>${appearance()}
   <h2>Account</h2>${local?'<div class="row"><button class="foot" data-a="reset">Reset the model</button><a class="foot" href="#plans">Plans</a></div>':accountView()}`;
 },
 plans() {
@@ -423,11 +472,11 @@ plans() {
   const cell = x => x==='Included' ? '<span class="up">✓<span class="w"> Included</span></span>' : x==='Planned' ? '<span class="mut">Planned<span class="w">, not built yet</span></span>' : '<span class="mut" aria-label="Not included">—</span>';
   return `<h1>Plans</h1>${note()}<div class="card plan-now"><p>You are on ${status}</p><p class="mut">Everything you need to learn and practice is free: every lesson, knowledge check and unit exam, paper trading, portfolio tracking, XP and achievements. Premium adds analysis tools on top. No payments are taken: there is no checkout, and no payment details are ever asked for.</p></div>
   <div class="grid plans"><div class="card"><h3>Free</h3><div class="price">$0</div><p class="mut">Forever. The complete course and the simulated market.</p>${e.premium?'':'<p class="up"><b>Your plan</b></p>'}</div>
-  <div class="card prem-plan"><div class="row sp"><h3>Premium</h3>${premTag}</div><div class="price">Price not set</div><p class="mut">Portfolio insights, scenario simulations, advanced charting and detailed statistics. Subscriptions are not available yet.</p>
+  <div class="card prem-plan"><div class="row sp"><h3>Premium</h3>${premTag}</div><div class="price">${esc(V.price?.label||'$4.99/month')}</div><p class="mut">Portfolio insights, scenario simulations, advanced charting, detailed statistics and extra practice drills. Subscriptions are not available yet, so nothing can be charged.</p>
     ${e.state==='preview'?'<button class="btn alt" data-a="previewEnd">End the preview now</button>':e.premium?'<p class="up"><b>Your plan</b></p>':e.previewUsed?'<p class="mut">Your 7-day preview has ended. Premium will open when subscriptions are available.</p>':`<button class="btn" data-a="previewStart">Preview Premium free for ${e.previewDays} days</button><p class="mut">No payment details. It ends by itself; nothing renews.</p>`}
     <button class="btn alt" disabled>Subscribe: not available yet</button></div></div>
   <h2>Compare plans</h2><div class="scroll"><table class="compare"><tr><th>Feature</th><th>Free</th><th>Premium</th></tr>${V.features.map(f=>`<tr><td>${esc(f.name)}</td><td>${cell(f.free)}</td><td>${cell(f.premium)}</td></tr>`).join('')}</table></div>
-  <p class="mut">Premium features are marked ${premTag} where they appear: on Portfolio (statistics, insights and scenarios) and on a company’s chart (MA 20). If you are under 18, a parent or guardian will need to make any future purchase.</p>`;
+  <p class="mut">Premium features are marked ${premTag} where they appear: on Portfolio (statistics, insights and scenarios), on a company’s chart (MA 20) and in Learn (extra practice drills). If you are under 18, a parent or guardian will need to make any future purchase.</p>`;
 }
 };
 
@@ -444,6 +493,8 @@ addEventListener('resize', () => { const n=$id('nav'); n.classList.remove('has-p
 document.fonts?.ready.then(placePill);
 function render() {
   const m=$id('main'), nav=$id('nav');
+  /* The account's appearance wins over this browser's copy, so a choice made on one device follows the learner. */
+  if (V?.prefs?.theme && window.TQTheme && V.prefs.theme!==TQTheme.get()) TQTheme.set(V.prefs.theme);
   const [h0,tok]=hashParts();
   if (!V || (h0==='reset' && tok)) {
     const up=authMode==='signup';
@@ -466,7 +517,8 @@ function render() {
   m.innerHTML=views[r]();
   if (revealCharts) { CHART_KINDS.forEach(k => m.querySelectorAll(`[data-kind="${k}"]`).forEach(e => e.classList.add('reveal'))); revealCharts=false; }
   was.forEach(u=>m.querySelector(`details[data-u="${u}"]`)?.setAttribute('open',''));
-  if (page?.type==='lesson' && page.r.lesson) { const i=page.i; LessonView.init(m, V, {key:i, onStep: at => saveStep(i, at)}); }
+  if (page?.type==='lesson' && page.r.lesson) { const i=page.i; LessonView.init(m, V, {key:i, acts:page.r.acts, onStep: at => saveStep(i, at), onAct: id => { (page.r.acts||(page.r.acts=[])).push(id); stepChain=stepChain.then(() => api('lessonAct',{i,id})).catch(() => {}); }}); }
+  m.querySelectorAll('[data-kind="pricechart"]').forEach(markDraw);
   hydrate(m);
 }
 const newOid = () => 'o-'+Date.now().toString(36)+'-'+[...crypto.getRandomValues(new Uint32Array(2))].map(x=>x.toString(36)).join('');
@@ -568,6 +620,11 @@ document.addEventListener('click', async e => {
   else if (a==='back') { page=null; if (route()==='learn') setHash('#learn'); }
   else if (a==='open') await openLesson(+v);
   else if (a==='continue') { if (V.frontier<800) await openLesson(V.frontier); }
+  else if (a==='continueOrReview') { await openLesson(V.frontier<800 ? V.frontier : (V.done[(new Date().getDate()*7)%Math.max(1,V.done.length)] ?? 0)); }
+  else if (a==='claim') await call('claimMission',{id:v});
+  else if (a==='claimWeekly') await call('claimWeekly');
+  else if (a==='motd') await call('motdAnswer',{answer:v});
+  else if (a==='go') { if (v==='#motd') { if (route()!=='home') location.hash='#home'; setTimeout(()=>{ const el=$id('motd'); if (el) { el.querySelector('details')?.setAttribute('open',''); el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}); } },80); } else location.hash=v; }
   else if (a==='check') await openLesson(V.done[0] ?? 0);
   else if (a==='drill') { const r=await call('drillStart',{kind:v}); if (r) { page={type:'drill',r}; toLearn(); } }
   else if (a==='passOver') { const {i}=page; if (await call('passOver',{i})) { page=null; if (i<799) await openLesson(i+1); } }
@@ -599,6 +656,7 @@ document.addEventListener('click', async e => {
   else if (a==='exam') { const u=+(v||page.u); const r=await call('examStart',{u}); if (r) { page={type:'exam',u,r}; scrollTo(0,0); } }
   else if (a==='range') { chartRange=v; revealCharts=true; }
   else if (a==='tipDismiss') await call('tipDismiss',{id:v});
+  else if (a==='theme') { if (window.TQTheme?.set(v)) { V.prefs={...(V.prefs||{}), theme:v}; render(); await call('prefs',{theme:v}); } }
   else if (a==='tipsReset') { if (await call('tipsReset')) say('Tips will show again on the market screens.'); }
   else if (a==='tipLesson') await openLesson(+v);
   else if (a==='marketFilter') marketFilter=v==='watch'?'watch':'all';
@@ -661,6 +719,12 @@ function liveCandle(k) {
   Object.assign(last, {t:q.asOf, c:q.price, h:Math.max(last.h,q.price), l:Math.min(last.l,q.price)});
   if (fig && !Charts.live(fig, {...last})) { const el=fig.closest('[data-slot]'); el.innerHTML=slotHTML(el.dataset.kind, key, e.value); }
 }
+/* Achievements section opened or closed: remember it (toggle does not bubble, so listen while capturing). */
+document.addEventListener('toggle', e => {
+  if (e.target.id!=='achSec' || !V) return; const open=e.target.open;
+  try { localStorage.setItem('tq-ach-open', open?'1':'0'); } catch {}
+  if (V.prefs?.achOpen===open) return; V.prefs={...(V.prefs||{}), achOpen:open}; api('prefs',{achOpen:open});
+}, true);
 setInterval(tick, TICK_MS);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
 /* Every 30 seconds the account view and the other charts are refreshed too, still without redrawing the page. */

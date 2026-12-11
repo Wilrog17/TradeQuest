@@ -143,7 +143,7 @@ const lessons = [
     c('A', 'Operating profit is $12 million and interest expense $2 million. What is pre-tax income?', 'diff', [12, 2], 'num1', [14, 2, 6], ok => `Subtract interest from operating profit: 12 − 2 = ${ok} million.`),
     c('A', 'Pre-tax income is $10 million taxed at 21%. What is the tax?', 'share', [10, 21], 'num1', [7.9, 21, 0.5], ok => `Multiply pre-tax income by the rate: 21% × 10 = ${ok} million.`),
     c('A', 'Pre-tax income is $10 million and taxes $2.1 million. What is net income?', 'diff', [10, 2.1], 'num1', [12.1, 2.1, 4.8], ok => `Subtract taxes from pre-tax income: 10 − 2.1 = ${ok} million.`),
-    q('A', 'scenario', 'Firm A borrows heavily; Firm B has no debt. Both earn $20 million operating profit. Which has higher net income?', 'Firm B', ['Firm A', 'They are equal', 'Neither has any'], 'Without interest expense, more operating profit reaches the bottom line.'),
+    q('A', 'scenario', 'Firm A has heavy debt; Firm B has none. Both earn $20M operating profit. Which has higher net income?', 'Firm B', ['Firm A', 'They are equal', 'Neither has any'], 'Without interest expense, more operating profit reaches the bottom line.'),
     q('N', 'reasoning', 'Why can tax expense vary from year to year?', 'Credits and one-time items', ['Tax is fixed by law', 'Taxes are optional', 'Revenue never changes'], 'Credits, past losses and unusual items change the effective rate.'),
     q('N', 'reasoning', 'Why check net income for non-operating gains?', 'They may not repeat', ['They always repeat', 'They are illegal', 'They are revenue'], 'Gains like selling an investment can inflate one year’s results.')
   ]
@@ -159,7 +159,7 @@ const lessons = [
     ]},
     {h: 'A non-cash expense', blocks: [
       {p: 'The cash for the machine left the company when it was bought. Depreciation in later years reduces reported profit but does not use cash that year, so it is called a **non-cash expense**. That is one reason profit and cash flow differ, which a later unit covers. Depreciation still reflects a real cost: assets wear out and must eventually be replaced, so a business that ignores replacement spending overstates its true earning power.'},
-      chk('A company buys a $50,000 truck expected to last 5 years with no salvage value. What is yearly straight-line depreciation?', '$10,000', ['$50,000', '$5,000', '$250,000'], ['Charging the full cost in one year is not straight-line.', '$5,000 would spread the cost over 10 years.', '$250,000 multiplies instead of divides.'], 'Divide the cost by the useful life: 50,000 ÷ 5 years = $10,000 a year.')
+      chk('A $50,000 truck lasts 5 years with no salvage value. What is yearly straight-line depreciation?', '$10,000', ['$50,000', '$5,000', '$250,000'], ['Charging the full cost in one year is not straight-line.', '$5,000 would spread the cost over 10 years.', '$250,000 multiplies instead of divides.'], 'Divide the cost by the useful life: 50,000 ÷ 5 years = $10,000 a year.')
     ]}
   ],
   terms: [['Depreciation', 'Spreading a physical asset’s cost over its useful life.'], ['Amortization', 'Spreading certain intangible assets’ costs over time.'], ['Salvage value', 'What an asset is expected to be worth at the end of its life.']],

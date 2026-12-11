@@ -35,13 +35,13 @@ const lessons = [
   sources: [SRC.finStatements],
   quiz: [
     q('F', 'concept', 'When does cash rise from a credit sale?', 'When the customer pays', ['When the sale is made', 'When goods are shipped', 'At year end only'], 'Cash moves only when the payment actually arrives.'),
-    q('F', 'concept', 'What does the cash flow statement show?', 'Where cash came from and went', ['Only total profit', 'Only share prices', 'Only debts owed'], 'It tracks the actual cash coming in and going out over a period.'),
+    q('F', 'concept', 'What does the cash flow statement show?', 'Where cash came from and went', ['Only the total profit for the year', 'Only share prices', 'Only debts owed'], 'It tracks the actual cash coming in and going out over a period.'),
     c('A', 'A firm made $90,000 of sales; $30,000 is still unpaid. How much cash came in?', 'diff', [90000, 30000], 'usd', [120000, 30000, 90000], ok => `Subtract the unpaid part: 90,000 − 30,000 = ${ok}.`),
     c('A', 'A $50,000 van is spread over 5 years of profit. What is the cost each year?', 'ratio', [50000, 5], 'usd', [250000, 5000, 50000], ok => `Divide the price by the years: 50,000 ÷ 5 = ${ok}.`),
-    q('A', 'scenario', 'A shop is profitable, but customers pay very late. What problem may it face?', 'Running out of cash', ['Too much cash', 'No profit at all', 'Lower taxes'], 'Profit on paper does not pay bills until customers pay.'),
+    q('A', 'scenario', 'A shop is profitable, but customers pay very late. What problem may it face?', 'Running out of cash', ['Too much idle cash in the bank', 'No profit at all', 'Lower taxes'], 'Profit on paper does not pay bills until customers pay.'),
     q('A', 'scenario', 'A gym sells year-long memberships paid upfront. Which arrives first?', 'Cash', ['Profit', 'Both the same day', 'Neither'], 'Cash arrives at once; profit is earned month by month.'),
     q('N', 'reasoning', 'Why do companies more often fail from lack of cash than lack of profit?', 'Bills need cash now', ['Profit is never reported', 'Cash is optional', 'Taxes are paid in profit'], 'Suppliers, staff and lenders must be paid in cash when due.'),
-    q('N', 'reasoning', 'Why compare cash flow with profit?', 'To check profit becomes cash', ['To lower taxes', 'To set the price', 'To count shares'], 'Healthy profit should turn into cash over time.')
+    q('N', 'reasoning', 'Why compare cash flow with profit?', 'To check profit becomes cash', ['To lower the tax bill for the year', 'To set the price', 'To count shares'], 'Healthy profit should turn into cash over time.')
   ]
 },
 {
@@ -68,10 +68,10 @@ const lessons = [
     q('F', 'concept', 'Which cost is added back as non-cash?', 'Depreciation', ['Wages', 'Rent', 'Interest paid'], 'Depreciation reduces profit but uses no cash in the period.'),
     c('A', 'Net income is $40 million and depreciation $15 million. What is the total after adding it back, in millions?', 'sum', [40, 15], 'num1', [25, 15, 2.7], ok => `Add depreciation back: 40 + 15 = ${ok} million.`),
     c('A', 'Cash flow before working capital is $55M, and $5M gets tied up. What is operating cash flow, in millions?', 'diff', [55, 5], 'num1', [60, 5, 11], ok => `Subtract the cash tied up: 55 − 5 = ${ok} million.`),
-    q('A', 'scenario', 'A railway has huge depreciation. How might its cash flow compare with profit?', 'Cash flow is higher', ['Cash flow is lower', 'They must be equal', 'Cash flow is zero'], 'Large non-cash depreciation is added back, lifting cash flow above profit.'),
-    q('A', 'scenario', 'Net income is $10M but operating cash flow is −$5M. What should Lin check?', 'Working capital changes', ['The logo', 'The share count', 'The CEO’s salary only'], 'Cash stuck in receivables or inventory can turn profit into negative cash flow.'),
-    q('N', 'reasoning', 'Why is operating cash flow often above net income for mature firms?', 'Depreciation is added back', ['They have no costs', 'They pay no taxes', 'They sell no goods'], 'Mature firms usually have large non-cash depreciation charges.'),
-    q('N', 'reasoning', 'Why might investors trust operating cash flow more than profit?', 'Cash is harder to adjust', ['Profit is never audited', 'Cash includes debt', 'Profit ignores sales'], 'Cash either arrived or did not, so there are fewer estimates.')
+    q('A', 'scenario', 'A railway has huge depreciation. How might its cash flow compare with profit?', 'Cash flow is higher', ['Cash flow is lower than profit', 'They must be equal', 'Cash flow is zero'], 'Large non-cash depreciation is added back, lifting cash flow above profit.'),
+    q('A', 'scenario', 'Net income is $10M but operating cash flow is −$5M. What should Lin check?', 'Working capital changes', ['The logo and the brand colors', 'The share count', 'The CEO’s salary only'], 'Cash stuck in receivables or inventory can turn profit into negative cash flow.'),
+    q('N', 'reasoning', 'Why is operating cash flow often above net income for mature firms?', 'Depreciation is added back', ['They have no costs of any kind', 'They pay no taxes', 'They sell no goods'], 'Mature firms usually have large non-cash depreciation charges.'),
+    q('N', 'reasoning', 'Why might investors trust operating cash flow more than profit?', 'Cash is harder to adjust', ['Profit is never checked by auditors', 'Cash includes debt', 'Profit ignores sales'], 'Cash either arrived or did not, so there are fewer estimates.')
   ]
 },
 {
@@ -97,10 +97,10 @@ const lessons = [
     q('F', 'concept', 'When payables rise, what happens to cash flow?', 'It goes up', ['It goes down', 'Nothing changes', 'It turns negative'], 'Paying suppliers later keeps cash in the company for now.'),
     c('A', 'Receivables rose $8M and inventory $6M; payables rose $4M. What is the net cash effect in millions?', 'sum', [-8, -6, 4], 'num1', [18, -18, 10], ok => `Add the effects: −8 − 6 + 4 = ${ok} million.`),
     c('A', 'Inventory fell by $12 million. What is the effect on cash flow in millions?', 'product', [12, 1], 'num1', [-12, 0, 24], ok => `Selling down stock frees cash: +${ok} million.`),
-    q('A', 'scenario', 'A fast-growing firm’s receivables jump. Is that always bad?', 'No, growth needs it', ['Yes, always', 'Only for banks', 'Only in winter'], 'More sales on credit naturally raise receivables.'),
-    q('A', 'scenario', 'Cash flow rose only because the firm delayed paying suppliers. Is that lasting?', 'No, bills come due', ['Yes, forever', 'It doubles yearly', 'It is required'], 'Suppliers eventually need paying, so the boost reverses.'),
-    q('N', 'reasoning', 'Why is rising inventory with flat sales a warning?', 'Goods may not be selling', ['Sales are booming', 'Debt was repaid', 'Taxes fell'], 'Stock piling up without more sales ties up cash and may lose value.'),
-    q('N', 'reasoning', 'Why does selling down inventory raise cash flow?', 'Stock turns into cash', ['It adds new debt', 'It lowers taxes', 'It issues shares'], 'Goods sold from existing stock bring cash without new spending.')
+    q('A', 'scenario', 'A fast-growing firm’s receivables jump. Is that always bad?', 'No, growth needs it', ['Yes, it always signals a problem', 'Only for banks', 'Only in winter'], 'More sales on credit naturally raise receivables.'),
+    q('A', 'scenario', 'Cash flow rose only because the firm delayed paying suppliers. Is that lasting?', 'No, bills come due', ['Yes, it can last forever', 'It doubles yearly', 'It is required by law'], 'Suppliers eventually need paying, so the boost reverses.'),
+    q('N', 'reasoning', 'Why is rising inventory with flat sales a warning?', 'Goods may not be selling', ['It means sales are booming', 'Debt was repaid this year', 'Taxes fell sharply'], 'Stock piling up without more sales ties up cash and may lose value.'),
+    q('N', 'reasoning', 'Why does selling down inventory raise cash flow?', 'Stock turns into cash', ['It adds new debt to the books', 'It lowers taxes', 'It issues new shares'], 'Goods sold from existing stock bring cash without new spending.')
   ]
 },
 {
@@ -123,13 +123,13 @@ const lessons = [
   recap: ['Investing cash flow covers long-term assets and acquisitions.', 'Capex is usually the biggest item.', 'Compare capex with depreciation to judge investment.'],
   sources: [SRC.finStatements],
   quiz: [
-    q('F', 'concept', 'What are capital expenditures?', 'Cash spent on equipment', ['Cash paid to staff', 'Dividends paid', 'Taxes paid'], 'Capex is spending on property, plant and equipment.'),
+    q('F', 'concept', 'What are capital expenditures?', 'Cash spent on equipment', ['Cash paid to staff as wages', 'Dividends paid', 'Taxes paid this year'], 'Capex is spending on property, plant and equipment.'),
     q('F', 'concept', 'Is negative investing cash flow usually a problem?', 'No, it is normal', ['Yes, always', 'Only for banks', 'Only in a loss year'], 'Most companies spend more on assets than they sell.'),
     c('A', 'Capex is $30M, an acquisition $20M, and an asset sale brings $5M. What is investing cash flow in millions?', 'sum', [-30, -20, 5], 'num1', [-55, 45, -50], ok => `Add the flows: −30 − 20 + 5 = ${ok} million.`),
     c('A', 'Capex is $12 million and depreciation $20 million. What is capex as a share of depreciation?', 'pctOf', [12, 20], 'pct1', [166.7, 32, 8], ok => `Divide capex by depreciation: 12 ÷ 20 = ${ok}.`),
     q('A', 'scenario', 'A retailer builds 50 new stores. What kind of capex is that?', 'Growth capex', ['Maintenance capex', 'Financing', 'Revenue'], 'New stores expand the business, so it is growth spending.'),
     q('A', 'scenario', 'A firm’s capex has been far below depreciation for years. What may be happening?', 'It is underinvesting', ['It is expanding fast', 'It has no assets', 'It pays no tax'], 'Spending less than assets wear out can leave equipment aging.'),
-    q('N', 'reasoning', 'Why does capex show on the cash flow statement in full?', 'Cash leaves at purchase', ['Profit ignores costs', 'It is a dividend', 'It is borrowed'], 'Profit spreads the cost out, but the cash goes out when it is bought.'),
+    q('N', 'reasoning', 'Why does capex show on the cash flow statement in full?', 'Cash leaves at purchase', ['Profit ignores all costs', 'It is counted as a dividend', 'It is always borrowed'], 'Profit spreads the cost out, but the cash goes out when it is bought.'),
     q('N', 'reasoning', 'Why compare capex with depreciation?', 'To see if assets are kept up', ['To set the tax rate', 'To count shares', 'To find revenue'], 'Capex well below depreciation suggests aging assets.')
   ]
 },
@@ -153,12 +153,12 @@ const lessons = [
   recap: ['FCF = operating cash flow − capex.', 'FCF can fund dividends, buybacks, debt repayment or growth.', 'Definitions vary; read how it was calculated.'],
   sources: [SRC.read10k, SRC.finraStatements],
   quiz: [
-    q('F', 'concept', 'What is free cash flow?', 'Operating cash flow − capex', ['Revenue − taxes', 'Profit + dividends', 'Assets − debt'], 'It is the cash left after spending to maintain and expand assets.'),
+    q('F', 'concept', 'What is free cash flow?', 'Operating cash flow − capex', ['Revenue minus taxes paid', 'Net profit plus dividends', 'Total assets minus total debt'], 'It is the cash left after spending to maintain and expand assets.'),
     q('F', 'concept', 'Is free cash flow an official accounting figure?', 'No, definitions vary', ['Yes, always the same', 'Only for banks', 'Only in Europe'], 'It is a non-standard measure, so companies may calculate it differently.'),
     c('A', 'Operating cash flow is $50 million and capex $30 million. What is free cash flow in millions?', 'diff', [50, 30], 'num1', [80, 30, 1.7], ok => `Subtract capex from operating cash flow: 50 − 30 = ${ok} million.`),
     c('A', 'Free cash flow is $20 million and revenue $250 million. What is FCF as a share of revenue?', 'pctOf', [20, 250], 'pct1', [20, 12.5, 25], ok => `Divide free cash flow by revenue: 20 ÷ 250 = ${ok}.`),
-    q('A', 'scenario', 'A start-up has negative free cash flow while building factories. Is that always bad?', 'No, if it pays off', ['Yes, always', 'It means fraud', 'It means no sales'], 'Heavy early investment can lead to strong cash flow later.'),
-    q('A', 'scenario', 'A firm reports “free cash flow” on its own terms. What should Ava do?', 'Read how it’s calculated', ['Assume it’s official', 'Ignore cash flow', 'Add it to revenue'], 'Companies define FCF differently, so check the explanation.'),
+    q('A', 'scenario', 'A start-up has negative free cash flow while building factories. Is that always bad?', 'No, if it pays off', ['Yes, it is always bad', 'It means fraud', 'It means no sales yet'], 'Heavy early investment can lead to strong cash flow later.'),
+    q('A', 'scenario', 'A firm reports “free cash flow” on its own terms. What should Ava do?', 'Read how it’s calculated', ['Assume it is the official measure', 'Ignore cash flow', 'Add it to revenue'], 'Companies define FCF differently, so check the explanation.'),
     q('N', 'reasoning', 'Why do many investors focus on free cash flow?', 'It can reward owners', ['It is always the largest number', 'It ignores costs', 'It replaces revenue'], 'FCF is the cash available for dividends, buybacks and debt repayment.'),
     q('N', 'reasoning', 'Why can steady positive FCF give a company flexibility?', 'It funds choices without borrowing', ['It removes all risk', 'It fixes the share price', 'It avoids all taxes'], 'Self-generated cash lets a firm invest or pay owners without new debt.')
   ]
@@ -211,12 +211,12 @@ const lessons = [
   recap: ['Start-up: − − +. Growing: + − +. Mature: + − −.', 'Struggling: − + + (selling assets and borrowing).', 'Patterns guide questions; check the details.'],
   sources: [SRC.finraStatements, SRC.finStatements],
   quiz: [
-    q('F', 'concept', 'What is cash burn?', 'Spending more than comes in', ['Paying a dividend', 'Selling a factory', 'Earning interest'], 'Cash burn means the business uses up more cash than it brings in.'),
+    q('F', 'concept', 'What is cash burn?', 'Spending more than comes in', ['Paying a dividend to shareholders', 'Selling a factory', 'Earning interest'], 'Cash burn means the business uses up more cash than it brings in.'),
     q('F', 'concept', 'Which pattern fits a mature firm?', '+ operating, − investing, − financing', ['− operating, − investing, + financing', '− operating, + investing, + financing', '+ operating, + investing, + financing'], 'Mature firms earn cash, invest some and return the rest.'),
     c('A', 'Operating cash flow is −$15M, investing +$10M and financing +$8M. What is the net change in cash in millions?', 'sum', [-15, 10, 8], 'num1', [33, -3, 13], ok => `Add the three sections: −15 + 10 + 8 = ${ok} million.`),
     c('A', 'A start-up has $60 million of cash and burns $15 million a year. How many years can it last?', 'ratio', [60, 15], 'num1', [45, 75, 0.3], ok => `Divide cash by yearly burn: 60 ÷ 15 = ${ok} years.`),
     q('A', 'scenario', 'A fast-growing chain earns cash but borrows to open stores. What stage is it?', 'Growing', ['Struggling', 'Mature', 'Closing'], 'Positive operating cash plus borrowing to expand fits the growing pattern.'),
-    q('A', 'scenario', 'A firm sells its headquarters to cover operating losses. What does that suggest?', 'It is under strain', ['It is booming', 'It is mature', 'It has no debt'], 'Selling assets to fund losses buys time but can’t last.'),
+    q('A', 'scenario', 'A firm sells its headquarters to cover operating losses. What does that suggest?', 'It is under strain', ['It is booming and expanding', 'It is mature', 'It has no debt'], 'Selling assets to fund losses buys time but can’t last.'),
     q('N', 'reasoning', 'Why is a start-up’s negative operating cash flow not always alarming?', 'It’s expected early on', ['Start-ups have no costs', 'Cash is never needed', 'It is illegal to profit'], 'Young firms often spend ahead of sales while building the business.'),
     q('N', 'reasoning', 'Why treat patterns as a starting point?', 'Details can change the story', ['Patterns are always wrong', 'Signs never change', 'Cash is never reported'], 'One-off events can flip a sign; the details explain why.')
   ]
@@ -247,7 +247,7 @@ const lessons = [
     q('A', 'scenario', 'Conversion has been 0.4 for four years. What should Omar do?', 'Look for where cash is stuck', ['Ignore it', 'Assume fraud', 'Buy more at once'], 'Years of low conversion call for checking receivables and inventory.'),
     q('A', 'scenario', 'Conversion dropped one year because a big customer paid two days late. Is that a trend?', 'No, it’s timing', ['Yes, a crisis', 'Yes, fraud', 'It means no sales'], 'A one-off delay shifts cash between years without a lasting change.'),
     q('N', 'reasoning', 'Why look at conversion over several years?', 'Timing effects even out', ['One year is never reported', 'Profit never changes', 'Cash is always equal'], 'Multi-year figures smooth out payments that land just before or after year end.'),
-    q('N', 'reasoning', 'Why can free cash conversion be low for a healthy firm?', 'It invests heavily', ['It has no profit', 'It sells nothing', 'It has no costs'], 'Big capex for growth lowers free cash without weak earnings.')
+    q('N', 'reasoning', 'Why can free cash conversion be low for a healthy firm?', 'It invests heavily', ['It has no profit this year', 'It sells nothing', 'It has no costs'], 'Big capex for growth lowers free cash without weak earnings.')
   ]
 },
 {
@@ -270,13 +270,13 @@ const lessons = [
   sources: [SRC.finraStatements, SRC.finStatements],
   quiz: [
     q('F', 'concept', 'What is the FCF payout ratio?', 'Dividends ÷ free cash flow', ['Price ÷ earnings', 'Debt ÷ equity', 'Sales ÷ assets'], 'It shows how much of free cash flow goes to dividends.'),
-    q('F', 'concept', 'What does a payout above 100% mean?', 'More paid than produced', ['The dividend is tiny', 'Debt was repaid', 'Sales doubled'], 'The company paid owners more cash than it generated.'),
+    q('F', 'concept', 'What does a payout above 100% mean?', 'More paid than produced', ['The dividend is tiny next to profit', 'Debt was repaid', 'Sales doubled'], 'The company paid owners more cash than it generated.'),
     c('A', 'Free cash flow is $50 million and dividends $25 million. What is the FCF payout ratio?', 'pctOf', [25, 50], 'pct1', [200, 75, 25], ok => `Divide dividends by FCF: 25 ÷ 50 = ${ok}.`),
     c('A', 'Free cash flow is $20 million and dividends $30 million. What is the FCF payout ratio?', 'pctOf', [30, 20], 'pct1', [66.7, 50, 10], ok => `Divide dividends by FCF: 30 ÷ 20 = ${ok}.`),
-    q('A', 'scenario', 'A firm’s payout has topped 100% for five years as debt grows. What is the risk?', 'A dividend cut', ['A huge raise', 'No risk', 'Lower taxes'], 'Borrowing to pay owners year after year often ends in a cut.'),
+    q('A', 'scenario', 'A firm’s payout has topped 100% for five years as debt grows. What is the risk?', 'A dividend cut', ['A big dividend raise', 'No risk at all', 'Lower taxes'], 'Borrowing to pay owners year after year often ends in a cut.'),
     q('A', 'scenario', 'Payout hit 120% in one heavy investment year, then fell back. Is that alarming?', 'Not by itself', ['Yes, always', 'It means fraud', 'It means no profit'], 'One year above 100% with a clear reason is different from a trend.'),
     q('N', 'reasoning', 'Why might a dividend cut hurt the share price?', 'Many owners want the income', ['Prices are fixed', 'Dividends are taxes', 'Shares disappear'], 'Income-focused investors may sell when the payout is reduced.'),
-    q('N', 'reasoning', 'Why add buybacks when judging cash returned to owners?', 'They use cash too', ['They add revenue', 'They are free', 'They lower costs'], 'Buybacks and dividends both send cash to shareholders.')
+    q('N', 'reasoning', 'Why add buybacks when judging cash returned to owners?', 'They use cash too', ['They add new revenue', 'They are free to do', 'They lower costs'], 'Buybacks and dividends both send cash to shareholders.')
   ]
 },
 {

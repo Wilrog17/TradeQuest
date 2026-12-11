@@ -34,14 +34,14 @@ const lessons = [
   recap: ['Shareholders elect the board; the board oversees managers.', 'Managers run the business day to day.', 'Governance helps keep managers working for owners.'],
   sources: [SRC.voting],
   quiz: [
-    q('F', 'concept', 'Who elects the board of directors?', 'Shareholders', ['The CEO', 'Customers', 'Suppliers'], 'Shareholders vote to elect directors who represent them.'),
-    q('F', 'concept', 'What is corporate governance?', 'Rules keeping managers accountable', ['A tax on profits', 'A sales strategy', 'A type of loan'], 'Governance covers how a company is directed and held to account.'),
+    q('F', 'concept', 'Who elects the board of directors?', 'Shareholders', ['The CEO and top team', 'Customers', 'Suppliers'], 'Shareholders vote to elect directors who represent them.'),
+    q('F', 'concept', 'What is corporate governance?', 'Rules keeping managers accountable', ['A tax charged on company profits each year', 'A sales strategy', 'A type of loan'], 'Governance covers how a company is directed and held to account.'),
     c('A', 'A board has 12 directors, and 9 are independent. What share is independent?', 'pctOf', [9, 12], 'pct1', [9, 133.3, 25], ok => `Divide independent directors by the total: 9 ÷ 12 = ${ok}.`),
     c('A', 'You own 2,000 of a firm’s 4,000,000 shares. What share of the votes do you hold?', 'pctOf', [2000, 4000000], 'pct3', [0.5, 2, 0.005], ok => `Divide your shares by all shares: 2,000 ÷ 4,000,000 = ${ok}.`),
     q('A', 'scenario', 'A CEO wants to buy a rival for a huge sum. Who must usually approve it?', 'The board', ['One customer', 'The newest employee', 'A supplier'], 'Big decisions like major purchases need board approval.'),
-    q('A', 'scenario', 'A manager pushes for a flashy deal that mainly raises their own status. What is that an example of?', 'The agent problem', ['Good governance', 'A dividend', 'A stock split'], 'Managers may act in their own interest rather than the owners’.'),
-    q('N', 'reasoning', 'Why do owners need a board between them and managers?', 'Owners can’t watch daily', ['Boards run the stores', 'Managers own the firm', 'Laws ban owners'], 'Thousands of owners rely on the board to oversee managers for them.'),
-    q('N', 'reasoning', 'Does strong governance guarantee good returns?', 'No, but it lowers some risks', ['Yes, always', 'Only for banks', 'Only in good years'], 'Good oversight reduces costly mistakes but can’t remove business risk.')
+    q('A', 'scenario', 'A manager pushes for a flashy deal that mainly raises their own status. What is that an example of?', 'The agent problem', ['Good governance at work', 'A dividend', 'A stock split'], 'Managers may act in their own interest rather than the owners’.'),
+    q('N', 'reasoning', 'Why do owners need a board between them and managers?', 'Owners can’t watch daily', ['Boards run the stores each day', 'Managers own the firm', 'Laws ban owners'], 'Thousands of owners rely on the board to oversee managers for them.'),
+    q('N', 'reasoning', 'Does strong governance guarantee good returns?', 'No, but it lowers some risks', ['Yes, it always guarantees them', 'Only for banks', 'Only in good years'], 'Good oversight reduces costly mistakes but can’t remove business risk.')
   ]
 },
 {
@@ -63,14 +63,14 @@ const lessons = [
   recap: ['Independent directors can challenge managers more freely.', 'Most directors at listed firms are generally independent.', 'Watch for stale, conflicted or passive boards.'],
   sources: [SRC.voting, SRC.read10k],
   quiz: [
-    q('F', 'concept', 'What is an inside director?', 'A director who works there', ['A director with no ties', 'A shareholder', 'An auditor'], 'Inside directors are also employees, such as the CEO.'),
+    q('F', 'concept', 'What is an inside director?', 'A director who works there', ['A director with no ties to the firm', 'A shareholder', 'An auditor'], 'Inside directors are also employees, such as the CEO.'),
     q('F', 'concept', 'What does the board chair do?', 'Leads the board', ['Runs the factory', 'Audits the books', 'Sets tax rates'], 'The chair runs board meetings and leads its work.'),
     c('A', 'A board has 10 members; 3 work for the company. What share is independent, if the rest are?', 'pctOf', [7, 10], 'pct1', [30, 3, 10], ok => `Seven of ten are independent: 7 ÷ 10 = ${ok}.`),
     c('A', 'Four of a board’s 11 directors have served over 20 years. What share is that?', 'pctOf', [4, 11], 'pct1', [40, 7, 27.5], ok => `Divide long-serving directors by the total: 4 ÷ 11 = ${ok}.`),
-    q('A', 'scenario', 'The CEO is also the board chair. What concern might investors raise?', 'Less independent oversight', ['Lower taxes', 'Higher sales', 'More dividends'], 'One person leading both roles can weaken the board’s check on managers.'),
+    q('A', 'scenario', 'The CEO is also the board chair. What concern might investors raise?', 'Less independent oversight', ['Lower taxes for the company each year', 'Higher sales', 'More dividends'], 'One person leading both roles can weaken the board’s check on managers.'),
     q('A', 'scenario', 'A director’s firm sells $20M a year of supplies to the company. Is that director independent?', 'Probably not', ['Yes, clearly', 'Only on weekends', 'Only if unpaid'], 'A large business relationship can create a conflict of interest.'),
-    q('N', 'reasoning', 'Why does director independence matter to shareholders?', 'They can challenge managers', ['They run daily operations', 'They set the share price', 'They pay all taxes'], 'Directors without ties can push back when managers go wrong.'),
-    q('N', 'reasoning', 'Why can a board with no new members in decades be a concern?', 'It may stop questioning', ['It must be illegal', 'It has no directors', 'It pays no dividend'], 'Long-settled boards can grow too comfortable with management.')
+    q('N', 'reasoning', 'Why does director independence matter to shareholders?', 'They can challenge managers', ['They run the daily operations', 'They set the share price', 'They pay all taxes'], 'Directors without ties can push back when managers go wrong.'),
+    q('N', 'reasoning', 'Why can a board with no new members in decades be a concern?', 'It may stop questioning', ['Such a board is not legal', 'It has no directors', 'It pays no dividend'], 'Long-settled boards can grow too comfortable with management.')
   ]
 },
 {
@@ -92,14 +92,14 @@ const lessons = [
   recap: ['Audit, compensation and nominating committees are standard.', 'The audit committee protects the reliability of the numbers.', 'Frequent auditor changes deserve a closer look.'],
   sources: [SRC.read10k, SRC.secRole],
   quiz: [
-    q('F', 'concept', 'What does the compensation committee set?', 'Top managers’ pay', ['Product prices', 'Tax rates', 'Interest rates'], 'It decides pay for the CEO and other senior leaders.'),
+    q('F', 'concept', 'What does the compensation committee set?', 'Top managers’ pay', ['Prices for the products', 'Tax rates', 'Interest rates'], 'It decides pay for the CEO and other senior leaders.'),
     q('F', 'concept', 'What does the nominating committee do?', 'Finds new directors', ['Checks the accounts', 'Sells products', 'Repays debt'], 'It proposes candidates for the board and reviews its work.'),
     c('A', 'The audit committee has 4 members; all are independent. What share is independent?', 'pctOf', [4, 4], 'pct1', [75, 25, 400], ok => `Divide independent members by all members: 4 ÷ 4 = ${ok}.`),
     c('A', 'A firm changed auditors 3 times in 6 years. On average, how many years per auditor?', 'ratio', [6, 3], 'num1', [3, 18, 0.5], ok => `Divide years by auditors: 6 ÷ 3 = ${ok} years each.`),
-    q('A', 'scenario', 'A company drops its auditor right after a disagreement. What should Hana do?', 'Read the disclosure closely', ['Ignore it', 'Buy more at once', 'Assume fraud'], 'An auditor change after a dispute is a reason to read the details.'),
-    q('A', 'scenario', 'A firm files its annual report very late. What might that signal?', 'Possible reporting problems', ['Booming sales', 'Lower taxes', 'A new logo'], 'Late filings can mean trouble closing the books or with the audit.'),
-    q('N', 'reasoning', 'Why does the audit committee matter so much to investors?', 'Analysis needs reliable numbers', ['It sets the share price', 'It sells products', 'It pays dividends'], 'Every ratio and trend depends on trustworthy financial statements.'),
-    q('N', 'reasoning', 'Why are frequent auditor changes a warning sign?', 'They may hide disputes', ['Auditors are free', 'They raise sales', 'They are required'], 'Changing auditors often can mean the company dislikes their findings.')
+    q('A', 'scenario', 'A company drops its auditor right after a disagreement. What should Hana do?', 'Read the disclosure closely', ['Ignore it, auditor changes are routine', 'Buy more at once', 'Assume fraud'], 'An auditor change after a dispute is a reason to read the details.'),
+    q('A', 'scenario', 'A firm files its annual report very late. What might that signal?', 'Possible reporting problems', ['Sales that are booming this year', 'Lower taxes', 'A new logo'], 'Late filings can mean trouble closing the books or with the audit.'),
+    q('N', 'reasoning', 'Why does the audit committee matter so much to investors?', 'Analysis needs reliable numbers', ['It sets the share price each day', 'It sells products', 'It pays dividends'], 'Every ratio and trend depends on trustworthy financial statements.'),
+    q('N', 'reasoning', 'Why are frequent auditor changes a warning sign?', 'They may hide disputes', ['Auditors work for free', 'They raise sales', 'They are required'], 'Changing auditors often can mean the company dislikes their findings.')
   ]
 },
 {
@@ -122,13 +122,13 @@ const lessons = [
   sources: [SRC.voting, SRC.secRole],
   quiz: [
     q('F', 'concept', 'Which part of pay does not depend on results?', 'Base salary', ['Cash bonus', 'Stock awards', 'Stock options'], 'Salary is fixed; the other parts depend on targets or the share price.'),
-    q('F', 'concept', 'Why are stock awards often spread over several years?', 'To reward long-term results', ['To lower taxes', 'To hide pay', 'To raise prices'], 'Spreading awards ties pay to how the company does over time.'),
+    q('F', 'concept', 'Why are stock awards often spread over several years?', 'To reward long-term results', ['To lower the firm’s tax bill each year', 'To hide pay', 'To raise prices'], 'Spreading awards ties pay to how the company does over time.'),
     c('A', 'Salary is $1.0M, bonus $2.0M and stock awards $7.0M. What is total pay in millions?', 'sum', [1, 2, 7], 'num1', [9, 3, 8], ok => `Add the parts: 1 + 2 + 7 = ${ok} million.`),
     c('A', 'Total pay is $10 million, of which $9 million depends on results. What share is that?', 'pctOf', [9, 10], 'pct1', [10, 1.1, 19], ok => `Divide results-based pay by total pay: 9 ÷ 10 = ${ok}.`),
-    q('A', 'scenario', 'A bonus is paid for revenue growth, and the CEO buys costly rivals. What risk is this?', 'Paying for size, not value', ['No risk at all', 'Lower taxes', 'A stock split'], 'Buying revenue can raise pay while hurting owners’ returns.'),
-    q('A', 'scenario', 'Bonus targets were lowered after a bad year so bonuses still paid. What does that suggest?', 'Weak pay discipline', ['Strong governance', 'Higher profits', 'Lower debt'], 'Moving the goalposts breaks the link between pay and results.'),
-    q('N', 'reasoning', 'Why can pay tied to a single yearly profit target cause problems?', 'It can encourage short-termism', ['It always helps', 'It is illegal', 'It lowers sales'], 'Managers might cut useful long-term spending to hit this year’s number.'),
-    q('N', 'reasoning', 'Why do owners like pay linked to multi-year returns?', 'Leaders gain when owners gain', ['It costs nothing', 'It removes risk', 'It ends audits'], 'Shared long-term goals line up managers’ interests with owners’.')
+    q('A', 'scenario', 'A bonus is paid for revenue growth, and the CEO buys costly rivals. What risk is this?', 'Paying for size, not value', ['No risk at all, growth is good', 'Lower taxes', 'A stock split'], 'Buying revenue can raise pay while hurting owners’ returns.'),
+    q('A', 'scenario', 'Bonus targets were lowered after a bad year so bonuses still paid. What does that suggest?', 'Weak pay discipline', ['Strong governance by the board', 'Higher profits', 'Lower debt'], 'Moving the goalposts breaks the link between pay and results.'),
+    q('N', 'reasoning', 'Why can pay tied to a single yearly profit target cause problems?', 'It can encourage short-termism', ['It is not allowed under the law', 'It always helps', 'It lowers sales'], 'Managers might cut useful long-term spending to hit this year’s number.'),
+    q('N', 'reasoning', 'Why do owners like pay linked to multi-year returns?', 'Leaders gain when owners gain', ['It costs the company nothing at all', 'It removes risk', 'It ends audits'], 'Shared long-term goals line up managers’ interests with owners’.')
   ]
 },
 {
@@ -150,14 +150,14 @@ const lessons = [
   recap: ['The proxy covers directors, pay, proposals and insider deals.', 'Start with pay, then directors, then insider deals.', 'Reading it helps you vote as an informed owner.'],
   sources: [SRC.voting, SRC.read10k],
   quiz: [
-    q('F', 'concept', 'When do shareholders receive the proxy statement?', 'Before the yearly meeting', ['After a stock split', 'With each paycheck', 'Only at listing'], 'It arrives ahead of the meeting so owners can vote.'),
-    q('F', 'concept', 'What is a related-party transaction?', 'A deal with insiders', ['A sale to strangers', 'A tax payment', 'A bank deposit'], 'It is a deal between the company and its insiders or their families.'),
+    q('F', 'concept', 'When do shareholders receive the proxy statement?', 'Before the yearly meeting', ['After a stock split is announced', 'With each paycheck', 'Only at listing'], 'It arrives ahead of the meeting so owners can vote.'),
+    q('F', 'concept', 'What is a related-party transaction?', 'A deal with insiders', ['A sale to unrelated customers', 'A tax payment', 'A bank deposit'], 'It is a deal between the company and its insiders or their families.'),
     c('A', 'Of $12 million in CEO pay, $3 million is salary. What share is fixed?', 'pctOf', [3, 12], 'pct1', [75, 4, 36], ok => `Divide salary by total pay: 3 ÷ 12 = ${ok}.`),
     c('A', 'A proposal won 46 million of 80 million votes cast. What share is that?', 'pctOf', [46, 80], 'pct1', [42.5, 34, 174], ok => `Divide votes for by votes cast: 46 ÷ 80 = ${ok}.`),
-    q('A', 'scenario', 'The company rents offices from the CEO’s family. Where would this show?', 'Related-party transactions', ['Revenue', 'Inventory', 'Product reviews'], 'Deals with insiders’ families are disclosed as related-party transactions.'),
-    q('A', 'scenario', 'Many shareholders back a proposal for an independent chair. What does that show?', 'Owner concern about oversight', ['Record sales', 'Lower taxes', 'A new product'], 'Proposals reveal what other owners want changed.'),
-    q('N', 'reasoning', 'Why start with the pay summary?', 'Pay shows what leaders chase', ['It is the shortest part', 'It sets the share price', 'It lists products'], 'Incentives shape decisions, so pay reveals priorities.'),
-    q('N', 'reasoning', 'Why can related-party deals worry investors?', 'Insiders may benefit unfairly', ['They are always illegal', 'They raise sales', 'They cut taxes'], 'Deals with insiders may not be on fair terms for owners.')
+    q('A', 'scenario', 'The company rents offices from the CEO’s family. Where would this show?', 'Related-party transactions', ['Revenue', 'Inventory', 'Product reviews on its website'], 'Deals with insiders’ families are disclosed as related-party transactions.'),
+    q('A', 'scenario', 'Many shareholders back a proposal for an independent chair. What does that show?', 'Owner concern about oversight', ['Record sales during the last year', 'Lower taxes', 'A new product'], 'Proposals reveal what other owners want changed.'),
+    q('N', 'reasoning', 'Why start with the pay summary?', 'Pay shows what leaders chase', ['It is the shortest part of the proxy', 'It sets the share price', 'It lists products'], 'Incentives shape decisions, so pay reveals priorities.'),
+    q('N', 'reasoning', 'Why can related-party deals worry investors?', 'Insiders may benefit unfairly', ['They are always against the law', 'They raise sales', 'They cut taxes'], 'Deals with insiders may not be on fair terms for owners.')
   ]
 },
 {
@@ -179,14 +179,14 @@ const lessons = [
   recap: ['Insider trades are reported publicly.', 'Buying, especially by several insiders, can be a good sign.', 'Selling has many ordinary reasons; watch for heavy, clustered sales.'],
   sources: [SRC.secRole, SRC.secMission],
   quiz: [
-    q('F', 'concept', 'Who counts as an insider here?', 'Directors and top officers', ['Any customer', 'Any employee', 'Any supplier'], 'Directors, senior officers and very large holders report their trades.'),
-    q('F', 'concept', 'Are insider trades kept secret?', 'No, they are reported', ['Yes, always', 'Only for banks', 'Only if small'], 'Insiders must report trades to the SEC, and the reports are public.'),
+    q('F', 'concept', 'Who counts as an insider here?', 'Directors and top officers', ['Any customer of the firm', 'Any employee at all', 'Any supplier'], 'Directors, senior officers and very large holders report their trades.'),
+    q('F', 'concept', 'Are insider trades kept secret?', 'No, they are reported', ['Yes, they are always kept private', 'Only for banks', 'Only if small'], 'Insiders must report trades to the SEC, and the reports are public.'),
     c('A', 'A CEO holds 400,000 shares and sells 20,000. What share of her holding is that?', 'pctOf', [20000, 400000], 'pct1', [20, 0.5, 50], ok => `Divide shares sold by shares held: 20,000 ÷ 400,000 = ${ok}.`),
     c('A', 'A director buys 10,000 shares at $25 each. How much did she spend?', 'product', [10000, 25], 'usd', [2500, 400, 25000], ok => `Multiply shares by price: 10,000 × $25 = ${ok}.`),
-    q('A', 'scenario', 'Four directors buy shares with their own money in one month. What might it suggest?', 'They expect the shares to rise', ['They expect a crash', 'They must by law', 'Nothing at all'], 'Several insiders buying is a stronger sign of confidence.'),
-    q('A', 'scenario', 'A manager trades on secret news of a coming takeover. What is that?', 'Illegal insider trading', ['A normal trade', 'A stock award', 'A dividend'], 'Trading on important non-public information breaks the law.'),
-    q('N', 'reasoning', 'Why is insider selling harder to read than buying?', 'People sell for many reasons', ['Selling is illegal', 'Selling is never reported', 'Buying is random'], 'Taxes, homes and diversification all lead to ordinary sales.'),
-    q('N', 'reasoning', 'Why is heavy selling by many insiders more notable?', 'It may reflect shared doubts', ['It is always routine', 'It raises dividends', 'It lowers taxes'], 'Many insiders cutting holdings at once can signal concern.')
+    q('A', 'scenario', 'Four directors buy shares with their own money in one month. What might it suggest?', 'They expect the shares to rise', ['They are required to by law', 'They expect a crash', 'Nothing at all'], 'Several insiders buying is a stronger sign of confidence.'),
+    q('A', 'scenario', 'A manager trades on secret news of a coming takeover. What is that?', 'Illegal insider trading', ['A normal and legal trade', 'A stock award', 'A dividend'], 'Trading on important non-public information breaks the law.'),
+    q('N', 'reasoning', 'Why is insider selling harder to read than buying?', 'People sell for many reasons', ['Selling by insiders is not allowed', 'Selling is never reported', 'Buying is random'], 'Taxes, homes and diversification all lead to ordinary sales.'),
+    q('N', 'reasoning', 'Why is heavy selling by many insiders more notable?', 'It may reflect shared doubts', ['It is always routine and meaningless', 'It raises dividends', 'It lowers taxes'], 'Many insiders cutting holdings at once can signal concern.')
   ]
 },
 {
@@ -208,14 +208,14 @@ const lessons = [
   recap: ['Cash can be reinvested, used for purchases, repay debt or return to owners.', 'Good allocation earns more than the money costs.', 'Watch for write-downs, debt-funded buybacks and growth for its own sake.'],
   sources: [SRC.read10k],
   quiz: [
-    q('F', 'concept', 'What is capital allocation?', 'Deciding how to use money', ['Counting staff', 'Filing taxes', 'Designing products'], 'It is management’s choice of where the company’s cash goes.'),
-    q('F', 'concept', 'When does a dividend make most sense?', 'Cash exceeds good projects', ['Debt is very high', 'Sales are falling fast', 'Cash is short'], 'Returning cash suits firms with more money than good uses.'),
+    q('F', 'concept', 'What is capital allocation?', 'Deciding how to use money', ['Counting how many staff to hire', 'Filing taxes', 'Designing products'], 'It is management’s choice of where the company’s cash goes.'),
+    q('F', 'concept', 'When does a dividend make most sense?', 'Cash exceeds good projects', ['When debt is already very high', 'Sales are falling fast', 'Cash is short'], 'Returning cash suits firms with more money than good uses.'),
     c('A', 'A project costs $50 million and earns $6 million a year. What is the yearly return?', 'pctOf', [6, 50], 'pct1', [8.3, 6, 44], ok => `Divide yearly earnings by cost: 6 ÷ 50 = ${ok}.`),
     c('A', 'A firm paid $800 million for a rival and later wrote down $300 million. What share was written down?', 'pctOf', [300, 800], 'pct1', [26.7, 62.5, 500], ok => `Divide the write-down by the price: 300 ÷ 800 = ${ok}.`),
     q('A', 'scenario', 'A firm with heavy, costly debt has spare cash. What may be the best use?', 'Repay debt', ['Buy a yacht', 'Raise pay only', 'Hold it forever'], 'Paying down expensive debt can lower risk and interest costs.'),
-    q('A', 'scenario', 'A string of acquisitions ended in big write-downs. What does it suggest?', 'Poor capital allocation', ['Strong allocation', 'Lower taxes', 'More customers'], 'Repeated write-downs mean the company overpaid.'),
-    q('N', 'reasoning', 'Why can capital allocation matter as much as daily operations?', 'It compounds over years', ['It is a one-off', 'It ignores cash', 'It sets prices'], 'Good or bad choices repeat and build up over time.'),
-    q('N', 'reasoning', 'Why are buybacks at very high prices poor value?', 'Owners pay too much', ['They are illegal', 'They raise taxes', 'They cut sales'], 'Buying shares above their worth uses owners’ cash badly.')
+    q('A', 'scenario', 'A string of acquisitions ended in big write-downs. What does it suggest?', 'Poor capital allocation', ['Strong capital allocation skills', 'Lower taxes', 'More customers'], 'Repeated write-downs mean the company overpaid.'),
+    q('N', 'reasoning', 'Why can capital allocation matter as much as daily operations?', 'It compounds over years', ['It is only a one-off decision', 'It ignores cash', 'It sets prices'], 'Good or bad choices repeat and build up over time.'),
+    q('N', 'reasoning', 'Why are buybacks at very high prices poor value?', 'Owners pay too much', ['They are not allowed by law', 'They raise taxes', 'They cut sales'], 'Buying shares above their worth uses owners’ cash badly.')
   ]
 },
 {
@@ -237,13 +237,13 @@ const lessons = [
   recap: ['Compare specific promises with later results.', 'Trust plain explanations and consistent measures.', 'Watch for shifting measures and repeated excuses.'],
   sources: [SRC.read10k],
   quiz: [
-    q('F', 'concept', 'What is an earnings call?', 'Managers discussing results', ['A tax audit', 'A product launch', 'A board election'], 'Managers present results and answer analysts’ questions.'),
-    q('F', 'concept', 'Why write down specific promises?', 'To check them later', ['To file taxes', 'To set prices', 'To hire staff'], 'Specific goals can be compared with what actually happened.'),
+    q('F', 'concept', 'What is an earnings call?', 'Managers discussing results', ['A tax audit by the government', 'A product launch', 'A board election'], 'Managers present results and answer analysts’ questions.'),
+    q('F', 'concept', 'Why write down specific promises?', 'To check them later', ['To file the firm’s taxes', 'To set prices', 'To hire staff'], 'Specific goals can be compared with what actually happened.'),
     c('A', 'Managers promised 40 new stores and opened 22. What share of the goal was met?', 'pctOf', [22, 40], 'pct1', [45, 18, 181.8], ok => `Divide stores opened by the goal: 22 ÷ 40 = ${ok}.`),
     c('A', 'Managers promised $50 million of cost cuts and achieved $48 million. What share was met?', 'pctOf', [48, 50], 'pct1', [104.2, 2, 98], ok => `Divide the cuts achieved by the goal: 48 ÷ 50 = ${ok}.`),
-    q('A', 'scenario', 'A CEO changes the main performance measure every year. What might that suggest?', 'Picking flattering numbers', ['Excellent honesty', 'Lower taxes', 'Higher dividends'], 'Switching measures can hide weak results.'),
-    q('A', 'scenario', 'Managers say plainly a product failed and explain what they’ll change. What does that show?', 'Honest communication', ['Hidden fraud', 'Weak governance', 'Nothing useful'], 'Admitting mistakes clearly is a sign of trustworthy leadership.'),
-    q('N', 'reasoning', 'Why is one missed goal less worrying than a pattern?', 'Patterns show habits', ['One miss is illegal', 'Goals never matter', 'Patterns are random'], 'Repeated misses with new excuses reveal how managers operate.'),
+    q('A', 'scenario', 'A CEO changes the main performance measure every year. What might that suggest?', 'Picking flattering numbers', ['Excellent honesty with owners', 'Lower taxes', 'Higher dividends'], 'Switching measures can hide weak results.'),
+    q('A', 'scenario', 'Managers say plainly a product failed and explain what they’ll change. What does that show?', 'Honest communication', ['Hidden fraud in the accounts', 'Weak governance', 'Nothing useful'], 'Admitting mistakes clearly is a sign of trustworthy leadership.'),
+    q('N', 'reasoning', 'Why is one missed goal less worrying than a pattern?', 'Patterns show habits', ['One miss is against the rules', 'Goals never matter', 'Patterns are random'], 'Repeated misses with new excuses reveal how managers operate.'),
     q('N', 'reasoning', 'Why can heavy use of adjusted figures be a warning?', 'Real costs may be left out', ['They are always required', 'They raise sales', 'They cut debt'], 'Adjusted figures can paint a rosier picture than the full accounts.')
   ]
 },
@@ -267,13 +267,13 @@ const lessons = [
   recap: ['Insider deals, auditor changes and restatements are red flags.', 'Dual-class shares can give founders control with a minority stake.', 'Several red flags together call for caution.'],
   sources: [SRC.voting, SRC.read10k],
   quiz: [
-    q('F', 'concept', 'What is a restatement?', 'Correcting past results', ['A new product', 'A dividend raise', 'A stock split'], 'A restatement fixes financial numbers that were reported before.'),
-    q('F', 'concept', 'What are dual-class shares?', 'Classes with different votes', ['Shares in two countries', 'Shares and bonds', 'Two share prices'], 'Different classes carry different voting power.'),
+    q('F', 'concept', 'What is a restatement?', 'Correcting past results', ['A new product launch by the firm', 'A dividend raise', 'A stock split'], 'A restatement fixes financial numbers that were reported before.'),
+    q('F', 'concept', 'What are dual-class shares?', 'Classes with different votes', ['Shares listed in two countries', 'Shares and bonds', 'Two share prices'], 'Different classes carry different voting power.'),
     c('A', 'Founders hold 10M shares with 10 votes each. How many votes do they have, in millions?', 'product', [10, 10], 'num1', [20, 1, 10], ok => `Multiply shares by votes per share: 10 × 10 = ${ok} million.`),
     c('A', 'Founders have 100M votes and the public 90M. What share of votes do founders hold?', 'pctOf', [100, 190], 'pct1', [62.6, 47.4, 111.1], ok => `Divide founder votes by all votes: 100 ÷ 190 = ${ok}.`),
     q('A', 'scenario', 'A company restated its profits three years in a row. What should Theo do?', 'Treat the numbers with caution', ['Trust them fully', 'Ignore it', 'Buy more at once'], 'Repeated restatements question the reliability of the accounts.'),
     q('A', 'scenario', 'A founder controls 60% of votes with 10% of shares. What do public owners lose?', 'Much of their say', ['All their dividends', 'Their shares', 'Nothing at all'], 'With little voting power, public owners can’t easily change decisions.'),
-    q('N', 'reasoning', 'Why might investors accept dual-class shares?', 'Founders may plan long term', ['They always raise returns', 'They remove all risk', 'They are required'], 'Control can protect long-term plans, if founders use it well.'),
+    q('N', 'reasoning', 'Why might investors accept dual-class shares?', 'Founders may plan long term', ['They always raise the returns', 'They remove all risk', 'They are required'], 'Control can protect long-term plans, if founders use it well.'),
     q('N', 'reasoning', 'Why do red flags around the accounts matter most?', 'All analysis relies on them', ['They set the share price', 'They raise sales', 'They lower debt'], 'If the numbers can’t be trusted, every ratio built on them fails.')
   ]
 },
@@ -297,12 +297,12 @@ const lessons = [
   sources: [SRC.voting, SRC.read10k, SRC.secRole],
   quiz: [
     q('F', 'concept', 'Where do most checklist answers come from?', 'The proxy and yearly report', ['Social media', 'Product reviews', 'Stock charts'], 'These documents cover directors, pay, deals and audits.'),
-    q('F', 'concept', 'What does “skin in the game” mean here?', 'Insiders own real shares', ['Managers play sports', 'The firm owns a gym', 'Directors are unpaid'], 'Leaders who own shares gain and lose with other owners.'),
+    q('F', 'concept', 'What does “skin in the game” mean here?', 'Insiders own real shares', ['Managers play team sports', 'The firm owns a gym', 'Directors are unpaid workers'], 'Leaders who own shares gain and lose with other owners.'),
     c('A', 'A firm scores 7 of 8 on the checklist. What share is that?', 'pctOf', [7, 8], 'pct1', [70, 8, 78], ok => `Divide the score by the questions: 7 ÷ 8 = ${ok}.`),
     c('A', 'A firm scores 3 of 8 on the checklist. What share is that?', 'pctOf', [3, 8], 'pct1', [30, 266.7, 62.5], ok => `Divide the score by the questions: 3 ÷ 8 = ${ok}.`),
     q('A', 'scenario', 'A firm scores well, but pay is mostly yearly bonuses. What is fair to note?', 'Pay design is a weak spot', ['It is badly run', 'It is fraudulent', 'Nothing at all'], 'Short-term pay can push managers toward short-term targets.'),
     q('A', 'scenario', 'A firm scores 2 of 8, including restatements. What is a sensible response?', 'Be very cautious', ['Buy more at once', 'Ignore the checklist', 'Assume it’s perfect'], 'Many governance problems, especially in the accounts, call for caution.'),
-    q('N', 'reasoning', 'Does a high governance score mean the shares are a good buy?', 'No, price matters too', ['Yes, always', 'Only for banks', 'Only in a boom'], 'Governance builds trust, but value depends on price and prospects.'),
+    q('N', 'reasoning', 'Does a high governance score mean the shares are a good buy?', 'No, price matters too', ['Yes, it always means a good buy', 'Only for banks', 'Only in a boom'], 'Governance builds trust, but value depends on price and prospects.'),
     q('N', 'reasoning', 'Why start research with governance?', 'Trust underpins the numbers', ['It is the only factor', 'It sets the price', 'It removes risk'], 'If you can’t trust the people or the numbers, other analysis is weak.')
   ]
 }

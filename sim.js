@@ -67,7 +67,7 @@ function createSim(companies) {
     const [mu, sigma, beta] = c.sim || SECTOR[c.sec] || [0.06, 0.3, 1];
     /* Own (idiosyncratic) volatility: what is left of total volatility after the market part. */
     const idio = Math.sqrt(Math.max(sigma ** 2 - beta ** 2 * (MARKET.sigma ** 2 + MARKET_EVENT_VAR) - COMPANY_EVENT_VAR, 0.06 ** 2));
-    book.set(c.k, {c, mu, sigma, beta, idio, seed: hash(c.k), logs: [Math.log(c.p)], vol: c.vol || 2e5 + hash(c.k + 'v') % 8e5, days: new Map(), bars: new Map()});
+    book.set(c.k, {c, mu, sigma, beta, idio, seed: hash(c.k), logs: [Math.log(c.p)], vol: c.vol || 2e5 + hash(c.k + 'v') % 8e5, days: new Map(), bars: new Map(), mins: new Map()});
   }
   const dayOf = t => Math.floor((t - ANCHOR) / DAY);
   const dayStart = d => ANCHOR + d * DAY;
@@ -175,7 +175,25 @@ function createSim(companies) {
       const d = dayOf(t), i = Math.round((t - dayStart(d)) / STEP), p = cents(Math.exp(nodes(b, d)[i]));
       h = Math.max(h, p); l = Math.min(l, p); vol += stepVolume(b, d, i);
     }
+    /* From FINE the price also moves within each minute, so the high and low include every 5-second tick: the same
+       prices the quote shows, so a live candle drawn from quotes matches this bar when it is fetched again. */
+    if (to > FINE) for (let m = Math.floor(Math.max(from, FINE) / MIN); m * MIN <= to; m++) {
+      const [mh, ml] = m * MIN >= from && (m + 1) * MIN <= to ? minuteRange(b, m) : tickRange(b, Math.max(m * MIN, from), Math.min((m + 1) * MIN, to));
+      h = Math.max(h, mh); l = Math.min(l, ml);
+    }
     return {o, h, l, c, v: vol};
+  }
+  function tickRange(b, from, to) {
+    let h = -Infinity, l = Infinity;
+    for (let t = Math.ceil(from / TICK) * TICK; t <= to; t += TICK) { const p = priceAt(b.c.k, t); h = Math.max(h, p); l = Math.min(l, p); }
+    return [h, l];
+  }
+  /* A whole minute's high and low never change, so they are kept (about two days' worth per company). */
+  function minuteRange(b, m) {
+    let x = b.mins.get(m); if (x) return x;
+    x = tickRange(b, m * MIN, (m + 1) * MIN); b.mins.set(m, x);
+    if (b.mins.size > 3000) b.mins.delete(b.mins.keys().next().value);
+    return x;
   }
   /* A whole finished day never changes, so its bar is computed once. */
   function dayBar(b, d, now) {

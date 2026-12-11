@@ -86,7 +86,7 @@ function price(bars, {label='Price chart', type='candle', axis='date', tip='date
         return `<line x1="${cx(i).toFixed(1)}" x2="${cx(i).toFixed(1)}" y1="${Y(b.h).toFixed(1)}" y2="${Y(b.l).toFixed(1)}" stroke="${c}" vector-effect="non-scaling-stroke"/><rect x="${(cx(i)-bw/2).toFixed(1)}" y="${top.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" fill="${c}"${g?' fill-opacity=".85"':''}/>`; }).join('');
   /* Simple moving average of closes over ma bars (Premium chart overlay); starts once there are enough bars. */
   const maPts = ma>1 && bars.length>ma ? bars.map((b,i) => i<ma-1 ? null : bars.slice(i-ma+1, i+1).reduce((a,x)=>a+x.c,0)/ma) : [];
-  const maLine = maPts.length ? `<polyline class="pc-ma" fill="none" stroke="#f2c35b" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linejoin="round" points="${maPts.map((v,i)=>v===null?'':cx(i).toFixed(1)+','+Y(v).toFixed(1)).filter(Boolean).join(' ')}"/>` : '';
+  const maLine = maPts.length ? `<polyline class="pc-ma" data-ma="${ma}" fill="none" stroke="#f2c35b" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linejoin="round" points="${maPts.map((v,i)=>v===null?'':cx(i).toFixed(1)+','+Y(v).toFixed(1)).filter(Boolean).join(' ')}"/>` : '';
   const vol = bars.map((b,i) => `<rect x="${(cx(i)-bw/2).toFixed(1)}" y="${(VH - b.v/vmax*VH).toFixed(1)}" width="${bw.toFixed(1)}" height="${(b.v/vmax*VH).toFixed(1)}" fill="${b.c>=b.o?'#2fd48f':'#ff7d7d'}" fill-opacity=".45"/>`).join('');
   const ticks = [0.5,1.5,2.5,3.5].map(j => hi-(hi-lo)*j/4), xt = [0,1,2,3].map(j => Math.round(j/3*(n-1))), whole = hi >= 1000;
   const pct = x => (x*100).toFixed(2)+'%';
@@ -156,6 +156,12 @@ if (typeof document !== 'undefined') {
       wick.setAttribute('y1', Y(last.h)); wick.setAttribute('y2', Y(last.l)); wick.setAttribute('stroke', col);
       const top = Math.min(+Y(last.o), +Y(last.c)); rect.setAttribute('y', top.toFixed(1)); rect.setAttribute('height', Math.max(1, Math.abs(Y(last.o)-Y(last.c))).toFixed(1));
       rect.setAttribute('fill', col); g ? rect.setAttribute('fill-opacity', '.85') : rect.removeAttribute('fill-opacity');
+    }
+    /* The moving average's newest point follows the newest close too. */
+    const mal = svg.querySelector('polyline.pc-ma'), man = mal && +mal.dataset.ma;
+    if (mal && man > 1 && n >= man) {
+      const avg = bars.slice(n-man).reduce((a,x)=>a+x.c,0)/man; if (avg > hi || avg < lo) return false;
+      const pts = mal.getAttribute('points').trim().split(' '); pts[pts.length-1] = cx.toFixed(1)+','+Y(avg); mal.setAttribute('points', pts.join(' '));
     }
     const vr = fig.querySelector('.pc-vol svg')?.lastElementChild, vmax = Math.max(+fig.dataset.vmax || 1, last.v);
     if (vr) { const hgt = last.v/vmax*VH; vr.setAttribute('y', (VH-hgt).toFixed(1)); vr.setAttribute('height', hgt.toFixed(1)); vr.setAttribute('fill', col); }

@@ -33,6 +33,10 @@ function checkQuestion(x, where, out, opts = {}) {
   if (opts.exam && !(Number.isInteger(x.l) && x.l >= 0 && x.l <= 10)) e('exam question needs l (lesson 1-10, or 0 for integrative)');
   if (x.calc) { try { if (compute(x.calc) !== x.o[0]) e(`answer key ${x.o[0]} does not match recomputed ${compute(x.calc)}`); } catch (err) { e('calc check failed: ' + err.message); } }
   else if (x.type === 'calc') out.stats.uncheckedCalc++;
+  /* share(amount, pct) returns money and pctOf(part, total) returns a percent; a percent format on share, or a money
+     format on pctOf, means the two were swapped (this happened in Units 42–47 before it was caught). */
+  if (x.calc && x.calc.fn === 'share' && /^pct/.test(x.calc.fmt)) e('share() returns an amount, not a percent: use pctOf(part, total)');
+  if (x.calc && x.calc.fn === 'pctOf' && /^usd/.test(x.calc.fmt)) e('pctOf() returns a percent, not an amount: use share(amount, pct)');
   plainCheck(x, opts.plain, m => e(m));
 }
 /* Plain-language limits. In strict mode an over-long part is an error; otherwise it is counted for review. */
@@ -98,7 +102,12 @@ function validateUnit(rec, ctx = {}) {
   for (let l = 1; l <= 10 && exam.length; l++) if (!exam.some(x => x.l === l)) e(`exam has no question from lesson ${l}`);
   for (const lv of S.LEVELS) if (exam.length && exam.filter(x => x.level === lv).length < T.MIN_LEVEL_EXAM) w(`exam has fewer than ${T.MIN_LEVEL_EXAM} ${S.LEVEL_NAMES[lv]} questions`);
   /* Answer-length giveaway: the correct option should not be the longest in most text questions. */
-  const text = [...lessons.flatMap(l => l.quiz || []), ...exam].filter(x => x && Array.isArray(x.o) && Math.max(...x.o.map(o => String(o).length)) > 28);
+  /* Plain-language units have short options, so the 28-character filter would skip almost everything: there every text
+     question counts, knowledge checks included (calculation answers are numbers, so they are left out). */
+  const checksAll = lessons.flatMap(l => (l.sections || []).flatMap(s => s.blocks || []).filter(b => b.check).map(b => b.check));
+  const text = plain.strict
+    ? [...lessons.flatMap(l => l.quiz || []), ...exam, ...checksAll].filter(x => x && Array.isArray(x.o) && x.type !== 'calc')
+    : [...lessons.flatMap(l => l.quiz || []), ...exam].filter(x => x && Array.isArray(x.o) && Math.max(...x.o.map(o => String(o).length)) > 28);
   if (text.length >= 20) { const share = text.filter(x => x.o[0].length > Math.max(...x.o.slice(1).map(o => o.length))).length / text.length; st.longestCorrectShare = +share.toFixed(2); if (share > 0.45) e(`correct answer is the longest option in ${Math.round(share * 100)}% of text questions (limit 45%)`); }
   st.plainToReview = plain.count;
   if (plain.count) w(`${plain.count} question(s) over the plain-language limits, to shorten in the review pass`);

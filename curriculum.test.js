@@ -65,14 +65,13 @@ test('validator: a compact unit is held to the compact minimums, and a bad tier 
   const errs = V.validateUnit({map: c.map, unit: u, status: "complete"}).errors.join('\n'); assert.match(errs, /needs 8/); assert.match(errs, /needs 20/);
   const bad = clone(c.unit); bad.tier = 'tiny'; assert.match(V.validateUnit({map: c.map, unit: bad, status: "complete"}).errors.join('\n'), /tier must be/);
 });
-test('validator: plain-language limits are errors for Units 25+ and reviewed units, a count to review otherwise', () => {
-  const c = built.find(r => r.unit.unit === 23); assert.ok(c);
+test('validator: plain-language limits are errors for every unit, Units 1-80', () => {
   const long = u => { u.lessons[0].quiz[0].q = 'Which of these is true? ' + 'x'.repeat(120); u.lessons[0].quiz[1].o[1] = 'y'.repeat(70); return u; };
-  const soft = V.validateUnit({map: c.map, unit: long(clone(c.unit)), status: 'complete'});
-  assert.equal(soft.errors.filter(m => /plain language/.test(m)).length, 0); assert.ok(soft.stats.plainToReview >= 2);
-  const reviewed = long(clone(c.unit)); reviewed.plain = true;
-  const hard = V.validateUnit({map: c.map, unit: reviewed, status: 'complete'}).errors.join('\n');
-  assert.match(hard, /plain language: question is \d+ characters \(limit 110\)/); assert.match(hard, /plain language: an option is 70 characters/);
+  for (const n of [0, 4, 23]) {
+    const c = built.find(r => r.unit.unit === n); assert.ok(c, `unit index ${n}`);
+    const hard = V.validateUnit({map: c.map, unit: long(clone(c.unit)), status: 'complete'}).errors.join('\n');
+    assert.match(hard, /plain language: question is \d+ characters \(limit 110\)/); assert.match(hard, /plain language: an option is 70 characters/);
+  }
 });
 test('calculation answer keys are recomputed from formulas for every question that declares calc', () => {
   let n = 0;
@@ -157,13 +156,15 @@ test('formulas match hand calculations', () => {
   assert.equal(compute({fn: 'bondPrice', args: [1000, 3, 4, 2], fmt: 'usd2'}), '$981.14'); assert.equal(compute({fn: 'rule72', args: [6], fmt: 'num1'}), '12.0');
 });
 test('scaffold creates a draft that the validator flags as incomplete and the app does not serve', () => {
-  /* Uses the first unit that is not yet published, so the test keeps working as units are published in order. */
-  const k = Object.keys(registry.published()).length, n = k + 1;
+  /* Uses the first unit that is not yet published, so the test keeps working as units are published in order.
+     Once all 80 are published it scaffolds Unit 80 into a temporary folder, which must not touch the published unit. */
+  const all = Object.keys(registry.published()).length, n = Math.min(all + 1, 80), k = n - 1;
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tq-')); const f = tool.scaffold(n, dir);
   const u = require(f); assert.equal(u.status, 'draft'); assert.equal(u.unit, k); assert.equal(u.lessons.length, 10); assert.equal(u.title, MAP.units[k].title);
   const res = V.validateUnit({map: MAP.units[k], unit: u, status: 'draft'}); assert.ok(res.errors.length > 10);
   assert.throws(() => tool.scaffold(n, dir), /already exists/); assert.throws(() => tool.scaffold(81, dir));
-  assert.ok(!(k in registry.published()));
+  if (all < 80) assert.ok(!(k in registry.published()));
+  else assert.equal(registry.published()[k].status, 'complete', 'a scaffolded draft never replaces a published unit');
 });
 test('every registered activity has an implementation, and every tool used in lessons is registered', () => {
   const html = LessonView.render; assert.ok(html);

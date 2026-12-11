@@ -31,14 +31,14 @@ const lessons = [
   recap: ['EPS shows profit for each share you own.', 'Kept profits still belong to owners.', 'Owners gain when profit grows faster than shares.'],
   sources: [SRC.finStatements, SRC.finraStatements],
   quiz: [
-    q('F', 'concept', 'Why do owners watch EPS?', 'It shows profit per share', ['It shows total debt', 'It shows staff numbers', 'It shows the logo'], 'EPS tells each owner how much profit belongs to each share.'),
-    q('F', 'concept', 'Do kept profits belong to owners?', 'Yes, they are reinvested', ['No, to managers', 'No, to lenders', 'Only if paid out'], 'Retained profits are reinvested for owners’ benefit.'),
+    q('F', 'concept', 'Why do owners watch EPS?', 'It shows profit per share', ['It shows the firm’s total debt load', 'It shows staff numbers', 'It shows the logo'], 'EPS tells each owner how much profit belongs to each share.'),
+    q('F', 'concept', 'Do kept profits belong to owners?', 'Yes, they are reinvested', ['No, they belong to the managers', 'No, to lenders', 'Only if paid out'], 'Retained profits are reinvested for owners’ benefit.'),
     c('A', 'Net income is $90 million and there are 30 million shares. What is EPS?', 'eps', [90, 30], 'usd2', [0.33, 120, 60], ok => `Divide net income by shares: $90M ÷ 30M = ${ok}.`),
     c('A', 'EPS is $2.50 and you own 400 shares. What is your slice of profit?', 'product', [2.5, 400], 'usd', [160, 402, 10000], ok => `Multiply EPS by your shares: $2.50 × 400 = ${ok}.`),
     q('A', 'scenario', 'Profit rises 10%, but the firm issues 25% more shares. What happens to EPS?', 'It falls', ['It rises 10%', 'It rises 35%', 'No change'], 'Profit spread across many more shares lowers each slice.'),
-    q('A', 'scenario', 'A firm pays no dividend but EPS grows strongly. Are owners gaining?', 'Yes, through retained profit', ['No, never', 'Only lenders gain', 'Only staff gain'], 'Reinvested profits can raise future earnings and value.'),
-    q('N', 'reasoning', 'Why check EPS when total profit is up?', 'Share count may have grown', ['EPS is always equal', 'Profit is secret', 'Shares never change'], 'More shares can shrink each owner’s slice even as profit grows.'),
-    q('N', 'reasoning', 'Why is rising EPS over many years a good sign?', 'Value is building for owners', ['It lowers taxes', 'It ends risk', 'It sets the price'], 'Steady per-share growth means each slice keeps earning more.')
+    q('A', 'scenario', 'A firm pays no dividend but EPS grows strongly. Are owners gaining?', 'Yes, through retained profit', ['No, owners only gain from dividends', 'Only lenders gain', 'Only staff gain'], 'Reinvested profits can raise future earnings and value.'),
+    q('N', 'reasoning', 'Why check EPS when total profit is up?', 'Share count may have grown', ['EPS always equals total profit', 'Profit is secret', 'Shares never change'], 'More shares can shrink each owner’s slice even as profit grows.'),
+    q('N', 'reasoning', 'Why is rising EPS over many years a good sign?', 'Value is building for owners', ['It always lowers the firm’s taxes', 'It ends risk', 'It sets the price'], 'Steady per-share growth means each slice keeps earning more.')
   ]
 },
 {
@@ -60,14 +60,14 @@ const lessons = [
   recap: ['YoY growth = (this year − last year) ÷ last year.', 'Compare quarters with the same quarter a year earlier.', 'Beware huge growth from a low base.'],
   sources: [SRC.finStatements, SRC.read10k],
   quiz: [
-    q('F', 'concept', 'What does year-over-year growth compare?', 'This year with last year', ['Two companies', 'Price and value', 'Sales and debt'], 'It is the percent change from one year to the next.'),
-    q('F', 'concept', 'Why compare a quarter with the same quarter a year ago?', 'To avoid seasonal swings', ['To raise growth', 'To lower taxes', 'It is random'], 'Comparing like seasons removes regular swings such as holidays.'),
+    q('F', 'concept', 'What does year-over-year growth compare?', 'This year with last year', ['Two different companies’ results', 'Price and value', 'Sales and debt'], 'It is the percent change from one year to the next.'),
+    q('F', 'concept', 'Why compare a quarter with the same quarter a year ago?', 'To avoid seasonal swings', ['To make the growth look higher', 'To lower taxes', 'It is random'], 'Comparing like seasons removes regular swings such as holidays.'),
     c('A', 'EPS rose from $2.20 to $2.42. What is the year-over-year growth?', 'pctChange', [2.2, 2.42], 'pct1', [22, 9.1, 0.2], ok => `Change ÷ last year: (2.42 − 2.20) ÷ 2.20 = ${ok}.`),
     c('A', 'EPS fell from $1.60 to $1.20. What is the year-over-year change?', 'pctChange', [1.6, 1.2], 'pct1', [-40, 33.3, -33.3], ok => `Change ÷ last year: (1.20 − 1.60) ÷ 1.60 = ${ok}.`),
-    q('A', 'scenario', 'A firm reports 150% EPS growth after a terrible prior year. What should you check?', 'EPS over several years', ['Nothing else', 'Only the logo', 'Only this quarter'], 'Huge growth from a low base may just be a recovery.'),
+    q('A', 'scenario', 'A firm reports 150% EPS growth after a terrible prior year. What should you check?', 'EPS over several years', ['Nothing else, it is great news', 'Only the logo', 'Only this quarter'], 'Huge growth from a low base may just be a recovery.'),
     q('A', 'scenario', 'EPS jumped because the firm sold a warehouse. Will that growth repeat?', 'Probably not', ['Yes, every year', 'It must double', 'It is guaranteed'], 'One-off gains don’t recur, so growth won’t continue from them.'),
-    q('N', 'reasoning', 'Why can a single growth rate mislead?', 'The base year may be unusual', ['Growth is always fake', 'Rates never change', 'EPS is secret'], 'An unusually good or bad base year distorts the percent.'),
-    q('N', 'reasoning', 'Why look at actual EPS, not just the percent?', 'To see the real level', ['Percents are illegal', 'EPS never changes', 'It hides growth'], 'The figures show whether the business truly grew.')
+    q('N', 'reasoning', 'Why can a single growth rate mislead?', 'The base year may be unusual', ['Growth figures are always made up', 'Rates never change', 'EPS is secret'], 'An unusually good or bad base year distorts the percent.'),
+    q('N', 'reasoning', 'Why look at actual EPS, not just the percent?', 'To see the real level', ['Percent figures are not allowed', 'EPS never changes', 'It hides growth'], 'The figures show whether the business truly grew.')
   ]
 },
 {
@@ -89,14 +89,14 @@ const lessons = [
   recap: ['CAGR is the steady yearly growth rate over a period.', 'Simple averages overstate growth when there are falls.', 'Test several periods to avoid a misleading start or end.'],
   sources: [SRC.finStatements, SRC.finraStatements],
   quiz: [
-    q('F', 'concept', 'What does CAGR describe?', 'Steady yearly growth rate', ['Total debt', 'One year’s change', 'Share count'], 'It is the constant yearly rate linking start and end values.'),
+    q('F', 'concept', 'What does CAGR describe?', 'Steady yearly growth rate', ['The change in a single year only', 'Total debt', 'Share count'], 'It is the constant yearly rate linking start and end values.'),
     q('F', 'concept', 'Why is a simple average of growth rates misleading?', 'It overstates growth', ['It understates growth', 'It ignores years', 'It is always exact'], 'A fall needs a bigger rise to recover, which simple averages miss.'),
     c('A', 'EPS grew from $2.00 to $3.22 over 5 years. What is the CAGR?', 'cagr', [2, 3.22, 5], 'pct1', [61, 12.2, 8.1], ok => `The steady rate that turns $2.00 into $3.22 in 5 years is ${ok} a year.`),
     c('A', 'EPS grew from $1.00 to $2.00 over 10 years. What is the CAGR?', 'cagr', [1, 2, 10], 'pct1', [10, 100, 5], ok => `The steady rate that doubles EPS in 10 years is about ${ok} a year.`),
-    q('A', 'scenario', 'A 5-year growth figure starts in a very bad year. What is the likely effect?', 'Growth looks too high', ['Growth looks too low', 'No effect', 'Growth is zero'], 'A low starting point flatters the growth rate.'),
-    q('A', 'scenario', 'Two firms both show 10% CAGR; one had wild swings. What else should you look at?', 'Year-by-year results', ['Only the CAGR', 'Only the logo', 'Nothing'], 'CAGR hides volatility; yearly results show how bumpy the path was.'),
+    q('A', 'scenario', 'A 5-year growth figure starts in a very bad year. What is the likely effect?', 'Growth looks too high', ['Growth looks lower than it is', 'No effect', 'Growth is zero'], 'A low starting point flatters the growth rate.'),
+    q('A', 'scenario', 'Two firms both show 10% CAGR; one had wild swings. What else should you look at?', 'Year-by-year results', ['Only the CAGR figure itself', 'Only the logo', 'Nothing'], 'CAGR hides volatility; yearly results show how bumpy the path was.'),
     q('N', 'reasoning', 'Why is CAGR good for comparing firms?', 'It gives one fair yearly rate', ['It removes all risk', 'It sets prices', 'It ignores time'], 'A single steady rate puts different periods on equal terms.'),
-    q('N', 'reasoning', 'Why test several start and end years?', 'To check the picture holds', ['It is required by law', 'Results never change', 'To raise growth'], 'If growth looks similar across periods, it is more trustworthy.')
+    q('N', 'reasoning', 'Why test several start and end years?', 'To check the picture holds', ['It is required by market rules', 'Results never change', 'To raise growth'], 'If growth looks similar across periods, it is more trustworthy.')
   ]
 },
 {
@@ -119,13 +119,13 @@ const lessons = [
   sources: [SRC.finStatements, SRC.finraStatements],
   quiz: [
     q('F', 'concept', 'Which is a source of EPS growth?', 'Margin expansion', ['Issuing many shares', 'Falling sales', 'Higher costs'], 'Keeping more profit from each sale lifts net income and EPS.'),
-    q('F', 'concept', 'How do buybacks affect EPS?', 'Fewer shares raise EPS', ['They always lower EPS', 'No effect at all', 'They raise sales'], 'The same profit spread over fewer shares means higher EPS.'),
+    q('F', 'concept', 'How do buybacks affect EPS?', 'Fewer shares raise EPS', ['They always lower EPS for owners', 'No effect at all', 'They raise sales'], 'The same profit spread over fewer shares means higher EPS.'),
     c('A', 'Sales are $1,050 million and the net margin is 9%. What is net income in millions?', 'product', [1050, 0.09], 'num1', [9.5, 1059, 116.7], ok => `Multiply sales by margin: 1,050 × 0.09 = ${ok} million.`),
     c('A', 'Net income is $94.5 million and shares are 38 million. What is EPS?', 'eps', [94.5, 38], 'usd2', [0.4, 3.59, 132.5], ok => `Divide net income by shares: $94.5M ÷ 38M = ${ok}.`),
     q('A', 'scenario', 'EPS grew 20% a year for five years while sales were flat. What should you ask?', 'Can margins keep rising?', ['Nothing at all', 'Why is the logo blue?', 'Who is the auditor’s friend?'], 'Growth without sales relies on margins and buybacks, which have limits.'),
-    q('A', 'scenario', 'A firm borrows heavily to buy back shares and lift EPS. What is the concern?', 'Growth funded by debt', ['Lower taxes', 'Higher sales', 'No concern'], 'Debt-funded buybacks add risk and can’t continue forever.'),
+    q('A', 'scenario', 'A firm borrows heavily to buy back shares and lift EPS. What is the concern?', 'Growth funded by debt', ['Lower taxes for the company', 'Higher sales', 'No concern at all'], 'Debt-funded buybacks add risk and can’t continue forever.'),
     q('N', 'reasoning', 'Why is sales growth often the most lasting driver?', 'Margins and buybacks have limits', ['Sales never fall', 'It is required', 'It lowers taxes'], 'Margins can’t rise forever and buybacks need cash.'),
-    q('N', 'reasoning', 'Why break EPS growth into its parts?', 'To judge if it can last', ['To hide growth', 'To set the price', 'It is always equal'], 'Knowing the drivers shows how dependable growth is.')
+    q('N', 'reasoning', 'Why break EPS growth into its parts?', 'To judge if it can last', ['To hide the real growth figure', 'To set the price', 'It is always equal'], 'Knowing the drivers shows how dependable growth is.')
   ]
 },
 {
@@ -148,13 +148,13 @@ const lessons = [
   sources: [SRC.finStatements, SRC.read10k],
   quiz: [
     q('F', 'concept', 'What is high-quality earnings growth?', 'Core growth backed by cash', ['Growth from a land sale', 'Growth from a tax trick', 'Any growth at all'], 'Lasting growth comes from the core business and turns into cash.'),
-    q('F', 'concept', 'What does adjusted EPS remove?', 'Items called unusual', ['All costs', 'All sales', 'All taxes'], 'Firms exclude items they view as one-off from adjusted EPS.'),
+    q('F', 'concept', 'What does adjusted EPS remove?', 'Items called unusual', ['All of the firm’s costs', 'All sales', 'All taxes'], 'Firms exclude items they view as one-off from adjusted EPS.'),
     c('A', 'Reported EPS is $2.10, including a $0.45 one-off gain. What is core EPS?', 'diff', [2.1, 0.45], 'usd2', [2.55, 0.45, 1.5], ok => `Subtract the one-off gain: $2.10 − $0.45 = ${ok}.`),
     c('A', 'Reported EPS rose from $1.50 to $2.10. What is the reported growth?', 'pctChange', [1.5, 2.1], 'pct1', [60, 28.6, 10], ok => `Change ÷ last year: (2.10 − 1.50) ÷ 1.50 = ${ok}.`),
     q('A', 'scenario', 'A firm removes “restructuring costs” from adjusted EPS every year. What is fair?', 'Treat them as normal costs', ['Ignore them forever', 'Assume fraud', 'Add them to sales'], 'Costs that recur yearly are part of running the business.'),
     q('A', 'scenario', 'EPS rose 15% because the tax rate fell for one year. How lasting is it?', 'Probably not lasting', ['Permanent', 'Guaranteed to double', 'It is core growth'], 'A temporary tax benefit won’t repeat in future years.'),
-    q('N', 'reasoning', 'Why compare reported and adjusted EPS over years?', 'To see if adjustments recur', ['To raise EPS', 'To lower taxes', 'They are identical'], 'Repeated “one-offs” show adjusted EPS may flatter results.'),
-    q('N', 'reasoning', 'Why should cash flow grow with earnings?', 'It confirms real earnings', ['Cash is optional', 'It lowers debt', 'It sets prices'], 'Earnings backed by cash are more trustworthy.')
+    q('N', 'reasoning', 'Why compare reported and adjusted EPS over years?', 'To see if adjustments recur', ['They are always identical figures', 'To raise EPS', 'To lower taxes'], 'Repeated “one-offs” show adjusted EPS may flatter results.'),
+    q('N', 'reasoning', 'Why should cash flow grow with earnings?', 'It confirms real earnings', ['Cash is optional for a business', 'It lowers debt', 'It sets prices'], 'Earnings backed by cash are more trustworthy.')
   ]
 },
 {
@@ -182,8 +182,8 @@ const lessons = [
     c('A', 'Shares fell from 50 million to 45 million over five years. What is the percent change?', 'pctChange', [50, 45], 'pct1', [-5, 11.1, -11.1], ok => `Change ÷ starting count: (45 − 50) ÷ 50 = ${ok}.`),
     q('A', 'scenario', 'A firm announces big buybacks, but its share count rises each year. Why?', 'More shares issued as pay', ['Buybacks add shares', 'Shares split daily', 'Profit fell'], 'Shares issued as staff pay can outweigh the shares bought back.'),
     q('A', 'scenario', 'A firm buys back shares at a record high using new debt. What is the risk?', 'Overpaying with borrowed money', ['None at all', 'Lower taxes', 'Higher sales'], 'Paying too much with debt can destroy owner value.'),
-    q('N', 'reasoning', 'Why can EPS rise while value falls?', 'Buybacks at too high prices', ['EPS always tracks value', 'Taxes fall', 'Sales rise'], 'Overpaying lifts EPS but hands value to sellers.'),
-    q('N', 'reasoning', 'Why check the five-year share count?', 'It shows the real trend', ['Counts never change', 'It sets the price', 'It lowers costs'], 'A falling count over years shows buybacks truly outpaced issuance.')
+    q('N', 'reasoning', 'Why can EPS rise while value falls?', 'Buybacks at too high prices', ['EPS always tracks value exactly', 'Taxes fall', 'Sales rise'], 'Overpaying lifts EPS but hands value to sellers.'),
+    q('N', 'reasoning', 'Why check the five-year share count?', 'It shows the real trend', ['Share counts never change at all', 'It sets the price', 'It lowers costs'], 'A falling count over years shows buybacks truly outpaced issuance.')
   ]
 },
 {
@@ -205,14 +205,14 @@ const lessons = [
   recap: ['Analysts forecast EPS; the average is the consensus.', 'Beats and misses can move prices sharply.', 'Long-term trends matter more than one quarter.'],
   sources: [SRC.finStatements, SRC.stocks],
   quiz: [
-    q('F', 'concept', 'What is a consensus estimate?', 'Average analyst EPS forecast', ['The CEO’s salary', 'Last year’s EPS', 'A tax figure'], 'It is the average of analysts’ forecasts.'),
-    q('F', 'concept', 'What is an earnings miss?', 'Actual EPS below estimate', ['Actual above estimate', 'No report at all', 'A dividend cut'], 'A miss means results came in under forecasts.'),
+    q('F', 'concept', 'What is a consensus estimate?', 'Average analyst EPS forecast', ['The CEO’s salary for the year', 'Last year’s EPS', 'A tax figure'], 'It is the average of analysts’ forecasts.'),
+    q('F', 'concept', 'What is an earnings miss?', 'Actual EPS below estimate', ['Actual EPS above the estimate', 'No report at all', 'A dividend cut'], 'A miss means results came in under forecasts.'),
     c('A', 'The estimate is $0.80 and actual EPS is $0.72. What is the surprise in percent?', 'pctChange', [0.8, 0.72], 'pct1', [-8, 11.1, 10], ok => `Surprise ÷ estimate: (0.72 − 0.80) ÷ 0.80 = ${ok}.`),
     c('A', 'The estimate is $2.50 and actual EPS is $2.75. What is the surprise in percent?', 'pctChange', [2.5, 2.75], 'pct1', [25, 9.1, -10], ok => `Surprise ÷ estimate: (2.75 − 2.50) ÷ 2.50 = ${ok}.`),
     q('A', 'scenario', 'EPS grew 20%, but investors expected 30%. The shares fall. Why?', 'Results missed expectations', ['Growth is bad', 'Taxes rose', 'Shares split'], 'Prices reflect expectations, so a shortfall can cause a drop.'),
     q('A', 'scenario', 'Results beat estimates, but managers cut guidance. What might happen?', 'Shares may fall', ['Shares must rise', 'Nothing at all', 'Shares double'], 'Weaker forecasts often matter more than the past quarter.'),
     q('N', 'reasoning', 'Why can a weak result lift a share price?', 'It beat low expectations', ['Weak results always help', 'Prices ignore news', 'Taxes fell'], 'If expectations were very low, any beat can be good news.'),
-    q('N', 'reasoning', 'Why focus on multi-year trends rather than one surprise?', 'One quarter is noisy', ['Trends never matter', 'Surprises are fake', 'It sets the price'], 'Long-term value depends on lasting growth, not one result.')
+    q('N', 'reasoning', 'Why focus on multi-year trends rather than one surprise?', 'One quarter is noisy', ['Trends never matter to prices', 'Surprises are fake', 'It sets the price'], 'Long-term value depends on lasting growth, not one result.')
   ]
 },
 {
@@ -234,14 +234,14 @@ const lessons = [
   recap: ['Project EPS by compounding an assumed rate.', 'Use cautious, middle and hopeful scenarios.', 'Expect high growth to fade over time.'],
   sources: [SRC.finStatements, SRC.stocks],
   quiz: [
-    q('F', 'concept', 'What does a projection do?', 'Estimates a future figure', ['Reports past results', 'Sets the price', 'Pays a dividend'], 'Projections apply assumptions to estimate future numbers.'),
+    q('F', 'concept', 'What does a projection do?', 'Estimates a future figure', ['Reports last year’s results', 'Sets the price', 'Pays a dividend'], 'Projections apply assumptions to estimate future numbers.'),
     q('F', 'concept', 'Why use several scenarios?', 'The future is a range', ['One is always right', 'It is required by law', 'To raise EPS'], 'Scenarios show how results change under different assumptions.'),
     c('A', 'EPS is $2.00 and grows 10% a year. What is EPS after 5 years?', 'fv', [2, 0.1, 5], 'usd2', [3, 2.5, 2.2], ok => `Compound for five years: $2.00 × 1.10⁵ = ${ok}.`),
     c('A', 'EPS is $3.00 and grows 4% a year. What is EPS after 3 years?', 'fv', [3, 0.04, 3], 'usd2', [3.36, 3.12, 4.2], ok => `Compound for three years: $3.00 × 1.04³ = ${ok}.`),
-    q('A', 'scenario', 'A share only looks fair if EPS grows 25% a year for ten years. What does that suggest?', 'The price asks a lot', ['It is a bargain', 'Growth is certain', 'Risk is zero'], 'Needing the hopeful case to justify a price leaves no room for error.'),
+    q('A', 'scenario', 'A share only looks fair if EPS grows 25% a year for ten years. What does that suggest?', 'The price asks a lot', ['It is a clear bargain today', 'Growth is certain', 'Risk is zero'], 'Needing the hopeful case to justify a price leaves no room for error.'),
     q('A', 'scenario', 'After two years, actual EPS tracks your cautious scenario. What should you do?', 'Update your view', ['Ignore it', 'Raise all forecasts', 'Delete the model'], 'Real results should reshape your projections.'),
-    q('N', 'reasoning', 'Why does very high growth usually fade?', 'Size and rivals slow it', ['Growth always rises', 'It is illegal', 'Taxes fall'], 'Bigger firms grow more slowly, and rivals copy success.'),
-    q('N', 'reasoning', 'Why are far-off projections less reliable?', 'Errors compound over time', ['They are always exact', 'They ignore growth', 'They set prices'], 'Small mistakes in the rate grow large over many years.')
+    q('N', 'reasoning', 'Why does very high growth usually fade?', 'Size and rivals slow it', ['Growth always speeds up over time', 'It is illegal', 'Taxes fall'], 'Bigger firms grow more slowly, and rivals copy success.'),
+    q('N', 'reasoning', 'Why are far-off projections less reliable?', 'Errors compound over time', ['They are always exactly right', 'They ignore growth', 'They set prices'], 'Small mistakes in the rate grow large over many years.')
   ]
 },
 {
@@ -264,7 +264,7 @@ const lessons = [
   sources: [SRC.finStatements, SRC.stocks],
   quiz: [
     q('F', 'concept', 'What is a cyclical company?', 'Earnings swing with the economy', ['Earnings never change', 'It sells bicycles only', 'It has no debt'], 'Cyclical firms see profits rise and fall with economic conditions.'),
-    q('F', 'concept', 'What are normalized earnings?', 'A typical level over a cycle', ['The peak year', 'The worst year', 'Next year’s guess'], 'They smooth good and bad years into a fair typical level.'),
+    q('F', 'concept', 'What are normalized earnings?', 'A typical level over a cycle', ['The single best peak year', 'The worst year', 'Next year’s guess'], 'They smooth good and bad years into a fair typical level.'),
     c('A', 'EPS over four years was $2, $4, $6 and $0. What is the average?', 'weighted', [[[1, 2], [1, 4], [1, 6], [1, 0]]], 'usd2', [6, 12, 2], ok => `Add the years and divide by 4: (2 + 4 + 6 + 0) ÷ 4 = ${ok}.`),
     c('A', 'EPS fell from a $5.00 peak to $0.50. What is the percent change?', 'pctChange', [5, 0.5], 'pct1', [-50, -10, 900], ok => `Change ÷ peak: (0.50 − 5.00) ÷ 5.00 = ${ok}.`),
     q('A', 'scenario', 'A steel maker looks very cheap on record EPS. What is the risk?', 'Earnings may be at a peak', ['No risk at all', 'EPS must rise', 'Debt disappears'], 'Peak earnings tend to fall, making the share less cheap than it looks.'),
@@ -292,35 +292,35 @@ const lessons = [
   recap: ['Check rate, sources, quality, steadiness and outlook.', 'Slower, cleaner growth can beat faster, messier growth.', 'A growth verdict is not a price verdict.'],
   sources: [SRC.finStatements, SRC.read10k, SRC.finraStatements],
   quiz: [
-    q('F', 'concept', 'What does an earnings review start with?', 'EPS growth over years', ['The logo', 'The share chart', 'A rumor'], 'It begins with how fast EPS has grown over time.'),
-    q('F', 'concept', 'Does a growth verdict tell you to buy?', 'No, price matters too', ['Yes, always', 'Only for banks', 'Only in a boom'], 'Whether to buy also depends on the price you pay.'),
+    q('F', 'concept', 'What does an earnings review start with?', 'EPS growth over years', ['The logo and brand colors', 'The share chart', 'A rumor'], 'It begins with how fast EPS has grown over time.'),
+    q('F', 'concept', 'Does a growth verdict tell you to buy?', 'No, price matters too', ['Yes, it always means buy now', 'Only for banks', 'Only in a boom'], 'Whether to buy also depends on the price you pay.'),
     c('A', 'EPS grew from $2.00 to $3.08 over 5 years. What is the CAGR?', 'cagr', [2, 3.08, 5], 'pct1', [54, 10.8, 15.4], ok => `The steady rate that turns $2.00 into $3.08 in 5 years is ${ok} a year.`),
     c('A', 'EPS grew from $1.50 to $2.89 over 5 years. What is the CAGR?', 'cagr', [1.5, 2.89, 5], 'pct1', [92.7, 18.5, 27.8], ok => `The steady rate that turns $1.50 into $2.89 in 5 years is ${ok} a year.`),
     q('A', 'scenario', 'A firm grew EPS fast, mostly from one-off land sales. How would you rate the growth?', 'Low quality', ['High quality', 'Core growth', 'Guaranteed'], 'One-off gains don’t show lasting business growth.'),
     q('A', 'scenario', 'Two firms both grew EPS 10% a year; one had wild swings. Which is easier to project?', 'The steady one', ['The swinging one', 'They are equal', 'Neither'], 'Steady results make future projections more reliable.'),
     q('N', 'reasoning', 'Why can slower growth be worth more than faster growth?', 'It may be more dependable', ['Slower is always better', 'Faster is illegal', 'It lowers taxes'], 'Clean, lasting growth is worth more than growth that won’t repeat.'),
-    q('N', 'reasoning', 'Why end a review with a projection range?', 'To set sensible expectations', ['To guarantee returns', 'To set the price', 'To hide risk'], 'A range shows what is reasonable without pretending to certainty.')
+    q('N', 'reasoning', 'Why end a review with a projection range?', 'To set sensible expectations', ['To guarantee your future returns', 'To set the price', 'To hide risk'], 'A range shows what is reasonable without pretending to certainty.')
   ]
 }
 ];
 
 const exam = [
-  x(1, 'F', 'concept', 'What does EPS tell a shareholder?', 'Profit for each share', ['Total sales', 'Debt per year', 'Number of staff'], 'EPS divides net income by shares to show each slice of profit.'),
+  x(1, 'F', 'concept', 'What does EPS tell a shareholder?', 'Profit for each share', ['Total sales for the whole year', 'Debt per year', 'Number of staff'], 'EPS divides net income by shares to show each slice of profit.'),
   xc(1, 'A', 'Net income is $45 million and there are 15 million shares. What is EPS?', 'eps', [45, 15], 'usd2', [0.33, 60, 30], ok => `Divide net income by shares: $45M ÷ 15M = ${ok}.`),
   xc(2, 'A', 'EPS rose from $3.00 to $3.45. What is the year-over-year growth?', 'pctChange', [3, 3.45], 'pct1', [45, 13, 0.5], ok => `Change ÷ last year: (3.45 − 3.00) ÷ 3.00 = ${ok}.`),
   x(2, 'N', 'reasoning', 'Why can 200% EPS growth be less impressive than it sounds?', 'It may be from a low base', ['It is always fake', 'Growth never matters', 'EPS is secret'], 'Recovering from a bad year can create huge but hollow growth.'),
   xc(3, 'A', 'EPS grew from $4.00 to $6.00 over 4 years. What is the CAGR?', 'cagr', [4, 6, 4], 'pct1', [12.5, 50, 8.4], ok => `The steady rate that turns $4.00 into $6.00 in 4 years is ${ok} a year.`),
   x(3, 'F', 'concept', 'Why is CAGR fairer than a simple average of growth?', 'It reflects compounding', ['It ignores falls', 'It is always higher', 'It uses one year'], 'CAGR gives the true steady rate, accounting for ups and downs.'),
-  x(4, 'A', 'scenario', 'EPS grew 15% while sales grew 2%. What likely drove most of it?', 'Margins and buybacks', ['Sales alone', 'More shares', 'Higher taxes'], 'Growth far above sales must come from margins or fewer shares.'),
+  x(4, 'A', 'scenario', 'EPS grew 15% while sales grew 2%. What likely drove most of it?', 'Margins and buybacks', ['Sales growth alone', 'More shares issued', 'Higher taxes paid this year'], 'Growth far above sales must come from margins or fewer shares.'),
   x(4, 'N', 'reasoning', 'Why can’t margin expansion drive growth forever?', 'Margins have a ceiling', ['Margins always rise', 'Sales are fixed', 'It is illegal'], 'A business can only keep so much of each sale as profit.'),
   xc(5, 'A', 'Reported EPS is $3.00, including a $0.60 one-off gain. What is core EPS?', 'diff', [3, 0.6], 'usd2', [3.6, 0.6, 5], ok => `Subtract the one-off gain: $3.00 − $0.60 = ${ok}.`),
   x(5, 'F', 'concept', 'What makes earnings growth high quality?', 'Core, cash-backed growth', ['One-off asset sales', 'A temporary tax cut', 'Lower share count only'], 'Lasting growth comes from the main business and turns into cash.'),
   xc(6, 'A', 'A firm buys back 4 million shares and issues 6 million to staff. What is the net change in millions?', 'sum', [-4, 6], 'int', [10, -2, -10], ok => `Net change: −4 + 6 = +${ok} million shares, so the count rises.`),
   x(6, 'A', 'scenario', 'A firm’s EPS rises after buybacks paid for with heavy new debt. What’s the concern?', 'Risk rises with the debt', ['No concern', 'Lower taxes', 'Sales double'], 'Debt-funded buybacks lift EPS while making the firm more fragile.'),
-  x(7, 'F', 'concept', 'What is an earnings beat?', 'Actual EPS above estimate', ['Actual below estimate', 'A dividend cut', 'A share split'], 'A beat means results topped analysts’ average forecast.'),
+  x(7, 'F', 'concept', 'What is an earnings beat?', 'Actual EPS above estimate', ['Actual EPS below the estimate', 'A dividend cut', 'A share split'], 'A beat means results topped analysts’ average forecast.'),
   x(7, 'N', 'reasoning', 'Why can shares fall on strong growth?', 'Expectations were higher', ['Growth is bad', 'Prices ignore news', 'Taxes rose'], 'Prices reflect expectations, so falling short can hurt.'),
   xc(8, 'A', 'EPS is $1.50 and grows 6% a year. What is EPS after 4 years?', 'fv', [1.5, 0.06, 4], 'usd2', [1.86, 1.59, 2.1], ok => `Compound for four years: $1.50 × 1.06⁴ = ${ok}.`),
-  x(8, 'A', 'scenario', 'A share only makes sense in your hopeful scenario. What does that suggest?', 'Little room for error', ['A clear bargain', 'Certain gains', 'No risk'], 'Relying on the best case means disappointment is likely.'),
+  x(8, 'A', 'scenario', 'A share only makes sense in your hopeful scenario. What does that suggest?', 'Little room for error', ['A clear bargain at today’s price', 'Certain gains', 'No risk'], 'Relying on the best case means disappointment is likely.'),
   x(9, 'F', 'concept', 'Which business is most likely cyclical?', 'A steel producer', ['A water utility', 'A grocery chain', 'A toothpaste maker'], 'Steel demand and prices swing with the economy.'),
   x(9, 'N', 'reasoning', 'Why can a cyclical share look cheap at the worst time?', 'EPS is at a peak', ['EPS is at a low', 'Debt is zero', 'Taxes fall'], 'Peak earnings make the price look low just before profits fall.'),
   x(10, 'A', 'scenario', 'Firm A grew EPS 8% from its core; Firm B 12% from one-offs. Which growth is more dependable?', 'Firm A', ['Firm B', 'Equal', 'Neither'], 'Core growth is more likely to continue than one-off gains.'),
