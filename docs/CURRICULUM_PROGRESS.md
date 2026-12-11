@@ -83,7 +83,8 @@ learners' places on placeholder lessons (as "passed", no credit) and moves place
 | 51 | Introduction to Portfolio Management | 4dc7633 |
 | 52 | Diversification and Asset Allocation | 6cc2a1d |
 | 53 | Risk and Return | 1e61465 |
-| 54 | Volatility and Market Risk | see git log |
+| 54 | Volatility and Market Risk | 52b5696 |
+| 55 | Position Sizing and Capital Allocation | see git log |
 
 ## Remaining batches
 
