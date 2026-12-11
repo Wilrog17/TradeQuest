@@ -95,7 +95,8 @@ learners' places on placeholder lessons (as "passed", no credit) and moves place
 | 63 | Swing Trading Concepts | b7ac93d |
 | 64 | Day Trading Concepts and Risks | 7f845ba |
 | 65 | Momentum and Trend Following | cb285c7 |
-| 66 | Breakouts and Reversals | see git log |
+| 66 | Breakouts and Reversals | e6f4436 |
+| 67 | Trading Plans and Rules | see git log |
 
 ## Remaining batches
 
