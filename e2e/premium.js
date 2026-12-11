@@ -30,6 +30,7 @@ const num = s => Number(String(s).replace(/[^0-9.\-]/g, ''));
     assert.equal(await p.locator('table.compare tr').count(), TQ.FEATURES.length + 1);
     assert.match(await p.locator('table.compare').innerText(), /Investment challenges\s+—\s+Planned(, not built yet)?/);
     assert.equal(await p.locator('button:has-text("Subscribe")').isDisabled(), true);
+    assert.equal(await p.locator('.prem-plan .price').innerText(), '$4.99/month', 'the one price, shown the same way');
     assert.equal(await p.locator('input').count(), 0, 'no payment fields anywhere');
     assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'no sideways scroll on a phone');
     if (SHOTS) { await p.waitForTimeout(500); await p.screenshot({path: path.join(SHOTS, 'plans-phone.png'), fullPage: true}); }
@@ -41,11 +42,16 @@ const num = s => Number(String(s).replace(/[^0-9.\-]/g, ''));
     assert.equal(await p.locator('.prem-card .kv').count(), 0, 'no Premium numbers on Free');
     await p.goto(B + '#market/BYTE.TQ'); await p.waitForSelector('.pchart'); await p.click('[data-a=ma]'); await p.waitForSelector('.note');
     assert.match(await p.locator('.note').innerText(), /part of Premium/); assert.equal(await p.locator('.pc-ma').count(), 0);
-    ok('on Free, Portfolio shows two locked Premium cards and MA 20 explains it is Premium');
+    await p.goto(B + '#learn'); await p.waitForSelector('.locked-prem:has-text("Extra practice drills")');
+    assert.match(await p.locator('.locked-prem:has-text("Extra practice drills")').innerText(), /\$4\.99\/month/);
+    assert.equal(await p.locator('[data-a=drill][data-v=dy]').count(), 0, 'Premium drills are not offered on Free');
+    ok('on Free, Portfolio shows two locked Premium cards, MA 20 explains it is Premium, and extra drills are locked at $4.99/month');
 
     /* Preview: no payment, unlocks the tools. */
     await p.goto(B + '#plans'); await p.click('[data-a=previewStart]'); await p.waitForSelector('.plan-now:has-text("Premium preview")');
     assert.match(await p.locator('.note').innerText(), /Nothing was charged/);
+    await p.goto(B + '#learn'); await p.waitForSelector('[data-a=drill][data-v=dy]'); await p.click('[data-a=drill][data-v=dy]'); await p.waitForSelector('#drillForm');
+    assert.match(await p.locator('#drillForm').innerText(), /dividend yield/);
     await p.goto(B + '#portfolio'); await p.waitForSelector('.prem-card .kv');
     await p.waitForSelector('.prem-card:has-text("Portfolio beta")');
     const ins = await p.locator('.prem-card:has-text("Portfolio beta")').innerText();

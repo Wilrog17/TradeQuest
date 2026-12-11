@@ -186,6 +186,8 @@ const unlocked = (s,i) => Number.isInteger(i) && i>=0 && i<800 && (cleared(s,i) 
    subscription (s.sub) can only ever be written by a verified provider webhook, which is not built. A one-time,
    7-day Premium preview needs no payment details and is the only way to see Premium today. */
 const PREVIEW_DAYS = 7;
+/* The planned Premium price. Shown only: there is no checkout, and nothing is ever charged. */
+const PREMIUM_PRICE = {amount:4.99, currency:'USD', per:'month', label:'$4.99/month'};
 const FEATURES = [
   // [id, name, free, premium, built]
   ['lessons','Every lesson, knowledge check and unit exam','Included','Included',true],
@@ -193,11 +195,13 @@ const FEATURES = [
   ['tracking','Portfolio tracking: holdings, performance, trade history','Included','Included',true],
   ['rewards','XP, streaks, milestones and achievements','Included','Included',true],
   ['drills','Calculation drills and market tips','Included','Included',true],
+  ['exercises','Extra practice drills: dividend yield, position sizing, portfolio weight','—','Included',true],
   ['insights','Portfolio insights: risk, concentration and diversification','—','Included',true],
   ['scenarios','Scenario simulations: how a market fall would hit your portfolio','—','Included',true],
   ['charting','Advanced charting: moving-average overlays','—','Included',true],
   ['stats','Detailed performance statistics: drawdown, best and worst days','—','Included',true],
-  ['challenges','Investment challenges','—','Planned',false]];
+  ['challenges','Investment challenges','—','Planned',false],
+  ['marketScenarios','Advanced simulated market scenarios','—','Planned',false]];
 function entitlement(sub, now, preview=null) {
   const paid = !sub ? {plus:false, state:'free'}
     : now >= sub.end + (sub.pastDue ? 7*DAY : 0) ? {plus:false, state:'expired'}
@@ -293,9 +297,13 @@ const DRILLS = {
   pe: {title:'Price to earnings', make() { const e=rnd(2,9), p=e*rnd(8,30); return {q:`A share costs $${p}. Earnings per share are $${e}. What is the P/E ratio?`, answer:p/e, how:`P/E = price ÷ earnings per share = ${p} ÷ ${e} = ${p/e}`}; }},
   margin: {title:'Gross margin', make() { const rev=rnd(2,20)*100, m=rnd(4,16)*5, cost=rev*(100-m)/100; return {q:`Revenue is $${rev} million and cost of revenue is $${cost} million. What is the gross margin, in percent?`, answer:m, how:`Gross margin = (revenue − cost of revenue) ÷ revenue = (${rev} − ${cost}) ÷ ${rev} = ${m}%`}; }},
   eps: {title:'Earnings per share', make() { const sh=rnd(2,20)*5, e=rnd(1,8), ni=sh*e; return {q:`Net income is $${ni} million and there are ${sh} million shares (no preferred stock). What is EPS, in dollars?`, answer:e, how:`EPS = net income ÷ shares = ${ni} ÷ ${sh} = $${e}`}; }},
-  ret: {title:'Simple return', make() { const a=rnd(2,20)*10, r=rnd(1,8)*5, b=a*(100+r)/100; return {q:`An investment goes from $${a} to $${b} with no income paid. What is the return, in percent?`, answer:r, how:`Return = (end − start) ÷ start = (${b} − ${a}) ÷ ${a} = ${r}%`}; }}
+  ret: {title:'Simple return', make() { const a=rnd(2,20)*10, r=rnd(1,8)*5, b=a*(100+r)/100; return {q:`An investment goes from $${a} to $${b} with no income paid. What is the return, in percent?`, answer:r, how:`Return = (end − start) ÷ start = (${b} − ${a}) ÷ ${a} = ${r}%`}; }},
+  dy: {prem:true, title:'Dividend yield', make() { const p=rnd(4,20)*10, y=rnd(1,12)*0.5, d=+(p*y/100).toFixed(2); return {q:`A share costs $${p} and pays $${d.toFixed(2)} in dividends a year. What is the dividend yield, in percent?`, answer:y, how:`Dividend yield = yearly dividend ÷ price × 100 = ${d.toFixed(2)} ÷ ${p} × 100 = ${y}%`}; }},
+  size: {prem:true, title:'Position sizing', make() { const stop=rnd(1,8), n=rnd(2,12)*5, risk=n*stop; return {q:`You will risk $${risk} on a trade. Your stop is $${stop} below the entry price. How many shares can you buy?`, answer:n, how:`Shares = amount at risk ÷ loss per share = ${risk} ÷ ${stop} = ${n} shares.`}; }},
+  weight: {prem:true, title:'Portfolio weight', make() { const t=rnd(4,20)*500, w=rnd(1,16)*5, v=t*w/100; return {q:`A holding is worth $${v} in a $${t} portfolio. What is its weight, in percent?`, answer:w, how:`Weight = holding ÷ total × 100 = ${v} ÷ ${t} × 100 = ${w}%`}; }},
 };
-const missionKinds = day => { const k=Object.keys(DRILLS), n=Math.floor(Date.parse(day)/DAY); return [k[n%4], k[(n+1)%4]]; };
+const FREE_DRILLS = Object.keys(DRILLS).filter(k => !DRILLS[k].prem);
+const missionKinds = day => { const k=FREE_DRILLS, n=Math.floor(Date.parse(day)/DAY); return [k[n%k.length], k[(n+1)%k.length]]; };
 function missions(s, day) {
   const d = today(s,day);
   return [{text:'Pass a lesson quiz (reviews count)', done:d.lessons>0},
@@ -333,7 +341,7 @@ function view(s, now, tz) {
     goal:{target:GOAL, count:d.lessons+d.exams+Object.values(d.drills).reduce((a,b)=>a+b,0)},
     missions:missions(s,day), career:career(s), streak:streakView(s.streak||{count:0}, day),
     achievements:ACHIEVEMENTS.map(([id,name,test,prog]) => { const done = id in s.earned || test(s); return {id, name, done, date:s.earned[id]||null, progress:!done && prog ? prog(s).map((x,k)=>k?x:Math.min(x, prog(s)[1])) : null}; }),
-    drillKinds:Object.entries(DRILLS).map(([k,v])=>[k,v.title]),
+    drillKinds:Object.entries(DRILLS).map(([k,v])=>[k,v.title,!!v.prem]), price:PREMIUM_PRICE,
     written:Object.keys(LESSONS).map(Number), examUnits:Object.keys(EXAMS).map(Number),
     lessonTitles:Object.fromEntries(Object.values(CUR.units).map(u=>[u.unit,u.lessons.map(l=>l.title)])),
     /* Knowledge checks started and not finished, with how many questions are answered: {lesson: answered}. */
@@ -434,6 +442,7 @@ function change(s, name, a, ctx, day) {
   }
   if (name==='drillStart') {
     if (!Object.hasOwn(DRILLS,a.kind)) return err('Unknown drill.');
+    if (DRILLS[a.kind].prem && !entitlement(s.sub, ctx.now||Date.now(), s.preview).premium) return err('This drill is part of Premium.');
     s.drill = {kind:a.kind, ...DRILLS[a.kind].make()};
     return {kind:a.kind, title:DRILLS[a.kind].title, q:s.drill.q};
   }
@@ -569,6 +578,6 @@ function perfTimes(range, now, startT) {
   if (times[0]>from) times.unshift(from);
   return times;
 }
-const TQ = {FEATURES, PREVIEW_DAYS, lessonSteps, level, unitsDone, ACHIEVEMENTS, MAP, fresh, migrate, CV, PUBLISHED_IN, TIPS, extendStreak, streakView, REST, canon, performance, perfTimes, PERF_RANGES, START_CASH, MAX_QTY, view, act, age, entitlement, frontier, career, Q, COMPANIES, DRILLS, DAY, LESSONS, EXAMS, QUIZ_N, QUIZ_PASS, EXAM_N, EXAM_PASS};
+const TQ = {FEATURES, PREVIEW_DAYS, PREMIUM_PRICE, lessonSteps, level, unitsDone, ACHIEVEMENTS, MAP, fresh, migrate, CV, PUBLISHED_IN, TIPS, extendStreak, streakView, REST, canon, performance, perfTimes, PERF_RANGES, START_CASH, MAX_QTY, view, act, age, entitlement, frontier, career, Q, COMPANIES, DRILLS, DAY, LESSONS, EXAMS, QUIZ_N, QUIZ_PASS, EXAM_N, EXAM_PASS};
 if (typeof module!=='undefined') module.exports = TQ; else root.TQ = TQ;
 })(this);

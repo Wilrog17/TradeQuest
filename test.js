@@ -299,6 +299,9 @@ test('trading never goes negative', () => {
 });
 test('drills are checked on the server and shown without the answer', () => {
   const s = TQ.fresh();
+  /* Extra practice drills are Premium: refused on Free, open during the preview. */
+  for (const kind of Object.keys(TQ.DRILLS).filter(k => TQ.DRILLS[k].prem)) assert.match(TQ.act(s,'drillStart',{kind}).error, /Premium/);
+  s.preview = {until: Date.now() + 86400000};
   for (const kind of Object.keys(TQ.DRILLS)) {
     const r = TQ.act(s,'drillStart',{kind});
     assert.equal(r.answer, undefined);
@@ -306,7 +309,8 @@ test('drills are checked on the server and shown without the answer', () => {
     assert.equal(TQ.act(s,'drillSubmit',{answer:String(s.drill.answer)}).correct, true);
     assert.ok(TQ.act(s,'drillSubmit',{answer:'1'}).error);
   }
-  assert.equal(TQ.view(s,Date.now(),0).goal.count, 4);
+  assert.equal(TQ.view(s,Date.now(),0).goal.count, Object.keys(TQ.DRILLS).length);
+  assert.equal(TQ.view(s,Date.now(),0).price.label, '$4.99/month');
 });
 test('rank and XP come from learning, never from portfolio results', () => {
   const s = TQ.fresh(); s.cash = 1e9; s.trades = 500;

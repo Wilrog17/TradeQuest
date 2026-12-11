@@ -120,7 +120,8 @@ equals cash plus shares at the shown price, and no price requests on Learn.
 ## 5. Subscription structure (no payments)
 
 No payment processing was added and no billing is active. There is no checkout (the old `checkout` request still
-answers "Payments are not available yet. You have not been charged."), no price, and no payment field anywhere.
+answers "Payments are not available yet. You have not been charged."), and no payment field anywhere. The planned
+price, $4.99/month, is shown on Plans and on locked Premium cards; it is display only.
 Turning on real subscriptions needs your approval, a payment provider, and its verified webhook (the only thing that
 may ever write the paid subscription, `s.sub`).
 

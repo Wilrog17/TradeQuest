@@ -58,7 +58,8 @@ const changeChip = q => q.change===undefined ? '' : `<span class="chg ${tone(q.c
 const prem = () => !!V.ent?.premium;
 const premTag = '<span class="tag prem">PREMIUM</span>';
 const feature = id => (V.features||[]).find(f=>f.id===id) || {name:id};
-const lockedCard = id => `<div class="locked-prem"><p>${esc(feature(id).name)}. Part of Premium.</p><a class="btn alt sm" href="#plans">See Premium</a></div>`;
+const BENEFIT = {stats:'See your drawdown, best and worst days, and how your results changed over time.', insights:'See how concentrated your holdings are and how a market fall would hit your portfolio.', exercises:'Practice dividend yield, position sizing and portfolio weight with fresh numbers each time.', charting:'Add a 20-day moving average to spot the trend.'};
+const lockedCard = id => `<div class="locked-prem"><p><b>${esc(feature(id).name)}</b></p>${BENEFIT[id]?`<p class="mut">${BENEFIT[id]}</p>`:''}<p class="mut">Part of Premium, ${esc(V.price?.label||'$4.99/month')}. ${V.ent?.previewUsed?'':'Try it free for 7 days, no payment details needed.'}</p><a class="btn alt sm" href="#plans">See Premium</a></div>`;
 const pctS = x => (x*100).toFixed(1)+'%';
 /* Risk of the simulated portfolio from each company's simulated beta and yearly swing. Cash has no market risk. */
 function insights(v) {
@@ -375,7 +376,8 @@ learn() {
     <p><b>${passedPub} of ${pub.length}</b> published lessons passed${V.exams.length?`, ${plural(V.exams.length,'unit exam')} passed`:''}.</p>${bar(passedPub, Math.max(1,pub.length))}
     <p class="mut">${pubUnits.length===1?'Unit 1 is available now.':`Units ${pubUnits.map(u=>u+1).join(', ')} are available now.`} More units are being written and will appear here when they are ready.</p>
     ${f<800?`<div class="row"><button class="btn" data-a="open" data-v="${f}">Continue: ${esc(nextLesson())}</button>${V.written.includes(f)?'':'<button class="btn alt" data-a="skip">Take a test to skip ahead</button>'}</div>`:'<p>You have reached the end of the lessons.</p>'}</div>
-  <div class="card"><h3>Calculation drills</h3><p class="mut">Quick practice with made-up numbers. Each correct answer earns 5 XP.</p><div class="row">${V.drillKinds.map(([k,t])=>`<button class="btn alt sm" data-a="drill" data-v="${k}">${esc(t)}</button>`).join('')}</div></div>
+  <div class="card"><h3>Calculation drills</h3><p class="mut">Quick practice with made-up numbers. Each correct answer earns 5 XP.</p><div class="row">${V.drillKinds.filter(d=>!d[2]).map(([k,t])=>`<button class="btn alt sm" data-a="drill" data-v="${k}">${esc(t)}</button>`).join('')}</div>
+    <div class="row sp" style="margin-top:12px"><b>Extra practice</b>${premTag}</div>${prem()?`<div class="row">${V.drillKinds.filter(d=>d[2]).map(([k,t])=>`<button class="btn alt sm" data-a="drill" data-v="${k}">${esc(t)}</button>`).join('')}</div>`:lockedCard('exercises')}</div>
   <h2>Course map</h2>
   ${V.courses.map((c,ci)=>{ const units=[...Array(10)].map((_,j)=>ci*10+j), written=units.filter(u=>V.lessonTitles[u]), here=units.find(u=>Math.floor(f/10)===u);
     const show=[...new Set([...written, ...(here!==undefined&&!V.lessonTitles[here]?[here]:[])])].sort((a,b)=>a-b), soon=units.filter(u=>!show.includes(u));
@@ -445,11 +447,11 @@ plans() {
   const cell = x => x==='Included' ? '<span class="up">✓<span class="w"> Included</span></span>' : x==='Planned' ? '<span class="mut">Planned<span class="w">, not built yet</span></span>' : '<span class="mut" aria-label="Not included">—</span>';
   return `<h1>Plans</h1>${note()}<div class="card plan-now"><p>You are on ${status}</p><p class="mut">Everything you need to learn and practice is free: every lesson, knowledge check and unit exam, paper trading, portfolio tracking, XP and achievements. Premium adds analysis tools on top. No payments are taken: there is no checkout, and no payment details are ever asked for.</p></div>
   <div class="grid plans"><div class="card"><h3>Free</h3><div class="price">$0</div><p class="mut">Forever. The complete course and the simulated market.</p>${e.premium?'':'<p class="up"><b>Your plan</b></p>'}</div>
-  <div class="card prem-plan"><div class="row sp"><h3>Premium</h3>${premTag}</div><div class="price">Price not set</div><p class="mut">Portfolio insights, scenario simulations, advanced charting and detailed statistics. Subscriptions are not available yet.</p>
+  <div class="card prem-plan"><div class="row sp"><h3>Premium</h3>${premTag}</div><div class="price">${esc(V.price?.label||'$4.99/month')}</div><p class="mut">Portfolio insights, scenario simulations, advanced charting, detailed statistics and extra practice drills. Subscriptions are not available yet, so nothing can be charged.</p>
     ${e.state==='preview'?'<button class="btn alt" data-a="previewEnd">End the preview now</button>':e.premium?'<p class="up"><b>Your plan</b></p>':e.previewUsed?'<p class="mut">Your 7-day preview has ended. Premium will open when subscriptions are available.</p>':`<button class="btn" data-a="previewStart">Preview Premium free for ${e.previewDays} days</button><p class="mut">No payment details. It ends by itself; nothing renews.</p>`}
     <button class="btn alt" disabled>Subscribe: not available yet</button></div></div>
   <h2>Compare plans</h2><div class="scroll"><table class="compare"><tr><th>Feature</th><th>Free</th><th>Premium</th></tr>${V.features.map(f=>`<tr><td>${esc(f.name)}</td><td>${cell(f.free)}</td><td>${cell(f.premium)}</td></tr>`).join('')}</table></div>
-  <p class="mut">Premium features are marked ${premTag} where they appear: on Portfolio (statistics, insights and scenarios) and on a company’s chart (MA 20). If you are under 18, a parent or guardian will need to make any future purchase.</p>`;
+  <p class="mut">Premium features are marked ${premTag} where they appear: on Portfolio (statistics, insights and scenarios), on a company’s chart (MA 20) and in Learn (extra practice drills). If you are under 18, a parent or guardian will need to make any future purchase.</p>`;
 }
 };
 

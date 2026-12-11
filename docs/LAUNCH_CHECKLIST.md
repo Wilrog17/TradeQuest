@@ -27,9 +27,12 @@ Status key:
 | Rewards: lesson-complete card, levels, unit progress, milestones | ✅ | Unit tests and `e2e/journey.js` |
 | Simulated prices move every 5 seconds, updated in place with a live candle | ✅ | Golden v1 prices unchanged; `e2e/live.js` |
 | Plans: Free and Premium, 7-day no-payment preview | ✅ | `e2e/premium.js`. No payment processing, no billing |
-| Premium price, and whether to offer the preview at launch | 👤 | Your decision |
+| Premium price shown as $4.99/month (Plans, locked cards), from one constant `PREMIUM_PRICE` in `core.js` | ✅ | `e2e/premium.js`, `test.js`. Display only: nothing can be charged |
+| Extra practice drills (Premium): dividend yield, position sizing, portfolio weight; refused on Free by the server | ✅ | `test.js`, `e2e/premium.js` |
+| Whether to offer the 7-day preview at launch | 👤 | Your decision |
 | Payment provider and verified webhook for real subscriptions | 👤 | Needs your explicit approval; nothing is integrated |
 | Investment challenges (Premium) | ❌ | Listed as planned on the Plans page |
+| Advanced simulated market scenarios (Premium) | ❌ | Listed as planned; today’s Premium scenarios are the market-fall estimates on Portfolio |
 | Visual refinement: solid cards, glass for feature and floating surfaces | ✅ | Screenshots at 390, 820 and 1440px; see `docs/DESIGN_SYSTEM.md` |
 | Manual screen-reader pass (VoiceOver, NVDA) | 👤 | axe-core passes; a person must still check |
 
