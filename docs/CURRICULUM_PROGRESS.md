@@ -76,7 +76,8 @@ learners' places on placeholder lessons (as "passed", no credit) and moves place
 | 44 | Bid, Ask, and the Bid-Ask Spread | cb004de |
 | 45 | Trading Volume and Liquidity | 5dea352 |
 | 46 | Candlestick Charts | 0a8aee6 |
-| 47 | Support and Resistance | see git log |
+| 47 | Support and Resistance | 889a915 |
+| 48 | Trends and Moving Averages | see git log |
 
 ## Remaining batches
 
