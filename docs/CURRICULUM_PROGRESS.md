@@ -82,7 +82,8 @@ learners' places on placeholder lessons (as "passed", no credit) and moves place
 | 50 | Combining Technical and Fundamental Analysis | a3a31c9 |
 | 51 | Introduction to Portfolio Management | 4dc7633 |
 | 52 | Diversification and Asset Allocation | 6cc2a1d |
-| 53 | Risk and Return | see git log |
+| 53 | Risk and Return | 1e61465 |
+| 54 | Volatility and Market Risk | see git log |
 
 ## Remaining batches
 
@@ -114,6 +115,8 @@ labels, with fictional numbers, no success rates and no named indexes or histori
   are presented as conventions, not facts; no success rates are quoted; all readings are worked by hand.
 - **Unit 50** (Combining Technical and Fundamental Analysis): no source compares the two approaches; both are taught
   as ways of organising evidence, with no success rates claimed.
+- **Unit 54** (Volatility and Market Risk): the 10% “correction” and 20% “bear market” labels are taught as
+  conventions; volatility clustering is described qualitatively; no historical crash figures are quoted.
 
 ## Known issues found and fixed
 
