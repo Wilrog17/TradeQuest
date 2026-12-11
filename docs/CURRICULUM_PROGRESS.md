@@ -74,7 +74,8 @@ learners' places on placeholder lessons (as "passed", no credit) and moves place
 | 42 | Supply, Demand, and Market Sentiment | 903654d |
 | 43 | Market Orders and Limit Orders | 7f4d1e2 |
 | 44 | Bid, Ask, and the Bid-Ask Spread | cb004de |
-| 45 | Trading Volume and Liquidity | see git log |
+| 45 | Trading Volume and Liquidity | 5dea352 |
+| 46 | Candlestick Charts | see git log |
 
 ## Remaining batches
 
