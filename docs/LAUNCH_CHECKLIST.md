@@ -18,9 +18,10 @@ Status key:
 | Portfolio: cost basis, realized and unrealized gains, analytics | ✅ | 12-step journey checks to the cent |
 | Watchlists, fictional news, market tips linked to lessons | ✅ | |
 | Every trading screen labelled simulated; no real money, brokerage or order routing | ✅ | No payment or brokerage code exists |
-| Curriculum: 80 units published | ⏳ | **38 of 80 units published (380 of 800 lessons).** Units 1–5 full tier; Units 6–38 compact tier (see `docs/UNIT_STANDARD.md`). Next is Unit 39 |
+| Curriculum: 80 units published | ⏳ | **48 of 80 units published (480 of 800 lessons).** Units 1–5 full tier; Units 6–48 compact tier (see `docs/UNIT_STANDARD.md`). Next is Unit 49 |
 | Plain-language limits enforced for every unit (question ≤ 110, option ≤ 60, explanation ≤ 220 characters; no longest-answer giveaway) | ✅ | `npm run curriculum:validate`, `curriculum.test.js` |5, Income Statements. Progress: `docs/CURRICULUM_PROGRESS.md` |
-| Units 1–24: review the distractors that were lengthened to pass the answer-length check | 👤 | Some may now read as obviously wrong |
+| Calculation answer keys use the intended formula | ✅ | Units 42–47 had 44 swapped `share()`/`pctOf()` answers; fixed in `889a915`, and the validator now rejects the swap |
+| Units 1–24 and 39–48: review the distractors that were lengthened to pass the answer-length check | 👤 | Some may now read as obviously wrong. From Unit 49 the correct answer is trimmed instead where possible |
 | Unit 2 and Unit 3: yearly check of figures that change | 👤 | Tax brackets, FICA wage base, FDIC/NCUA limits, Federal Reserve SHED figures |
 | Unit 2 lesson 9: add the FTC identity-theft page to its sources | 👤 | See Phase 6 |
 | Lessons: one screen per topic, practice activities, resumable progress | ✅ | Unit tests and `e2e/stepper.js` |

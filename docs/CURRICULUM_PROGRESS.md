@@ -4,10 +4,10 @@ Running record for the "complete Units 5–80" milestone. Updated with every uni
 
 ## Status
 
-- **Last completed unit:** Unit 38 — Competitive Advantages and Economic Moats
-- **Next unit to build:** Unit 39 — Industry and Sector Analysis
-- **Published:** Units 1–38 (380 of 800 lessons)
-- **Remaining:** Units 39–80 (still placeholders; served as "not written yet", skippable only by the skip test)
+- **Last completed unit:** Unit 48 — Trends and Moving Averages
+- **Next unit to build:** Unit 49 — Technical Indicators
+- **Published:** Units 1–48 (480 of 800 lessons)
+- **Remaining:** Units 49–80 (still placeholders; served as "not written yet", skippable only by the skip test)
 
 ## Unit shape: the compact tier
 
@@ -77,14 +77,15 @@ learners' places on placeholder lessons (as "passed", no credit) and moves place
 | 45 | Trading Volume and Liquidity | 5dea352 |
 | 46 | Candlestick Charts | 0a8aee6 |
 | 47 | Support and Resistance | 889a915 |
-| 48 | Trends and Moving Averages | see git log |
+| 48 | Trends and Moving Averages | 937757b |
+| 49 | Technical Indicators | see git log |
 
 ## Remaining batches
 
 - Batch 1: Units 6–15 — **complete**
-- Batch 2: Units 16–30
-- Batch 3: Units 31–45
-- Batch 4: Units 46–60
+- Batch 2: Units 16–30 — **complete**
+- Batch 3: Units 31–45 — **complete**
+- Batch 4: Units 46–60 — in progress (46–48 published)
 - Batch 5: Units 61–80
 
 Titles and order come from `curriculum/map.js` and are not changed.
@@ -92,8 +93,30 @@ Titles and order come from `curriculum/map.js` and are not changed.
 ## Checks after each unit
 
 `npm test`, `npm run curriculum:validate` (0 errors, 0 warnings). After each batch also `npm run e2e` and
-`npm run build-model`. Last full run (after Unit 15, end of batch 1): 134 tests pass; validate 0/0; smoke ok (7 pages × 4 widths);
-journey ok (12 steps).
+`npm run build-model`. Last full run (after Unit 48, batch 4 checkpoint): 152 tests pass; validate 0 errors; `npm run e2e` exit 0 (all
+suites ok); `npm run build:model` exit 0.
+
+## Source gaps (taught qualitatively)
+
+The source library has no primary source for these topics, so the units teach them as general ideas or common
+labels, with fictional numbers, no success rates and no named indexes or historic figures. Each unit header says the same.
+
+- **Unit 42** (Supply, Demand, and Market Sentiment): investor sentiment, market breadth, bubbles.
+- **Unit 46** (Candlestick Charts): candle patterns are named only as labels and stated to be unreliable alone.
+- **Unit 47** (Support and Resistance): levels are described as subjective zones that often fail.
+- **Unit 48** (Trends and Moving Averages): trendlines and crossover labels; averages are taught by hand calculation,
+  so no lesson depends on the Premium chart overlay.
+- **Unit 49** (Technical Indicators): RSI, MACD, bands, OBV and divergence are described in general terms; 70/30
+  are presented as conventions, not facts; no success rates are quoted; all readings are worked by hand.
+
+## Known issues found and fixed
+
+- **Units 42–47 answer keys (fixed in `889a915`).** 44 calculation questions used `share()` where `pctOf()` was meant,
+  or the reverse, so learners saw wrong answer keys (for example 1900% instead of 76%). All were recomputed, and the
+  validator now rejects `share()` with a percent format and `pctOf()` with a money format.
+- **Unit 41 rate sensitivity (fixed with Unit 49's batch).** Two distractors (a utility, mature dividend payers) were
+  arguably correct answers to "most sensitive to rising rates". They were replaced, and the lesson now notes that
+  indebted firms and dividend shares can also react strongly to rates.
 
 ## Notes for the product owner
 
