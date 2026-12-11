@@ -78,7 +78,8 @@ learners' places on placeholder lessons (as "passed", no credit) and moves place
 | 46 | Candlestick Charts | 0a8aee6 |
 | 47 | Support and Resistance | 889a915 |
 | 48 | Trends and Moving Averages | 937757b |
-| 49 | Technical Indicators | see git log |
+| 49 | Technical Indicators | 0ab3d3b |
+| 50 | Combining Technical and Fundamental Analysis | see git log |
 
 ## Remaining batches
 
@@ -108,6 +109,8 @@ labels, with fictional numbers, no success rates and no named indexes or histori
   so no lesson depends on the Premium chart overlay.
 - **Unit 49** (Technical Indicators): RSI, MACD, bands, OBV and divergence are described in general terms; 70/30
   are presented as conventions, not facts; no success rates are quoted; all readings are worked by hand.
+- **Unit 50** (Combining Technical and Fundamental Analysis): no source compares the two approaches; both are taught
+  as ways of organising evidence, with no success rates claimed.
 
 ## Known issues found and fixed
 
