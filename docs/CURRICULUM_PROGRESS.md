@@ -91,7 +91,8 @@ learners' places on placeholder lessons (as "passed", no credit) and moves place
 | 59 | Managing Losses and Investment Risk | 4170c7a |
 | 60 | Building a Long-Term Portfolio | 6ebf609 |
 | 61 | Investing Versus Trading | 8842dcb |
-| 62 | Trading Styles and Time Horizons | see git log |
+| 62 | Trading Styles and Time Horizons | c6b94a4 |
+| 63 | Swing Trading Concepts | see git log |
 
 ## Remaining batches
 
