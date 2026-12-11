@@ -98,7 +98,8 @@ learners' places on placeholder lessons (as "passed", no credit) and moves place
 | 66 | Breakouts and Reversals | e6f4436 |
 | 67 | Trading Plans and Rules | 754f2a4 |
 | 68 | Backtesting and Strategy Evaluation | eedc76d |
-| 69 | Trading Psychology and Discipline | see git log |
+| 69 | Trading Psychology and Discipline | ff116cf |
+| 70 | Taxes and Investing | see git log |
 
 ## Remaining batches
 
@@ -154,6 +155,14 @@ labels, with fictional numbers, no success rates and no named indexes or histori
 - **Unit 64** (Day Trading Concepts and Risks): no verified FINRA source on the pattern-day-trader rule or day-trading
   margin. Lesson 6 says only that special rules apply and points learners to FINRA and their broker; no minimums,
   trade counts or leverage figures are given. No day-trader success statistics are quoted.
+- **Unit 69** (Trading Psychology and Discipline): same gap as Unit 58. Fear, greed, FOMO and tilt are taught
+  qualitatively with practical safeguards; probability examples are plain arithmetic; no studies or trader statistics.
+- **Unit 70** (Taxes and Investing): no IRS capital-gains or wash-sale source in the library (irs.gov could not be
+  reached from the build environment on 2026-12-11). The unit says only that gains on assets held a year or less are
+  generally taxed as ordinary income and longer-held gains and qualified dividends generally at lower rates. It gives
+  no capital-gains rates, thresholds, capital-loss deduction limit or wash-sale window, and rates in calculations are
+  labelled as examples. The 2026 IRA ($7,500) and 401(k) ($24,500) limits are sourced. Add IRS Topic no. 409 and
+  Publication 550 before launch.
 
 ## Known issues found and fixed
 
