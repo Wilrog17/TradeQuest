@@ -70,7 +70,8 @@ learners' places on placeholder lessons (as "passed", no credit) and moves place
 | 38 | Competitive Advantages and Economic Moats | ecb68cd |
 | 39 | Industry and Sector Analysis | fbbecf5 |
 | 40 | Building a Complete Investment Thesis | ca405b4 |
-| 41 | How Stock Prices Move | see git log |
+| 41 | How Stock Prices Move | baae435 |
+| 42 | Supply, Demand, and Market Sentiment | see git log |
 
 ## Remaining batches
 
