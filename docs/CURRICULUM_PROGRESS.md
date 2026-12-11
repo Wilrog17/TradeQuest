@@ -97,7 +97,8 @@ learners' places on placeholder lessons (as "passed", no credit) and moves place
 | 65 | Momentum and Trend Following | cb285c7 |
 | 66 | Breakouts and Reversals | e6f4436 |
 | 67 | Trading Plans and Rules | 754f2a4 |
-| 68 | Backtesting and Strategy Evaluation | see git log |
+| 68 | Backtesting and Strategy Evaluation | eedc76d |
+| 69 | Trading Psychology and Discipline | see git log |
 
 ## Remaining batches
 
