@@ -26,11 +26,11 @@ const lessons = [
   sources: [SRC.finStatements, SRC.stocks],
   quiz: [
     q('F', 'concept', 'What is a business’s revenue?', 'Money from customers', ['Money spent on wages', 'Money owed to banks', 'Money paid in taxes'], 'Revenue is what customers pay for goods and services.'),
-    q('F', 'concept', 'How is profit calculated?', 'Revenue minus expenses', ['Revenue plus expenses', 'Expenses minus taxes', 'Price times dividends'], 'Profit is what remains after costs are paid.'),
+    q('F', 'concept', 'How is profit calculated?', 'Revenue minus expenses', ['Revenue plus expenses', 'Expenses minus taxes', 'Price times dividends paid'], 'Profit is what remains after costs are paid.'),
     c('A', 'A shop sells 2,500 items at $18 each. What is its revenue?', 'product', [2500, 18], 'usd', [4500, 25000, 2518], ok => `Multiply units by price: 2,500 × 18 = ${ok}.`),
     c('A', 'A firm has $340,000 revenue and $295,000 expenses. What is its profit?', 'diff', [340000, 295000], 'usd', [635000, 295000, 4500], ok => `Subtract expenses from revenue: 340,000 − 295,000 = ${ok}.`),
     c('A', 'A firm has $120,000 revenue and $135,000 expenses. What is its profit?', 'diff', [120000, 135000], 'usd', [15000, 255000, 135000], ok => `Subtract expenses from revenue: 120,000 − 135,000 = ${ok}, a loss.`),
-    q('A', 'scenario', 'A start-up has a hit app but loses money each year. What does it need to survive?', 'New money or profits', ['Nothing at all', 'More losses', 'Lower revenue'], 'Persistent losses must be covered by outside funding until profits arrive.'),
+    q('A', 'scenario', 'A start-up has a hit app but loses money each year. What does it need to survive?', 'New money or profits', ['Nothing at all', 'More losses', 'Lower revenue from users'], 'Persistent losses must be covered by outside funding until profits arrive.'),
     q('N', 'reasoning', 'Why do stock prices tend to follow profits over time?', 'Profits reward owners', ['Prices are set by law', 'Profits never change', 'Revenue is all that counts'], 'Profits fund growth, dividends and buybacks that benefit shareholders.'),
     q('N', 'reasoning', 'Why is a popular product not enough?', 'Costs can exceed revenue', ['Popularity guarantees profit', 'Costs never rise', 'Customers pay costs'], 'A business must earn more than it spends to deliver its product.')
   ]
@@ -58,7 +58,7 @@ const lessons = [
     c('A', 'Revenue grows from $4.0 million to $4.6 million. What is the growth rate?', 'pctChange', [4, 4.6], 'pct1', [0.6, 13, 6], ok => `Divide the $0.6 million rise by $4.0 million: 0.6 ÷ 4.0 = ${ok}.`),
     c('A', 'A firm sells 45,000 units at $32. What is its revenue?', 'product', [45000, 32], 'usd', [45032, 144000, 1406], ok => `Multiply units by price: 45,000 × 32 = ${ok}.`),
     c('A', 'Units fall from 50,000 to 47,000 and price rises from $10 to $11. What is the new revenue?', 'product', [47000, 11], 'usd', [500000, 550000, 470000], ok => `Multiply new units by new price: 47,000 × 11 = ${ok}.`),
-    q('A', 'scenario', 'A company’s sales jump 40% after buying a rival. What should Ava check?', 'Organic growth', ['The logo', 'The ticker', 'Nothing'], 'Organic growth shows whether the original business grew.'),
+    q('A', 'scenario', 'A company’s sales jump 40% after buying a rival. What should Ava check?', 'Organic growth', ['The logo', 'The ticker', 'Nothing, growth is growth'], 'Organic growth shows whether the original business grew.'),
     q('N', 'reasoning', 'Why can volume growth be more durable than price growth?', 'Price rises can drive customers away', ['Prices can rise forever', 'Volume never falls', 'Customers prefer higher prices'], 'More customers build a lasting base; repeated price hikes may push them to rivals.'),
     q('N', 'reasoning', 'Why does pricing power matter to investors?', 'It protects revenue and margins', ['It lowers all of a firm’s costs', 'It lets the firm set its tax rate', 'It ends all competition for good'], 'Firms that can raise prices can offset rising costs.')
   ]
@@ -82,11 +82,11 @@ const lessons = [
   sources: [SRC.finraStatements],
   quiz: [
     q('F', 'concept', 'Which model charges a regular recurring fee?', 'Subscription', ['Product sales', 'Advertising', 'Licensing'], 'Subscriptions bill customers on a schedule for ongoing access.'),
-    q('F', 'concept', 'How does a marketplace usually earn money?', 'A fee on transactions', ['Owning all goods', 'Selling ads only', 'Charging rent'], 'Marketplaces take a cut of sales between buyers and sellers.'),
+    q('F', 'concept', 'How does a marketplace usually earn money?', 'A fee on transactions', ['Owning all goods it sells', 'Selling ads only', 'Charging rent'], 'Marketplaces take a cut of sales between buyers and sellers.'),
     c('A', 'A service has 40,000 subscribers paying $12 a month. What is the monthly revenue?', 'product', [40000, 12], 'usd', [40012, 48000, 4800000], ok => `Multiply subscribers by the fee: 40,000 × 12 = ${ok}.`),
     c('A', 'A processor takes 2.5% of $80 million in payments. What is its revenue?', 'share', [80000000, 2.5], 'usd', [20000000, 200000, 8000000], ok => `Multiply volume by the fee: 2.5% × 80 million = ${ok}.`),
     q('A', 'scenario', 'Advertisers cut budgets in a recession. Which model is hit first?', 'Advertising', ['Licensing', 'Long contracts', 'Royalties'], 'Ad spending is often among the first costs businesses cut.'),
-    q('A', 'scenario', 'A consulting firm wants to double revenue. What does it usually need?', 'More consultants', ['No extra staff', 'Fewer clients', 'Lower prices'], 'Service revenue usually scales with the number of workers.'),
+    q('A', 'scenario', 'A consulting firm wants to double revenue. What does it usually need?', 'More consultants', ['No extra staff at all', 'Fewer clients', 'Lower prices'], 'Service revenue usually scales with the number of workers.'),
     q('N', 'reasoning', 'Why do investors often prize recurring revenue?', 'It is more predictable', ['It never ends', 'It is tax-free', 'It is guaranteed by law'], 'Recurring fees make future revenue easier to forecast.'),
     q('N', 'reasoning', 'Why is software often more scalable than services?', 'Extra customers cost little', ['Software is free to build', 'Services need no staff', 'Customers write the code'], 'Once built, software can serve more users at low added cost.')
   ]
@@ -110,7 +110,7 @@ const lessons = [
   recap: ['Fixed costs stay flat; variable costs rise with volume.', 'Total cost = fixed + variable per unit × units.', 'Cost structure shapes profit swings.'],
   sources: [SRC.finStatements],
   quiz: [
-    q('F', 'concept', 'Which cost stays the same when sales double, in the short run?', 'Office rent', ['Packaging', 'Shipping', 'Materials'], 'Rent does not change with each unit sold.'),
+    q('F', 'concept', 'Which cost stays the same when sales double, in the short run?', 'Office rent', ['Packaging', 'Shipping', 'Materials used in each product'], 'Rent does not change with each unit sold.'),
     q('F', 'concept', 'What is a cost structure?', 'The mix of fixed and variable costs', ['A company’s tax bracket for the year', 'A split of the company’s stock', 'The firm’s policy for paying dividends'], 'It describes how costs respond to changes in volume.'),
     c('A', 'Fixed costs are $30,000 and variable cost $4 per unit. What is total cost at 8,000 units?', 'sum', [30000, 32000], 'usd', [32000, 30004, 240000], ok => `Add fixed and variable: 30,000 + 4 × 8,000 = ${ok}.`),
     c('A', 'Fixed costs are $200,000 and variable cost $15 per unit. What is total cost at 20,000 units?', 'sum', [200000, 300000], 'usd', [300000, 215000, 3000000], ok => `Add fixed and variable: 200,000 + 15 × 20,000 = ${ok}.`),

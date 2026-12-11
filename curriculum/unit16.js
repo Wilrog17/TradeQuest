@@ -93,7 +93,7 @@ const lessons = [
     c('A', 'An index is 70% Stock X (+8%) and 30% Stock Y (−2%). What is the index return?', 'weighted', [[[70, 8], [30, -2]]], 'pct1', [6, 3, 10], ok => `0.70 × 8% + 0.30 × −2% = 5.6% − 0.6% = ${ok}.`),
     c('A', 'An equal-weighted index of four stocks returns +12%, +4%, −6% and +2%. What is its return?', 'weighted', [[[1, 12], [1, 4], [1, -6], [1, 2]]], 'pct1', [12, 3.5, 6], ok => `Average the four returns: (12 + 4 − 6 + 2) ÷ 4 = ${ok}.`),
     q('A', 'scenario', 'A $500 stock and a $50 stock are in a price-weighted index. Which moves the index more for a 1% change?', 'The $500 stock', ['The $50 stock', 'They count equally', 'Neither counts'], 'Price weighting gives higher-priced shares more influence.'),
-    q('A', 'scenario', 'The five largest firms make up 25% of a cap-weighted index and all fall 10%. About how much does that subtract?', 'About 2.5 points', ['About 10 points', 'About 25 points', 'Nothing'], '25% of the index falling 10% subtracts about 0.25 × 10 = 2.5 points.'),
+    q('A', 'scenario', 'The five largest firms are 25% of a cap-weighted index and all fall 10%. How much does that subtract?', 'About 2.5 points', ['About 10 points', 'About 25 points', 'Nothing'], '25% of the index falling 10% subtracts about 0.25 × 10 = 2.5 points.'),
     q('N', 'reasoning', 'Why does an equal-weighted index trade more?', 'It must rebalance', ['It holds bonds', 'It has fewer stocks', 'It ignores prices'], 'Prices drift weights apart, so the index trades to restore equal weights.'),
     q('N', 'reasoning', 'Why can cap weighting create concentration?', 'Big firms dominate weights', ['Small firms dominate', 'Weights are equal', 'Prices are fixed'], 'A handful of very large companies can make up a big share of the index.')
   ]
@@ -262,7 +262,7 @@ const lessons = [
   quiz: [
     q('F', 'concept', 'For funds tracking the same index, which expense ratio is usually better?', 'The lower one', ['The higher one', 'Any ratio', 'The newest one'], 'Same holdings, so lower costs leave more for investors.'),
     q('F', 'concept', 'Which factor shows how well a fund matched its index?', 'Tracking difference', ['Its logo', 'Its ticker', 'Its age'], 'Tracking difference shows the gap between fund and index returns.'),
-    c('A', 'Fund C lags its index by 0.55 points a year; Fund A by 0.04. On $50,000, about how much more does C lag yearly?', 'feeCost', [50000, 0.51], 'usd', [25500, 20, 275], ok => `The gap is 0.51 points: 0.51% × 50,000 = ${ok} a year.`),
+    c('A', 'Fund C lags its index by 0.55 points a year; Fund A by 0.04. On $50,000, how much more does C lag?', 'feeCost', [50000, 0.51], 'usd', [25500, 20, 275], ok => `The gap is 0.51 points: 0.51% × 50,000 = ${ok} a year.`),
     q('A', 'scenario', 'Zoe invests $200 automatically every payday. Which version might be easiest?', 'The mutual fund', ['The ETF always', 'Neither one', 'A single stock'], 'Mutual funds take exact dollar amounts automatically with ease.'),
     q('A', 'scenario', 'An ETF trades little and shows wide spreads. What cost does that add?', 'Trading cost', ['Lower fees', 'A dividend', 'FDIC coverage'], 'Wide spreads raise the cost of buying and selling.'),
     q('A', 'scenario', 'Two funds track different indexes: total market and one sector. Why compare fees last?', 'Holdings differ first', ['Fees never matter', 'Sectors are free', 'Indexes are identical'], 'Different indexes give different exposures, so fit comes before cost.'),

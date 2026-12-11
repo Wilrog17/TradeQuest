@@ -29,8 +29,8 @@ const lessons = [
     c('A', 'A fund rose from $10,000 to $11,400. What was its return?', 'pctChange', [10000, 11400], 'pct1', [1.4, 114, 12.3], ok => `Divide the $1,400 gain by $10,000: 1,400 ÷ 10,000 = ${ok}.`),
     c('A', 'An investment fell from $8,000 to $6,800. What was its return?', 'pctChange', [8000, 6800], 'pct1', [-1.2, 15, -17.6], ok => `Divide the change by the start: (6,800 − 8,000) ÷ 8,000 = ${ok}.`),
     q('A', 'scenario', 'Ava needs her money in 8 months for tuition. Which factor matters most?', 'Time horizon', ['Last year’s top return', 'A fund’s logo design', 'Its ticker symbol'], 'Money needed soon cannot ride out large losses.'),
-    q('A', 'scenario', 'An investment returned 30% last year by taking big risks. What should Leo expect?', 'Possible large losses too', ['Guaranteed 30% yearly', 'No risk ahead', 'Fixed returns'], 'High-risk strategies can lose as sharply as they gain.'),
-    q('N', 'reasoning', 'Why ask the same questions about every investment?', 'It keeps comparisons fair', ['It raises returns', 'It removes taxes', 'It guarantees gains'], 'A consistent checklist stops one factor from hiding the others.'),
+    q('A', 'scenario', 'An investment returned 30% last year by taking big risks. What should Leo expect?', 'Possible large losses too', ['A guaranteed 30% every year', 'No risk ahead', 'Fixed returns'], 'High-risk strategies can lose as sharply as they gain.'),
+    q('N', 'reasoning', 'Why ask the same questions about every investment?', 'It keeps comparisons fair', ['It raises your returns over time', 'It removes taxes', 'It guarantees gains'], 'A consistent checklist stops one factor from hiding the others.'),
     q('N', 'reasoning', 'Why can one investment fit one goal but not another?', 'Goals differ in horizon and risk', ['Investments change names over time', 'Taxes are always equal for every goal', 'Risk is the same for every investor'], 'A long-term goal can absorb swings that a short-term goal cannot.')
   ]
 },
@@ -57,10 +57,10 @@ const lessons = [
     q('F', 'concept', 'What does an expected return weight each outcome by?', 'Its probability', ['Its tax rate', 'Its ticker', 'Its age'], 'Each outcome counts in proportion to how likely it is.'),
     c('A', 'Outcomes: 60% chance of +12%, 40% chance of −4%. What is the expected return?', 'expected', [[[0.6, 12], [0.4, -4]]], 'pct1', [8, 4, 16], ok => `0.60 × 12 + 0.40 × −4 = 7.2 − 1.6 = ${ok}.`),
     c('A', 'Outcomes: 25% chance of +30%, 50% of +6%, 25% of −20%. What is the expected return?', 'expected', [[[0.25, 30], [0.5, 6], [0.25, -20]]], 'pct1', [16, 5.3, 12.5], ok => `0.25 × 30 + 0.50 × 6 + 0.25 × −20 = 7.5 + 3 − 5 = ${ok}.`),
-    q('A', 'scenario', 'An investment’s only return source is “others will pay more later.” How should Max view it?', 'As more speculative', ['As guaranteed', 'As a bond', 'As insured'], 'With no cash flows, returns depend entirely on future demand.'),
+    q('A', 'scenario', 'An investment’s only return source is “others will pay more later.” How should Max view it?', 'As more speculative', ['As guaranteed', 'As a bond', 'As insured by the government'], 'With no cash flows, returns depend entirely on future demand.'),
     q('A', 'scenario', 'An 8% expected return has a 20% chance of −25%. What should Gia weigh?', 'The bad case', ['Only the 8%', 'The ticker', 'Nothing more'], 'The average hides a painful outcome she must be able to bear.'),
     q('N', 'reasoning', 'Why are expected returns only estimates?', 'Inputs are guesses', ['They are set by law', 'They are guaranteed', 'They use future data'], 'Probabilities and outcomes are judgments that may prove wrong.'),
-    q('N', 'reasoning', 'Why do cash-flow returns tend to be more reliable?', 'Payments support value', ['They never fall', 'They are insured', 'They avoid taxes'], 'Profits, interest and rent give an economic basis for value.')
+    q('N', 'reasoning', 'Why do cash-flow returns tend to be more reliable?', 'Payments support value', ['They never fall in value', 'They are insured', 'They avoid taxes'], 'Profits, interest and rent give an economic basis for value.')
   ]
 },
 {
@@ -82,7 +82,7 @@ const lessons = [
   recap: ['Risk comes in many kinds.', 'Ranges and worst years reveal what averages hide.', 'Choose risks you can live through.'],
   sources: [SRC.risk, SRC.alloc],
   quiz: [
-    q('F', 'concept', 'What is credit risk?', 'A borrower failing to pay', ['Prices rising', 'A fund closing early', 'A fee increase'], 'Credit risk is the chance of default by a borrower.'),
+    q('F', 'concept', 'What is credit risk?', 'A borrower failing to pay', ['Prices rising', 'A fund closing early', 'A fee increase on your account'], 'Credit risk is the chance of default by a borrower.'),
     q('F', 'concept', 'Which risk is largest for cash over long periods?', 'Inflation risk', ['Market crashes', 'Default by the FDIC', 'Liquidity risk'], 'Cash can lose purchasing power when inflation outpaces interest.'),
     c('A', 'A fund’s best year was +24% and worst −16%. What is the range in points?', 'diff', [24, -16], 'num1', [8, 1.5, 24], ok => `Subtract the worst from the best: 24 − (−16) = ${ok} points.`),
     c('A', 'A $25,000 holding has a worst year of −22%. What is that loss in dollars?', 'share', [25000, 22], 'usd', [2200, 19500, 22000], ok => `Multiply the holding by 22%: 22% × 25,000 = ${ok}.`),
@@ -116,7 +116,7 @@ const lessons = [
     c('A', 'Fund Y expects 5% with a 5% worst-year loss. What is return per point of loss?', 'ratio', [5, 5], 'num1', [5, 0.5, 25], ok => `Divide the expected return by the worst-year loss: 5 ÷ 5 = ${ok}.`),
     q('A', 'scenario', 'A fund charges 1.5% and trails its index yearly. What kind of risk is Ted paying for?', 'Unrewarded risk', ['Rewarded market risk', 'No risk', 'Insured risk'], 'High costs and underperformance add risk without added return.'),
     q('A', 'scenario', 'Two funds expect 7%; one has half the swings. Which is more efficient?', 'The calmer fund', ['The swingier fund', 'Neither one', 'Both equally'], 'Same expected return with less risk is a better trade-off.'),
-    q('N', 'reasoning', 'Why is the risk-return trade-off not a promise?', 'Higher risk can still lose', ['Returns are fixed', 'Risk is insured', 'Markets never fall'], 'Accepting risk makes higher returns possible, not certain.'),
+    q('N', 'reasoning', 'Why is the risk-return trade-off not a promise?', 'Higher risk can still lose', ['Returns are fixed in advance', 'Risk is insured', 'Markets never fall'], 'Accepting risk makes higher returns possible, not certain.'),
     q('N', 'reasoning', 'Why does leverage without an edge add unrewarded risk?', 'It magnifies losses equally', ['It guarantees gains', 'It lowers costs', 'It removes taxes'], 'Leverage amplifies both directions without improving the odds.')
   ]
 },
@@ -143,7 +143,7 @@ const lessons = [
     q('F', 'concept', 'Does high liquidity guarantee a stable price?', 'No', ['Yes, always', 'Yes, by law', 'Only for stocks'], 'You can sell a stock fast, but possibly at a loss.'),
     c('A', '$12,000 in stocks falls 30% right before it is needed. How much is left?', 'product', [12000, 0.7], 'usd', [3600, 8800, 15600], ok => `Keep 70% of the value: 12,000 × 0.70 = ${ok}.`),
     c('A', 'A CD penalty is 3 months of interest on $10,000 at 4% a year. What is the penalty?', 'product', [10000, 0.04, 0.25], 'usd', [400, 1000, 300], ok => `One year of interest is $400; three months is a quarter: 400 × 0.25 = ${ok}.`),
-    q('A', 'scenario', 'Mo’s goal is 25 years away. What can his money usually take?', 'More market risk', ['No risk at all', 'Only cash', 'Only CDs'], 'A long horizon allows time to recover from declines.'),
+    q('A', 'scenario', 'Mo’s goal is 25 years away. What can his money usually take?', 'More market risk', ['No risk at all', 'Only cash in the bank', 'Only CDs'], 'A long horizon allows time to recover from declines.'),
     q('A', 'scenario', 'Lia needs her down payment in 6 months. Which holding fits best?', 'A high-yield savings account', ['A small-cap fund', 'A crypto token', 'A rental duplex'], 'Stable, liquid savings protect money needed soon.'),
     q('N', 'reasoning', 'Why does forced selling cause permanent losses?', 'There is no time to recover', ['Prices always rise', 'Losses are refunded', 'Taxes vanish'], 'Selling at the low locks in a decline that might have reversed.'),
     q('N', 'reasoning', 'Why can long horizons accept more swings?', 'Time allows recovery', ['Risk disappears', 'Returns are fixed', 'Markets stop falling'], 'Over long periods, diversified holdings have time to recover from declines.')

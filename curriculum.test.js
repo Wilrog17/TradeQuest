@@ -65,14 +65,13 @@ test('validator: a compact unit is held to the compact minimums, and a bad tier 
   const errs = V.validateUnit({map: c.map, unit: u, status: "complete"}).errors.join('\n'); assert.match(errs, /needs 8/); assert.match(errs, /needs 20/);
   const bad = clone(c.unit); bad.tier = 'tiny'; assert.match(V.validateUnit({map: c.map, unit: bad, status: "complete"}).errors.join('\n'), /tier must be/);
 });
-test('validator: plain-language limits are errors for Units 25+ and reviewed units, a count to review otherwise', () => {
-  const c = built.find(r => r.unit.unit === 23); assert.ok(c);
+test('validator: plain-language limits are errors for every unit, Units 1-80', () => {
   const long = u => { u.lessons[0].quiz[0].q = 'Which of these is true? ' + 'x'.repeat(120); u.lessons[0].quiz[1].o[1] = 'y'.repeat(70); return u; };
-  const soft = V.validateUnit({map: c.map, unit: long(clone(c.unit)), status: 'complete'});
-  assert.equal(soft.errors.filter(m => /plain language/.test(m)).length, 0); assert.ok(soft.stats.plainToReview >= 2);
-  const reviewed = long(clone(c.unit)); reviewed.plain = true;
-  const hard = V.validateUnit({map: c.map, unit: reviewed, status: 'complete'}).errors.join('\n');
-  assert.match(hard, /plain language: question is \d+ characters \(limit 110\)/); assert.match(hard, /plain language: an option is 70 characters/);
+  for (const n of [0, 4, 23]) {
+    const c = built.find(r => r.unit.unit === n); assert.ok(c, `unit index ${n}`);
+    const hard = V.validateUnit({map: c.map, unit: long(clone(c.unit)), status: 'complete'}).errors.join('\n');
+    assert.match(hard, /plain language: question is \d+ characters \(limit 110\)/); assert.match(hard, /plain language: an option is 70 characters/);
+  }
 });
 test('calculation answer keys are recomputed from formulas for every question that declares calc', () => {
   let n = 0;

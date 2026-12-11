@@ -36,7 +36,7 @@ const lessons = [
     q('F', 'concept', 'Do most crypto assets pay profits, interest or rent?', 'No', ['Yes, monthly', 'Yes, by law', 'Only on exchanges'], 'Most produce no cash flows; prices depend on demand.'),
     c('A', 'A token rises from $40 to $65. What is the percent change?', 'pctChange', [40, 65], 'pct1', [25, 38.5, 162.5], ok => `Divide the $25 rise by $40: 25 ÷ 40 = ${ok}.`),
     c('A', 'A token falls from $1,200 to $420. What is the percent change?', 'pctChange', [1200, 420], 'pct1', [-780, 65, -35], ok => `Divide the change by the start: (420 − 1,200) ÷ 1,200 = ${ok}.`),
-    q('A', 'scenario', 'An app shows Kai’s crypto beside his savings. Are both insured?', 'Only the bank savings', ['Both are insured', 'Only the crypto', 'Neither is'], 'Bank deposits can be FDIC insured; crypto assets are not.'),
+    q('A', 'scenario', 'An app shows Kai’s crypto beside his savings. Are both insured?', 'Only the bank savings', ['Both are insured by the FDIC', 'Only the crypto', 'Neither is'], 'Bank deposits can be FDIC insured; crypto assets are not.'),
     q('N', 'reasoning', 'Why do crypto prices swing so widely?', 'They depend on sentiment', ['They pay fixed interest', 'They are set by banks', 'They track inflation exactly'], 'Without cash flows, prices move with what buyers will pay.'),
     q('N', 'reasoning', 'Why do regulators say to risk only money you can afford to lose?', 'Losses can be large', ['Gains are guaranteed', 'Crypto is insured', 'Prices never fall'], 'Highly volatile, speculative assets can lose much of their value.')
   ]
@@ -60,13 +60,13 @@ const lessons = [
   recap: ['A blockchain is a shared ledger across many computers.', 'Consensus rules decide valid transactions.', 'Confirmed transfers are generally irreversible.'],
   sources: [SRC.cryptoAlert, SRC.cryptoCustody],
   quiz: [
-    q('F', 'concept', 'What links each block on a blockchain?', 'The block before it', ['A bank’s approval', 'A stock exchange', 'A paper contract'], 'Each block links to the previous one, forming a chain.'),
-    q('F', 'concept', 'What does consensus decide?', 'Which transactions are valid', ['Who owns a bank', 'Stock prices', 'Tax rates'], 'Consensus rules let the network agree on valid transactions.'),
+    q('F', 'concept', 'What links each block on a blockchain?', 'The block before it', ['A bank’s approval of every block', 'A stock exchange', 'A paper contract'], 'Each block links to the previous one, forming a chain.'),
+    q('F', 'concept', 'What does consensus decide?', 'Which transactions are valid', ['Who owns the bank that runs it', 'Stock prices', 'Tax rates'], 'Consensus rules let the network agree on valid transactions.'),
     c('A', 'A $50 transfer costs a $2 network fee. What percent is the fee?', 'pctOf', [2, 50], 'pct1', [25, 0.04, 2], ok => `Divide the fee by the amount: 2 ÷ 50 = ${ok}.`),
     c('A', 'A $5,000 transfer costs a $2 network fee. What percent is the fee?', 'pctOf', [2, 5000], 'pct2', [4, 0.4, 2.5], ok => `Divide the fee by the amount: 2 ÷ 5,000 = ${ok}.`),
-    q('A', 'scenario', 'Before sending a large amount to a new address, what should Ana do?', 'Test with a small amount', ['Send it all at once', 'Skip checking', 'Ask a stranger online'], 'A small test catches address mistakes before a large loss.'),
-    q('A', 'scenario', 'A caller demands crypto now to avoid arrest. Why is paying risky?', 'The transfer is irreversible', ['Crypto is insured', 'Police take crypto', 'Fees are refunded'], 'Scammers favor crypto because payments cannot be reversed.'),
-    q('N', 'reasoning', 'Why is changing old blockchain records hard?', 'Many linked copies exist', ['One bank guards it', 'Records are on paper', 'Laws forbid reading it'], 'Altering history would require changing many linked copies.'),
+    q('A', 'scenario', 'Before sending a large amount to a new address, what should Ana do?', 'Test with a small amount', ['Send it all at once to save fees', 'Skip checking', 'Ask a stranger online'], 'A small test catches address mistakes before a large loss.'),
+    q('A', 'scenario', 'A caller demands crypto now to avoid arrest. Why is paying risky?', 'The transfer is irreversible', ['Crypto is insured against such calls', 'Police take crypto', 'Fees are refunded'], 'Scammers favor crypto because payments cannot be reversed.'),
+    q('N', 'reasoning', 'Why is changing old blockchain records hard?', 'Many linked copies exist', ['One bank guards all the records', 'Records are on paper', 'Laws forbid reading it'], 'Altering history would require changing many linked copies.'),
     q('N', 'reasoning', 'How do card payments differ from crypto transfers?', 'Cards can often be disputed', ['Cards are irreversible', 'Crypto has chargebacks', 'Both are identical'], 'Card networks have dispute processes; blockchains usually do not.')
   ]
 },
@@ -89,14 +89,14 @@ const lessons = [
   recap: ['Crypto assets serve different purposes.', 'Limited supply does not guarantee value.', 'Small new tokens carry extreme risks.'],
   sources: [SRC.cryptoAlert, SRC.cryptoScams],
   quiz: [
-    q('F', 'concept', 'What are smart contracts?', 'Programs on a blockchain', ['Paper legal documents', 'Bank loan agreements', 'Stock exchange rules'], 'Smart contracts are programs that run on networks such as Ethereum.'),
-    q('F', 'concept', 'What happens in a pump and dump?', 'Promoters sell after hyping', ['Prices are fixed', 'Investors get refunds', 'A bank buys all tokens'], 'Promoters raise the price, sell, and leave others with losses.'),
+    q('F', 'concept', 'What are smart contracts?', 'Programs on a blockchain', ['Paper legal documents signed online', 'Bank loan agreements', 'Stock exchange rules'], 'Smart contracts are programs that run on networks such as Ethereum.'),
+    q('F', 'concept', 'What happens in a pump and dump?', 'Promoters sell after hyping', ['Prices are fixed by the promoters', 'Investors get refunds', 'A bank buys all tokens'], 'Promoters raise the price, sell, and leave others with losses.'),
     c('A', 'A token bought at $0.80 falls to $0.04. What is the percent change?', 'pctChange', [0.8, 0.04], 'pct1', [-76, -5, 95], ok => `Divide the change by the start: (0.04 − 0.80) ÷ 0.80 = ${ok}.`),
     c('A', 'Insiders hold 600 million of 1 billion tokens. What share do they hold?', 'pctOf', [600000000, 1000000000], 'pct1', [40, 6, 166.7], ok => `Divide insider tokens by the total: 600 ÷ 1,000 = ${ok}.`),
-    q('A', 'scenario', 'A new token trades very little and Leo wants to sell a lot. What may happen?', 'His sale drops the price', ['He gets a bonus', 'Price rises', 'Sale is insured'], 'Thin trading means large sales push prices down.'),
+    q('A', 'scenario', 'A new token trades very little and Leo wants to sell a lot. What may happen?', 'His sale drops the price', ['He gets a bonus for selling', 'Price rises', 'Sale is insured'], 'Thin trading means large sales push prices down.'),
     q('A', 'scenario', 'A token’s website promises 10 times your money in a month. What should Mia conclude?', 'A warning sign', ['A safe bet', 'A guaranteed gain', 'An insured deal'], 'Promises of huge, quick returns are classic warning signs.'),
     q('N', 'reasoning', 'Why can insider concentration hurt later buyers?', 'Insiders can sell heavily', ['Insiders must hold forever', 'Insiders pay dividends', 'Insiders insure tokens'], 'Large holders can sell into buying demand and push prices down.'),
-    q('N', 'reasoning', 'Why does demand matter as much as supply?', 'Price needs willing buyers', ['Supply sets all prices', 'Demand never changes', 'Prices are fixed by law'], 'Without buyers, even a scarce token can fall in value.')
+    q('N', 'reasoning', 'Why does demand matter as much as supply?', 'Price needs willing buyers', ['Supply alone sets every price', 'Demand never changes', 'Prices are fixed by law'], 'Without buyers, even a scarce token can fall in value.')
   ]
 },
 {

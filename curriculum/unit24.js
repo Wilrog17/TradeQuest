@@ -30,13 +30,13 @@ const lessons = [
   recap: ['Statements give a standardized financial picture.', 'Income statement, balance sheet and cash flow statement.', 'Read all three together.'],
   sources: [SRC.finStatements],
   quiz: [
-    q('F', 'concept', 'What does GAAP provide?', 'Common accounting rules', ['A stock price forecast', 'A tax refund schedule', 'A list of top stocks'], 'GAAP makes company reports more consistent and comparable.'),
+    q('F', 'concept', 'What does GAAP provide?', 'Common accounting rules', ['A forecast of stock prices', 'A tax refund schedule', 'A list of top stocks'], 'GAAP makes company reports more consistent and comparable.'),
     q('F', 'concept', 'Which statement shows revenue, expenses and profit?', 'The income statement', ['The balance sheet', 'The proxy statement', 'The stock ticker list'], 'The income statement reports performance over a period.'),
-    q('F', 'concept', 'Which statement tracks actual cash movements?', 'The cash flow statement', ['The income statement', 'The balance sheet', 'The board minutes'], 'It shows the actual cash coming in and going out over a period.'),
+    q('F', 'concept', 'Which statement tracks actual cash movements?', 'The cash flow statement', ['The income statement', 'The balance sheet', 'The board meeting minutes'], 'It shows the actual cash coming in and going out over a period.'),
     c('A', 'A company’s revenue is $90 million and expenses $78 million. What profit does the income statement show?', 'diff', [90, 78], 'num1', [168, 78, 1.2], ok => `Subtract expenses from revenue: 90 − 78 = ${ok} million.`),
-    q('A', 'scenario', 'A bank is deciding whether to lend to a company. What will it likely review?', 'Its financial statements', ['Its logo design', 'Its social media likes', 'Its office décor'], 'Lenders judge ability to repay using financial statements.'),
-    q('A', 'scenario', 'A firm shows strong profit but little cash. Which statement reveals the cash problem?', 'The cash flow statement', ['The income statement', 'The press release', 'The ticker tape'], 'Profit alone does not show whether cash is coming in.'),
-    q('N', 'reasoning', 'Why do common accounting rules help investors?', 'Reports become comparable', ['Prices become fixed', 'Losses become impossible', 'Taxes disappear'], 'Similar rules let investors compare companies fairly.'),
+    q('A', 'scenario', 'A bank is deciding whether to lend to a company. What will it likely review?', 'Its financial statements', ['Its logo design', 'Its social media likes and posts', 'Its office décor'], 'Lenders judge ability to repay using financial statements.'),
+    q('A', 'scenario', 'A firm shows strong profit but little cash. Which statement reveals the cash problem?', 'The cash flow statement', ['The income statement', 'The yearly press release', 'The ticker tape'], 'Profit alone does not show whether cash is coming in.'),
+    q('N', 'reasoning', 'Why do common accounting rules help investors?', 'Reports become comparable', ['Prices become fixed', 'Losses become impossible', 'Taxes disappear for companies'], 'Similar rules let investors compare companies fairly.'),
     q('N', 'reasoning', 'Why read all three statements together?', 'Each reveals what others hide', ['The three statements are identical', 'Only one statement is ever audited', 'Two of the statements are optional'], 'Profit, position and cash each show a different side.')
   ]
 },
@@ -88,13 +88,13 @@ const lessons = [
   sources: [SRC.finStatements, SRC.read10k],
   quiz: [
     q('F', 'concept', 'What is the top line of the income statement?', 'Revenue', ['Net income', 'Income tax', 'Total assets'], 'Revenue is the first line of the income statement.'),
-    q('F', 'concept', 'What does diluted EPS include that basic EPS does not?', 'Potential new shares', ['Extra revenue', 'Future dividends', 'Unpaid taxes'], 'Diluted EPS counts shares from options and convertibles.'),
+    q('F', 'concept', 'What does diluted EPS include that basic EPS does not?', 'Potential new shares', ['Extra revenue from new sales', 'Future dividends', 'Unpaid taxes'], 'Diluted EPS counts shares from options and convertibles.'),
     c('A', 'Net income is $56 million on 40 million shares. What is basic EPS?', 'eps', [56, 40], 'usd2', [0.71, 96, 2.24], ok => `Divide net income by shares: 56 ÷ 40 = ${ok}.`),
     c('A', 'Net income grew from $44 million to $56 million. What is the growth?', 'pctChange', [44, 56], 'pct1', [12, 21.4, 127.3], ok => `Divide the $12 million rise by $44 million: 12 ÷ 44 = ${ok}.`),
     c('A', 'Income before taxes is $70 million and income tax $14 million. What is the effective tax rate?', 'pctOf', [14, 70], 'pct1', [5, 56, 14], ok => `Divide tax by pre-tax income: 14 ÷ 70 = ${ok}.`),
     q('A', 'scenario', 'An income statement shows three years. What should Raj look for?', 'Trends across years', ['Only the oldest year', 'Only the logo', 'Only the page count'], 'Comparing years reveals growth or decline.'),
     q('N', 'reasoning', 'Why do investors favor diluted EPS?', 'It reflects all potential shares', ['Diluted EPS is always the higher figure', 'Diluted EPS ignores all expenses', 'Diluted EPS is never audited'], 'It shows profit per share if options and convertibles become shares.'),
-    q('N', 'reasoning', 'Why can operating income grow faster than revenue?', 'Expenses grew more slowly', ['Revenue was restated', 'Taxes rose sharply', 'Shares were split'], 'If costs rise less than sales, more revenue reaches operating income.')
+    q('N', 'reasoning', 'Why can operating income grow faster than revenue?', 'Expenses grew more slowly', ['Revenue was restated', 'Taxes rose sharply', 'Shares were split in two'], 'If costs rise less than sales, more revenue reaches operating income.')
   ]
 },
 {
@@ -118,7 +118,7 @@ const lessons = [
   quiz: [
     q('F', 'concept', 'What is the balance sheet equation?', 'Assets = liabilities + equity', ['Revenue = assets − costs', 'Equity = revenue × shares', 'Cash = profit + taxes'], 'Everything owned is funded by borrowing or by owners.'),
     q('F', 'concept', 'Which is a current asset?', 'Inventory', ['A factory', 'A 20-year bond owed', 'A patent'], 'Inventory is expected to be sold within a year.'),
-    q('F', 'concept', 'What are retained earnings?', 'Profits kept in the business', ['Taxes owed to the IRS', 'Loans from banks', 'Customer deposits'], 'Retained earnings are cumulative profits not paid out.'),
+    q('F', 'concept', 'What are retained earnings?', 'Profits kept in the business', ['Taxes owed to the IRS this year', 'Loans from banks', 'Customer deposits'], 'Retained earnings are cumulative profits not paid out.'),
     c('A', 'Assets are $1,200 million and liabilities $750 million. What is equity?', 'diff', [1200, 750], 'num1', [1950, 750, 1.6], ok => `Subtract liabilities from assets: 1,200 − 750 = ${ok} million.`),
     c('A', 'Liabilities are $320 million and equity $480 million. What are total assets?', 'sum', [320, 480], 'num1', [160, 480, 1.5], ok => `Add liabilities and equity: 320 + 480 = ${ok} million.`),
     q('A', 'scenario', 'A company owes suppliers $20 million due in 60 days. Where does this appear?', 'Current liabilities', ['Long-term assets', 'Equity', 'Revenue'], 'Amounts due within a year are current liabilities.'),
@@ -176,7 +176,7 @@ const lessons = [
   quiz: [
     q('F', 'concept', 'Where does net income start on the cash flow statement?', 'The operating section', ['The investing section', 'The financing section', 'The notes only'], 'Operating cash flow begins with net income and adjusts it.'),
     q('F', 'concept', 'What reduces retained earnings?', 'Dividends', ['Net income', 'New revenue', 'Cash collected'], 'Profits paid out as dividends are no longer retained.'),
-    c('A', 'Retained earnings start at $150 million; net income is $35 million; dividends $15 million. What is the ending balance?', 'sum', [150, 35, -15], 'num1', [200, 130, 185], ok => `Add net income and subtract dividends: 150 + 35 − 15 = ${ok} million.`),
+    c('A', 'Retained earnings start at $150M; net income is $35M; dividends are $15M. What is the ending balance?', 'sum', [150, 35, -15], 'num1', [200, 130, 185], ok => `Add net income and subtract dividends: 150 + 35 − 15 = ${ok} million.`),
     c('A', 'Cash was $60 million last year and $48 million this year. What was the net change in cash?', 'diff', [48, 60], 'num1', [12, 108, 0.8], ok => `Subtract last year’s cash from this year’s: 48 − 60 = ${ok} million.`),
     q('A', 'scenario', 'Debt on the balance sheet rose $50 million. What should the cash flow statement show?', 'Borrowing in financing', ['Revenue in operating', 'Sales of equipment', 'Nothing at all'], 'New borrowing appears as a financing inflow.'),
     q('A', 'scenario', 'Net income is high but cash barely changed. Where should Tia look first?', 'The cash flow statement', ['The cover page', 'The logo', 'The stock chart'], 'It explains how profit differed from cash.'),
@@ -196,7 +196,7 @@ const lessons = [
     {h: 'The auditor’s report', blocks: [
       {p: 'Public companies’ annual statements are audited by an **independent registered public accounting firm**. The auditor’s report states an **opinion** on whether the statements fairly present the company’s financial position under GAAP. A clean, or **unqualified**, opinion is the norm. Warnings, such as substantial doubt about the company’s ability to continue as a **going concern**, are serious red flags. An audit provides reasonable assurance, not a guarantee against all errors or fraud.'},
       {calc: {title: 'Worked example: a debt note (fictional)', given: ['A note shows $300 million of debt: $60 million due next year, $240 million due later.'], steps: ['Share due next year: 60 ÷ 300 = 20%.'], result: 'One-fifth of the debt must be repaid or refinanced within a year, a detail found in the notes.'}},
-      chk('An auditor reports substantial doubt about a company’s ability to continue as a going concern. What does this signal?', 'Serious financial risk', ['A routine clean opinion', 'Guaranteed growth', 'A tax refund'], ['A clean opinion has no such warning.', 'Going-concern doubt is the opposite of strong growth.', 'Audit opinions have nothing to do with tax refunds.'], 'Going-concern doubt means the company may not survive the coming year without changes.')
+      chk('An auditor doubts a company can continue as a going concern. What does this signal?', 'Serious financial risk', ['A routine clean opinion', 'Guaranteed growth', 'A tax refund'], ['A clean opinion has no such warning.', 'Going-concern doubt is the opposite of strong growth.', 'Audit opinions have nothing to do with tax refunds.'], 'Going-concern doubt means the company may not survive the coming year without changes.')
     ]}
   ],
   terms: [['Notes', 'Explanations and details accompanying financial statements.'], ['MD&A', 'Management’s Discussion and Analysis of results.'], ['Going concern', 'The assumption a company will keep operating.']],
@@ -312,7 +312,7 @@ const exam = [
   x(4, 'F', 'concept', 'Which is a current liability?', 'Accounts payable', ['A factory', 'A patent', 'Retained earnings'], 'Amounts owed to suppliers are usually due within a year.'),
   xc(5, 'A', 'Operating +$80 million, investing −$50 million, financing −$40 million. What is the net change in cash?', 'sum', [80, -50, -40], 'num1', [170, 10, -90], ok => `Add the three sections: 80 − 50 − 40 = ${ok} million.`),
   x(5, 'F', 'concept', 'Which section shows buying back shares?', 'Financing', ['Operating', 'Investing', 'Revenue'], 'Buybacks are cash paid to owners, a financing activity.'),
-  xc(6, 'A', 'Retained earnings start at $90 million; net income $25 million; dividends $10 million. What is the ending balance?', 'sum', [90, 25, -10], 'num1', [125, 75, 115], ok => `Add net income and subtract dividends: 90 + 25 − 10 = ${ok} million.`),
+  xc(6, 'A', 'Retained earnings start at $90M; net income is $25M; dividends are $10M. What is the ending balance?', 'sum', [90, 25, -10], 'num1', [125, 75, 115], ok => `Add net income and subtract dividends: 90 + 25 − 10 = ${ok} million.`),
   x(6, 'N', 'reasoning', 'Why should the net change in cash match the balance sheet?', 'The statements are linked', ['It is a coincidence', 'Auditors guess it', 'Cash is optional'], 'The cash flow statement explains the change in the balance sheet’s cash.'),
   x(7, 'F', 'concept', 'What does the auditor’s report give?', 'An opinion on fair presentation', ['A buy or sell rating on the stock', 'A copy of the company’s tax return', 'A forecast of next year’s sales'], 'Auditors state whether statements fairly follow GAAP.'),
   x(7, 'A', 'scenario', 'A 10-K mentions going-concern doubt. How should Max react?', 'Treat it as a red flag', ['Ignore it', 'Buy more', 'Assume it is routine'], 'Going-concern doubt signals the company may not survive.'),
