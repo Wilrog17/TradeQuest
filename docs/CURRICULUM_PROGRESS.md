@@ -88,7 +88,8 @@ learners' places on placeholder lessons (as "passed", no credit) and moves place
 | 56 | Correlation and Portfolio Balance | 6337fa4 |
 | 57 | Rebalancing a Portfolio | 07cc65b |
 | 58 | Behavioral Finance and Investor Psychology | 812110a |
-| 59 | Managing Losses and Investment Risk | see git log |
+| 59 | Managing Losses and Investment Risk | 4170c7a |
+| 60 | Building a Long-Term Portfolio | see git log |
 
 ## Remaining batches
 
