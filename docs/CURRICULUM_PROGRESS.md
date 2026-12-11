@@ -71,7 +71,8 @@ learners' places on placeholder lessons (as "passed", no credit) and moves place
 | 39 | Industry and Sector Analysis | fbbecf5 |
 | 40 | Building a Complete Investment Thesis | ca405b4 |
 | 41 | How Stock Prices Move | baae435 |
-| 42 | Supply, Demand, and Market Sentiment | see git log |
+| 42 | Supply, Demand, and Market Sentiment | 903654d |
+| 43 | Market Orders and Limit Orders | see git log |
 
 ## Remaining batches
 
