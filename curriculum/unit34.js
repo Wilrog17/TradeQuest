@@ -30,14 +30,14 @@ const lessons = [
   recap: ['P/E fails with losses, ignores debt and can be bent.', 'Other ratios compare price with sales, book value, operating profit or cash.', 'Use several ratios and look for a consistent story.'],
   sources: [SRC.finStatements, SRC.finraStatements],
   quiz: [
-    q('F', 'concept', 'Which is a blind spot of P/E?', 'It ignores debt', ['It uses price', 'It uses EPS', 'It is a ratio'], 'P/E looks only at equity price and net income, not borrowing.'),
-    q('F', 'concept', 'What does price-to-book compare price with?', 'Shareholders’ equity', ['Yearly sales', 'Cash flow', 'Dividends'], 'P/B compares market value with equity on the balance sheet.'),
+    q('F', 'concept', 'Which is a blind spot of P/E?', 'It ignores debt', ['It uses the share price', 'It uses EPS', 'It is a ratio of two numbers'], 'P/E looks only at equity price and net income, not borrowing.'),
+    q('F', 'concept', 'What does price-to-book compare price with?', 'Shareholders’ equity', ['Yearly sales for the whole firm', 'Cash flow', 'Dividends'], 'P/B compares market value with equity on the balance sheet.'),
     c('A', 'Market cap is $2 billion and revenue $4 billion. What is P/S?', 'ratio', [2, 4], 'num1', [2, 8, 6], ok => `Divide market cap by revenue: 2 ÷ 4 = ${ok}, so you pay 50 cents per dollar of sales.`),
     c('A', 'Market cap is $6 billion and equity is $3 billion. What is P/B?', 'ratio', [6, 3], 'num1', [0.5, 18, 3], ok => `Divide market cap by equity: 6 ÷ 3 = ${ok}, twice the book value.`),
-    q('A', 'scenario', 'Two firms have the same P/E, but one carries big debts. Which ratio shows the gap?', 'EV to operating profit', ['P/E', 'Dividend yield', 'Share price'], 'EV ratios include debt, so they reveal the difference.'),
-    q('A', 'scenario', 'One ratio says cheap and three say expensive. What should you do?', 'Find out why they differ', ['Trust the cheap one', 'Ignore all ratios', 'Buy at once'], 'Conflicting ratios point to something worth understanding.'),
-    q('N', 'reasoning', 'Why use several valuation ratios?', 'Each sees a different part', ['One is always enough', 'They are identical', 'It sets prices'], 'Sales, assets, operating profit and cash each tell part of the story.'),
-    q('N', 'reasoning', 'Why can net income be less reliable than sales?', 'Accounting choices affect it', ['Sales are always fake', 'Income is never reported', 'Sales include debt'], 'One-offs, taxes and estimates shape net income more than revenue.')
+    q('A', 'scenario', 'Two firms have the same P/E, but one carries big debts. Which ratio shows the gap?', 'EV to operating profit', ['The plain P/E ratio itself', 'Dividend yield', 'Share price'], 'EV ratios include debt, so they reveal the difference.'),
+    q('A', 'scenario', 'One ratio says cheap and three say expensive. What should you do?', 'Find out why they differ', ['Trust the single cheap ratio only', 'Ignore all ratios', 'Buy at once'], 'Conflicting ratios point to something worth understanding.'),
+    q('N', 'reasoning', 'Why use several valuation ratios?', 'Each sees a different part', ['One ratio is always enough to decide', 'They are identical', 'It sets prices'], 'Sales, assets, operating profit and cash each tell part of the story.'),
+    q('N', 'reasoning', 'Why can net income be less reliable than sales?', 'Accounting choices affect it', ['Sales figures are always made up', 'Income is never reported', 'Sales include debt'], 'One-offs, taxes and estimates shape net income more than revenue.')
   ]
 },
 {
@@ -59,14 +59,14 @@ const lessons = [
   recap: ['P/S = market cap ÷ revenue.', 'Useful for loss-makers and similar business models.', 'P/S ignores margins, so compare with care.'],
   sources: [SRC.finStatements, SRC.stocks],
   quiz: [
-    q('F', 'concept', 'What does a P/S of 3 mean?', '$3 paid per $1 of sales', ['$3 of profit', '3% growth', '3 years to repay'], 'P/S shows how much you pay for each dollar of yearly revenue.'),
-    q('F', 'concept', 'Why is P/S useful for loss-making firms?', 'Sales are still positive', ['Losses are positive', 'It uses profit', 'It ignores price'], 'Revenue stays positive even when the firm is losing money.'),
+    q('F', 'concept', 'What does a P/S of 3 mean?', '$3 paid per $1 of sales', ['The firm earns $3 of profit per share', '3% growth', '3 years to repay'], 'P/S shows how much you pay for each dollar of yearly revenue.'),
+    q('F', 'concept', 'Why is P/S useful for loss-making firms?', 'Sales are still positive', ['Losses count as positive numbers', 'It uses profit', 'It ignores price'], 'Revenue stays positive even when the firm is losing money.'),
     c('A', 'A share costs $30 and revenue per share is $12. What is P/S?', 'ratio', [30, 12], 'num1', [0.4, 360, 42], ok => `Divide price by revenue per share: $30 ÷ $12 = ${ok} times sales.`),
     c('A', 'Market cap is $24 billion and revenue is $4 billion. What is P/S?', 'ratio', [24, 4], 'num1', [0.2, 96, 28], ok => `Divide market cap by revenue: 24 ÷ 4 = ${ok} times sales.`),
-    q('A', 'scenario', 'Two firms trade at 6× sales; one has a 25% margin, one loses money. Which P/S is easier to justify?', 'The profitable one', ['The loss-maker', 'They are equal', 'Neither'], 'Each sales dollar is worth more when much of it becomes profit.'),
+    q('A', 'scenario', 'Two firms trade at 6× sales; one has a 25% margin, one loses money. Which P/S is easier to justify?', 'The profitable one', ['The one that loses money', 'They are equal', 'Neither'], 'Each sales dollar is worth more when much of it becomes profit.'),
     q('A', 'scenario', 'A grocer trades at 0.4× sales. Is that clearly a bargain?', 'Not by itself', ['Yes, always', 'It must double', 'It has no risk'], 'Low-margin businesses normally trade at low P/S ratios.'),
-    q('N', 'reasoning', 'Why compare P/S mainly among similar firms?', 'Margins differ by industry', ['Sales are identical', 'It sets prices', 'Debt is ignored'], 'A fair P/S depends on how much profit each sale brings.'),
-    q('N', 'reasoning', 'Why is revenue harder to bend than net income?', 'Fewer estimates affect it', ['It is never audited', 'It includes debt', 'It is always zero'], 'Net income depends on many more accounting choices.')
+    q('N', 'reasoning', 'Why compare P/S mainly among similar firms?', 'Margins differ by industry', ['Sales are identical in every field', 'It sets prices', 'Debt is ignored'], 'A fair P/S depends on how much profit each sale brings.'),
+    q('N', 'reasoning', 'Why is revenue harder to bend than net income?', 'Fewer estimates affect it', ['Revenue is never checked by auditors', 'It includes debt', 'It is always zero'], 'Net income depends on many more accounting choices.')
   ]
 },
 {
@@ -88,14 +88,14 @@ const lessons = [
   recap: ['P/S = P/E × net margin.', 'Use a realistic margin to test a P/S.', 'A P/S that needs an unheard-of margin is stretched.'],
   sources: [SRC.finStatements, SRC.finraStatements],
   quiz: [
-    q('F', 'concept', 'What links P/S and P/E?', 'The net profit margin', ['The share count', 'The tax rate', 'The dividend'], 'P/S equals P/E times the net margin, so margin is the bridge.'),
+    q('F', 'concept', 'What links P/S and P/E?', 'The net profit margin', ['The number of shares in issue', 'The tax rate', 'The dividend'], 'P/S equals P/E times the net margin, so margin is the bridge.'),
     q('F', 'concept', 'With the same P/S, how does a lower margin affect P/E?', 'It raises the P/E', ['It lowers the P/E', 'No effect', 'It removes the P/E'], 'Less profit per sale means paying more per dollar of profit.'),
     c('A', 'A firm trades at 2× sales with a 5% net margin. What is its implied P/E?', 'ratio', [2, 0.05], 'num1', [10, 0.1, 7], ok => `Divide P/S by margin: 2 ÷ 0.05 = ${ok} times earnings.`),
     c('A', 'A firm’s P/E is 25 and its net margin is 8%. What is its P/S?', 'product', [25, 0.08], 'num1', [200, 3.1, 33], ok => `Multiply P/E by margin: 25 × 0.08 = ${ok} times sales.`),
-    q('A', 'scenario', 'A P/S makes sense only at a 40% margin; peers earn about 10%. What does that suggest?', 'The price looks stretched', ['A clear bargain', 'No risk at all', 'Peers don’t matter'], 'Relying on a margin far above peers is a heroic assumption.'),
+    q('A', 'scenario', 'A P/S makes sense only at a 40% margin; peers earn about 10%. What does that suggest?', 'The price looks stretched', ['A clear bargain at today’s price', 'No risk at all', 'Peers don’t matter'], 'Relying on a margin far above peers is a heroic assumption.'),
     q('A', 'scenario', 'A software firm at 8× sales could reach a 30% margin like mature peers. Implied P/E?', 'About 27', ['About 2.4', 'About 38', 'About 240'], 'Divide 8 by 0.30 to get an implied P/E of about 27.'),
-    q('N', 'reasoning', 'Why test a P/S with a target margin?', 'To see if the price is plausible', ['To raise sales', 'To lower taxes', 'To set the margin'], 'It shows what earnings the price is really assuming.'),
-    q('N', 'reasoning', 'Why must growth also continue for a high P/S to work?', 'Margins take years to build', ['Growth never matters', 'Sales are fixed', 'It is required by law'], 'A firm usually needs both scale and margin to justify the price.')
+    q('N', 'reasoning', 'Why test a P/S with a target margin?', 'To see if the price is plausible', ['To raise the firm’s sales', 'To lower taxes', 'To set the margin'], 'It shows what earnings the price is really assuming.'),
+    q('N', 'reasoning', 'Why must growth also continue for a high P/S to work?', 'Margins take years to build', ['Growth never matters for value', 'Sales are fixed', 'It is required by law'], 'A firm usually needs both scale and margin to justify the price.')
   ]
 },
 {
@@ -117,13 +117,13 @@ const lessons = [
   recap: ['P/B = market cap ÷ equity.', 'Best for banks and asset-heavy firms.', 'Higher ROE supports a higher P/B.'],
   sources: [SRC.finStatements, SRC.finraStatements],
   quiz: [
-    q('F', 'concept', 'What does a P/B of 1 mean?', 'Price equals book value', ['Price is zero', 'No equity', 'No debt'], 'The market values the firm at its accounting equity.'),
+    q('F', 'concept', 'What does a P/B of 1 mean?', 'Price equals book value', ['The share price has fallen to zero', 'No equity', 'No debt'], 'The market values the firm at its accounting equity.'),
     q('F', 'concept', 'For which firms is P/B most useful?', 'Banks and insurers', ['Software makers', 'Brand-led firms', 'Start-ups with no assets'], 'Their assets are mostly loans and investments near fair value.'),
     c('A', 'Price is $45 and book value per share is $30. What is P/B?', 'ratio', [45, 30], 'num1', [0.7, 75, 15], ok => `Divide price by book value per share: $45 ÷ $30 = ${ok} times book.`),
     c('A', 'Market cap is $18 billion and equity $10 billion. What is P/B?', 'ratio', [18, 10], 'num1', [0.6, 28, 8], ok => `Divide market cap by equity: 18 ÷ 10 = ${ok} times book.`),
-    q('A', 'scenario', 'Two banks: one earns 16% ROE, the other 8%. Which deserves the higher P/B?', 'The 16% ROE bank', ['The 8% ROE bank', 'They are equal', 'Neither'], 'Higher returns on equity make each dollar of book worth more.'),
+    q('A', 'scenario', 'Two banks: one earns 16% ROE, the other 8%. Which deserves the higher P/B?', 'The 16% ROE bank', ['The bank with the 8% ROE', 'They are equal', 'Neither'], 'Higher returns on equity make each dollar of book worth more.'),
     q('A', 'scenario', 'A software firm trades at 12× book. Is it obviously overpriced?', 'Not necessarily', ['Yes, always', 'It must crash', 'It has no assets'], 'Much of its value comes from assets not shown on the books.'),
-    q('N', 'reasoning', 'Why can a P/B below 1 be a warning?', 'Book value may be doubted', ['It is always a bargain', 'It lowers taxes', 'It means no debt'], 'Investors may expect write-downs or poor future returns.'),
+    q('N', 'reasoning', 'Why can a P/B below 1 be a warning?', 'Book value may be doubted', ['It is always a bargain to buy', 'It lowers taxes', 'It means no debt'], 'Investors may expect write-downs or poor future returns.'),
     q('N', 'reasoning', 'Why is P/B weak for brand-led firms?', 'Key assets aren’t on the books', ['They have no equity', 'Brands are illegal', 'They have no shares'], 'Brands and know-how usually aren’t recorded as assets.')
   ]
 },
@@ -147,13 +147,13 @@ const lessons = [
   sources: [SRC.finStatements, SRC.finraStatements],
   quiz: [
     q('F', 'concept', 'What does EBIT stand for?', 'Earnings before interest and taxes', ['Equity before income tax', 'Earnings by investors today', 'Expenses before interest total'], 'EBIT is another name for operating profit.'),
-    q('F', 'concept', 'Why pair EV with operating profit?', 'Both cover owners and lenders', ['Both ignore debt', 'Both are dividends', 'Both are taxes'], 'EV and operating profit both relate to the whole business.'),
+    q('F', 'concept', 'Why pair EV with operating profit?', 'Both cover owners and lenders', ['Both leave out all of the debt', 'Both are dividends', 'Both are taxes'], 'EV and operating profit both relate to the whole business.'),
     c('A', 'EV is $12 billion and operating profit $1.5 billion. What is EV to operating profit?', 'ratio', [12, 1.5], 'num1', [18, 0.1, 13.5], ok => `Divide EV by operating profit: 12 ÷ 1.5 = ${ok} times.`),
     c('A', 'Market cap is $5B and net debt $1B; operating profit is $0.6B. What is EV to operating profit?', 'ratio', [6, 0.6], 'num1', [8.3, 3.6, 6.6], ok => `EV is 5 + 1 = $6B, and 6 ÷ 0.6 = ${ok} times.`),
     q('A', 'scenario', 'Two firms share a P/E, but one has heavy debt. On EV ratios, which looks pricier?', 'The indebted firm', ['The debt-free firm', 'They are equal', 'Neither'], 'Debt raises EV, so the indebted firm costs more per dollar of profit.'),
-    q('A', 'scenario', 'Kim divides market cap by operating profit. What is wrong?', 'It mixes owners and lenders', ['Nothing at all', 'It ignores sales', 'It uses EPS'], 'Market cap is owners only; operating profit is for owners and lenders.'),
+    q('A', 'scenario', 'Kim divides market cap by operating profit. What is wrong?', 'It mixes owners and lenders', ['Nothing at all, that is correct', 'It ignores sales', 'It uses EPS'], 'Market cap is owners only; operating profit is for owners and lenders.'),
     q('N', 'reasoning', 'Why are EV ratios popular for industry comparisons?', 'Debt levels vary widely', ['All firms have equal debt', 'They ignore profit', 'They set prices'], 'EV ratios neutralize differences in borrowing.'),
-    q('N', 'reasoning', 'Why can P/E make an indebted firm look cheap?', 'It leaves out the debt', ['It counts debt twice', 'It ignores price', 'It uses sales'], 'P/E only prices equity, not the borrowing a buyer takes on.')
+    q('N', 'reasoning', 'Why can P/E make an indebted firm look cheap?', 'It leaves out the debt', ['It counts the firm’s debt twice', 'It ignores price', 'It uses sales'], 'P/E only prices equity, not the borrowing a buyer takes on.')
   ]
 },
 {
@@ -176,11 +176,11 @@ const lessons = [
   sources: [SRC.finStatements, SRC.read10k],
   quiz: [
     q('F', 'concept', 'What does EBITDA add back to operating profit?', 'Depreciation and amortization', ['Interest and dividends', 'Taxes and wages', 'Sales and costs'], 'EBITDA is operating profit before those non-cash charges.'),
-    q('F', 'concept', 'Why is depreciation a real cost?', 'Equipment must be replaced', ['It is never real', 'It is a tax', 'It is a dividend'], 'Assets wear out, and replacing them costs real money.'),
+    q('F', 'concept', 'Why is depreciation a real cost?', 'Equipment must be replaced', ['It is never a real cost at all', 'It is a tax', 'It is a dividend'], 'Assets wear out, and replacing them costs real money.'),
     c('A', 'EV is $9 billion and EBITDA $1.5 billion. What is EV/EBITDA?', 'ratio', [9, 1.5], 'num1', [13.5, 0.2, 10.5], ok => `Divide EV by EBITDA: 9 ÷ 1.5 = ${ok} times.`),
     c('A', 'Operating profit is $400M and depreciation $250M. What is EBITDA in millions?', 'sum', [400, 250], 'int', [150, 1000, 250], ok => `Add depreciation back to operating profit: 400 + 250 = ${ok} million.`),
     q('A', 'scenario', 'An airline highlights EBITDA while its free cash flow is weak. What is fair?', 'Be cautious', ['It is very healthy', 'Ignore cash flow', 'Buy at once'], 'EBITDA ignores the heavy cost of replacing aircraft.'),
-    q('A', 'scenario', 'A firm looks cheap on EV/EBITDA but pricey on EV/operating profit. Why?', 'Large depreciation', ['No debt', 'High dividends', 'Few shares'], 'Big depreciation makes EBITDA much larger than operating profit.'),
+    q('A', 'scenario', 'A firm looks cheap on EV/EBITDA but pricey on EV/operating profit. Why?', 'Large depreciation', ['It has no debt on its books', 'High dividends', 'Few shares'], 'Big depreciation makes EBITDA much larger than operating profit.'),
     q('N', 'reasoning', 'Why is EBITDA popular with analysts?', 'It’s close to pre-investment cash', ['It includes all costs', 'It is always lower', 'It sets prices'], 'It removes non-cash charges and depreciation-method differences.'),
     q('N', 'reasoning', 'Why compare EV/EBITDA mainly among similar firms?', 'Capital needs differ widely', ['EBITDA is fixed', 'All firms are equal', 'It ignores EV'], 'Firms that spend more on equipment need lower EV/EBITDA to be equally cheap.')
   ]
@@ -204,12 +204,12 @@ const lessons = [
   recap: ['Price/FCF = market cap ÷ free cash flow.', 'FCF yield shows cash produced per $100 of value.', 'Average FCF over several years.'],
   sources: [SRC.finStatements, SRC.finraStatements],
   quiz: [
-    q('F', 'concept', 'How is free cash flow calculated?', 'Operating cash minus capex', ['Sales minus taxes', 'Profit plus debt', 'Price times shares'], 'FCF is the cash left after paying for investment.'),
-    q('F', 'concept', 'What does a higher FCF yield mean?', 'More cash per dollar paid', ['Less cash', 'More debt', 'No profit'], 'A higher yield means the price buys more free cash.'),
+    q('F', 'concept', 'How is free cash flow calculated?', 'Operating cash minus capex', ['Total sales minus all taxes', 'Profit plus debt', 'Price times shares'], 'FCF is the cash left after paying for investment.'),
+    q('F', 'concept', 'What does a higher FCF yield mean?', 'More cash per dollar paid', ['Less cash for each dollar you pay', 'More debt', 'No profit'], 'A higher yield means the price buys more free cash.'),
     c('A', 'Market cap is $1.2 billion and FCF is $20 million. What is price to FCF?', 'ratio', [1200, 20], 'num1', [24, 1.7, 1220], ok => `Divide market cap by FCF: 1,200 ÷ 20 = ${ok} times.`),
     c('A', 'Operating cash flow is $150M and capital spending $70M. What is FCF in millions?', 'diff', [150, 70], 'int', [220, 70, 2], ok => `Subtract capital spending: 150 − 70 = ${ok} million of free cash.`),
     q('A', 'scenario', 'A young firm has weak FCF because it is building new factories. What is the key question?', 'Will the investment pay off?', ['Is the logo nice?', 'Is FCF illegal?', 'Nothing matters'], 'Heavy investment can be good if it earns strong future returns.'),
-    q('A', 'scenario', 'A firm’s FCF jumped one year after it delayed equipment repairs. What is fair?', 'Use a multi-year average', ['Trust the jump', 'Double the FCF', 'Ignore cash'], 'Delayed spending inflates FCF temporarily.'),
+    q('A', 'scenario', 'A firm’s FCF jumped one year after it delayed equipment repairs. What is fair?', 'Use a multi-year average', ['Trust the jump as the new normal', 'Double the FCF', 'Ignore cash'], 'Delayed spending inflates FCF temporarily.'),
     q('N', 'reasoning', 'Why can cash ratios reveal what P/E hides?', 'Profit may not become cash', ['Cash is always equal to profit', 'P/E counts cash', 'It sets prices'], 'Profits tied up in unpaid bills don’t show in cash.'),
     q('N', 'reasoning', 'Why is FCF useful to owners?', 'It funds debt, dividends and buybacks', ['It pays taxes only', 'It is a loan', 'It is a share split'], 'Free cash is what the firm can use for owners and lenders.')
   ]
@@ -233,14 +233,14 @@ const lessons = [
   recap: ['Choose ratios that match how a business makes money.', 'Banks: P/B; debt-heavy firms: EV ratios; young firms: sales ratios.', 'Use the same ratio for all peers.'],
   sources: [SRC.finStatements, SRC.finraStatements],
   quiz: [
-    q('F', 'concept', 'Which ratio is commonly used for banks?', 'Price-to-book', ['EV/EBITDA', 'P/S', 'PEG only'], 'Bank assets are mostly financial and near fair value.'),
-    q('F', 'concept', 'Which ratios suit young software firms with losses?', 'Sales-based ratios', ['P/E', 'Earnings yield', 'Dividend yield'], 'Sales stay positive even when profits are negative or tiny.'),
+    q('F', 'concept', 'Which ratio is commonly used for banks?', 'Price-to-book', ['EV/EBITDA', 'P/S', 'Only the PEG ratio'], 'Bank assets are mostly financial and near fair value.'),
+    q('F', 'concept', 'Which ratios suit young software firms with losses?', 'Sales-based ratios', ['Price-to-earnings (P/E)', 'Earnings yield', 'Dividend yield'], 'Sales stay positive even when profits are negative or tiny.'),
     c('A', 'EV is $30 billion and EBITDA $4 billion for a telecom. What is EV/EBITDA?', 'ratio', [30, 4], 'num1', [120, 0.1, 34], ok => `Divide EV by EBITDA: 30 ÷ 4 = ${ok} times.`),
     c('A', 'A bank’s market cap is $14B and equity $20B. What is its P/B?', 'ratio', [14, 20], 'num1', [1.4, 34, 6], ok => `Divide market cap by equity: 14 ÷ 20 = ${ok} times book.`),
     q('A', 'scenario', 'Rosa uses P/B to value a software firm. What is the problem?', 'Key assets aren’t on the books', ['P/B is illegal', 'Software has no shares', 'Nothing at all'], 'Code and customer loyalty usually aren’t recorded as assets.'),
     q('A', 'scenario', 'A steel maker is at a cycle peak. Which approach fits better?', 'P/E on average EPS', ['P/E on peak EPS', 'P/S only', 'Dividend yield only'], 'Averaging earnings across the cycle avoids a flattering P/E.'),
-    q('N', 'reasoning', 'Why do industries favor different ratios?', 'Value drivers differ', ['Ratios are random', 'Rules require it', 'All firms are alike'], 'Each ratio fits a different way of making money.'),
-    q('N', 'reasoning', 'Why use the same ratio for every peer?', 'It keeps comparisons fair', ['It raises returns', 'It sets prices', 'It removes risk'], 'Mixing ratios makes firms look different for no real reason.')
+    q('N', 'reasoning', 'Why do industries favor different ratios?', 'Value drivers differ', ['Ratios are picked at random', 'Rules require it', 'All firms are alike'], 'Each ratio fits a different way of making money.'),
+    q('N', 'reasoning', 'Why use the same ratio for every peer?', 'It keeps comparisons fair', ['It raises your returns over time', 'It sets prices', 'It removes risk'], 'Mixing ratios makes firms look different for no real reason.')
   ]
 },
 {
@@ -263,10 +263,10 @@ const lessons = [
   sources: [SRC.finStatements, SRC.finraStatements],
   quiz: [
     q('F', 'concept', 'What is cherry-picking?', 'Choosing only supportive facts', ['Picking fruit', 'Using every ratio', 'A tax rule'], 'It means selecting the ratio that fits what you already think.'),
-    q('F', 'concept', 'What makes a valuation view sturdier?', 'Several ratios agreeing', ['One ratio only', 'Ignoring peers', 'Guessing'], 'Agreement across angles builds confidence.'),
+    q('F', 'concept', 'What makes a valuation view sturdier?', 'Several ratios agreeing', ['Relying on one ratio only', 'Ignoring peers', 'Guessing'], 'Agreement across angles builds confidence.'),
     c('A', 'A firm’s FCF yield is 3% and the peer average 6%. How many points lower is it?', 'diff', [6, 3], 'num1', [9, 2, 0.5], ok => `Subtract: 6 − 3 = ${ok} percentage points below peers.`),
     c('A', 'Net debt is $2 billion and EBITDA $0.5 billion. What is net debt to EBITDA?', 'ratio', [2, 0.5], 'num1', [1, 0.3, 2.5], ok => `Divide net debt by EBITDA: 2 ÷ 0.5 = ${ok} times.`),
-    q('A', 'scenario', 'A firm looks cheap on P/E only, and expensive on three others. What next?', 'Find what P/E misses', ['Trust the P/E', 'Buy at once', 'Ignore the rest'], 'Disagreement often reveals debt, one-offs or weak cash.'),
+    q('A', 'scenario', 'A firm looks cheap on P/E only, and expensive on three others. What next?', 'Find what P/E misses', ['Trust the P/E and ignore the rest', 'Buy at once', 'Ignore the rest'], 'Disagreement often reveals debt, one-offs or weak cash.'),
     q('A', 'scenario', 'Ben picks ratios after seeing which ones make his favorite stock look cheap. What is this?', 'Cherry-picking', ['Good discipline', 'A peer study', 'Diversification'], 'Choosing ratios after the fact biases the result.'),
     q('N', 'reasoning', 'Why choose your ratios before looking at the numbers?', 'To avoid bias', ['It is required by law', 'It sets the price', 'It raises returns'], 'Fixing the method first stops you from bending it.'),
     q('N', 'reasoning', 'Why is a disagreement between ratios useful?', 'It points to a hidden difference', ['Ratios never disagree', 'It means fraud', 'It lowers taxes'], 'Explaining the gap usually reveals something important.')
@@ -291,37 +291,37 @@ const lessons = [
   recap: ['Pick ratios that fit; compare with peers and history.', 'Include a debt line.', 'A dashboard shows position, not one exact value.'],
   sources: [SRC.finStatements, SRC.finraStatements, SRC.read10k],
   quiz: [
-    q('F', 'concept', 'What does a valuation dashboard compare a firm with?', 'Peers and its own history', ['Only the weather', 'Only its logo', 'Only one rival’s CEO'], 'It shows ratios side by side with peers and past averages.'),
+    q('F', 'concept', 'What does a valuation dashboard compare a firm with?', 'Peers and its own history', ['Only the weather this season', 'Only its logo', 'Only one rival’s CEO'], 'It shows ratios side by side with peers and past averages.'),
     q('F', 'concept', 'Why include a debt line on the dashboard?', 'To catch debt-driven cheapness', ['Debt never matters', 'To raise sales', 'To lower taxes'], 'A firm can look cheap simply because it borrows heavily.'),
     c('A', 'A firm’s EV/operating profit is 11 and the peer average 13. What discount is that?', 'pctChange', [13, 11], 'pct1', [-2, 18.2, -18.2], ok => `Change ÷ peer average: (11 − 13) ÷ 13 = ${ok}.`),
     c('A', 'A firm’s FCF yield is 6.7% and the peer average 5.5%. How many points higher is it?', 'diff', [6.7, 5.5], 'num1', [12.2, 0.8, 21.8], ok => `Subtract: 6.7 − 5.5 = ${ok} percentage points above peers.`),
-    q('A', 'scenario', 'A firm is cheaper than peers on all ratios and has less debt. What is fair?', 'It may be modestly priced', ['It must double', 'It’s risk-free', 'Ratios are useless'], 'Consistent signals with low debt suggest a modest price, not a sure gain.'),
+    q('A', 'scenario', 'A firm is cheaper than peers on all ratios and has less debt. What is fair?', 'It may be modestly priced', ['It must double in price soon', 'It’s risk-free', 'Ratios are useless'], 'Consistent signals with low debt suggest a modest price, not a sure gain.'),
     q('A', 'scenario', 'A firm looks cheap only on P/E and has twice the peers’ debt. What is fair?', 'Debt may explain it', ['It is a clear bargain', 'Debt doesn’t matter', 'Sell everything'], 'Borrowing can make P/E look cheap while EV ratios do not.'),
-    q('N', 'reasoning', 'Why doesn’t a dashboard give one exact value?', 'It shows relative position', ['It always does', 'It ignores price', 'It sets the price'], 'Ratios compare prices, rather than estimating value directly.'),
+    q('N', 'reasoning', 'Why doesn’t a dashboard give one exact value?', 'It shows relative position', ['It always gives one exact value', 'It ignores price', 'It sets the price'], 'Ratios compare prices, rather than estimating value directly.'),
     q('N', 'reasoning', 'Why compare dashboard results with cash-flow methods?', 'Different methods check each other', ['They always agree', 'Cash flow is illegal', 'It lowers risk to zero'], 'Agreement between methods builds confidence in a view.')
   ]
 }
 ];
 
 const exam = [
-  x(1, 'F', 'concept', 'Why can P/E fail for a firm with losses?', 'Earnings are negative', ['Price is zero', 'Sales are zero', 'It has no debt'], 'Dividing price by a loss gives a meaningless result.'),
+  x(1, 'F', 'concept', 'Why can P/E fail for a firm with losses?', 'Earnings are negative', ['The share price is zero', 'Sales are zero', 'It has no debt at all'], 'Dividing price by a loss gives a meaningless result.'),
   x(1, 'N', 'reasoning', 'Why do analysts use several valuation ratios?', 'Each shows a different angle', ['One always wins', 'They are identical', 'It removes all risk'], 'Sales, assets, operating profit and cash each reveal something.'),
   xc(2, 'A', 'Market cap is $8 billion and revenue $2 billion. What is P/S?', 'ratio', [8, 2], 'num1', [0.3, 16, 10], ok => `Divide market cap by revenue: 8 ÷ 2 = ${ok} times sales.`),
   x(2, 'A', 'scenario', 'A retailer trades at 0.3× sales. Is that clearly cheap?', 'Not by itself', ['Yes, always', 'It must rise', 'It has no risk'], 'Low-margin businesses normally have low P/S ratios.'),
   xc(3, 'A', 'A firm trades at 4× sales with a 20% net margin. What is its implied P/E?', 'ratio', [4, 0.2], 'num1', [0.8, 80, 5], ok => `Divide P/S by margin: 4 ÷ 0.20 = ${ok} times earnings.`),
   x(3, 'N', 'reasoning', 'Why test a P/S with a realistic margin?', 'To check the price is plausible', ['To raise sales', 'To lower taxes', 'To set dividends'], 'It shows the earnings the price really assumes.'),
   xc(4, 'A', 'Price is $24 and book value per share is $30. What is P/B?', 'ratio', [24, 30], 'num1', [1.3, 54, 6], ok => `Divide price by book value per share: $24 ÷ $30 = ${ok} times book.`),
-  x(4, 'F', 'concept', 'What supports a higher P/B for a bank?', 'Higher return on equity', ['More bad loans', 'Lower profits', 'More risk'], 'Earning more on equity makes each dollar of book worth more.'),
+  x(4, 'F', 'concept', 'What supports a higher P/B for a bank?', 'Higher return on equity', ['More bad loans on its books', 'Lower profits', 'More risk'], 'Earning more on equity makes each dollar of book worth more.'),
   xc(5, 'A', 'EV is $10 billion and operating profit $0.8 billion. What is EV to operating profit?', 'ratio', [10, 0.8], 'num1', [8, 0.1, 10.8], ok => `Divide EV by operating profit: 10 ÷ 0.8 = ${ok} times.`),
   x(5, 'A', 'scenario', 'Two firms share a P/E of 12; one has heavy debt. On EV ratios, which is pricier?', 'The indebted firm', ['The debt-free firm', 'Equal', 'Neither'], 'Debt adds to EV, raising the cost of the whole business.'),
   x(6, 'F', 'concept', 'What is EBITDA?', 'Operating profit before D&A', ['Net income after tax', 'Sales minus tax', 'Cash in the bank'], 'EBITDA adds depreciation and amortization back to operating profit.'),
   x(6, 'N', 'reasoning', 'Why can EBITDA flatter an airline?', 'It ignores aircraft replacement', ['It counts all costs', 'Airlines have no assets', 'It lowers sales'], 'Depreciation reflects real wear on expensive equipment.'),
   xc(7, 'A', 'Market cap is $2 billion and FCF is $150 million. What is the FCF yield?', 'pctOf', [150, 2000], 'pct1', [13.3, 0.8, 75], ok => `Divide FCF by market cap: 150 ÷ 2,000 = ${ok} a year.`),
-  x(7, 'A', 'scenario', 'Two firms have equal market caps; one produces 4× the free cash. Which is cheaper on FCF?', 'The higher-FCF firm', ['The lower-FCF firm', 'Equal', 'Neither'], 'More free cash for the same price means a higher FCF yield.'),
-  x(8, 'F', 'concept', 'Which ratio fits young loss-making software firms?', 'EV/sales or P/S', ['P/E', 'P/B', 'Earnings yield'], 'Sales-based ratios still work when profits are negative.'),
+  x(7, 'A', 'scenario', 'Two firms have equal market caps; one produces 4× the free cash. Which is cheaper on FCF?', 'The higher-FCF firm', ['The lower-FCF firm', 'They are equal on FCF', 'Neither'], 'More free cash for the same price means a higher FCF yield.'),
+  x(8, 'F', 'concept', 'Which ratio fits young loss-making software firms?', 'EV/sales or P/S', ['P/E ratio', 'P/B', 'Earnings yield on profit'], 'Sales-based ratios still work when profits are negative.'),
   x(8, 'N', 'reasoning', 'Why is P/B weak for software firms?', 'Key assets aren’t recorded', ['They have no equity', 'Software is illegal', 'Prices are fixed'], 'Code and customer loyalty rarely appear on the balance sheet.'),
   x(9, 'A', 'scenario', 'A firm is cheap on P/E but average on EV/EBITDA and weak on FCF. Likely cause?', 'Heavy debt', ['No debt', 'Fast growth', 'A share split'], 'Debt inflates EV and drains cash through interest.'),
-  x(9, 'F', 'concept', 'How can you avoid cherry-picking ratios?', 'Choose them in advance', ['Pick the cheapest one', 'Use one ratio', 'Ignore peers'], 'Fixing your method first prevents biased selection.'),
+  x(9, 'F', 'concept', 'How can you avoid cherry-picking ratios?', 'Choose them in advance', ['Pick the cheapest one you find', 'Use one ratio', 'Ignore peers'], 'Fixing your method first prevents biased selection.'),
   xc(10, 'A', 'A firm’s P/S is 1.3 and the peer average 1.4. What discount is that?', 'pctChange', [1.4, 1.3], 'pct1', [-0.1, 7.7, -1.3], ok => `Change ÷ peer average: (1.3 − 1.4) ÷ 1.4 = ${ok}.`),
   x(10, 'N', 'reasoning', 'What does a valuation dashboard show best?', 'Price relative to peers and history', ['One exact value', 'Future prices', 'Guaranteed returns'], 'It places the price in context rather than giving a precise value.')
 ];

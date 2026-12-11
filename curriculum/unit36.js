@@ -33,14 +33,14 @@ const lessons = [
   recap: ['TSR = (price change + dividends) ÷ starting price.', 'Dividends can supply a big share of long-run returns.', 'Compare returns on a yearly, dividends-included basis.'],
   sources: [SRC.stocks, SRC.compound],
   quiz: [
-    q('F', 'concept', 'What does total shareholder return include?', 'Price change and dividends', ['Only price change', 'Only dividends', 'Only sales growth'], 'TSR adds dividends received to the change in share price.'),
-    q('F', 'concept', 'Why turn a multi-year TSR into a yearly rate?', 'To compare fairly over time', ['To raise the return', 'To lower taxes', 'It is required by law'], 'A yearly rate lets you compare periods of different lengths.'),
+    q('F', 'concept', 'What does total shareholder return include?', 'Price change and dividends', ['Only the change in the share price', 'Only dividends', 'Only sales growth'], 'TSR adds dividends received to the change in share price.'),
+    q('F', 'concept', 'Why turn a multi-year TSR into a yearly rate?', 'To compare fairly over time', ['To make the return look higher', 'To lower taxes', 'It is required by law'], 'A yearly rate lets you compare periods of different lengths.'),
     c('A', 'A share rose from $50 to $56 and paid $4 of dividends. What is the TSR?', 'pctOf', [10, 50], 'pct1', [12, 8, 112], ok => `Add the $6 gain and $4 of dividends, then divide by $50: ${ok} in total.`),
     c('A', '$40 grew to $61 over 5 years. What is the yearly rate?', 'cagr', [40, 61, 5], 'pct1', [10.5, 52.5, 4.2], ok => `The steady rate that turns $40 into $61 in five years is about ${ok} a year.`),
     q('A', 'scenario', 'Two shares rose 30% in price; one also paid $9 of dividends on $40. Which returned more?', 'The dividend payer', ['The other share', 'They are equal', 'Neither returned anything'], 'Dividends add to the total return on top of price gains.'),
-    q('A', 'scenario', 'A chart compares price changes only. What might it understate?', 'Returns of dividend payers', ['Returns of all shares', 'Debt levels', 'Share counts'], 'Price-only charts leave out dividend income.'),
+    q('A', 'scenario', 'A chart compares price changes only. What might it understate?', 'Returns of dividend payers', ['The returns of every share equally', 'Debt levels', 'Share counts'], 'Price-only charts leave out dividend income.'),
     q('N', 'reasoning', 'Why is 52.5% over five years less than 10.5% a year?', 'Returns compound', ['Dividends are ignored', 'Taxes are removed', 'It is a rounding error'], 'Compounding means a lower steady rate reaches the same total.'),
-    q('N', 'reasoning', 'Why do dividends matter more for mature firms?', 'They pay out more profit', ['They never grow', 'They have no shares', 'Dividends are required'], 'Mature firms often return much of their cash instead of reinvesting it.')
+    q('N', 'reasoning', 'Why do dividends matter more for mature firms?', 'They pay out more profit', ['Their dividends can never grow again', 'They have no shares', 'Dividends are required'], 'Mature firms often return much of their cash instead of reinvesting it.')
   ]
 },
 {
@@ -63,14 +63,14 @@ const lessons = [
   recap: ['Growth firms reinvest; mature firms often pay out.', 'Payout ratio = dividends ÷ net income.', 'High payouts leave little room if profit dips.'],
   sources: [SRC.exDividend, SRC.stocks],
   quiz: [
-    q('F', 'concept', 'Who decides whether a dividend is paid?', 'The board of directors', ['Each shareholder', 'The stock exchange', 'The auditor'], 'The board decides whether and how much to pay.'),
-    q('F', 'concept', 'Why might a young, fast-growing firm skip dividends?', 'They reinvest at high returns', ['They have no shares', 'Dividends are banned', 'They have no profit ever'], 'Growth firms can often earn more by reinvesting their cash.'),
+    q('F', 'concept', 'Who decides whether a dividend is paid?', 'The board of directors', ['Each shareholder', 'The stock exchange it trades on', 'The auditor'], 'The board decides whether and how much to pay.'),
+    q('F', 'concept', 'Why might a young, fast-growing firm skip dividends?', 'They reinvest at high returns', ['Dividends are banned for young firms', 'They have no shares', 'They have no profit ever'], 'Growth firms can often earn more by reinvesting their cash.'),
     c('A', 'EPS is $4.00 and the dividend is $3.20 a share. What is the payout ratio?', 'pctOf', [3.2, 4], 'pct1', [125, 0.8, 20], ok => `Divide the dividend by EPS: $3.20 ÷ $4.00 = ${ok} of profit paid out.`),
     c('A', 'Net income is $500 million and dividends total $150 million. What is the payout ratio?', 'pctOf', [150, 500], 'pct1', [333.3, 70, 15], ok => `Divide dividends by net income: 150 ÷ 500 = ${ok} of profit paid out.`),
-    q('A', 'scenario', 'A firm pays out 95% of profit and its profits swing widely. What is the risk?', 'A dividend cut', ['A share split', 'Lower taxes', 'No risk'], 'A high payout leaves no cushion when profit falls.'),
-    q('A', 'scenario', 'A board raises the dividend only when sure it can keep it. What policy is this?', 'Stable, rising dividend', ['No dividend', 'Random payouts', 'Monthly buybacks'], 'Cautious, steady increases are a common dividend policy.'),
-    q('N', 'reasoning', 'Why do boards avoid cutting dividends?', 'Cuts signal trouble', ['Cuts are illegal', 'Cuts raise taxes', 'Cuts add shares'], 'Investors often read a cut as a sign of weaker prospects.'),
-    q('N', 'reasoning', 'Why isn’t a dividend guaranteed?', 'The board can change it', ['It is set by law', 'Banks guarantee it', 'It never changes'], 'Dividends depend on the board’s decisions and the firm’s results.')
+    q('A', 'scenario', 'A firm pays out 95% of profit and its profits swing widely. What is the risk?', 'A dividend cut', ['A share split', 'Lower taxes for owners', 'No risk'], 'A high payout leaves no cushion when profit falls.'),
+    q('A', 'scenario', 'A board raises the dividend only when sure it can keep it. What policy is this?', 'Stable, rising dividend', ['No dividend at all', 'Random payouts each year', 'Monthly buybacks'], 'Cautious, steady increases are a common dividend policy.'),
+    q('N', 'reasoning', 'Why do boards avoid cutting dividends?', 'Cuts signal trouble', ['Cuts are not allowed by law', 'Cuts raise taxes', 'Cuts add shares'], 'Investors often read a cut as a sign of weaker prospects.'),
+    q('N', 'reasoning', 'Why isn’t a dividend guaranteed?', 'The board can change it', ['It is set by law each year', 'Banks guarantee it', 'It never changes'], 'Dividends depend on the board’s decisions and the firm’s results.')
   ]
 },
 {
@@ -93,14 +93,14 @@ const lessons = [
   recap: ['A steadily growing dividend can overtake a larger flat one.', 'Dividend growth needs earnings and cash growth.', 'Yield on cost looks back; current yield looks ahead.'],
   sources: [SRC.compound, SRC.stocks],
   quiz: [
-    q('F', 'concept', 'What is yield on cost?', 'Dividend ÷ your purchase price', ['Dividend ÷ today’s price', 'Price ÷ EPS', 'Debt ÷ equity'], 'It compares today’s dividend with what you originally paid.'),
-    q('F', 'concept', 'What must grow for a dividend to keep growing?', 'Earnings and cash flow', ['Only the share price', 'Only debt', 'Only the share count'], 'Dividends are paid from profits and cash.'),
+    q('F', 'concept', 'What is yield on cost?', 'Dividend ÷ your purchase price', ['Dividend ÷ today’s share price', 'Price ÷ EPS', 'Debt ÷ equity'], 'It compares today’s dividend with what you originally paid.'),
+    q('F', 'concept', 'What must grow for a dividend to keep growing?', 'Earnings and cash flow', ['Only the share price over time', 'Only debt', 'Only the share count'], 'Dividends are paid from profits and cash.'),
     c('A', 'A dividend rose from $1.20 to $1.32. What is the growth?', 'pctChange', [1.2, 1.32], 'pct1', [12, 9.1, 0.1], ok => `Change ÷ last year: (1.32 − 1.20) ÷ 1.20 = ${ok} growth.`),
     c('A', 'You paid $25; the dividend is now $2.16. What is your yield on cost?', 'pctOf', [2.16, 25], 'pct1', [11.6, 2.2, 21.6], ok => `Divide the dividend by your cost: 2.16 ÷ 25 = ${ok} a year.`),
     q('A', 'scenario', 'A dividend grew 15% a year while earnings grew 3%. What happens to the payout ratio?', 'It rises', ['It falls', 'It stays the same', 'It becomes zero'], 'Paying out more while earning only a bit more lifts the payout ratio.'),
-    q('A', 'scenario', 'Your yield on cost is 9%, but the current yield is 2%. Which guides a new purchase?', 'The current yield', ['Yield on cost', 'Neither', 'Your old price'], 'New buyers pay today’s price, so today’s yield matters.'),
-    q('N', 'reasoning', 'Why can a smaller growing dividend beat a larger flat one?', 'Growth compounds over time', ['Flat dividends vanish', 'It is a tax rule', 'Growth is guaranteed'], 'Steady compounding can eventually overtake a fixed payment.'),
-    q('N', 'reasoning', 'Why can’t a dividend outgrow earnings forever?', 'The payout would exceed profit', ['Earnings always rise', 'Dividends are fixed', 'It lowers taxes'], 'Eventually the firm would pay out more than it earns.')
+    q('A', 'scenario', 'Your yield on cost is 9%, but the current yield is 2%. Which guides a new purchase?', 'The current yield', ['Your own yield on cost', 'Neither', 'Your old price'], 'New buyers pay today’s price, so today’s yield matters.'),
+    q('N', 'reasoning', 'Why can a smaller growing dividend beat a larger flat one?', 'Growth compounds over time', ['Flat dividends always vanish', 'It is a tax rule', 'Growth is guaranteed'], 'Steady compounding can eventually overtake a fixed payment.'),
+    q('N', 'reasoning', 'Why can’t a dividend outgrow earnings forever?', 'The payout would exceed profit', ['Earnings always rise faster than dividends', 'Dividends are fixed', 'It lowers taxes'], 'Eventually the firm would pay out more than it earns.')
   ]
 },
 {
@@ -122,14 +122,14 @@ const lessons = [
   recap: ['Falling prices push yields up.', 'Check payout ratio, free cash flow and debt.', 'Ask why a yield is high before buying.'],
   sources: [SRC.stocks, SRC.finStatements],
   quiz: [
-    q('F', 'concept', 'What is a yield trap?', 'High yield before a cut', ['A safe dividend', 'A tax form', 'A type of bond'], 'Buyers are lured by a yield that is about to fall.'),
+    q('F', 'concept', 'What is a yield trap?', 'High yield before a cut', ['A safe, well-covered dividend', 'A tax form', 'A type of bond'], 'Buyers are lured by a yield that is about to fall.'),
     q('F', 'concept', 'How does a falling price affect yield?', 'It raises the yield', ['It lowers the yield', 'No effect', 'It removes the dividend'], 'The same dividend on a lower price is a higher percent.'),
     c('A', 'A share costs $16 and pays $0.80 a year. What is the yield?', 'pctOf', [0.8, 16], 'pct1', [20, 0.8, 12.8], ok => `Divide the dividend by price: 0.80 ÷ 16 = ${ok} a year.`),
     c('A', 'You bought at $20; the price is now $16. What is your price change?', 'pctChange', [20, 16], 'pct1', [-4, 25, 20], ok => `Change ÷ purchase price: (16 − 20) ÷ 20 = ${ok} on the shares.`),
-    q('A', 'scenario', 'A share yields 12%, peers yield 4%, and free cash flow is below the dividend. What is fair?', 'The dividend may be at risk', ['A clear bargain', 'The dividend is safe', 'Peers are wrong'], 'A yield far above peers with weak cash coverage is a warning sign.'),
+    q('A', 'scenario', 'A share yields 12%, peers yield 4%, and free cash flow is below the dividend. What is fair?', 'The dividend may be at risk', ['A clear bargain at today’s price', 'The dividend is safe', 'Peers are wrong'], 'A yield far above peers with weak cash coverage is a warning sign.'),
     q('A', 'scenario', 'A sound firm is out of favor; its dividend is well covered and the yield is 6%. What is fair?', 'It may be a genuine opportunity', ['It must be a trap', 'Dividends are irrelevant', 'Sell at once'], 'High yields aren’t always traps when coverage is strong.'),
-    q('N', 'reasoning', 'Why can a very high yield signal danger?', 'The market expects a cut', ['High yields are illegal', 'Dividends always rise', 'Prices never fall'], 'A falling price may reflect doubts about the dividend.'),
-    q('N', 'reasoning', 'Why check cash flow, not just earnings, for coverage?', 'Dividends are paid in cash', ['Earnings are cash', 'Cash is optional', 'It lowers taxes'], 'A firm needs real cash, not just accounting profit, to pay.')
+    q('N', 'reasoning', 'Why can a very high yield signal danger?', 'The market expects a cut', ['High yields are not allowed', 'Dividends always rise', 'Prices never fall'], 'A falling price may reflect doubts about the dividend.'),
+    q('N', 'reasoning', 'Why check cash flow, not just earnings, for coverage?', 'Dividends are paid in cash', ['Earnings are always paid as cash', 'Cash is optional', 'It lowers taxes'], 'A firm needs real cash, not just accounting profit, to pay.')
   ]
 },
 {
@@ -151,13 +151,13 @@ const lessons = [
   recap: ['Cuts free cash for debt, survival or investment.', 'Protective cuts differ from distress cuts.', 'Re-decide as if buying today.'],
   sources: [SRC.stocks, SRC.finStatements],
   quiz: [
-    q('F', 'concept', 'Why might a healthy firm cut its dividend?', 'To fund a clear opportunity', ['Dividends are banned', 'To raise taxes', 'To add shares'], 'Sound firms sometimes redirect cash to strong uses.'),
-    q('F', 'concept', 'What is a distress cut?', 'A cut forced by trouble', ['A cut to buy a rival', 'A planned split', 'A special dividend'], 'It is driven by falling profits, debt or shrinking cash.'),
+    q('F', 'concept', 'Why might a healthy firm cut its dividend?', 'To fund a clear opportunity', ['Dividends are banned for healthy firms', 'To raise taxes', 'To add shares'], 'Sound firms sometimes redirect cash to strong uses.'),
+    q('F', 'concept', 'What is a distress cut?', 'A cut forced by trouble', ['A cut made to buy a rival firm', 'A planned split', 'A special dividend'], 'It is driven by falling profits, debt or shrinking cash.'),
     c('A', 'A dividend is cut from $2.00 to $0.80. What is the percent change?', 'pctChange', [2, 0.8], 'pct1', [-40, -120, 150], ok => `Change ÷ old dividend: (0.80 − 2.00) ÷ 2.00 = ${ok} cut.`),
     c('A', 'You own 300 shares; the dividend falls from $1.60 to $1.00. How much yearly income do you lose?', 'product', [300, 0.6], 'usd', [300, 480, 60], ok => `Multiply shares by the drop: 300 × $0.60 = ${ok} less each year.`),
-    q('A', 'scenario', 'After a cut, debt falls and cash flow holds up. How does it look?', 'Like a protective cut', ['Like a distress cut', 'Like fraud', 'Like a split'], 'Improving finances suggest the cut strengthened the business.'),
-    q('A', 'scenario', 'After a cut, sales keep falling and debt keeps rising. What is fair?', 'Likely a distress cut', ['A protective cut', 'Nothing to worry', 'A bargain for sure'], 'Worsening results point to deeper trouble.'),
-    q('N', 'reasoning', 'Why do prices often fall before a cut is announced?', 'The market anticipates it', ['Cuts are secret forever', 'Prices ignore news', 'It is illegal'], 'Investors watch coverage and act before the announcement.'),
+    q('A', 'scenario', 'After a cut, debt falls and cash flow holds up. How does it look?', 'Like a protective cut', ['Like a forced distress cut', 'Like fraud', 'Like a split'], 'Improving finances suggest the cut strengthened the business.'),
+    q('A', 'scenario', 'After a cut, sales keep falling and debt keeps rising. What is fair?', 'Likely a distress cut', ['A protective cut that will help', 'Nothing to worry', 'A bargain for sure'], 'Worsening results point to deeper trouble.'),
+    q('N', 'reasoning', 'Why do prices often fall before a cut is announced?', 'The market anticipates it', ['Cuts are always kept secret', 'Prices ignore news', 'It is illegal'], 'Investors watch coverage and act before the announcement.'),
     q('N', 'reasoning', 'Why re-decide as if buying today?', 'It avoids anchoring on the past', ['It raises the dividend', 'It is required', 'It lowers taxes'], 'Your old price and old dividend shouldn’t drive a new decision.')
   ]
 },
@@ -181,13 +181,13 @@ const lessons = [
   sources: [SRC.finStatements, SRC.stocks],
   quiz: [
     q('F', 'concept', 'What does shareholder yield add to dividends?', 'Net buybacks', ['Debt repaid', 'Sales growth', 'Taxes paid'], 'It counts all cash returned to owners, through both routes.'),
-    q('F', 'concept', 'Why are buybacks more flexible than dividends?', 'They can pause quietly', ['They are required', 'They never change', 'They are illegal'], 'Firms can scale buybacks up or down without a formal cut.'),
+    q('F', 'concept', 'Why are buybacks more flexible than dividends?', 'They can pause quietly', ['They are required every quarter', 'They never change', 'They are illegal'], 'Firms can scale buybacks up or down without a formal cut.'),
     c('A', 'Net buybacks are $350 million on a $10 billion market cap. What is the buyback yield?', 'pctOf', [350, 10000], 'pct1', [35, 0.4, 28.6], ok => `Divide buybacks by market cap: 350 ÷ 10,000 = ${ok} a year.`),
     c('A', 'Dividends are $300M and net buybacks $0 on a $9B market cap. What is shareholder yield?', 'pctOf', [300, 9000], 'pct1', [30, 0.3, 33.3], ok => `Divide cash returned by market cap: 300 ÷ 9,000 = ${ok} a year.`),
     q('A', 'scenario', 'A firm buys back $500M but issues $450M of shares to staff. What is the real return?', 'Only $50M net', ['$500M', '$950M', '$450M'], 'Shares issued offset most of the buyback.'),
     q('A', 'scenario', 'A share yields 1.5% in dividends but has a 5% shareholder yield. What explains it?', 'Large buybacks', ['A dividend cut', 'High debt', 'A share split'], 'Buybacks make up most of the cash returned.'),
     q('N', 'reasoning', 'Why is a dividend a stronger commitment than a buyback?', 'Cutting it upsets investors', ['Dividends are legally fixed', 'Buybacks are permanent', 'It lowers taxes'], 'Investors expect dividends to continue, so cuts are costly.'),
-    q('N', 'reasoning', 'Why use net rather than gross buybacks?', 'Issued shares offset them', ['Gross is always lower', 'Net is illegal', 'It sets prices'], 'Only the net reduction in shares benefits remaining owners.')
+    q('N', 'reasoning', 'Why use net rather than gross buybacks?', 'Issued shares offset them', ['Gross is always the lower figure', 'Net is illegal', 'It sets prices'], 'Only the net reduction in shares benefits remaining owners.')
   ]
 },
 {
@@ -210,12 +210,12 @@ const lessons = [
   sources: [SRC.compound, SRC.exDividend],
   quiz: [
     q('F', 'concept', 'What happens to a dividend that is reinvested?', 'Buys more of the same shares', ['Pays off debt', 'Cancels the dividend', 'Sells your shares'], 'Each dividend is used to add to your holding.'),
-    q('F', 'concept', 'Who may prefer dividends as cash?', 'Retirees living on income', ['Young savers only', 'Nobody ever', 'Only companies'], 'People who need income to spend often take cash.'),
+    q('F', 'concept', 'Who may prefer dividends as cash?', 'Retirees living on income', ['Only young savers starting out', 'Nobody ever', 'Only companies'], 'People who need income to spend often take cash.'),
     c('A', '$10,000 compounds at 4% a year for 25 years. What is it worth?', 'fv', [10000, 0.04, 25], 'usd', [20000, 11000, 14000], ok => `Compound for 25 years: $10,000 × 1.04²⁵ = ${ok}.`),
     c('A', '$5,000 compounds at 3% a year for 10 years. What is it worth?', 'fv', [5000, 0.03, 10], 'usd', [6500, 5150, 8000], ok => `Compound for ten years: $5,000 × 1.03¹⁰ = ${ok}.`),
-    q('A', 'scenario', 'Years of automatic reinvestment make one share 40% of a portfolio. What should you do?', 'Review your balance', ['Ignore it', 'Buy more of it', 'Stop all investing'], 'Reinvesting into one holding can make a portfolio lopsided.'),
+    q('A', 'scenario', 'Years of automatic reinvestment make one share 40% of a portfolio. What should you do?', 'Review your balance', ['Ignore it and carry on', 'Buy more of it', 'Stop all investing'], 'Reinvesting into one holding can make a portfolio lopsided.'),
     q('A', 'scenario', 'Two savers hold the same share; one reinvests. Who has more shares after 20 years?', 'The reinvestor', ['The cash taker', 'Equal', 'Neither'], 'Reinvested dividends steadily add to the share count.'),
-    q('N', 'reasoning', 'Why does reinvesting matter more over long periods?', 'Compounding builds on itself', ['Dividends rise by law', 'Prices always rise', 'It lowers taxes'], 'Each year’s new shares earn dividends in later years.'),
+    q('N', 'reasoning', 'Why does reinvesting matter more over long periods?', 'Compounding builds on itself', ['Dividends rise every year by law', 'Prices always rise', 'It lowers taxes'], 'Each year’s new shares earn dividends in later years.'),
     q('N', 'reasoning', 'Why might reinvesting not avoid taxes?', 'Dividends may still count as income', ['Reinvesting is illegal', 'Taxes vanish', 'Shares are tax-free'], 'In taxable accounts, dividends are generally taxable when paid.')
   ]
 },
@@ -238,12 +238,12 @@ const lessons = [
   recap: ['Special dividends are one-offs.', 'Use regular dividends to judge future income.', 'Prices drop by about the special amount after the ex-date.'],
   sources: [SRC.exDividend, SRC.stocks],
   quiz: [
-    q('F', 'concept', 'What is a special dividend?', 'A one-off extra payment', ['A monthly payment', 'A stock split', 'A tax refund'], 'It is paid once, often after an asset sale or exceptional year.'),
+    q('F', 'concept', 'What is a special dividend?', 'A one-off extra payment', ['A regular monthly payment', 'A stock split', 'A tax refund'], 'It is paid once, often after an asset sale or exceptional year.'),
     q('F', 'concept', 'Which dividend best predicts future income?', 'The regular dividend', ['The special dividend', 'The largest ever paid', 'None at all'], 'Regular dividends are expected to continue; specials are not.'),
     c('A', 'A share costs $40 and paid $5.20 in total last year. What is the trailing yield?', 'pctOf', [5.2, 40], 'pct1', [3, 7.7, 52], ok => `Divide total dividends by price: 5.20 ÷ 40 = ${ok}, inflated by the special.`),
     c('A', 'A share costs $50 with a $1.50 regular dividend. What is the ongoing yield?', 'pctOf', [1.5, 50], 'pct1', [33.3, 1.5, 0.3], ok => `Divide the regular dividend by price: 1.50 ÷ 50 = ${ok} going forward.`),
-    q('A', 'scenario', 'A screen shows a 14% yield, mostly from a one-time payout. What should you do?', 'Use the regular dividend', ['Trust the 14%', 'Expect 14% yearly', 'Ignore dividends'], 'Specials inflate trailing yields and won’t repeat.'),
-    q('A', 'scenario', 'A firm pays a $4 special dividend. What usually happens to the price after the ex-date?', 'It drops by about $4', ['It rises by $4', 'No change', 'It doubles'], 'Cash leaves the company, so the share is worth about that much less.'),
+    q('A', 'scenario', 'A screen shows a 14% yield, mostly from a one-time payout. What should you do?', 'Use the regular dividend', ['Trust the 14% figure as shown', 'Expect 14% yearly', 'Ignore dividends'], 'Specials inflate trailing yields and won’t repeat.'),
+    q('A', 'scenario', 'A firm pays a $4 special dividend. What usually happens to the price after the ex-date?', 'It drops by about $4', ['It rises by about $4', 'No change at all', 'It doubles'], 'Cash leaves the company, so the share is worth about that much less.'),
     q('N', 'reasoning', 'Why can special dividends signal good capital allocation?', 'Spare cash goes back to owners', ['They are always required', 'They raise debt', 'They lower sales'], 'Returning unneeded cash beats spending it on poor projects.'),
     q('N', 'reasoning', 'Why average specials paid every year?', 'They act like a variable dividend', ['They never vary', 'Averages are illegal', 'It raises yield'], 'Frequent specials are really a regular but uneven payout.')
   ]
@@ -267,14 +267,14 @@ const lessons = [
   recap: ['Compare dividends plus buybacks with free cash flow.', 'Payouts above FCF need debt or asset sales.', 'Use several years for a fair view.'],
   sources: [SRC.finStatements, SRC.stocks],
   quiz: [
-    q('F', 'concept', 'What is total payout?', 'Dividends plus net buybacks', ['Sales plus profit', 'Debt plus cash', 'Taxes plus wages'], 'It is all the cash returned to owners in dividends and buybacks.'),
-    q('F', 'concept', 'What makes a payout sustainable?', 'It is funded by free cash flow', ['It is funded by debt', 'It is very large', 'It is paid monthly'], 'Payouts the business earns can continue.'),
+    q('F', 'concept', 'What is total payout?', 'Dividends plus net buybacks', ['Sales plus profit', 'Debt plus cash', 'Taxes plus wages paid to staff'], 'It is all the cash returned to owners in dividends and buybacks.'),
+    q('F', 'concept', 'What makes a payout sustainable?', 'It is funded by free cash flow', ['It is funded by new borrowing', 'It is very large', 'It is paid monthly'], 'Payouts the business earns can continue.'),
     c('A', 'Dividends are $450M and net buybacks $150M; FCF is $900M. What share of FCF is paid out?', 'pctOf', [600, 900], 'pct1', [50, 150, 16.7], ok => `Divide total payout by FCF: 600 ÷ 900 = ${ok}, comfortably covered.`),
     c('A', 'Total payout is $900M and FCF $600M. What share of FCF is paid out?', 'pctOf', [900, 600], 'pct1', [66.7, 90, 300], ok => `Divide total payout by FCF: 900 ÷ 600 = ${ok}, more than it earns.`),
     q('A', 'scenario', 'A firm pays out more than its FCF every year while debt climbs. What is fair?', 'Returns are being financed', ['Returns are earned', 'Debt doesn’t matter', 'It must raise payouts'], 'Borrowing year after year to fund payouts can’t last.'),
     q('A', 'scenario', 'A firm pays above FCF one year due to a big new plant, then below in others. What is fair?', 'Likely fine over the cycle', ['A sure dividend cut', 'Proof of fraud', 'Nothing to check'], 'A temporary dip is different from a lasting gap.'),
-    q('N', 'reasoning', 'Why use several years of totals?', 'Single years can mislead', ['One year is illegal', 'Totals are fixed', 'It raises FCF'], 'Big investments or one-off inflows distort a single year.'),
-    q('N', 'reasoning', 'Why is a lasting funding gap a warning?', 'Payouts may have to be cut', ['It raises sales', 'It lowers debt', 'It is always fine'], 'A firm can’t keep borrowing to pay owners forever.')
+    q('N', 'reasoning', 'Why use several years of totals?', 'Single years can mislead', ['Looking at one year is not allowed', 'Totals are fixed', 'It raises FCF'], 'Big investments or one-off inflows distort a single year.'),
+    q('N', 'reasoning', 'Why is a lasting funding gap a warning?', 'Payouts may have to be cut', ['It raises sales for the firm', 'It lowers debt', 'It is always fine'], 'A firm can’t keep borrowing to pay owners forever.')
   ]
 },
 {
@@ -297,7 +297,7 @@ const lessons = [
   sources: [SRC.finStatements, SRC.stocks, SRC.exDividend],
   quiz: [
     q('F', 'concept', 'What does a shareholder returns review check first?', 'Dividend and shareholder yield', ['The logo', 'The CEO’s age', 'Office size'], 'It starts with how much cash is returned relative to price.'),
-    q('F', 'concept', 'What makes income dependable?', 'Coverage by earnings and cash', ['A very high yield', 'Rising debt', 'Special dividends'], 'Payouts the business can afford are more likely to last.'),
+    q('F', 'concept', 'What makes income dependable?', 'Coverage by earnings and cash', ['A very high yield', 'Rising debt', 'Special dividends paid every year'], 'Payouts the business can afford are more likely to last.'),
     c('A', 'Dividends grew from $1.00 to $1.34 over 5 years. What is the yearly growth rate?', 'cagr', [1, 1.34, 5], 'pct1', [34, 6.8, 13.4], ok => `The steady rate that turns $1.00 into $1.34 in five years is about ${ok} a year.`),
     c('A', 'EPS is $2.00 and the dividend $2.20. What is the payout ratio?', 'pctOf', [2.2, 2], 'pct1', [90.9, 10, 220], ok => `Divide the dividend by EPS: 2.20 ÷ 2.00 = ${ok}, more than it earns.`),
     q('A', 'scenario', 'A firm’s dividends grow 5% a year while EPS shrinks 3% a year. What is fair?', 'Growth may not last', ['Very safe', 'Guaranteed to rise', 'Irrelevant'], 'Dividends can’t outgrow shrinking earnings for long.'),
@@ -311,7 +311,7 @@ const lessons = [
 const exam = [
   xc(1, 'A', 'A share went from $30 to $33 and paid $1.50 of dividends. What is the TSR?', 'pctOf', [4.5, 30], 'pct1', [10, 5, 110], ok => `Add the $3 gain and $1.50 of dividends, then divide by $30: ${ok}.`),
   x(1, 'N', 'reasoning', 'Why can price-only returns understate dividend payers?', 'They leave out dividends', ['Dividends lower returns', 'Prices include dividends', 'They overstate debt'], 'Total return needs both price change and income.'),
-  x(2, 'F', 'concept', 'What is the payout ratio?', 'Dividends ÷ net income', ['Price ÷ EPS', 'Debt ÷ equity', 'Sales ÷ assets'], 'It shows what share of profit is paid out as dividends.'),
+  x(2, 'F', 'concept', 'What is the payout ratio?', 'Dividends ÷ net income', ['Share price ÷ earnings per share', 'Debt ÷ equity', 'Sales ÷ assets'], 'It shows what share of profit is paid out as dividends.'),
   x(2, 'A', 'scenario', 'A young, fast-growing firm pays no dividend. Is that a bad sign?', 'Not necessarily', ['Yes, always', 'It is illegal', 'It must be failing'], 'Growth firms often reinvest at high returns instead.'),
   xc(3, 'A', 'A $2.00 dividend grows 6% a year. What is it after 5 years?', 'fv', [2, 0.06, 5], 'usd2', [2.6, 2.12, 3.2], ok => `Compound for five years: $2.00 × 1.06⁵ = ${ok}.`),
   x(3, 'N', 'reasoning', 'Why shouldn’t yield on cost guide new purchases?', 'New buyers pay today’s price', ['It is always zero', 'It is illegal', 'It ignores dividends'], 'What matters next is the yield and outlook from today.'),
@@ -320,11 +320,11 @@ const exam = [
   x(5, 'F', 'concept', 'What is a protective dividend cut?', 'A cut by a sound firm', ['A cut forced by failure', 'An illegal cut', 'A special dividend'], 'Healthy firms may cut to strengthen finances or fund opportunities.'),
   x(5, 'N', 'reasoning', 'Why can panic-selling after a cut be costly?', 'The price may already reflect it', ['Cuts always reverse', 'Selling is illegal', 'Dividends rise after'], 'Prices often fall before the announcement, so selling locks in losses.'),
   xc(6, 'A', 'Dividends are $200M and net buybacks $300M on a $5B market cap. What is shareholder yield?', 'pctOf', [500, 5000], 'pct1', [4, 6, 1], ok => `Divide total returned by market cap: 500 ÷ 5,000 = ${ok} a year.`),
-  x(6, 'A', 'scenario', 'A firm buys back $400M of shares but issues $400M to staff. What do owners gain?', 'Little or nothing net', ['$400M', '$800M', 'Double dividends'], 'The shares issued cancel out the shares bought back.'),
+  x(6, 'A', 'scenario', 'A firm buys back $400M of shares but issues $400M to staff. What do owners gain?', 'Little or nothing net', ['$400M', '$800M', 'Double the usual dividends'], 'The shares issued cancel out the shares bought back.'),
   x(7, 'F', 'concept', 'What happens when you reinvest dividends?', 'You buy more shares', ['You sell shares', 'You get a tax refund', 'You cancel the dividend'], 'Each dividend is used to add more shares to your holding.'),
   xc(7, 'A', '$20,000 compounds at 3% a year for 20 years. What is it worth?', 'fv', [20000, 0.03, 20], 'usd', [32000, 26000, 60000], ok => `Compound for 20 years: $20,000 × 1.03²⁰ = ${ok}.`),
-  x(8, 'A', 'scenario', 'A screen shows a 15% yield after a one-time payout. What yield should you use?', 'The regular yield', ['The 15% yield', 'Zero', 'Double the 15%'], 'Special dividends won’t repeat, so use regular dividends.'),
-  x(8, 'N', 'reasoning', 'Why does a share price drop after a special dividend?', 'Cash has left the firm', ['Dividends are fake', 'Taxes rise', 'Shares split'], 'The company is worth less once the cash is paid out.'),
+  x(8, 'A', 'scenario', 'A screen shows a 15% yield after a one-time payout. What yield should you use?', 'The regular yield', ['The 15% yield shown', 'Zero', 'Double the 15%'], 'Special dividends won’t repeat, so use regular dividends.'),
+  x(8, 'N', 'reasoning', 'Why does a share price drop after a special dividend?', 'Cash has left the firm', ['Dividends are not real', 'Taxes rise', 'Shares split in two'], 'The company is worth less once the cash is paid out.'),
   xc(9, 'A', 'Total payout is $750M and FCF $500M. What share of FCF is paid out?', 'pctOf', [750, 500], 'pct1', [66.7, 250, 75], ok => `Divide total payout by FCF: 750 ÷ 500 = ${ok}, more than it earns.`),
   x(9, 'N', 'reasoning', 'Why are payouts above FCF for years a warning?', 'They rely on debt or sales', ['They raise profits', 'They lower debt', 'They are always fine'], 'Financing payouts can’t continue indefinitely.'),
   x(10, 'A', 'scenario', 'Firm A yields 3% covered; Firm B yields 10% with rising debt. Which income is more dependable?', 'Firm A', ['Firm B', 'Equal', 'Neither'], 'Covered payouts without new debt are more likely to last.'),

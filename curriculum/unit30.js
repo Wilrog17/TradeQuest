@@ -31,14 +31,14 @@ const lessons = [
   recap: ['Health asks: bills this year, debt long term, a bad year.', 'Profit and health are different things.', 'Healthy firms keep their options in hard times.'],
   sources: [SRC.finStatements, SRC.finraStatements],
   quiz: [
-    q('F', 'concept', 'What does financial health mainly describe?', 'Ability to pay and keep going', ['How famous a brand is', 'How fast prices rise', 'How many staff it has'], 'Health is about meeting obligations and surviving tough times.'),
-    q('F', 'concept', 'Which statement best shows cash coming in and out?', 'Cash flow statement', ['Proxy statement', 'Press release', 'Product catalog'], 'The cash flow statement tracks cash from operations, investing and financing.'),
+    q('F', 'concept', 'What does financial health mainly describe?', 'Ability to pay and keep going', ['How famous the brand is with shoppers', 'How fast prices rise', 'How many staff it has'], 'Health is about meeting obligations and surviving tough times.'),
+    q('F', 'concept', 'Which statement best shows cash coming in and out?', 'Cash flow statement', ['The proxy statement for voting', 'Press release', 'Product catalog'], 'The cash flow statement tracks cash from operations, investing and financing.'),
     c('A', 'A firm has $30 million of cash and $12 million of bills due soon. How many times can cash cover them?', 'ratio', [30, 12], 'num1', [0.4, 18, 42], ok => `Divide cash by bills due: 30 ÷ 12 = ${ok} times.`),
     c('A', 'A firm owes $90 million and has $15 million of cash. What share of the debt could cash repay now?', 'pctOf', [15, 90], 'pct1', [600, 75, 83.3], ok => `Divide cash by debt: 15 ÷ 90 = ${ok}, so most of the debt would remain.`),
     q('A', 'scenario', 'A start-up loses money but has 6 years of cash. How fragile is it near term?', 'Fairly safe for now', ['About to fail', 'Certainly profitable', 'Cannot be judged'], 'Plenty of cash gives time, even without profits.'),
-    q('A', 'scenario', 'In a downturn, a strong firm buys a weak rival cheaply. What made that possible?', 'Its financial strength', ['Luck alone', 'Higher taxes', 'A stock split'], 'Healthy firms have cash and choices when others are forced to sell.'),
-    q('N', 'reasoning', 'Why judge health separately from profit?', 'Profit can hide cash strain', ['Profit is always fake', 'Health ignores cash', 'They are identical'], 'Debt timing and cash can make a profitable firm fragile.'),
-    q('N', 'reasoning', 'Why can a fragile firm hurt its owners even if it survives?', 'It may sell new shares cheaply', ['It must pay more tax', 'It can’t sell products', 'Its shares vanish'], 'Raising money on bad terms shrinks existing owners’ slice.')
+    q('A', 'scenario', 'In a downturn, a strong firm buys a weak rival cheaply. What made that possible?', 'Its financial strength', ['Luck alone, nothing else at all', 'Higher taxes', 'A stock split'], 'Healthy firms have cash and choices when others are forced to sell.'),
+    q('N', 'reasoning', 'Why judge health separately from profit?', 'Profit can hide cash strain', ['Profit figures are always made up', 'Health ignores cash', 'They are identical'], 'Debt timing and cash can make a profitable firm fragile.'),
+    q('N', 'reasoning', 'Why can a fragile firm hurt its owners even if it survives?', 'It may sell new shares cheaply', ['It must pay more tax than other firms', 'It can’t sell products', 'Its shares vanish'], 'Raising money on bad terms shrinks existing owners’ slice.')
   ]
 },
 {
@@ -61,14 +61,14 @@ const lessons = [
   recap: ['Runway = cash ÷ monthly burn.', 'Short runway often means raising money soon.', 'Rising burn shortens runway fast.'],
   sources: [SRC.finStatements, SRC.read10k],
   quiz: [
-    q('F', 'concept', 'In plain words, what is a firm’s cash burn?', 'Cash used up each month', ['Cash in a fire', 'Yearly profit', 'Tax paid'], 'Burn is the monthly cash outflow when spending beats income.'),
-    q('F', 'concept', 'What does runway measure?', 'Months until cash runs out', ['Distance to the airport', 'Yearly sales', 'Share price growth'], 'Runway is cash on hand divided by the monthly burn.'),
+    q('F', 'concept', 'In plain words, what is a firm’s cash burn?', 'Cash used up each month', ['Yearly profit after all taxes', 'Cash in a fire', 'Tax paid'], 'Burn is the monthly cash outflow when spending beats income.'),
+    q('F', 'concept', 'What does runway measure?', 'Months until cash runs out', ['Yearly sales growth for the firm', 'Distance to the airport', 'Share price growth'], 'Runway is cash on hand divided by the monthly burn.'),
     c('A', 'A firm has $60 million of cash and burns $4 million a month. How many months of runway?', 'ratio', [60, 4], 'num1', [240, 56, 6.7], ok => `Divide cash by burn: 60 ÷ 4 = ${ok} months.`),
     c('A', 'Yearly cash burn is $36 million. What is the monthly burn in millions?', 'ratio', [36, 12], 'num1', [432, 24, 4], ok => `Divide the yearly burn by 12 months: 36 ÷ 12 = ${ok} million.`),
-    q('A', 'scenario', 'A firm has 9 months of runway and no profits. What is likely soon?', 'Raising new money', ['Record dividends', 'Lower taxes', 'A larger runway'], 'Short runway usually means borrowing or selling new shares.'),
-    q('A', 'scenario', 'A firm sells many new shares to extend its runway. What happens to you?', 'Your slice is diluted', ['You get free shares', 'Your shares double', 'Nothing changes'], 'More shares means each existing share owns a smaller part.'),
-    q('N', 'reasoning', 'Why is runway most important for money-losing firms?', 'They rely on cash on hand', ['They pay no bills', 'They have no debt', 'They never raise money'], 'Without profits, the cash pile is what keeps them going.'),
-    q('N', 'reasoning', 'Why can a costly purchase cut runway sharply?', 'Cash on hand falls', ['Burn becomes zero', 'Sales double', 'Debt disappears'], 'Less cash at the same burn means fewer months left.')
+    q('A', 'scenario', 'A firm has 9 months of runway and no profits. What is likely soon?', 'Raising new money', ['Record dividend payments', 'Lower taxes', 'A larger runway'], 'Short runway usually means borrowing or selling new shares.'),
+    q('A', 'scenario', 'A firm sells many new shares to extend its runway. What happens to you?', 'Your slice is diluted', ['You receive free shares in it', 'Your shares double', 'Nothing changes'], 'More shares means each existing share owns a smaller part.'),
+    q('N', 'reasoning', 'Why is runway most important for money-losing firms?', 'They rely on cash on hand', ['They pay no bills of any kind', 'They have no debt', 'They never raise money'], 'Without profits, the cash pile is what keeps them going.'),
+    q('N', 'reasoning', 'Why can a costly purchase cut runway sharply?', 'Cash on hand falls', ['Monthly burn becomes zero', 'Sales double', 'Debt disappears'], 'Less cash at the same burn means fewer months left.')
   ]
 },
 {
@@ -90,14 +90,14 @@ const lessons = [
   recap: ['Net debt = debt − cash.', 'Equal debt can mean very different risk.', 'Include short- and long-term debt; check the notes.'],
   sources: [SRC.finStatements, SRC.finraStatements],
   quiz: [
-    q('F', 'concept', 'How do you find net debt?', 'Subtract cash from debt', ['Add cash to debt', 'Divide debt by sales', 'Multiply debt by two'], 'Net debt is total borrowing less cash and easy-to-sell investments.'),
+    q('F', 'concept', 'How do you find net debt?', 'Subtract cash from debt', ['Add all cash to total debt', 'Divide debt by sales', 'Multiply debt by two'], 'Net debt is total borrowing less cash and easy-to-sell investments.'),
     q('F', 'concept', 'What does net cash mean?', 'Cash exceeds debt', ['Debt exceeds cash', 'No cash at all', 'Profit after tax'], 'A net cash firm could repay all borrowing and have cash left.'),
     c('A', 'Debt is $800 million and cash is $150 million. What is net debt in millions?', 'diff', [800, 150], 'int', [950, 150, 5], ok => `Subtract cash from debt: 800 − 150 = ${ok} million.`),
     c('A', 'Short-term debt is $40 million and long-term debt $260 million. What is total debt in millions?', 'sum', [40, 260], 'int', [220, 260, 6], ok => `Add both kinds of debt: 40 + 260 = ${ok} million.`),
     q('A', 'scenario', 'Two firms each owe $500M. One has $450M cash, one has $100M. Which is safer?', 'The one with $450M cash', ['The one with $100M', 'They are equal', 'Neither has debt'], 'More cash leaves much less net debt, so the same borrowing is far lighter.'),
-    q('A', 'scenario', 'Much of a firm’s cash is held abroad for local needs. What should you do?', 'Read the notes on it', ['Count it twice', 'Ignore all debt', 'Assume it’s lost'], 'Cash that is hard to use may not fully offset debt.'),
-    q('N', 'reasoning', 'Why is net debt more useful than debt alone?', 'It accounts for cash held', ['It ignores cash', 'It always equals zero', 'It measures sales'], 'Cash can pay down debt, so it changes the real burden.'),
-    q('N', 'reasoning', 'Why include short-term debt in net debt?', 'It must be repaid soon', ['It is never repaid', 'It is a type of cash', 'It counts as profit'], 'Debt due within a year is still real borrowing, and often urgent.')
+    q('A', 'scenario', 'Much of a firm’s cash is held abroad for local needs. What should you do?', 'Read the notes on it', ['Count that cash twice in totals', 'Ignore all debt', 'Assume it’s lost'], 'Cash that is hard to use may not fully offset debt.'),
+    q('N', 'reasoning', 'Why is net debt more useful than debt alone?', 'It accounts for cash held', ['It ignores the cash the firm holds', 'It always equals zero', 'It measures sales'], 'Cash can pay down debt, so it changes the real burden.'),
+    q('N', 'reasoning', 'Why include short-term debt in net debt?', 'It must be repaid soon', ['It never has to be repaid', 'It is a type of cash', 'It counts as profit'], 'Debt due within a year is still real borrowing, and often urgent.')
   ]
 },
 {
@@ -119,14 +119,14 @@ const lessons = [
   recap: ['Divide net debt by operating cash flow for years to repay.', 'Fewer years means a lighter load.', 'Compare with peers and with the trend.'],
   sources: [SRC.finStatements, SRC.read10k],
   quiz: [
-    q('F', 'concept', 'What does net debt ÷ operating cash flow estimate?', 'Years to repay the debt', ['Yearly profit', 'Share count', 'Tax rate'], 'It shows roughly how many years of cash flow the debt equals.'),
-    q('F', 'concept', 'Is a lower years-to-repay figure better?', 'Yes, it means less strain', ['No, higher is safer', 'It never matters', 'Only for banks'], 'Fewer years means the debt is lighter relative to cash flow.'),
+    q('F', 'concept', 'What does net debt ÷ operating cash flow estimate?', 'Years to repay the debt', ['Yearly profit after interest', 'Share count', 'Tax rate'], 'It shows roughly how many years of cash flow the debt equals.'),
+    q('F', 'concept', 'Is a lower years-to-repay figure better?', 'Yes, it means less strain', ['No, a higher figure is safer', 'It never matters', 'Only for banks'], 'Fewer years means the debt is lighter relative to cash flow.'),
     c('A', 'Net debt is $900 million and operating cash flow $150 million. How many years to repay?', 'ratio', [900, 150], 'num1', [0.2, 750, 1050], ok => `Divide net debt by cash flow: 900 ÷ 150 = ${ok} years.`),
     c('A', 'Net debt is $50 million and operating cash flow $100 million. How many years to repay?', 'ratio', [50, 100], 'num1', [2, 50, 150], ok => `Divide net debt by cash flow: 50 ÷ 100 = ${ok} years.`),
-    q('A', 'scenario', 'Years to repay rose from 2 to 5 in three years. What should you note?', 'Debt strain is growing', ['Debt is shrinking', 'Profits doubled', 'Nothing changed'], 'A fast-rising figure is a warning even if the level looks fine.'),
+    q('A', 'scenario', 'Years to repay rose from 2 to 5 in three years. What should you note?', 'Debt strain is growing', ['Debt is shrinking each year', 'Profits doubled', 'Nothing changed'], 'A fast-rising figure is a warning even if the level looks fine.'),
     q('A', 'scenario', 'A utility and a car maker both show 5 years to repay. Which is likely safer?', 'The utility', ['The car maker', 'Both are identical', 'Neither has debt'], 'Steady utility customers make the same debt easier to carry.'),
-    q('N', 'reasoning', 'Why is years-to-repay only a rough guide?', 'Firms need cash for other uses', ['Cash flow is always zero', 'Debt is never repaid', 'It ignores debt'], 'Equipment and owners also need cash, so repayment takes longer.'),
-    q('N', 'reasoning', 'Why compare debt with cash flow instead of just the debt total?', 'Size of the business matters', ['Totals are secret', 'Cash flow is fixed', 'Debt is not real'], 'The same debt is heavy for a small firm and light for a big one.')
+    q('N', 'reasoning', 'Why is years-to-repay only a rough guide?', 'Firms need cash for other uses', ['Cash flow is always zero for firms', 'Debt is never repaid', 'It ignores debt'], 'Equipment and owners also need cash, so repayment takes longer.'),
+    q('N', 'reasoning', 'Why compare debt with cash flow instead of just the debt total?', 'Size of the business matters', ['Debt totals are kept secret', 'Cash flow is fixed', 'Debt is not real'], 'The same debt is heavy for a small firm and light for a big one.')
   ]
 },
 {
@@ -148,14 +148,14 @@ const lessons = [
   recap: ['Notes show how much debt comes due each year.', 'A maturity wall concentrates risk.', 'Refinancing can cost more, or fail, in bad times.'],
   sources: [SRC.finStatements, SRC.read10k],
   quiz: [
-    q('F', 'concept', 'What is a maturity date?', 'When debt must be repaid', ['When shares are issued', 'When taxes are filed', 'When sales peak'], 'It is the date the borrowed amount comes due.'),
-    q('F', 'concept', 'What does refinancing mean?', 'New loan to repay old one', ['Paying no interest', 'Selling all assets', 'Issuing a dividend'], 'Firms often replace maturing debt with new borrowing.'),
+    q('F', 'concept', 'What is a maturity date?', 'When debt must be repaid', ['When new shares are issued to buyers', 'When taxes are filed', 'When sales peak'], 'It is the date the borrowed amount comes due.'),
+    q('F', 'concept', 'What does refinancing mean?', 'New loan to repay old one', ['Paying no interest on the loan', 'Selling all assets', 'Issuing a dividend'], 'Firms often replace maturing debt with new borrowing.'),
     c('A', 'Debt due over 4 years is $50M, $600M, $60M and $90M. What is the total in millions?', 'sum', [50, 600, 60, 90], 'int', [700, 600, 750], ok => `Add each year: 50 + 600 + 60 + 90 = ${ok} million.`),
     c('A', 'A firm has $120 million of cash and $300 million of debt due next year. What share can cash cover?', 'pctOf', [120, 300], 'pct1', [250, 60, 12], ok => `Divide cash by debt due: 120 ÷ 300 = ${ok}.`),
-    q('A', 'scenario', 'Interest rates have risen sharply, and a big loan matures soon. What is the risk?', 'Refinancing costs more', ['Debt disappears', 'Sales double', 'Taxes vanish'], 'A new loan at higher rates raises interest costs.'),
+    q('A', 'scenario', 'Interest rates have risen sharply, and a big loan matures soon. What is the risk?', 'Refinancing costs more', ['The debt simply disappears', 'Sales double', 'Taxes vanish'], 'A new loan at higher rates raises interest costs.'),
     q('A', 'scenario', 'Firm A’s debt is spread over 10 years; Firm B’s is mostly due next year. Which is less risky?', 'Firm A', ['Firm B', 'They are equal', 'Neither has debt'], 'Spread-out maturities avoid a single big test.'),
     q('N', 'reasoning', 'Why does debt timing matter as well as the total?', 'Big repayments need cash at once', ['Timing never matters', 'Totals are hidden', 'Debt is free'], 'A large sum due soon can force a firm to borrow on bad terms.'),
-    q('N', 'reasoning', 'Why is a maturity wall riskiest in a downturn?', 'Lenders may refuse to lend', ['Rates must fall', 'Sales always rise', 'Debt is forgiven'], 'Weak markets can make refinancing expensive or impossible.')
+    q('N', 'reasoning', 'Why is a maturity wall riskiest in a downturn?', 'Lenders may refuse to lend', ['Interest rates must always fall', 'Sales always rise', 'Debt is forgiven'], 'Weak markets can make refinancing expensive or impossible.')
   ]
 },
 {
@@ -178,13 +178,13 @@ const lessons = [
   sources: [SRC.finStatements],
   quiz: [
     q('F', 'concept', 'Which is usually a fixed cost?', 'Rent', ['Shipping per order', 'Raw materials', 'Sales commissions'], 'Rent stays about the same whatever the sales.'),
-    q('F', 'concept', 'What is operating leverage?', 'Profit’s sensitivity to sales', ['Borrowing to buy shares', 'A tax break', 'A type of bond'], 'It describes how much profit swings when sales change.'),
+    q('F', 'concept', 'What is operating leverage?', 'Profit’s sensitivity to sales', ['Borrowing money to buy shares', 'A tax break', 'A type of bond'], 'It describes how much profit swings when sales change.'),
     c('A', 'Operating profit falls from $10 million to $2 million. What is the percent change?', 'pctChange', [10, 2], 'pct1', [-8, -20, 80], ok => `Change ÷ starting value: (2 − 10) ÷ 10 = ${ok}.`),
     c('A', 'Sales are $90M, variable costs $18M and fixed costs $70M. What is operating profit in millions?', 'diff', [90, 88], 'int', [20, 72, 178], ok => `Subtract all costs: 90 − 18 − 70 = ${ok} million.`),
-    q('A', 'scenario', 'A hotel chain has mostly fixed costs and sales drop 15%. What happens to profit?', 'Falls much more than 15%', ['Falls exactly 15%', 'Rises', 'Stays the same'], 'Fixed costs don’t shrink, so profit falls faster than sales.'),
-    q('A', 'scenario', 'A firm has high fixed costs and heavy debt. How would you describe its risk?', 'High in a downturn', ['Very low', 'Zero', 'Only upside'], 'Profit can vanish while interest and other fixed bills continue.'),
-    q('N', 'reasoning', 'Why does high operating leverage also help in good years?', 'Extra sales add mostly profit', ['Costs vanish', 'Taxes fall', 'Debt is repaid'], 'With costs mostly fixed, extra sales flow largely to profit.'),
-    q('N', 'reasoning', 'Why is loan interest treated like a fixed cost here?', 'It’s due whatever the sales', ['It rises with sales', 'It is optional', 'It is paid by customers'], 'Interest must be paid in good years and bad.')
+    q('A', 'scenario', 'A hotel chain has mostly fixed costs and sales drop 15%. What happens to profit?', 'Falls much more than 15%', ['Falls by exactly 15% as well', 'Rises', 'Stays the same'], 'Fixed costs don’t shrink, so profit falls faster than sales.'),
+    q('A', 'scenario', 'A firm has high fixed costs and heavy debt. How would you describe its risk?', 'High in a downturn', ['Very low in every economy', 'Zero', 'Only upside'], 'Profit can vanish while interest and other fixed bills continue.'),
+    q('N', 'reasoning', 'Why does high operating leverage also help in good years?', 'Extra sales add mostly profit', ['Costs vanish when sales grow', 'Taxes fall', 'Debt is repaid'], 'With costs mostly fixed, extra sales flow largely to profit.'),
+    q('N', 'reasoning', 'Why is loan interest treated like a fixed cost here?', 'It’s due whatever the sales', ['It rises and falls with sales', 'It is optional', 'It is paid by customers'], 'Interest must be paid in good years and bad.')
   ]
 },
 {
@@ -206,13 +206,13 @@ const lessons = [
   recap: ['Profits should turn into cash over time.', 'A widening gap needs an explanation.', 'Rising receivables often explain the gap.'],
   sources: [SRC.finStatements, SRC.finraStatements],
   quiz: [
-    q('F', 'concept', 'What are receivables?', 'Money customers still owe', ['Money owed to banks', 'Cash in the bank', 'Shares held by staff'], 'Receivables are sales recorded but not yet paid for.'),
+    q('F', 'concept', 'What are receivables?', 'Money customers still owe', ['Money the firm owes to its banks', 'Cash in the bank', 'Shares held by staff'], 'Receivables are sales recorded but not yet paid for.'),
     q('F', 'concept', 'In a healthy firm, how do profit and operating cash flow move?', 'Roughly together over time', ['In opposite directions', 'Never related', 'Cash always zero'], 'Healthy profits turn into cash over the years.'),
     c('A', 'Net income is $50 million and operating cash flow $25 million. What share of profit became cash?', 'pctOf', [25, 50], 'pct1', [200, 25, 75], ok => `Divide cash flow by net income: 25 ÷ 50 = ${ok}.`),
     c('A', 'Receivables rose from $60 million to $140 million. What is the percent change?', 'pctChange', [60, 140], 'pct1', [80, 42.9, 233.3], ok => `Change ÷ starting value: (140 − 60) ÷ 60 = ${ok}.`),
-    q('A', 'scenario', 'Profit rises yearly while cash flow falls and receivables soar. What should you suspect?', 'Customers aren’t paying', ['Perfect health', 'Lower taxes', 'Debt repaid'], 'Sales are recorded but cash isn’t arriving.'),
-    q('A', 'scenario', 'A growing chain’s cash lags profit for one year as it stocks new stores. How worrying?', 'Mild, if it reverses', ['Proof of fraud', 'Certain bankruptcy', 'Not worth checking'], 'Growth can explain a short gap; a lasting gap is the concern.'),
-    q('N', 'reasoning', 'Why does cash backing matter for financial health?', 'Bills are paid with cash', ['Profit pays bills', 'Cash is optional', 'Taxes use profit only'], 'A firm can show profit and still run short of cash.'),
+    q('A', 'scenario', 'Profit rises yearly while cash flow falls and receivables soar. What should you suspect?', 'Customers aren’t paying', ['Perfect financial health overall', 'Lower taxes', 'Debt repaid'], 'Sales are recorded but cash isn’t arriving.'),
+    q('A', 'scenario', 'A growing chain’s cash lags profit for one year as it stocks new stores. How worrying?', 'Mild, if it reverses', ['Proof of fraud', 'Certain bankruptcy for the chain', 'Not worth checking'], 'Growth can explain a short gap; a lasting gap is the concern.'),
+    q('N', 'reasoning', 'Why does cash backing matter for financial health?', 'Bills are paid with cash', ['Bills can always be paid with profit', 'Cash is optional', 'Taxes use profit only'], 'A firm can show profit and still run short of cash.'),
     q('N', 'reasoning', 'Why is a gap widening for years worse than one bad year?', 'It suggests a lasting problem', ['One year is illegal', 'Gaps always close', 'It raises sales'], 'A persistent gap points to collection or accounting issues.')
   ]
 },
@@ -241,7 +241,7 @@ const lessons = [
     c('A', 'Stressed operating profit is $30 million and interest $20 million. How many times is interest covered?', 'ratio', [30, 20], 'num1', [0.7, 10, 50], ok => `Divide profit by interest: 30 ÷ 20 = ${ok} times.`),
     q('A', 'scenario', 'A 10% sales drop pushes a firm’s profit below its interest bill. How robust is it?', 'Fragile', ['Very robust', 'Debt-free', 'Unaffected'], 'A small shock leaves it unable to cover interest from profit.'),
     q('A', 'scenario', 'Two firms face a 25% sales drop. One still covers interest 3×, the other 0.8×. Which is safer?', 'The one at 3×', ['The one at 0.8×', 'They are equal', 'Neither has debt'], 'Covering interest three times leaves room to spare.'),
-    q('N', 'reasoning', 'Why are simple stress tests only rough?', 'Real firms can cut some costs', ['Sales never fall', 'Interest is optional', 'Costs are random'], 'Managers can trim spending, so reality may be less severe.'),
+    q('N', 'reasoning', 'Why are simple stress tests only rough?', 'Real firms can cut some costs', ['Sales never fall in real life', 'Interest is optional', 'Costs are random'], 'Managers can trim spending, so reality may be less severe.'),
     q('N', 'reasoning', 'Why is the break point useful?', 'It shows where danger starts', ['It sets the share price', 'It lists products', 'It ends all risk'], 'Knowing how far sales can fall shows the margin of safety.')
   ]
 },
@@ -264,13 +264,13 @@ const lessons = [
   recap: ['Falling cash, negative cash flow and rising debt are warnings.', 'Covenant breaches can trigger early repayment.', 'A going-concern doubt is a serious red flag.'],
   sources: [SRC.read10k, SRC.finStatements],
   quiz: [
-    q('F', 'concept', 'What is a loan covenant?', 'A promise in a loan deal', ['A type of share', 'A tax form', 'A sales target'], 'Covenants are conditions such as keeping debt below a limit.'),
-    q('F', 'concept', 'Who raises a going-concern doubt?', 'The outside auditor', ['The marketing team', 'A customer', 'A supplier'], 'The auditor states it in the audit report when doubt is substantial.'),
+    q('F', 'concept', 'What is a loan covenant?', 'A promise in a loan deal', ['A type of share sold to lenders', 'A tax form', 'A sales target'], 'Covenants are conditions such as keeping debt below a limit.'),
+    q('F', 'concept', 'Who raises a going-concern doubt?', 'The outside auditor', ['The marketing team', 'A customer', 'A supplier to the firm'], 'The auditor states it in the audit report when doubt is substantial.'),
     c('A', 'Cash fell from $200 million to $80 million in two years. What is the percent change?', 'pctChange', [200, 80], 'pct1', [-40, 150, -120], ok => `Change ÷ starting value: (80 − 200) ÷ 200 = ${ok}.`),
     c('A', 'A covenant caps debt at 3× profit. Profit is $50M. What is the debt limit in millions?', 'product', [50, 3], 'int', [53, 17, 300], ok => `Multiply profit by the cap: 50 × 3 = ${ok} million.`),
-    q('A', 'scenario', 'A firm suspends its dividend and its cash keeps falling. What does it suggest?', 'Possible financial strain', ['Record profits', 'Lower taxes', 'Debt-free status'], 'Cutting the dividend to save cash can signal strain.'),
-    q('A', 'scenario', 'A firm may break a covenant next quarter. What might lenders be able to do?', 'Demand early repayment', ['Buy its products', 'Lower all taxes', 'Pay its staff'], 'A breach can let lenders call in the loan early.'),
-    q('N', 'reasoning', 'Why do several warning signs together matter more than one?', 'They suggest real strain', ['One sign is illegal', 'Signs are random', 'They raise sales'], 'Single signs may be innocent; clusters point to genuine trouble.'),
+    q('A', 'scenario', 'A firm suspends its dividend and its cash keeps falling. What does it suggest?', 'Possible financial strain', ['Record profits for the year ahead', 'Lower taxes', 'Debt-free status'], 'Cutting the dividend to save cash can signal strain.'),
+    q('A', 'scenario', 'A firm may break a covenant next quarter. What might lenders be able to do?', 'Demand early repayment', ['Buy more of its products', 'Lower all of its taxes', 'Pay its staff'], 'A breach can let lenders call in the loan early.'),
+    q('N', 'reasoning', 'Why do several warning signs together matter more than one?', 'They suggest real strain', ['One sign alone is against the law', 'Signs are random', 'They raise sales'], 'Single signs may be innocent; clusters point to genuine trouble.'),
     q('N', 'reasoning', 'Why read the full going-concern explanation?', 'It explains the doubt and plans', ['It sets the price', 'It is always short', 'It lists products'], 'The details show why doubt exists and what managers plan to do.')
   ]
 },

@@ -31,13 +31,13 @@ const lessons = [
   recap: ['Ratios remove the effect of size.', 'Families: profitability, liquidity, leverage, efficiency.', 'Compare with past years and similar companies.'],
   sources: [SRC.finraStatements],
   quiz: [
-    q('F', 'concept', 'Why use ratios instead of raw numbers?', 'They remove size differences', ['They are always higher', 'They avoid all estimates', 'They replace statements'], 'Dividing one figure by another makes companies of any size comparable.'),
+    q('F', 'concept', 'Why use ratios instead of raw numbers?', 'They remove size differences', ['They are always higher than raw figures', 'They avoid all estimates', 'They replace statements'], 'Dividing one figure by another makes companies of any size comparable.'),
     q('F', 'concept', 'Which family asks if a firm can pay near-term bills?', 'Liquidity', ['Profitability', 'Efficiency', 'Valuation'], 'Liquidity ratios compare short-term assets with short-term bills.'),
     c('A', 'Profit is $10 million on sales of $200 million. What is profit as a share of sales?', 'pctOf', [10, 200], 'pct1', [20, 0.5, 50], ok => `Divide profit by sales: 10 ÷ 200 = ${ok}.`),
     c('A', 'A shop earns $50,000 on sales of $250,000. What is profit as a share of sales?', 'pctOf', [50000, 250000], 'pct1', [50, 2, 25], ok => `Divide profit by sales: 50,000 ÷ 250,000 = ${ok}.`),
-    q('A', 'scenario', 'Jay compares a software firm’s margin with a supermarket’s. What is the problem?', 'Different industries', ['Different logos', 'Same industry', 'No problem at all'], 'Normal margins differ a lot between industries.'),
-    q('A', 'scenario', 'A firm’s ratio improved every year for five years. What does that show?', 'A positive trend', ['Fraud', 'No information', 'A share split'], 'Steady improvement against its own past is a useful sign.'),
-    q('N', 'reasoning', 'Why use ratios to ask questions, not give answers?', 'They rest on estimates', ['They are always wrong', 'They are illegal', 'They never change'], 'Accounting figures involve judgment, so ratios point where to look.'),
+    q('A', 'scenario', 'Jay compares a software firm’s margin with a supermarket’s. What is the problem?', 'Different industries', ['They have different logos and colors', 'Same industry', 'No problem at all'], 'Normal margins differ a lot between industries.'),
+    q('A', 'scenario', 'A firm’s ratio improved every year for five years. What does that show?', 'A positive trend', ['Likely fraud in the books', 'No information', 'A share split'], 'Steady improvement against its own past is a useful sign.'),
+    q('N', 'reasoning', 'Why use ratios to ask questions, not give answers?', 'They rest on estimates', ['Ratios are always wrong or misleading', 'They are illegal', 'They never change'], 'Accounting figures involve judgment, so ratios point where to look.'),
     q('N', 'reasoning', 'Why compare with past years as well as peers?', 'It shows direction', ['Peers never report', 'Past years are fake', 'It lowers taxes'], 'A company’s own history shows whether it is improving or slipping.')
   ]
 },
@@ -61,14 +61,14 @@ const lessons = [
   recap: ['ROE = net income ÷ equity.', 'It shows profit on owners’ money.', 'High debt can inflate ROE; check leverage too.'],
   sources: [SRC.finraStatements],
   quiz: [
-    q('F', 'concept', 'What does ROE measure?', 'Profit on owners’ money', ['Sales per worker', 'Debt per share', 'Cash per day'], 'ROE shows how much profit each dollar of equity earns.'),
-    q('F', 'concept', 'Why do some analysts use average equity?', 'Equity changes during the year', ['It raises ROE', 'It is required by law', 'It removes debt'], 'Averaging start and end equity matches profit earned over the year.'),
+    q('F', 'concept', 'What does ROE measure?', 'Profit on owners’ money', ['Sales earned per worker each year', 'Debt per share', 'Cash per day'], 'ROE shows how much profit each dollar of equity earns.'),
+    q('F', 'concept', 'Why do some analysts use average equity?', 'Equity changes during the year', ['It always raises the ROE figure', 'It is required by law', 'It removes debt'], 'Averaging start and end equity matches profit earned over the year.'),
     c('A', 'Net income is $30 million and equity $200 million. What is ROE?', 'pctOf', [30, 200], 'pct1', [6.7, 170, 30], ok => `Divide net income by equity: 30 ÷ 200 = ${ok}.`),
     c('A', 'Equity was $180 million at the start and $220 million at the end. What is average equity in millions?', 'weighted', [[[1, 180], [1, 220]]], 'num1', [400, 40, 220], ok => `Average the two: (180 + 220) ÷ 2 = ${ok} million.`),
     q('A', 'scenario', 'Two firms have ROE of 20%. One has no debt, one has heavy debt. Which is more impressive?', 'The one with no debt', ['The one with heavy debt', 'They are identical', 'Neither'], 'Reaching 20% without borrowing shows a stronger business.'),
     q('A', 'scenario', 'A firm borrows to buy back shares. Profit is flat. What happens to ROE?', 'It rises', ['It falls', 'It stays the same', 'It turns negative'], 'Buybacks shrink equity, so the same profit gives a higher ROE.'),
     q('N', 'reasoning', 'Why check debt when ROE is high?', 'Debt can inflate ROE', ['Debt lowers sales', 'ROE ignores profit', 'Debt is never reported'], 'Less equity from more borrowing raises ROE without a better business.'),
-    q('N', 'reasoning', 'Why is ROE hard to read when equity is very small?', 'Small equity exaggerates it', ['Profit becomes zero', 'Sales disappear', 'Taxes rise'], 'Dividing by a tiny equity gives a huge ROE that says little.')
+    q('N', 'reasoning', 'Why is ROE hard to read when equity is very small?', 'Small equity exaggerates it', ['Profit becomes zero when equity is small', 'Sales disappear', 'Taxes rise'], 'Dividing by a tiny equity gives a huge ROE that says little.')
   ]
 },
 {
@@ -91,14 +91,14 @@ const lessons = [
   recap: ['ROA = net income ÷ total assets.', 'ROE far above ROA means heavy use of debt.', 'Normal ROA differs widely by industry.'],
   sources: [SRC.finraStatements, SRC.finStatements],
   quiz: [
-    q('F', 'concept', 'What does ROA divide net income by?', 'Total assets', ['Equity', 'Revenue', 'Share count'], 'ROA compares profit with all the assets the company uses.'),
+    q('F', 'concept', 'What does ROA divide net income by?', 'Total assets', ['Shareholders’ equity', 'Revenue', 'Share count'], 'ROA compares profit with all the assets the company uses.'),
     q('F', 'concept', 'Why is ROA less affected by debt than ROE?', 'Assets include debt-funded ones', ['ROA ignores profit', 'Debt is not an asset', 'ROA uses revenue'], 'Borrowing adds assets, so ROA isn’t boosted by shrinking equity.'),
     c('A', 'Net income is $30 million and total assets $500 million. What is ROA?', 'pctOf', [30, 500], 'pct1', [16.7, 60, 3], ok => `Divide net income by total assets: 30 ÷ 500 = ${ok}.`),
     c('A', 'A bank earns $12 million on assets of $1,200 million. What is its ROA?', 'pctOf', [12, 1200], 'pct1', [10, 100, 0.1], ok => `Divide net income by total assets: 12 ÷ 1,200 = ${ok}.`),
-    q('A', 'scenario', 'A bank has ROA of 1%. Is that necessarily weak?', 'No, it can be normal', ['Yes, always', 'It means a loss', 'It means no assets'], 'Banks hold huge assets, so low ROA is typical.'),
-    q('A', 'scenario', 'ROE and ROA are almost equal. What does that suggest?', 'Little or no debt', ['Huge debt', 'No profit', 'No equity'], 'Without debt, equity funds nearly all assets, so the two match.'),
-    q('N', 'reasoning', 'Why compare ROA only within an industry?', 'Asset needs differ by industry', ['ROA is always 10%', 'Assets are never reported', 'Profit is the same everywhere'], 'Asset-heavy and asset-light businesses have very different normal ROA.'),
-    q('N', 'reasoning', 'Why read ROE and ROA together?', 'The gap shows debt use', ['They are identical', 'One is illegal', 'They ignore profit'], 'A large gap between them reveals how much borrowing lifts ROE.')
+    q('A', 'scenario', 'A bank has ROA of 1%. Is that necessarily weak?', 'No, it can be normal', ['Yes, it is always weak', 'It means a loss', 'It means no assets'], 'Banks hold huge assets, so low ROA is typical.'),
+    q('A', 'scenario', 'ROE and ROA are almost equal. What does that suggest?', 'Little or no debt', ['Very heavy use of debt', 'No profit', 'No equity'], 'Without debt, equity funds nearly all assets, so the two match.'),
+    q('N', 'reasoning', 'Why compare ROA only within an industry?', 'Asset needs differ by industry', ['ROA is always 10% in every field', 'Assets are never reported', 'Profit is the same everywhere'], 'Asset-heavy and asset-light businesses have very different normal ROA.'),
+    q('N', 'reasoning', 'Why read ROE and ROA together?', 'The gap shows debt use', ['They are always identical figures', 'One is illegal', 'They ignore profit'], 'A large gap between them reveals how much borrowing lifts ROE.')
   ]
 },
 {
@@ -124,10 +124,10 @@ const lessons = [
     q('F', 'concept', 'What does the quick ratio leave out?', 'Inventory', ['Cash', 'Receivables', 'Current liabilities'], 'Inventory may be slow to sell, so it is excluded.'),
     c('A', 'Current assets are $120 million and current liabilities $60 million. What is the current ratio?', 'ratio', [120, 60], 'num1', [0.5, 60, 180], ok => `Divide current assets by current liabilities: 120 ÷ 60 = ${ok}.`),
     c('A', 'Cash is $30M, receivables $40M, current liabilities $60M. What is the quick ratio?', 'ratio', [70, 60], 'num1', [0.9, 10, 2], ok => `Add cash and receivables, then divide: 70 ÷ 60 ≈ ${ok}.`),
-    q('A', 'scenario', 'A firm’s current ratio is 2.5 but its quick ratio is 0.6. What stands out?', 'It relies on inventory', ['It has too much cash', 'It has no bills', 'It has no stock'], 'Most short-term assets are stock that must be sold to pay bills.'),
-    q('A', 'scenario', 'A burger chain’s current ratio is 0.7. Is that always a warning?', 'Not for that business', ['Yes, always', 'It means bankruptcy', 'It means no sales'], 'Fast-food chains collect cash at once and pay suppliers later.'),
+    q('A', 'scenario', 'A firm’s current ratio is 2.5 but its quick ratio is 0.6. What stands out?', 'It relies on inventory', ['It holds far too much cash', 'It has no bills', 'It has no stock'], 'Most short-term assets are stock that must be sold to pay bills.'),
+    q('A', 'scenario', 'A burger chain’s current ratio is 0.7. Is that always a warning?', 'Not for that business', ['Yes, it is always a warning', 'It means bankruptcy', 'It means no sales'], 'Fast-food chains collect cash at once and pay suppliers later.'),
     q('N', 'reasoning', 'Why can a very high current ratio be a problem?', 'Cash may sit idle', ['It means no assets', 'It means huge debt', 'It means no customers'], 'Too much in cash or stock can mean resources are not being used well.'),
-    q('N', 'reasoning', 'Why is inventory left out of the quick ratio?', 'It may sell slowly or cheaply', ['It is never an asset', 'It is always worthless', 'It counts as debt'], 'In a hurry, stock may fetch less than its book value.')
+    q('N', 'reasoning', 'Why is inventory left out of the quick ratio?', 'It may sell slowly or cheaply', ['It never counts as an asset at all', 'It is always worthless', 'It counts as debt'], 'In a hurry, stock may fetch less than its book value.')
   ]
 },
 {
@@ -150,14 +150,14 @@ const lessons = [
   recap: ['Coverage = operating income ÷ interest expense.', 'Higher is safer; near or below 1 is risky.', 'Watch the trend and rising rates.'],
   sources: [SRC.finraStatements],
   quiz: [
-    q('F', 'concept', 'What is interest coverage?', 'Operating income ÷ interest', ['Interest ÷ revenue', 'Debt ÷ equity', 'Cash ÷ assets'], 'It shows how many times profit covers interest.'),
+    q('F', 'concept', 'What is interest coverage?', 'Operating income ÷ interest', ['Interest paid ÷ total revenue each year', 'Debt ÷ equity', 'Cash ÷ assets'], 'It shows how many times profit covers interest.'),
     q('F', 'concept', 'What does coverage below 1 mean?', 'Profit doesn’t cover interest', ['The firm has no debt', 'Interest is tiny', 'Profit is huge'], 'Operating income is smaller than the interest bill.'),
     c('A', 'Operating income is $60 million and interest expense $8 million. What is interest coverage?', 'ratio', [60, 8], 'num1', [0.1, 52, 68], ok => `Divide operating income by interest: 60 ÷ 8 = ${ok} times.`),
     c('A', 'Operating income is $10 million and interest expense $8 million. What is interest coverage?', 'ratio', [10, 8], 'num1', [0.8, 2, 18], ok => `Divide operating income by interest: 10 ÷ 8 ≈ ${ok} times.`),
     q('A', 'scenario', 'Coverage fell from 9 to 3 over four years. What should Rosa note?', 'Debt risk is rising', ['Debt risk is falling', 'Nothing changed', 'Taxes fell'], 'Falling coverage means less room to pay interest.'),
     q('A', 'scenario', 'A firm must refinance its debt as rates rise. What may happen to coverage?', 'It may fall', ['It must rise', 'It stays fixed', 'It disappears'], 'Higher rates mean higher interest, which lowers coverage.'),
     q('N', 'reasoning', 'Why do lenders care about interest coverage?', 'It shows ability to pay', ['It sets the share price', 'It counts customers', 'It measures inventory'], 'Coverage shows how safely profit can meet interest payments.'),
-    q('N', 'reasoning', 'Why can coverage look fine but still worry you?', 'It may be falling fast', ['It is never reported', 'It ignores interest', 'It is always 10'], 'A steady decline warns of trouble before the level looks bad.')
+    q('N', 'reasoning', 'Why can coverage look fine but still worry you?', 'It may be falling fast', ['It is never reported by firms', 'It ignores interest', 'It is always 10'], 'A steady decline warns of trouble before the level looks bad.')
   ]
 },
 {
@@ -180,13 +180,13 @@ const lessons = [
   recap: ['Asset turnover = revenue ÷ total assets.', 'Higher means assets work harder.', 'Compare within an industry; business models differ.'],
   sources: [SRC.finraStatements],
   quiz: [
-    q('F', 'concept', 'What is asset turnover?', 'Revenue ÷ total assets', ['Profit ÷ equity', 'Debt ÷ assets', 'Cash ÷ sales'], 'It shows how much revenue each dollar of assets supports.'),
-    q('F', 'concept', 'What does rising asset turnover usually mean?', 'Assets are working harder', ['Debt is rising', 'Profit is falling', 'Shares are rising'], 'More sales from the same assets shows better use of them.'),
+    q('F', 'concept', 'What is asset turnover?', 'Revenue ÷ total assets', ['Net profit ÷ shareholders’ equity', 'Debt ÷ assets', 'Cash ÷ sales'], 'It shows how much revenue each dollar of assets supports.'),
+    q('F', 'concept', 'What does rising asset turnover usually mean?', 'Assets are working harder', ['Debt is rising faster than sales', 'Profit is falling', 'Shares are rising'], 'More sales from the same assets shows better use of them.'),
     c('A', 'Revenue is $800 million and total assets $400 million. What is asset turnover?', 'ratio', [800, 400], 'num1', [0.5, 400, 1200], ok => `Divide revenue by total assets: 800 ÷ 400 = ${ok}.`),
     c('A', 'A utility has revenue of $300 million and assets of $1,000 million. What is its asset turnover?', 'ratio', [300, 1000], 'num1', [3.3, 700, 30], ok => `Divide revenue by total assets: 300 ÷ 1,000 = ${ok}.`),
-    q('A', 'scenario', 'A discount store has high turnover and thin margins. Is that a bad model?', 'No, it’s a common model', ['Yes, always', 'It means fraud', 'It means no sales'], 'Selling high volume with modest assets can earn good returns.'),
-    q('A', 'scenario', 'Turnover fell after a firm built a new factory not yet running. Is that alarming?', 'Not yet; check later', ['Yes, it’s failing', 'It means no assets', 'It means no debt'], 'New assets add to the total before they produce sales.'),
-    q('N', 'reasoning', 'Why can a telecom have low turnover and still do well?', 'Higher margins make up for it', ['It has no assets', 'It pays no tax', 'It sells nothing'], 'Steady prices on big networks can offset slow asset turnover.'),
+    q('A', 'scenario', 'A discount store has high turnover and thin margins. Is that a bad model?', 'No, it’s a common model', ['Yes, thin margins are always bad', 'It means fraud', 'It means no sales'], 'Selling high volume with modest assets can earn good returns.'),
+    q('A', 'scenario', 'Turnover fell after a firm built a new factory not yet running. Is that alarming?', 'Not yet; check later', ['Yes, the firm is failing', 'It means no assets', 'It means no debt'], 'New assets add to the total before they produce sales.'),
+    q('N', 'reasoning', 'Why can a telecom have low turnover and still do well?', 'Higher margins make up for it', ['It has no assets on its books', 'It pays no tax', 'It sells nothing'], 'Steady prices on big networks can offset slow asset turnover.'),
     q('N', 'reasoning', 'Why compare turnover only with similar firms?', 'Asset needs differ by model', ['Turnover is always 1', 'Revenue is never reported', 'Assets are always equal'], 'Grocers and utilities need very different amounts of assets.')
   ]
 },
@@ -209,14 +209,14 @@ const lessons = [
   recap: ['Inventory turnover = cost of goods sold ÷ inventory.', 'Days of inventory = 365 ÷ turnover.', 'Rising days with flat sales is a warning.'],
   sources: [SRC.finraStatements],
   quiz: [
-    q('F', 'concept', 'Why use cost of goods sold for inventory turnover?', 'Inventory is recorded at cost', ['It is always larger', 'Revenue is secret', 'It removes taxes'], 'Matching cost with cost gives a fair measure.'),
+    q('F', 'concept', 'Why use cost of goods sold for inventory turnover?', 'Inventory is recorded at cost', ['It is always the larger number', 'Revenue is secret', 'It removes taxes'], 'Matching cost with cost gives a fair measure.'),
     q('F', 'concept', 'What do days of inventory show?', 'How long stock waits to sell', ['How long staff work', 'Days until payday', 'Days to file taxes'], 'It is the average time goods sit before being sold.'),
     c('A', 'Cost of goods sold is $480 million and inventory $60 million. What is inventory turnover?', 'ratio', [480, 60], 'num1', [0.1, 420, 540], ok => `Divide cost of goods sold by inventory: 480 ÷ 60 = ${ok} times.`),
     c('A', 'Inventory turnover is 5 times a year. How many days of inventory is that?', 'ratio', [365, 5], 'num1', [5, 1825, 360], ok => `Divide 365 by turnover: 365 ÷ 5 = ${ok} days.`),
-    q('A', 'scenario', 'Days of inventory rose from 46 to 70 while sales were flat. What does it suggest?', 'Goods sell more slowly', ['Goods sell faster', 'Prices doubled', 'Debt was repaid'], 'Stock waiting longer with no sales growth means slower selling.'),
+    q('A', 'scenario', 'Days of inventory rose from 46 to 70 while sales were flat. What does it suggest?', 'Goods sell more slowly', ['Goods are selling much faster now', 'Prices doubled', 'Debt was repaid'], 'Stock waiting longer with no sales growth means slower selling.'),
     q('A', 'scenario', 'A grocer holds stock 12 days; a furniture maker 90. Is the furniture maker failing?', 'Not necessarily', ['Yes, clearly', 'It means fraud', 'It means no sales'], 'Different products naturally move at different speeds.'),
-    q('N', 'reasoning', 'Why can slow-moving stock hurt margins?', 'Prices may need cutting', ['Taxes rise', 'Shares split', 'Debt vanishes'], 'Clearing old stock often means selling at a discount.'),
-    q('N', 'reasoning', 'Why does faster inventory turnover help cash?', 'Less money sits in stock', ['It adds debt', 'It raises costs', 'It lowers sales'], 'Selling stock quickly turns it into cash sooner.')
+    q('N', 'reasoning', 'Why can slow-moving stock hurt margins?', 'Prices may need cutting', ['Taxes rise on goods held longer', 'Shares split', 'Debt vanishes'], 'Clearing old stock often means selling at a discount.'),
+    q('N', 'reasoning', 'Why does faster inventory turnover help cash?', 'Less money sits in stock', ['It adds new debt to the firm', 'It raises costs', 'It lowers sales'], 'Selling stock quickly turns it into cash sooner.')
   ]
 },
 {
@@ -240,12 +240,12 @@ const lessons = [
   sources: [SRC.finraStatements, SRC.read10k],
   quiz: [
     q('F', 'concept', 'What does days sales outstanding estimate?', 'Days customers take to pay', ['Days to make a product', 'Days stock waits', 'Days to file a report'], 'DSO measures the average time to collect from customers.'),
-    q('F', 'concept', 'Why do shops paid at the till have almost no receivables?', 'Customers pay at once', ['They sell nothing', 'They give long terms', 'They have no cash'], 'Cash and card sales are collected immediately.'),
+    q('F', 'concept', 'Why do shops paid at the till have almost no receivables?', 'Customers pay at once', ['They give customers long terms', 'They sell nothing', 'They have no cash'], 'Cash and card sales are collected immediately.'),
     c('A', 'Receivables are $40 million and yearly revenue $400 million. What is DSO in days?', 'ratio', [14600, 400], 'num1', [10, 3650, 365], ok => `Receivables ÷ revenue × 365: 40 ÷ 400 × 365 = ${ok} days.`),
     c('A', 'Receivables are $60 million and yearly revenue $365 million. What is DSO in days?', 'ratio', [21900, 365], 'num1', [6.1, 0.2, 305], ok => `Receivables ÷ revenue × 365: 60 ÷ 365 × 365 = ${ok} days.`),
-    q('A', 'scenario', 'DSO rose from 36 to 55 days. What might be happening?', 'Customers pay more slowly', ['Customers pay faster', 'Sales stopped', 'Debt was repaid'], 'More days to collect means slower payment or looser terms.'),
+    q('A', 'scenario', 'DSO rose from 36 to 55 days. What might be happening?', 'Customers pay more slowly', ['Customers are paying much faster', 'Sales stopped', 'Debt was repaid'], 'More days to collect means slower payment or looser terms.'),
     q('A', 'scenario', 'Sales and receivables both jumped in the last week of the year. What should Max check?', 'Whether cash follows', ['Only the logo', 'Nothing', 'The share count'], 'A late rush of sales that never turns into cash is a red flag.'),
-    q('N', 'reasoning', 'Why is rising DSO a cash flow concern?', 'More cash is stuck', ['It adds revenue', 'It lowers taxes', 'It removes debt'], 'Unpaid bills mean sales are not yet cash.'),
+    q('N', 'reasoning', 'Why is rising DSO a cash flow concern?', 'More cash is stuck', ['It adds extra revenue', 'It lowers taxes', 'It removes debt'], 'Unpaid bills mean sales are not yet cash.'),
     q('N', 'reasoning', 'Why compare DSO with operating cash flow?', 'Both show if sales become cash', ['They are identical', 'One is illegal', 'Cash ignores sales'], 'Rising DSO and weak cash flow together point to collection problems.')
   ]
 },
@@ -274,9 +274,9 @@ const lessons = [
     c('A', 'Net margin is 5%, asset turnover 1.5 and equity multiplier 2.0. What is ROE?', 'product', [5, 1.5, 2], 'pct1', [8.5, 7.5, 3.3], ok => `Multiply the three parts: 5% × 1.5 × 2.0 = ${ok}.`),
     c('A', 'Total assets are $600 million and equity $200 million. What is the equity multiplier?', 'ratio', [600, 200], 'num1', [0.3, 400, 800], ok => `Divide total assets by equity: 600 ÷ 200 = ${ok}.`),
     q('A', 'scenario', 'Two firms each have 15% ROE. One has a 15% margin, one a 3% margin. How can both be 15%?', 'Turnover or debt differ', ['It’s impossible', 'They have the same costs', 'Margins don’t matter'], 'A thin margin can be offset by faster turnover or more leverage.'),
-    q('A', 'scenario', 'A firm’s ROE rose only because its equity multiplier jumped. What changed?', 'It took on more debt', ['Margins improved', 'Turnover improved', 'Taxes fell'], 'A higher multiplier means more assets funded by debt.'),
+    q('A', 'scenario', 'A firm’s ROE rose only because its equity multiplier jumped. What changed?', 'It took on more debt', ['Its profit margins improved', 'Turnover improved', 'Taxes fell'], 'A higher multiplier means more assets funded by debt.'),
     q('N', 'reasoning', 'Why is ROE driven by debt riskier than ROE from margins?', 'Debt must be repaid', ['Margins are illegal', 'Debt raises sales', 'Margins vary less'], 'Interest and repayments are due even when business slows.'),
-    q('N', 'reasoning', 'Why break ROE into parts at all?', 'To see what drives it', ['To make it bigger', 'To remove debt', 'To avoid taxes'], 'The parts reveal whether returns come from profit, efficiency or debt.')
+    q('N', 'reasoning', 'Why break ROE into parts at all?', 'To see what drives it', ['To make the ROE figure bigger', 'To remove debt', 'To avoid taxes'], 'The parts reveal whether returns come from profit, efficiency or debt.')
   ]
 },
 {
@@ -302,7 +302,7 @@ const lessons = [
     q('F', 'concept', 'What two comparisons make a scorecard useful?', 'A peer and last year', ['The CEO and the logo', 'Price and volume', 'Taxes and wages'], 'Peers show relative strength; last year shows direction.'),
     c('A', 'Northway’s coverage fell from 6.0 to 4.0. What is the change in percent?', 'pctChange', [6, 4], 'pct1', [-50, 33.3, -2], ok => `Divide the 2-point fall by 6: −2 ÷ 6 = ${ok}.`),
     c('A', 'Net margin is 8%, asset turnover 1.0 and equity multiplier 2.25. What is ROE?', 'product', [8, 1, 2.25], 'pct1', [11.3, 10.3, 3.6], ok => `Multiply the three parts: 8% × 1.0 × 2.25 = ${ok}.`),
-    q('A', 'scenario', 'A firm beats its peer on ROE but has double the debt. What is fair to say?', 'Higher return, more risk', ['Clearly better', 'Clearly failing', 'No difference'], 'Extra debt boosts returns but makes bad years harder.'),
+    q('A', 'scenario', 'A firm beats its peer on ROE but has double the debt. What is fair to say?', 'Higher return, more risk', ['It is clearly the better firm', 'Clearly failing', 'No difference'], 'Extra debt boosts returns but makes bad years harder.'),
     q('A', 'scenario', 'Every ratio improved on last year and beats the peer. What is a fair verdict?', 'Strong and improving', ['Weak and slipping', 'Too risky to judge', 'Nothing to note'], 'Better than both its past and a peer is a clearly positive sign.'),
     q('N', 'reasoning', 'Why can a rising ROE hide weakening business?', 'Debt may be driving it', ['ROE ignores debt', 'ROE is always fake', 'Margins never change'], 'Leverage can lift ROE even as margins fall.'),
     q('N', 'reasoning', 'Why keep the verdict short and balanced?', 'It notes strengths and risks', ['Long ones are illegal', 'Ratios are enough alone', 'Risks never matter'], 'A clear summary helps you remember both sides of the picture.')

@@ -32,14 +32,14 @@ const lessons = [
   recap: ['Intrinsic value comes from future cash for owners.', 'DCF converts future cash into today’s dollars.', 'Results depend heavily on assumptions.'],
   sources: [SRC.stocks, SRC.finStatements],
   quiz: [
-    q('F', 'concept', 'What is intrinsic value based on?', 'Future cash for owners', ['Yesterday’s price', 'The number of staff', 'The logo’s color'], 'It estimates worth from the cash a business will produce.'),
+    q('F', 'concept', 'What is intrinsic value based on?', 'Future cash for owners', ['Yesterday’s closing share price', 'The number of staff', 'The logo’s color'], 'It estimates worth from the cash a business will produce.'),
     q('F', 'concept', 'What does DCF stand for?', 'Discounted cash flow', ['Direct cost factor', 'Debt and cash fund', 'Daily closing figure'], 'DCF converts future cash flows into today’s dollars.'),
     c('A', 'A DCF gives $50 a share and the price is $40. What is the margin of safety?', 'pctOf', [10, 50], 'pct1', [25, 80, 10], ok => `Divide the gap by value: (50 − 40) ÷ 50 = ${ok} of cushion.`),
     c('A', 'A DCF gives $30 a share and the price is $45. By what percent does price exceed value?', 'pctChange', [30, 45], 'pct1', [33.3, 15, 150], ok => `Change ÷ value: (45 − 30) ÷ 30 = ${ok} above the estimate.`),
-    q('A', 'scenario', 'Small changes in growth move a DCF from $40 to $70. What is wise?', 'Treat it as a range', ['Trust the highest', 'Ignore growth', 'Pick one at random'], 'Sensitivity to assumptions means a range is more honest.'),
-    q('A', 'scenario', 'A share looks fair on ratios but far above its DCF value. What should you do?', 'Check both sets of assumptions', ['Ignore the DCF', 'Buy at once', 'Ignore ratios'], 'When methods disagree, look for the reason.'),
+    q('A', 'scenario', 'Small changes in growth move a DCF from $40 to $70. What is wise?', 'Treat it as a range', ['Trust the highest value', 'Ignore growth', 'Pick one value at random'], 'Sensitivity to assumptions means a range is more honest.'),
+    q('A', 'scenario', 'A share looks fair on ratios but far above its DCF value. What should you do?', 'Check both sets of assumptions', ['Ignore the DCF and trust the ratios only', 'Buy at once', 'Ignore ratios'], 'When methods disagree, look for the reason.'),
     q('N', 'reasoning', 'Why can peer ratios mislead in an overpriced industry?', 'Peers are overpriced too', ['Peers never change', 'Ratios ignore price', 'Industries have no peers'], 'Looking cheap against expensive peers can still be expensive.'),
-    q('N', 'reasoning', 'Why keep a margin of safety even with a DCF?', 'Assumptions can be wrong', ['DCFs are always exact', 'It lowers taxes', 'It raises cash flow'], 'A cushion protects you when estimates prove too hopeful.')
+    q('N', 'reasoning', 'Why keep a margin of safety even with a DCF?', 'Assumptions can be wrong', ['DCF values are always exactly right', 'It lowers taxes', 'It raises cash flow'], 'A cushion protects you when estimates prove too hopeful.')
   ]
 },
 {
@@ -61,14 +61,14 @@ const lessons = [
   recap: ['Future cash is worth less than cash now.', 'PV = future amount ÷ (1 + rate) for each year.', 'Longer waits and higher rates lower PV.'],
   sources: [SRC.compound, SRC.finStatements],
   quiz: [
-    q('F', 'concept', 'Why is $100 today worth more than $100 later?', 'It can earn a return now', ['Prices never change', 'Later money is fake', 'Taxes vanish'], 'Money today can be invested now and grow, so it is worth more.'),
-    q('F', 'concept', 'What does discounting do?', 'Brings future money to today', ['Grows money forward', 'Adds a fee', 'Removes taxes'], 'Discounting is compounding in reverse, from the future back to today.'),
+    q('F', 'concept', 'Why is $100 today worth more than $100 later?', 'It can earn a return now', ['Prices never change over time', 'Later money is fake', 'Taxes vanish'], 'Money today can be invested now and grow, so it is worth more.'),
+    q('F', 'concept', 'What does discounting do?', 'Brings future money to today', ['Grows today’s money forward in time', 'Adds a fee', 'Removes taxes'], 'Discounting is compounding in reverse, from the future back to today.'),
     c('A', 'What is $1,000 received in 5 years worth today at 8%?', 'pv', [1000, 8, 5], 'usd2', [600, 1469.33, 920], ok => `Divide by 1.08 five times: $1,000 ÷ 1.08⁵ = ${ok}.`),
     c('A', 'What is $500 received in 3 years worth today at 10%?', 'pv', [500, 10, 3], 'usd2', [350, 665.5, 454.55], ok => `Divide by 1.10 three times: $500 ÷ 1.10³ = ${ok}.`),
     q('A', 'scenario', 'You raise the discount rate from 8% to 12%. What happens to present values?', 'They fall', ['They rise', 'No change', 'They double'], 'A higher rate shrinks the value of future money more.'),
     q('A', 'scenario', 'Firm A’s cash comes mostly in 2 years, Firm B’s in 20. Whose value is more rate-sensitive?', 'Firm B', ['Firm A', 'Equal', 'Neither'], 'Cash far in the future is discounted much more heavily.'),
-    q('N', 'reasoning', 'How does discounting relate to compounding?', 'It is the reverse', ['It is the same', 'It is unrelated', 'It adds interest'], 'Compounding moves money forward; discounting moves it back.'),
-    q('N', 'reasoning', 'Why does distant cash count for less in a DCF?', 'It is discounted more years', ['It is never paid', 'It is taxed more', 'It is smaller by law'], 'Each extra year of waiting divides by another (1 + rate).')
+    q('N', 'reasoning', 'How does discounting relate to compounding?', 'It is the reverse', ['It is exactly the same thing', 'It is unrelated', 'It adds interest'], 'Compounding moves money forward; discounting moves it back.'),
+    q('N', 'reasoning', 'Why does distant cash count for less in a DCF?', 'It is discounted more years', ['Distant cash is never actually paid', 'It is taxed more', 'It is smaller by law'], 'Each extra year of waiting divides by another (1 + rate).')
   ]
 },
 {
@@ -90,14 +90,14 @@ const lessons = [
   recap: ['Discount rate = return for waiting + risk premium.', 'Riskier firms need higher rates.', 'Don’t bend the rate to get a desired answer.'],
   sources: [SRC.compound, SRC.stocks],
   quiz: [
-    q('F', 'concept', 'What does the discount rate represent?', 'Your required return', ['The tax rate', 'The dividend', 'The share count'], 'It is the yearly return you need to justify the investment.'),
-    q('F', 'concept', 'In a discount rate, what is the risk premium?', 'Extra return for risk', ['A bank fee', 'A tax refund', 'A free share'], 'It is the added return investors want above a safe rate.'),
+    q('F', 'concept', 'What does the discount rate represent?', 'Your required return', ['The firm’s yearly tax rate', 'The dividend', 'The share count'], 'It is the yearly return you need to justify the investment.'),
+    q('F', 'concept', 'In a discount rate, what is the risk premium?', 'Extra return for risk', ['A fee charged by the bank', 'A tax refund', 'A free share'], 'It is the added return investors want above a safe rate.'),
     c('A', 'A safe rate is 4% and the risk premium is 5%. What is the discount rate?', 'sum', [4, 5], 'pct1', [1, 20, 0.9], ok => `Add the two parts: 4% + 5% = ${ok} required each year.`),
     c('A', 'What is $1,000 received in 10 years worth today at 14%?', 'pv', [1000, 14, 10], 'usd2', [140, 600, 3707.22], ok => `Divide by 1.14 ten times: $1,000 ÷ 1.14¹⁰ = ${ok}.`),
     q('A', 'scenario', 'A firm takes on heavy new debt. What should happen to its discount rate?', 'It should rise', ['It should fall', 'No change', 'It becomes zero'], 'More debt means more risk, so a higher required return.'),
-    q('A', 'scenario', 'Omar lowers his rate from 10% to 5% so a DCF matches the price. What is wrong?', 'He bent the rate to fit', ['Nothing at all', 'Rates must be 0%', 'DCFs ignore rates'], 'Choosing a rate to reach a target defeats the purpose.'),
-    q('N', 'reasoning', 'Why does a higher discount rate lower value?', 'Future cash is shrunk more', ['It raises cash flow', 'It lowers taxes', 'It removes risk'], 'Dividing by a bigger (1 + rate) each year makes PV smaller.'),
-    q('N', 'reasoning', 'Why do rising interest rates tend to lower intrinsic values?', 'Required returns rise', ['Cash flows double', 'Risk vanishes', 'Shares split'], 'Higher safe rates lift the rate used to discount future cash.')
+    q('A', 'scenario', 'Omar lowers his rate from 10% to 5% so a DCF matches the price. What is wrong?', 'He bent the rate to fit', ['Nothing at all, that is fine', 'Rates must be 0%', 'DCFs ignore rates'], 'Choosing a rate to reach a target defeats the purpose.'),
+    q('N', 'reasoning', 'Why does a higher discount rate lower value?', 'Future cash is shrunk more', ['It raises the firm’s cash flow', 'It lowers taxes', 'It removes risk'], 'Dividing by a bigger (1 + rate) each year makes PV smaller.'),
+    q('N', 'reasoning', 'Why do rising interest rates tend to lower intrinsic values?', 'Required returns rise', ['Cash flows double', 'Risk vanishes for firms', 'Shares split'], 'Higher safe rates lift the rate used to discount future cash.')
   ]
 },
 {
@@ -119,14 +119,14 @@ const lessons = [
   recap: ['Start from an average of recent free cash flow.', 'Grow it at a rate that fits the business.', 'Let high growth fade, and remember growth needs investment.'],
   sources: [SRC.finStatements, SRC.finraStatements],
   quiz: [
-    q('F', 'concept', 'What does a DCF forecast first?', 'Free cash flow', ['Share price', 'The logo', 'Staff names'], 'A DCF begins with projected free cash flow.'),
-    q('F', 'concept', 'Why start from an average of recent years?', 'To smooth out swings', ['To raise growth', 'To lower taxes', 'It is random'], 'One unusual year can distort the starting point.'),
+    q('F', 'concept', 'What does a DCF forecast first?', 'Free cash flow', ['The share price', 'The logo', 'Names of the staff'], 'A DCF begins with projected free cash flow.'),
+    q('F', 'concept', 'Why start from an average of recent years?', 'To smooth out swings', ['To raise the growth rate', 'To lower taxes', 'It is random'], 'One unusual year can distort the starting point.'),
     c('A', 'Free cash flow is $80 million and grows 10% a year. What is it after 5 years, in millions?', 'fv', [80, 0.1, 5], 'num1', [120, 88, 400], ok => `Compound for five years: 80 × 1.10⁵ = ${ok} million.`),
     c('A', 'Free cash flow is $50 million and grows 6% a year. What is it after 3 years, in millions?', 'fv', [50, 0.06, 3], 'num1', [59, 53, 150], ok => `Compound for three years: 50 × 1.06³ = ${ok} million.`),
     q('A', 'scenario', 'Sales are forecast to grow 4% but cash flow 20% a year. What should you check?', 'Whether margins can rise that much', ['Nothing at all', 'The CEO’s age', 'Only the logo'], 'Cash growing far faster than sales needs a margin explanation.'),
-    q('A', 'scenario', 'A firm grew cash flow 30% last year. Should you assume 30% for ten years?', 'No, let growth fade', ['Yes, always', 'Assume 60%', 'Assume it’s fixed'], 'High growth rarely lasts; a fading rate is more realistic.'),
-    q('N', 'reasoning', 'Why does growth often reduce free cash flow at first?', 'Growth needs investment', ['Growth is free', 'Sales fall', 'Taxes vanish'], 'Building capacity costs cash before it pays back.'),
-    q('N', 'reasoning', 'Why should cash flow growth fit your sales story?', 'The parts must be consistent', ['They never relate', 'It raises value', 'It is required by law'], 'Inconsistent forecasts hide unrealistic assumptions.')
+    q('A', 'scenario', 'A firm grew cash flow 30% last year. Should you assume 30% for ten years?', 'No, let growth fade', ['Yes, always assume it lasts', 'Assume 60%', 'Assume it’s fixed'], 'High growth rarely lasts; a fading rate is more realistic.'),
+    q('N', 'reasoning', 'Why does growth often reduce free cash flow at first?', 'Growth needs investment', ['Growth costs nothing to fund', 'Sales fall', 'Taxes vanish'], 'Building capacity costs cash before it pays back.'),
+    q('N', 'reasoning', 'Why should cash flow growth fit your sales story?', 'The parts must be consistent', ['Cash flow and sales never relate', 'It raises value', 'It is required by law'], 'Inconsistent forecasts hide unrealistic assumptions.')
   ]
 },
 {
@@ -148,13 +148,13 @@ const lessons = [
   recap: ['Divide each year’s cash by (1 + rate) for each year away.', 'Add them for the forecast’s present value.', 'Most value often lies beyond the forecast.'],
   sources: [SRC.compound, SRC.finStatements],
   quiz: [
-    q('F', 'concept', 'How do you value the forecast years?', 'Discount and add them', ['Multiply them all', 'Ignore them', 'Use the share price'], 'Each year is converted to today’s dollars, then summed.'),
+    q('F', 'concept', 'How do you value the forecast years?', 'Discount and add them', ['Multiply them all together', 'Ignore them', 'Use the share price'], 'Each year is converted to today’s dollars, then summed.'),
     q('F', 'concept', 'What is terminal value?', 'Value of cash after the forecast', ['Year 1 cash', 'The share price', 'Total debt'], 'It captures all cash expected beyond the forecast years.'),
     c('A', 'Year 3 cash flow is $106.5 million and the rate is 9%. What is its PV in millions?', 'pv', [106.5, 9, 3], 'num1', [97.7, 137.9, 77.6], ok => `Divide by 1.09 three times: 106.5 ÷ 1.09³ = ${ok} million.`),
     c('A', 'The five yearly PVs are 80.7, 81.5, 82.2, 83.0 and 83.7 (millions). What is the total?', 'sum', [80.7, 81.5, 82.2, 83, 83.7], 'num1', [83.7, 82.2, 328.4], ok => `Add the five present values: ${ok} million for years 1–5.`),
-    q('A', 'scenario', 'Growth is 5% and the discount rate 9%. How do yearly PVs change over time?', 'They shrink each year', ['They grow each year', 'They stay equal', 'They double'], 'When growth is below the rate, each later PV is smaller.'),
+    q('A', 'scenario', 'Growth is 5% and the discount rate 9%. How do yearly PVs change over time?', 'They shrink each year', ['They grow larger every year', 'They stay equal', 'They double'], 'When growth is below the rate, each later PV is smaller.'),
     q('A', 'scenario', 'Terminal value makes up 80% of a DCF. What should you note?', 'Value relies on the far future', ['The forecast is all that matters', 'DCF is wrong', 'Value is certain'], 'A large terminal share means distant assumptions drive the answer.'),
-    q('N', 'reasoning', 'Why keep forecast value and terminal value separate?', 'To see what drives the answer', ['To raise value', 'It is required by law', 'To hide risk'], 'It shows how much depends on distant, uncertain years.'),
+    q('N', 'reasoning', 'Why keep forecast value and terminal value separate?', 'To see what drives the answer', ['To raise the final value', 'It is required by law', 'To hide risk'], 'It shows how much depends on distant, uncertain years.'),
     q('N', 'reasoning', 'Why do later years’ PVs barely rise when growth slightly beats the rate?', 'Growth and discounting nearly cancel', ['Growth is zero', 'Rates are zero', 'Cash is fixed'], 'Cash grows almost as fast as the discounting shrinks it.')
   ]
 },
@@ -177,13 +177,13 @@ const lessons = [
   recap: ['Terminal value = next cash flow ÷ (rate − growth).', 'Long-run growth must be modest and below the rate.', 'Discount the terminal value back to today.'],
   sources: [SRC.compound, SRC.finStatements],
   quiz: [
-    q('F', 'concept', 'Why must long-run growth be modest?', 'No firm outgrows the economy forever', ['It is a tax rule', 'Growth is always zero', 'It raises value'], 'Permanent fast growth would make one firm bigger than the economy.'),
-    q('F', 'concept', 'What must long-run growth be below?', 'The discount rate', ['Zero', 'The share price', 'The tax rate'], 'If growth equals or beats the rate, the formula breaks.'),
+    q('F', 'concept', 'Why must long-run growth be modest?', 'No firm outgrows the economy forever', ['It is a rule in the tax law', 'Growth is always zero', 'It raises value'], 'Permanent fast growth would make one firm bigger than the economy.'),
+    q('F', 'concept', 'What must long-run growth be below?', 'The discount rate', ['Zero percent', 'The share price', 'The firm’s yearly tax rate'], 'If growth equals or beats the rate, the formula breaks.'),
     c('A', 'Next year’s cash flow is $105M, the rate 10% and growth 5%. What is the terminal value in millions?', 'ratio', [105, 0.05], 'int', [1050, 700, 5], ok => `Divide by (10% − 5%): 105 ÷ 0.05 = ${ok} million.`),
     c('A', 'A terminal value of $2,211M is due in 5 years. What is its PV at 9%, in millions?', 'pv', [2211, 9, 5], 'int', [2011, 3402, 1990], ok => `Divide by 1.09 five times: 2,211 ÷ 1.09⁵ = ${ok} million.`),
-    q('A', 'scenario', 'An analyst uses 8% growth forever with a 9% rate. What is the problem?', 'Growth is far too high', ['Nothing at all', 'The rate is too high', 'Growth is too low'], 'Growth near the rate inflates value and is unrealistic.'),
+    q('A', 'scenario', 'An analyst uses 8% growth forever with a 9% rate. What is the problem?', 'Growth is far too high', ['Nothing at all, it is fine', 'The rate is too high', 'Growth is too low'], 'Growth near the rate inflates value and is unrealistic.'),
     q('A', 'scenario', 'Terminal value equals 40× year-5 cash flow, while peers trade at 15×. What is fair?', 'The assumption looks stretched', ['It is conservative', 'It is certain', 'Peers don’t matter'], 'A multiple far above today’s norms suggests hopeful inputs.'),
-    q('N', 'reasoning', 'Why is terminal value so sensitive to growth?', 'It divides by a small gap', ['It ignores growth', 'It is always fixed', 'It is never discounted'], 'Rate minus growth is small, so small changes move it a lot.'),
+    q('N', 'reasoning', 'Why is terminal value so sensitive to growth?', 'It divides by a small gap', ['It ignores growth completely', 'It is always fixed', 'It is never discounted'], 'Rate minus growth is small, so small changes move it a lot.'),
     q('N', 'reasoning', 'Why discount the terminal value?', 'It arrives in the future', ['It is already today’s money', 'It is taxed', 'It is a loan'], 'The terminal value sits at the end of the forecast, not today.')
   ]
 },
@@ -207,13 +207,13 @@ const lessons = [
   sources: [SRC.finStatements, SRC.finraStatements],
   quiz: [
     q('F', 'concept', 'What do you subtract to go from enterprise to equity value?', 'Net debt', ['Sales', 'Dividends', 'Taxes'], 'Lenders’ claims come before owners’, so net debt is removed.'),
-    q('F', 'concept', 'How do you get value per share?', 'Equity value ÷ shares', ['Sales ÷ shares', 'Debt ÷ shares', 'Price × shares'], 'Divide what owners have by the number of shares.'),
+    q('F', 'concept', 'How do you get value per share?', 'Equity value ÷ shares', ['Total sales ÷ number of shares', 'Debt ÷ shares', 'Price × shares'], 'Divide what owners have by the number of shares.'),
     c('A', 'Forecast PV is $411M and terminal PV $1,437M. What is enterprise value in millions?', 'sum', [411, 1437], 'int', [1026, 1437, 590], ok => `Add the two parts: 411 + 1,437 = ${ok} million.`),
     c('A', 'Equity value is $900 million and there are 20 million shares. What is value per share?', 'ratio', [900, 20], 'usd2', [18000, 920, 4.5], ok => `Divide equity value by shares: $900M ÷ 20M = ${ok}.`),
     q('A', 'scenario', 'A firm has a large pension shortfall. How does it affect value per share?', 'It lowers it', ['It raises it', 'No effect', 'It doubles it'], 'Like debt, the shortfall is a claim ahead of owners.'),
-    q('A', 'scenario', 'A tech firm issues many shares as staff pay each year. What should you adjust?', 'Use a higher share count', ['Ignore it', 'Use fewer shares', 'Double the cash flow'], 'Future share issuance spreads equity value more thinly.'),
+    q('A', 'scenario', 'A tech firm issues many shares as staff pay each year. What should you adjust?', 'Use a higher share count', ['Ignore it, it has no effect', 'Use fewer shares', 'Double the cash flow'], 'Future share issuance spreads equity value more thinly.'),
     q('N', 'reasoning', 'Why does a cash flow DCF first give enterprise value?', 'Free cash serves lenders and owners', ['It ignores debt by law', 'Cash belongs to staff', 'It is a tax rule'], 'Free cash flow before debt payments belongs to all capital providers.'),
-    q('N', 'reasoning', 'Why worry if 78% of value is terminal value?', 'Distant assumptions dominate', ['It guarantees value', 'It means no debt', 'It lowers risk'], 'Most of the answer depends on uncertain far-future guesses.')
+    q('N', 'reasoning', 'Why worry if 78% of value is terminal value?', 'Distant assumptions dominate', ['It guarantees the final value', 'It means no debt', 'It lowers risk'], 'Most of the answer depends on uncertain far-future guesses.')
   ]
 },
 {
@@ -235,13 +235,13 @@ const lessons = [
   recap: ['Test discount rate and growth together.', 'Note which input matters most.', 'Present a range with a central case.'],
   sources: [SRC.compound, SRC.stocks],
   quiz: [
-    q('F', 'concept', 'What does a sensitivity table show?', 'Value under different inputs', ['Last year’s price', 'Total debt only', 'The CEO’s pay'], 'It recalculates value for a grid of assumptions.'),
-    q('F', 'concept', 'What is false precision?', 'Treating a guess as exact', ['Using a range', 'Checking inputs', 'Rounding numbers'], 'A DCF built on uncertain inputs can’t be precise.'),
+    q('F', 'concept', 'What does a sensitivity table show?', 'Value under different inputs', ['Last year’s closing price', 'Total debt only', 'The CEO’s pay'], 'It recalculates value for a grid of assumptions.'),
+    q('F', 'concept', 'What is false precision?', 'Treating a guess as exact', ['Using a range of values', 'Checking inputs', 'Rounding numbers to the nearest dollar'], 'A DCF built on uncertain inputs can’t be precise.'),
     c('A', 'Values range from $43 to $86. What is the midpoint?', 'weighted', [[[1, 43], [1, 86]]], 'usd', [43, 129, 86], ok => `Add and divide by two: (43 + 86) ÷ 2 = ${ok}.`),
     c('A', 'The price is $45 and the lowest value in the table is $43. By what percent does price exceed it?', 'pctChange', [43, 45], 'pct1', [2, 10, 95.6], ok => `Change ÷ low value: (45 − 43) ÷ 43 = ${ok}, close to the low end.`),
     q('A', 'scenario', 'A share is cheap only if growth is 5% forever and the rate 7%. What is fair?', 'Value relies on hopeful inputs', ['A clear bargain', 'No risk at all', 'The table is wrong'], 'If only optimistic inputs justify the price, it isn’t a safe buy.'),
-    q('A', 'scenario', 'A share sits below even your cautious values. What does that suggest?', 'A sturdier margin of safety', ['Certain gains', 'An error only', 'No value'], 'Cheap under cautious inputs is stronger than cheap under hopeful ones.'),
-    q('N', 'reasoning', 'Why find which input moves value most?', 'It shows where to research', ['It sets the price', 'It removes risk', 'It is required'], 'Focus your effort on the assumption that matters most.'),
+    q('A', 'scenario', 'A share sits below even your cautious values. What does that suggest?', 'A sturdier margin of safety', ['Certain gains over the next year', 'An error only', 'No value'], 'Cheap under cautious inputs is stronger than cheap under hopeful ones.'),
+    q('N', 'reasoning', 'Why find which input moves value most?', 'It shows where to research', ['It sets the share price', 'It removes risk', 'It is required'], 'Focus your effort on the assumption that matters most.'),
     q('N', 'reasoning', 'Why present DCF value as a range?', 'Inputs are uncertain', ['Ranges are required by law', 'One value is always right', 'To hide the answer'], 'A range honestly reflects the uncertainty in assumptions.')
   ]
 },
@@ -264,14 +264,14 @@ const lessons = [
   recap: ['A reverse DCF finds the growth the price assumes.', 'Compare implied growth with history and peers.', 'High implied growth leaves little room for error.'],
   sources: [SRC.stocks, SRC.compound],
   quiz: [
-    q('F', 'concept', 'What does a reverse DCF find?', 'Growth the price implies', ['The CEO’s pay', 'Next year’s tax', 'The share count'], 'It solves for the growth that makes value equal price.'),
+    q('F', 'concept', 'What does a reverse DCF find?', 'Growth the price implies', ['The CEO’s pay for the year', 'Next year’s tax', 'The share count'], 'It solves for the growth that makes value equal price.'),
     q('F', 'concept', 'Why is a reverse DCF often easier?', 'You judge assumptions, not exact value', ['It needs no data', 'It is always right', 'It ignores price'], 'Deciding if implied growth is plausible is simpler than picking a value.'),
     c('A', 'A price implies 12% growth; the firm grew 8% historically. How many points higher is implied?', 'diff', [12, 8], 'num1', [20, 1.5, 0.7], ok => `Subtract: 12 − 8 = ${ok} percentage points above its record.`),
     c('A', 'Cash flow of $100 million grows 25% a year for 10 years. What is it then, in millions?', 'fv', [100, 0.25, 10], 'int', [350, 1000, 250], ok => `Compound for ten years: 100 × 1.25¹⁰ ≈ ${ok} million, over nine times today.`),
-    q('A', 'scenario', 'A sound firm’s price implies its cash flow will shrink every year. What might it be?', 'A possible opportunity', ['Certainly overpriced', 'Proof of fraud', 'Irrelevant'], 'Prices implying decline can undervalue a healthy business.'),
-    q('A', 'scenario', 'A price implies growth no company in the industry has ever achieved. What is fair?', 'Expectations look very high', ['It is a bargain', 'Growth is certain', 'History is irrelevant'], 'Record-breaking implied growth leaves no room for disappointment.'),
+    q('A', 'scenario', 'A sound firm’s price implies its cash flow will shrink every year. What might it be?', 'A possible opportunity', ['Certainly overpriced today', 'Proof of fraud', 'Irrelevant'], 'Prices implying decline can undervalue a healthy business.'),
+    q('A', 'scenario', 'A price implies growth no company in the industry has ever achieved. What is fair?', 'Expectations look very high', ['It is a bargain at today’s price', 'Growth is certain', 'History is irrelevant'], 'Record-breaking implied growth leaves no room for disappointment.'),
     q('N', 'reasoning', 'Why compare implied growth with history?', 'To test if it is plausible', ['History is always repeated', 'It sets prices', 'It lowers rates'], 'Past performance is a reality check on what the price assumes.'),
-    q('N', 'reasoning', 'Why do high implied expectations raise risk?', 'Small misses cause big drops', ['They guarantee returns', 'They lower debt', 'They remove volatility'], 'When the price assumes perfection, any shortfall hurts.')
+    q('N', 'reasoning', 'Why do high implied expectations raise risk?', 'Small misses cause big drops', ['They guarantee strong returns', 'They lower debt', 'They remove volatility'], 'When the price assumes perfection, any shortfall hurts.')
   ]
 },
 {
@@ -294,35 +294,35 @@ const lessons = [
   sources: [SRC.finStatements, SRC.finraStatements, SRC.compound],
   quiz: [
     q('F', 'concept', 'What is the last step of a DCF?', 'Divide equity value by shares', ['Add sales', 'Multiply by debt', 'Ignore the price'], 'Value per share comes from equity value divided by shares.'),
-    q('F', 'concept', 'Why cross-check a DCF with ratios?', 'To test if it is plausible', ['Ratios are always right', 'DCFs are illegal', 'To raise value'], 'Agreement between methods builds confidence.'),
+    q('F', 'concept', 'Why cross-check a DCF with ratios?', 'To test if it is plausible', ['Ratios are always right', 'DCFs are not allowed', 'To raise the final value'], 'Agreement between methods builds confidence.'),
     c('A', 'Enterprise value is $4,458M and net debt $1,500M. What is equity value in millions?', 'diff', [4458, 1500], 'int', [5958, 1500, 3], ok => `Subtract net debt: 4,458 − 1,500 = ${ok} million for owners.`),
     c('A', 'Equity value is $2,958 million and there are 50 million shares. What is value per share?', 'ratio', [2958, 50], 'usd2', [147900, 3008, 16.9], ok => `Divide equity value by shares: $2,958M ÷ 50M = ${ok}.`),
     q('A', 'scenario', 'Your DCF says $59, but small input changes give $36 to $114. What is fair?', 'Present a range', ['Quote $59 exactly', 'Ignore the range', 'Pick $114'], 'A wide range should be shown, not hidden behind one number.'),
     q('A', 'scenario', 'A DCF and peer ratios both suggest a share is modestly priced. What follows?', 'More confidence in the view', ['A guaranteed gain', 'No need for risk checks', 'Sell at once'], 'Agreement helps, but risks and uncertainty remain.'),
-    q('N', 'reasoning', 'Why is a DCF “a way of thinking, not a crystal ball”?', 'It structures assumptions', ['It predicts prices', 'It removes risk', 'It sets returns'], 'It makes assumptions explicit but can’t foresee the future.'),
+    q('N', 'reasoning', 'Why is a DCF “a way of thinking, not a crystal ball”?', 'It structures assumptions', ['It predicts prices exactly', 'It removes risk', 'It sets returns'], 'It makes assumptions explicit but can’t foresee the future.'),
     q('N', 'reasoning', 'Why use a low discount rate for a steady utility?', 'Its cash is more predictable', ['It has no debt', 'It pays no tax', 'Rates don’t matter'], 'Lower risk justifies a lower required return.')
   ]
 }
 ];
 
 const exam = [
-  x(1, 'F', 'concept', 'What is intrinsic value?', 'Worth based on future cash', ['Yesterday’s price', 'The book value only', 'The dividend only'], 'It estimates what the business is worth from the cash it will produce.'),
+  x(1, 'F', 'concept', 'What is intrinsic value?', 'Worth based on future cash', ['Yesterday’s closing share price', 'The book value only', 'The dividend only'], 'It estimates what the business is worth from the cash it will produce.'),
   x(1, 'N', 'reasoning', 'Why can a DCF catch what peer ratios miss?', 'It doesn’t rely on peer prices', ['It ignores cash', 'It copies peers', 'It uses only price'], 'If a whole industry is overpriced, peer ratios won’t show it.'),
   xc(2, 'A', 'What is $2,000 received in 4 years worth today at 6%?', 'pv', [2000, 6, 4], 'usd2', [2524.95, 1520, 1886.79], ok => `Divide by 1.06 four times: $2,000 ÷ 1.06⁴ = ${ok}.`),
   x(2, 'F', 'concept', 'What lowers present value?', 'A longer wait', ['A shorter wait', 'A lower rate', 'Paying sooner'], 'Each extra year of waiting reduces what future money is worth today.'),
   x(3, 'A', 'scenario', 'A firm’s business becomes much riskier. How should its discount rate change?', 'It should rise', ['It should fall', 'No change', 'It becomes zero'], 'More risk means investors need a higher return.'),
   xc(3, 'A', 'A safe rate is 3% and the risk premium 6%. What is the discount rate?', 'sum', [3, 6], 'pct1', [2, 18, 0.5], ok => `Add the two parts: 3% + 6% = ${ok} required each year.`),
   xc(4, 'A', 'Free cash flow is $60 million, growing 8% a year. What is it after 2 years, in millions?', 'fv', [60, 0.08, 2], 'num1', [64.8, 69.6, 120], ok => `Compound for two years: 60 × 1.08² = ${ok} million.`),
-  x(4, 'N', 'reasoning', 'Why let high growth fade in a forecast?', 'High growth rarely lasts', ['Growth always rises', 'It is required', 'It raises value'], 'As firms grow and rivals respond, growth usually slows.'),
+  x(4, 'N', 'reasoning', 'Why let high growth fade in a forecast?', 'High growth rarely lasts', ['Growth always rises over time', 'It is required', 'It raises value'], 'As firms grow and rivals respond, growth usually slows.'),
   x(5, 'F', 'concept', 'How do you value the forecast years in a DCF?', 'Discount each year, then add', ['Multiply by the price', 'Use only year 1', 'Ignore discounting'], 'Each year’s cash is brought to today and summed.'),
-  x(5, 'A', 'scenario', 'Growth is below the discount rate. How do later yearly PVs compare?', 'They get smaller', ['They get larger', 'They stay equal', 'They vanish'], 'Discounting outpaces growth, so each later PV shrinks.'),
+  x(5, 'A', 'scenario', 'Growth is below the discount rate. How do later yearly PVs compare?', 'They get smaller', ['They get larger each year', 'They stay equal', 'They vanish'], 'Discounting outpaces growth, so each later PV shrinks.'),
   xc(6, 'A', 'Next year’s cash flow is $52M, the rate 8% and growth 3%. What is the terminal value in millions?', 'ratio', [52, 0.05], 'int', [650, 1733, 156], ok => `Divide by (8% − 3%): 52 ÷ 0.05 = ${ok} million.`),
   x(6, 'N', 'reasoning', 'Why must long-run growth stay below the discount rate?', 'Otherwise value is infinite', ['It is a tax rule', 'Growth must be zero', 'Rates must be equal'], 'If growth reaches the rate, the formula has no sensible answer.'),
   xc(7, 'A', 'Enterprise value is $3,000M and net debt $600M; there are 40M shares. What is value per share?', 'ratio', [2400, 40], 'usd2', [75, 90, 15], ok => `Equity is 3,000 − 600 = $2,400M, and ÷ 40M = ${ok}.`),
   x(7, 'F', 'concept', 'What is equity value?', 'Enterprise value minus net debt', ['Sales minus costs', 'Price times sales', 'Debt plus cash'], 'It is the part of the business that belongs to shareholders.'),
   x(8, 'A', 'scenario', 'A share is cheap only under your most hopeful inputs. What is fair?', 'Little margin of safety', ['A clear bargain', 'No risk', 'Certain gains'], 'Relying on the best case leaves no room for error.'),
   x(8, 'N', 'reasoning', 'Why present a DCF as a range?', 'Its inputs are uncertain', ['Ranges are required', 'One value is always right', 'It hides risk'], 'A range reflects how much the answer depends on assumptions.'),
-  x(9, 'F', 'concept', 'What does a reverse DCF solve for?', 'The growth the price implies', ['The CEO’s salary', 'The tax rate', 'The share count'], 'It finds what the market is assuming about growth.'),
+  x(9, 'F', 'concept', 'What does a reverse DCF solve for?', 'The growth the price implies', ['The CEO’s salary for the year', 'The tax rate', 'The share count'], 'It finds what the market is assuming about growth.'),
   x(9, 'A', 'scenario', 'A price implies 30% growth for a decade; the firm has grown 12%. What is fair?', 'Expectations look very high', ['It is cheap', 'Growth is certain', 'Nothing useful'], 'The price assumes far faster growth than the firm has achieved.'),
   xc(10, 'A', 'A DCF gives $80 a share and the price is $60. What is the margin of safety?', 'pctOf', [20, 80], 'pct1', [33.3, 20, 75], ok => `Divide the gap by value: (80 − 60) ÷ 80 = ${ok} of cushion.`),
   x(10, 'N', 'reasoning', 'Why cross-check a DCF with ratios and sensitivity?', 'To test the estimate’s sturdiness', ['To raise the value', 'It is required by law', 'To avoid all risk'], 'Several checks show whether the conclusion holds up.')

@@ -31,14 +31,14 @@ const lessons = [
   recap: ['Fundamental analysis studies the business.', 'Price and value can differ.', 'It helps you avoid overpaying, but not with timing.'],
   sources: [SRC.stocks, SRC.finStatements],
   quiz: [
-    q('F', 'concept', 'What does fundamental analysis study?', 'The business itself', ['Only price charts', 'Only the news', 'Only the logo'], 'It looks at sales, profits, cash, debt, rivals and managers.'),
+    q('F', 'concept', 'What does fundamental analysis study?', 'The business itself', ['Only the recent price charts', 'Only the news', 'Only the logo'], 'It looks at sales, profits, cash, debt, rivals and managers.'),
     q('F', 'concept', 'How do price and value differ?', 'Price is today’s cost; value is worth', ['They are the same', 'Value changes every second', 'Price never moves'], 'Price is what you pay; value is what the business is worth.'),
     c('A', 'A share trades at $90 and you value it at $60. By how much does price exceed value?', 'diff', [90, 60], 'usd', [150, 60, 1.5], ok => `Subtract value from price: $90 − $60 = ${ok}.`),
     c('A', 'You value a share at $50; it trades at $40. By what percent is price below value?', 'pctOf', [10, 50], 'pct1', [25, 80, 40], ok => `Divide the gap by value: 10 ÷ 50 = ${ok}.`),
-    q('A', 'scenario', 'A share’s price drops 15% on a rumor, but the business is unchanged. What happened to value?', 'Probably little change', ['Fell exactly 15%', 'Doubled', 'Became zero'], 'Value follows the business; a rumor alone moves only the price.'),
+    q('A', 'scenario', 'A share’s price drops 15% on a rumor, but the business is unchanged. What happened to value?', 'Probably little change', ['It fell by exactly 15% as well', 'Doubled', 'Became zero'], 'Value follows the business; a rumor alone moves only the price.'),
     q('A', 'scenario', 'Sam thinks a share is worth $50 and it trades at $70. What might Sam do?', 'Wait or look elsewhere', ['Buy as much as possible', 'Borrow to buy', 'Ignore value'], 'Paying more than estimated value leaves little room for error.'),
-    q('N', 'reasoning', 'Why can’t fundamental analysis predict next week’s price?', 'Prices move on moods and news', ['Value is always zero', 'Statements are secret', 'Prices never change'], 'Short-term moves are driven by news and sentiment, not just value.'),
-    q('N', 'reasoning', 'Why does knowing value help in a market drop?', 'You can judge if fear is overdone', ['It stops all losses', 'It sets the price', 'It ends risk'], 'An estimate of value helps you avoid panicking when prices swing.')
+    q('N', 'reasoning', 'Why can’t fundamental analysis predict next week’s price?', 'Prices move on moods and news', ['Business value is always zero', 'Statements are secret', 'Prices never change'], 'Short-term moves are driven by news and sentiment, not just value.'),
+    q('N', 'reasoning', 'Why does knowing value help in a market drop?', 'You can judge if fear is overdone', ['It stops all losses before they happen', 'It sets the price', 'It ends risk'], 'An estimate of value helps you avoid panicking when prices swing.')
   ]
 },
 {
@@ -67,7 +67,7 @@ const lessons = [
     q('A', 'scenario', 'Theo expects an aging population to boost health spending, then picks clinic chains. Which approach?', 'Top-down', ['Bottom-up', 'Technical', 'Random'], 'He started from a big trend and narrowed down to firms.'),
     q('A', 'scenario', 'A great company sits in an industry about to shrink sharply. Which approach spots that best?', 'Top-down', ['Bottom-up only', 'Neither', 'Charting'], 'Looking at the industry picture reveals threats to every firm in it.'),
     q('N', 'reasoning', 'What is a blind spot of the top-down approach?', 'Picking a weak firm', ['Ignoring the economy', 'Ignoring industries', 'Too few trends'], 'A strong industry can still contain poorly run companies.'),
-    q('N', 'reasoning', 'Why combine the two approaches?', 'Each covers the other’s gaps', ['It is required by law', 'It removes all risk', 'It sets prices'], 'Company detail and big-picture checks together give a fuller view.')
+    q('N', 'reasoning', 'Why combine the two approaches?', 'Each covers the other’s gaps', ['It is required by market rules', 'It removes all risk', 'It sets prices'], 'Company detail and big-picture checks together give a fuller view.')
   ]
 },
 {
@@ -89,14 +89,14 @@ const lessons = [
   recap: ['Market cap = price × shares.', 'A low share price doesn’t mean a cheap business.', 'Use market cap to compare company size.'],
   sources: [SRC.stocks, SRC.finStatements],
   quiz: [
-    q('F', 'concept', 'How is market cap calculated?', 'Price times shares', ['Sales minus costs', 'Price plus shares', 'Debt minus cash'], 'Market cap multiplies the share price by shares outstanding.'),
-    q('F', 'concept', 'Does a $10 share mean a cheap company?', 'No, share count matters', ['Yes, always', 'Only for banks', 'Only on Fridays'], 'Share price depends on how many shares exist.'),
+    q('F', 'concept', 'How is market cap calculated?', 'Price times shares', ['Total sales minus total costs', 'Price plus shares', 'Debt minus cash'], 'Market cap multiplies the share price by shares outstanding.'),
+    q('F', 'concept', 'Does a $10 share mean a cheap company?', 'No, share count matters', ['Yes, a low price is always cheap', 'Only for banks', 'Only on Fridays'], 'Share price depends on how many shares exist.'),
     c('A', 'A firm has 200 million shares at $50. What is its market cap in billions?', 'product', [0.2, 50], 'num1', [250, 4, 1], ok => `Multiply shares by price: 0.2 billion × $50 = $${ok} billion.`),
     c('A', 'Market cap is $6 billion with 300 million shares. What is the share price?', 'ratio', [6000, 300], 'usd', [50, 1800, 2], ok => `Divide market cap by shares: $6,000M ÷ 300M = ${ok}.`),
     q('A', 'scenario', 'Firm A’s share is $300 and Firm B’s is $10. Which business is valued higher?', 'Can’t tell without shares', ['Firm A', 'Firm B', 'They are equal'], 'You need share counts to compare whole-company values.'),
-    q('A', 'scenario', 'A firm buys back 10% of its shares and the price is unchanged. What happens to market cap?', 'It falls about 10%', ['It rises 10%', 'It doubles', 'It is unchanged'], 'Fewer shares at the same price means a smaller market cap.'),
-    q('N', 'reasoning', 'Why is market cap a better size measure than share price?', 'It values the whole company', ['It ignores shares', 'It is always larger', 'It sets profits'], 'It accounts for both price and the number of shares.'),
-    q('N', 'reasoning', 'Why use the latest share count?', 'Counts change over time', ['Counts never change', 'It is optional', 'It sets taxes'], 'New issues and buybacks change the number of shares.')
+    q('A', 'scenario', 'A firm buys back 10% of its shares and the price is unchanged. What happens to market cap?', 'It falls about 10%', ['It rises about 10%', 'It doubles', 'It stays the same'], 'Fewer shares at the same price means a smaller market cap.'),
+    q('N', 'reasoning', 'Why is market cap a better size measure than share price?', 'It values the whole company', ['It leaves out the number of shares', 'It is always larger', 'It sets profits'], 'It accounts for both price and the number of shares.'),
+    q('N', 'reasoning', 'Why use the latest share count?', 'Counts change over time', ['Share counts never change at all', 'It is optional', 'It sets taxes'], 'New issues and buybacks change the number of shares.')
   ]
 },
 {
@@ -118,14 +118,14 @@ const lessons = [
   recap: ['EV = market cap + net debt.', 'Debt raises EV; cash lowers it.', 'EV helps compare firms with different debt.'],
   sources: [SRC.finStatements, SRC.finraStatements],
   quiz: [
-    q('F', 'concept', 'How is enterprise value calculated?', 'Market cap plus net debt', ['Sales minus costs', 'Price times sales', 'Cash minus profit'], 'EV adds debt to market cap and subtracts cash.'),
+    q('F', 'concept', 'How is enterprise value calculated?', 'Market cap plus net debt', ['Total sales minus total costs', 'Price times sales', 'Cash minus profit'], 'EV adds debt to market cap and subtracts cash.'),
     q('F', 'concept', 'Does cash raise or lower EV?', 'Lowers it', ['Raises it', 'No effect', 'Doubles it'], 'A buyer gets the cash, so it reduces the net price.'),
     c('A', 'Market cap is $4 billion and net debt $3 billion. What is EV in billions?', 'sum', [4, 3], 'int', [1, 12, 3], ok => `Add net debt to market cap: 4 + 3 = $${ok} billion.`),
     c('A', 'Market cap is $4 billion and net cash $1 billion. What is EV in billions?', 'diff', [4, 1], 'int', [5, 4, 1], ok => `Subtract net cash from market cap: 4 − 1 = $${ok} billion.`),
-    q('A', 'scenario', 'Two firms have equal market caps; one has big debts. Which has the higher EV?', 'The one with debts', ['The debt-free one', 'They are equal', 'Neither has an EV'], 'Debt adds to the price a buyer must effectively pay.'),
-    q('A', 'scenario', 'A firm borrows $2B and holds it as cash. What happens to EV?', 'Little change', ['Rises $2B', 'Falls $2B', 'Doubles'], 'Debt and cash rise together, so net debt barely changes.'),
+    q('A', 'scenario', 'Two firms have equal market caps; one has big debts. Which has the higher EV?', 'The one with debts', ['The debt-free one has a higher EV', 'They are equal', 'Neither has an EV'], 'Debt adds to the price a buyer must effectively pay.'),
+    q('A', 'scenario', 'A firm borrows $2B and holds it as cash. What happens to EV?', 'Little change', ['It rises by $2B', 'It falls by $2B', 'It doubles'], 'Debt and cash rise together, so net debt barely changes.'),
     q('N', 'reasoning', 'Why does a buyer care about the target’s debt?', 'They take it on', ['Debt disappears', 'Debt is a gift', 'It lowers taxes'], 'Buying the company means owning its obligations too.'),
-    q('N', 'reasoning', 'Why is EV handy for comparing firms?', 'It adjusts for debt and cash', ['It ignores debt', 'It equals sales', 'It sets prices'], 'It puts firms with different finances on a fairer footing.')
+    q('N', 'reasoning', 'Why is EV handy for comparing firms?', 'It adjusts for debt and cash', ['It leaves out all debt and cash', 'It equals sales', 'It sets prices'], 'It puts firms with different finances on a fairer footing.')
   ]
 },
 {
@@ -147,14 +147,14 @@ const lessons = [
   recap: ['Qualitative factors include model, advantage, management and risks.', 'Good qualities should show up in the numbers.', 'Describe how a firm makes money in two sentences.'],
   sources: [SRC.read10k, SRC.finraStatements],
   quiz: [
-    q('F', 'concept', 'Which is a qualitative factor?', 'Management quality', ['Net income', 'Share count', 'Cash balance'], 'Management quality is important but hard to put in a number.'),
-    q('F', 'concept', 'Where are a firm’s main risks listed?', 'Risk factors in the 10-K', ['The logo', 'The share price', 'A coupon'], 'The yearly report has a section describing key risks.'),
+    q('F', 'concept', 'Which is a qualitative factor?', 'Management quality', ['Net income for the year', 'Share count', 'Cash balance'], 'Management quality is important but hard to put in a number.'),
+    q('F', 'concept', 'Where are a firm’s main risks listed?', 'Risk factors in the 10-K', ['In the logo and brand guide', 'The share price', 'A coupon'], 'The yearly report has a section describing key risks.'),
     c('A', 'Repeat customers bring $72 million of $90 million in sales. What share is repeat sales?', 'pctOf', [72, 90], 'pct1', [18, 125, 72], ok => `Divide repeat sales by total sales: 72 ÷ 90 = ${ok}.`),
     c('A', 'A brand’s margin fell from 30% to 21%. By how many percentage points?', 'diff', [30, 21], 'num1', [51, 30, 0.7], ok => `Subtract: 30 − 21 = ${ok} percentage points.`),
     q('A', 'scenario', 'A new law could ban a firm’s main product. Which factor is this?', 'A key risk', ['A competitive advantage', 'A dividend', 'A strength'], 'Rules that threaten the core product are a serious risk.'),
-    q('A', 'scenario', 'Customers keep buying a firm’s software for years and rarely switch. What does that suggest?', 'A real advantage', ['No advantage', 'Weak management', 'High debt'], 'Loyal customers who rarely switch point to an advantage.'),
+    q('A', 'scenario', 'Customers keep buying a firm’s software for years and rarely switch. What does that suggest?', 'A real advantage', ['No advantage of any kind', 'Weak management', 'High debt'], 'Loyal customers who rarely switch point to an advantage.'),
     q('N', 'reasoning', 'Why can’t numbers alone predict a firm’s future?', 'They show the past', ['They are always wrong', 'They are secret', 'They ignore cash'], 'Past results don’t capture new rivals, laws or technology.'),
-    q('N', 'reasoning', 'Why check qualitative claims against numbers?', 'Real strengths show in results', ['Numbers are optional', 'Claims are always true', 'It sets prices'], 'If an advantage is real, margins and repeat sales should reflect it.')
+    q('N', 'reasoning', 'Why check qualitative claims against numbers?', 'Real strengths show in results', ['Numbers are optional in research', 'Claims are always true', 'It sets prices'], 'If an advantage is real, margins and repeat sales should reflect it.')
   ]
 },
 {
@@ -176,14 +176,14 @@ const lessons = [
   recap: ['Check growth, margin, return on equity and free cash flow.', 'Numbers that agree build confidence.', 'Numbers that disagree point to questions.'],
   sources: [SRC.finStatements, SRC.finraStatements],
   quiz: [
-    q('F', 'concept', 'What does operating margin show?', 'Profit per dollar of sales', ['Total debt', 'Share count', 'Tax paid'], 'It is operating profit as a share of sales.'),
-    q('F', 'concept', 'What does free cash flow show?', 'Cash left after investment', ['Total sales', 'Number of staff', 'Share price'], 'It is operating cash flow minus capital spending.'),
+    q('F', 'concept', 'What does operating margin show?', 'Profit per dollar of sales', ['Total debt owed to all lenders', 'Share count', 'Tax paid'], 'It is operating profit as a share of sales.'),
+    q('F', 'concept', 'What does free cash flow show?', 'Cash left after investment', ['Total sales for the whole year', 'Number of staff', 'Share price'], 'It is operating cash flow minus capital spending.'),
     c('A', 'Sales grew from $440 million to $484 million. What is the percent growth?', 'pctChange', [440, 484], 'pct1', [44, 9.1, 110], ok => `Change ÷ starting value: (484 − 440) ÷ 440 = ${ok}.`),
     c('A', 'Operating profit is $67.76 million on sales of $484 million. What is the margin?', 'margin', [67.76, 484], 'pct1', [7.1, 67.8, 1.4], ok => `Divide profit by sales: 67.76 ÷ 484 = ${ok}.`),
-    q('A', 'scenario', 'Sales grow 30% but margins fall from 15% to 8%. What might be happening?', 'Buying growth with discounts', ['Perfect health', 'Lower debt', 'Rising prices'], 'Growth with shrinking margins can mean heavy discounting.'),
-    q('A', 'scenario', 'Profit rises each year but free cash flow keeps falling. What should you check?', 'Whether profit becomes cash', ['The logo', 'The CEO’s car', 'Nothing'], 'A widening gap suggests profits aren’t turning into cash.'),
+    q('A', 'scenario', 'Sales grow 30% but margins fall from 15% to 8%. What might be happening?', 'Buying growth with discounts', ['Perfect financial health overall', 'Lower debt', 'Rising prices'], 'Growth with shrinking margins can mean heavy discounting.'),
+    q('A', 'scenario', 'Profit rises each year but free cash flow keeps falling. What should you check?', 'Whether profit becomes cash', ['The logo and brand colors', 'The CEO’s car', 'Nothing'], 'A widening gap suggests profits aren’t turning into cash.'),
     q('N', 'reasoning', 'Why read several measures together?', 'They confirm or question the story', ['One is always enough', 'They never agree', 'They set prices'], 'Agreement builds confidence; disagreement raises questions.'),
-    q('N', 'reasoning', 'Why look at several years, not one?', 'Trends beat one-off results', ['One year is illegal', 'Years are identical', 'It hides growth'], 'A single year can be distorted by one-off events.')
+    q('N', 'reasoning', 'Why look at several years, not one?', 'Trends beat one-off results', ['Looking at one year is not allowed', 'Years are identical', 'It hides growth'], 'A single year can be distorted by one-off events.')
   ]
 },
 {
@@ -205,14 +205,14 @@ const lessons = [
   recap: ['Pick peers with similar products and customers.', 'Compare growth, margins and returns side by side.', 'Ask why a firm leads, and whether it lasts.'],
   sources: [SRC.read10k, SRC.finraStatements],
   quiz: [
-    q('F', 'concept', 'What makes a good peer?', 'Similar products and customers', ['Same CEO name', 'Same share price', 'Same city'], 'Peers should face similar costs, customers and risks.'),
-    q('F', 'concept', 'Where can you find a firm’s main competitors?', 'Its yearly report', ['Its logo', 'A weather report', 'Its share price'], 'The 10-K business section often names key rivals.'),
+    q('F', 'concept', 'What makes a good peer?', 'Similar products and customers', ['The same CEO name', 'Same share price', 'Being based in the same city'], 'Peers should face similar costs, customers and risks.'),
+    q('F', 'concept', 'Where can you find a firm’s main competitors?', 'Its yearly report', ['In the firm’s logo design', 'A weather report', 'Its share price'], 'The 10-K business section often names key rivals.'),
     c('A', 'Peer margins are 3.0%, 3.5% and 4.5%. What is the average?', 'weighted', [[[1, 3.0], [1, 3.5], [1, 4.5]]], 'num1', [11, 3.5, 4.5], ok => `Add and divide by three: (3.0 + 3.5 + 4.5) ÷ 3 = ${ok}%.`),
     c('A', 'A firm’s ROE is 18%; the peer average is 14.7%. By how many points does it lead?', 'diff', [18, 14.7], 'num1', [32.7, 1.2, 14.7], ok => `Subtract: 18 − 14.7 = ${ok} percentage points.`),
-    q('A', 'scenario', 'Kai compares a grocer’s 4% margin with a software firm’s 30%. What is wrong?', 'Different business models', ['Nothing at all', 'Wrong currency', 'Wrong year only'], 'Grocers and software firms have very different normal margins.'),
+    q('A', 'scenario', 'Kai compares a grocer’s 4% margin with a software firm’s 30%. What is wrong?', 'Different business models', ['Nothing at all, it is fair', 'Wrong currency used', 'Wrong year only'], 'Grocers and software firms have very different normal margins.'),
     q('A', 'scenario', 'A firm led its peers for one year after a one-off sale. How convincing is that?', 'Not very', ['Extremely', 'Proof of an advantage', 'Proof of fraud'], 'A single year boosted by a one-off doesn’t show a lasting edge.'),
     q('N', 'reasoning', 'Why do numbers mean more next to peers?', 'Normal levels vary by industry', ['Numbers are always equal', 'Peers set prices', 'It hides risk'], 'What counts as good depends on the type of business.'),
-    q('N', 'reasoning', 'Why is beating peers for years more convincing?', 'It suggests a lasting edge', ['Years don’t matter', 'It is random', 'It lowers taxes'], 'Repeated outperformance points to a real advantage.')
+    q('N', 'reasoning', 'Why is beating peers for years more convincing?', 'It suggests a lasting edge', ['The number of years doesn’t matter', 'It is random', 'It lowers taxes'], 'Repeated outperformance points to a real advantage.')
   ]
 },
 {
@@ -234,13 +234,13 @@ const lessons = [
   recap: ['Margin of safety = (value − price) ÷ value.', 'It protects you when your estimate is wrong.', 'More uncertain firms need bigger cushions.'],
   sources: [SRC.stocks, SRC.intro],
   quiz: [
-    q('F', 'concept', 'What is a margin of safety?', 'Price well below value', ['A safety deposit box', 'A loan limit', 'A tax credit'], 'It is the cushion between price and estimated value.'),
-    q('F', 'concept', 'Does a margin of safety guarantee a profit?', 'No, it improves the odds', ['Yes, always', 'Only for banks', 'Only in a boom'], 'Estimates can be wrong and prices can stay low.'),
+    q('F', 'concept', 'What is a margin of safety?', 'Price well below value', ['A safety deposit box at a bank', 'A loan limit', 'A tax credit'], 'It is the cushion between price and estimated value.'),
+    q('F', 'concept', 'Does a margin of safety guarantee a profit?', 'No, it improves the odds', ['Yes, it always guarantees one', 'Only for banks', 'Only in a boom'], 'Estimates can be wrong and prices can stay low.'),
     c('A', 'You value a share at $80; it trades at $72. What is the margin of safety?', 'pctOf', [8, 80], 'pct1', [11.1, 8, 90], ok => `Divide the gap by value: 8 ÷ 80 = ${ok}.`),
     c('A', 'You value a share at $50 and want a 30% margin of safety. What is the most you’d pay?', 'product', [50, 0.7], 'usd', [15, 65, 20], ok => `Multiply value by 70%: $50 × 0.7 = ${ok}, leaving a 30% cushion.`),
     q('A', 'scenario', 'A young tech firm is very uncertain. How big a margin of safety should you want?', 'Larger than usual', ['None at all', 'Smaller than usual', 'Exactly 1%'], 'More uncertainty calls for a bigger cushion.'),
-    q('A', 'scenario', 'Your estimate is $60 and the price is $90. What should you conclude?', 'No margin of safety', ['A 33% margin', 'A 50% margin', 'A great bargain'], 'Price above value means there is no cushion at all.'),
-    q('N', 'reasoning', 'Why does a margin of safety protect you?', 'It allows for estimate errors', ['It stops price drops', 'It sets the price', 'It removes taxes'], 'Even if your estimate is too high, you may still have paid less.'),
+    q('A', 'scenario', 'Your estimate is $60 and the price is $90. What should you conclude?', 'No margin of safety', ['A margin of about 33%', 'A 50% margin', 'A great bargain'], 'Price above value means there is no cushion at all.'),
+    q('N', 'reasoning', 'Why does a margin of safety protect you?', 'It allows for estimate errors', ['It stops the price from ever dropping', 'It sets the price', 'It removes taxes'], 'Even if your estimate is too high, you may still have paid less.'),
     q('N', 'reasoning', 'Why might a steady utility need a smaller cushion?', 'Its future is more predictable', ['It never has risk', 'It has no debt', 'It pays no tax'], 'More predictable results mean smaller likely estimate errors.')
   ]
 },
@@ -264,13 +264,13 @@ const lessons = [
   sources: [SRC.intro, SRC.stocks],
   quiz: [
     q('F', 'concept', 'What does market efficiency suggest?', 'Prices reflect much public news', ['Prices are always wrong', 'Nobody studies firms', 'Prices never move'], 'Many analysts already study public information.'),
-    q('F', 'concept', 'What is confirmation bias?', 'Favoring what you believe', ['Checking all views', 'A tax rule', 'A type of bond'], 'People tend to seek facts that support their existing views.'),
+    q('F', 'concept', 'What is confirmation bias?', 'Favoring what you believe', ['Checking all views fairly', 'A tax rule', 'A type of bond'], 'People tend to seek facts that support their existing views.'),
     c('A', 'A firm grew 40% last year. If growth halves each year, what is it two years later?', 'product', [40, 0.25], 'pct1', [20, 40, 80], ok => `Halve the growth rate twice: 40% × 0.5 × 0.5 = ${ok}.`),
     c('A', 'You value a share at $100 but it trades at $160. By what percent does price exceed value?', 'pctChange', [100, 160], 'pct1', [37.5, 160, 6], ok => `Change ÷ value: (160 − 100) ÷ 100 = ${ok}.`),
-    q('A', 'scenario', 'Lena ignores three warning signs because she loves a brand. What mistake is this?', 'Confirmation bias', ['Margin of safety', 'Peer comparison', 'Good discipline'], 'She’s filtering out facts that conflict with her view.'),
+    q('A', 'scenario', 'Lena ignores three warning signs because she loves a brand. What mistake is this?', 'Confirmation bias', ['Using a margin of safety', 'Peer comparison', 'Good discipline'], 'She’s filtering out facts that conflict with her view.'),
     q('A', 'scenario', 'A famous firm is studied by dozens of analysts. How easy is finding a big gap?', 'Usually hard', ['Very easy', 'Guaranteed', 'Impossible to try'], 'Heavy coverage means much is already priced in.'),
-    q('N', 'reasoning', 'Why assume growth slows over time?', 'Fast growth rarely lasts', ['Growth always rises', 'It lowers taxes', 'It is required'], 'As firms get bigger, high growth rates usually fade.'),
-    q('N', 'reasoning', 'Why write down what would change your mind?', 'It guards against bias', ['It sets the price', 'It removes risk', 'It is a tax form'], 'Clear exit conditions help you react to bad news honestly.')
+    q('N', 'reasoning', 'Why assume growth slows over time?', 'Fast growth rarely lasts', ['Growth always rises over time', 'It lowers taxes', 'It is required'], 'As firms get bigger, high growth rates usually fade.'),
+    q('N', 'reasoning', 'Why write down what would change your mind?', 'It guards against bias', ['It sets the price you will pay', 'It removes risk', 'It is a tax form'], 'Clear exit conditions help you react to bad news honestly.')
   ]
 },
 {
@@ -296,7 +296,7 @@ const lessons = [
     q('F', 'concept', 'Why date your research notes?', 'To compare with what happens', ['To pay taxes', 'To set prices', 'To hide them'], 'Dated notes let you check your judgment later.'),
     c('A', 'You estimate value at $75 and the price is $60. What is the margin of safety?', 'pctOf', [15, 75], 'pct1', [25, 15, 80], ok => `Divide the gap by value: 15 ÷ 75 = ${ok}.`),
     c('A', 'Net debt is $90 million and yearly operating cash flow $90 million. How many years to repay?', 'ratio', [90, 90], 'num1', [0, 180, 90], ok => `Divide net debt by cash flow: 90 ÷ 90 = ${ok} years.`),
-    q('A', 'scenario', 'Your note says you’d rethink if margins fall two years running. They do. What now?', 'Revisit your view', ['Ignore it', 'Buy more at once', 'Delete the note'], 'Exit conditions only help if you act on them.'),
+    q('A', 'scenario', 'Your note says you’d rethink if margins fall two years running. They do. What now?', 'Revisit your view', ['Ignore it and hold on', 'Buy more at once', 'Delete the note'], 'Exit conditions only help if you act on them.'),
     q('A', 'scenario', 'A firm looks great, but you can’t explain how it makes money. What should you do?', 'Keep researching or pass', ['Buy anyway', 'Borrow to buy', 'Skip all steps'], 'If you can’t describe the business, you can’t judge its value.'),
     q('N', 'reasoning', 'Why follow the same steps every time?', 'It keeps research fair', ['It is required by law', 'It sets prices', 'It removes risk'], 'A routine stops you skipping steps for ideas you like.'),
     q('N', 'reasoning', 'Why list risks even for a company you like?', 'To see what could go wrong', ['Risks are rare', 'It lowers taxes', 'It raises sales'], 'Naming risks keeps your view balanced and honest.')
@@ -313,17 +313,17 @@ const exam = [
   x(3, 'F', 'concept', 'Why does a low share price not mean a cheap firm?', 'Share counts differ', ['Prices are fake', 'Shares are free', 'Value is fixed'], 'You need price times shares to know what the business costs.'),
   xc(4, 'A', 'Market cap is $8 billion, debt $3 billion, cash $1 billion. What is EV in billions?', 'sum', [8, 3, -1], 'int', [12, 6, 4], ok => `Add debt and subtract cash: 8 + 3 − 1 = $${ok} billion of EV.`),
   x(4, 'F', 'concept', 'What does enterprise value add to market cap?', 'Net debt', ['Sales', 'Dividends', 'Taxes'], 'EV adds debt and subtracts cash to price the whole business.'),
-  x(5, 'A', 'scenario', 'A firm says customers love it, but repeat sales keep falling. What is fair?', 'Doubt the claim', ['Accept it', 'Ignore sales', 'Assume fraud'], 'Real loyalty should show up as steady repeat sales.'),
+  x(5, 'A', 'scenario', 'A firm says customers love it, but repeat sales keep falling. What is fair?', 'Doubt the claim', ['Accept the claim as true', 'Ignore sales', 'Assume fraud'], 'Real loyalty should show up as steady repeat sales.'),
   x(5, 'N', 'reasoning', 'Why do qualitative factors matter?', 'They shape future results', ['They replace numbers', 'They set prices', 'They are always measurable'], 'Advantages, managers and risks drive what future numbers will be.'),
   xc(6, 'A', 'Free cash flow rose from $30 million to $42 million. What is the percent change?', 'pctChange', [30, 42], 'pct1', [12, 28.6, 140], ok => `Change ÷ starting value: (42 − 30) ÷ 30 = ${ok}.`),
   x(6, 'N', 'reasoning', 'What might fast sales growth with falling margins mean?', 'Growth bought with discounts', ['Perfect health', 'Lower costs', 'Higher prices'], 'Cutting prices can lift sales while squeezing profit.'),
   x(7, 'F', 'concept', 'What is a peer group?', 'Similar businesses to compare', ['A board committee', 'A type of fund', 'A tax bracket'], 'Peers sell similar things to similar customers.'),
-  x(7, 'A', 'scenario', 'A software firm’s 25% margin is compared with a grocer’s 3%. Is that fair?', 'No, models differ', ['Yes, always', 'Only in winter', 'Only for banks'], 'Normal margins vary hugely between industries.'),
+  x(7, 'A', 'scenario', 'A software firm’s 25% margin is compared with a grocer’s 3%. Is that fair?', 'No, models differ', ['Yes, it is always fair', 'Only in winter', 'Only for banks'], 'Normal margins vary hugely between industries.'),
   xc(8, 'A', 'You value a share at $40; it trades at $30. What is the margin of safety?', 'pctOf', [10, 40], 'pct1', [33.3, 10, 75], ok => `Divide the gap by value: 10 ÷ 40 = ${ok}.`),
   x(8, 'N', 'reasoning', 'Why do uncertain firms need a bigger margin of safety?', 'Estimates may be far off', ['They never fail', 'They pay no tax', 'Prices are fixed'], 'More uncertainty means larger possible errors in value.'),
   x(9, 'F', 'concept', 'Why are well-known firms hard to find bargains in?', 'Many analysts study them', ['They have no shares', 'Prices are secret', 'They never report'], 'Heavy coverage means much is already reflected in the price.'),
   x(9, 'A', 'scenario', 'An investor assumes 40% growth will continue for 20 years. What mistake is this?', 'Extending growth forever', ['Margin of safety', 'Peer comparison', 'Good humility'], 'Very high growth rates usually fade as firms grow.'),
-  x(10, 'A', 'scenario', 'Your note says you’d rethink if a new rival wins share. It does. What now?', 'Revisit your view', ['Ignore it', 'Buy more at once', 'Delete the note'], 'Acting on your own exit conditions keeps research honest.'),
+  x(10, 'A', 'scenario', 'Your note says you’d rethink if a new rival wins share. It does. What now?', 'Revisit your view', ['Ignore it and hold on', 'Buy more at once', 'Delete the note'], 'Acting on your own exit conditions keeps research honest.'),
   x(10, 'N', 'reasoning', 'Why keep dated research notes?', 'To learn from past calls', ['To pay taxes', 'To set prices', 'To hide mistakes'], 'Comparing notes with results shows how to improve.')
 ];
 
