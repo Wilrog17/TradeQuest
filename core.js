@@ -135,7 +135,7 @@ const START_CASH = 10000, MAX_QTY = 100000;
 const PUBLISHED_IN = {0:1, 1:2, 2:3, 3:4, 4:5, 5:6, 6:7, 7:8, 8:9, 9:10, 10:11, 11:12, 12:13, 13:14, 14:15, 15:16, 16:17, 17:18, 18:19, 19:20, 20:21, 21:22, 22:23, 23:24, 24:25, 25:26, 26:27, 27:28, 28:29, 29:30, 30:31, 31:32, 32:33, 33:34, 34:35, 35:36, 36:37, 37:38}, CV = Math.max(...Object.values(PUBLISHED_IN));
 /* Short tips shown in Markets and Portfolio. A learner can dismiss each one; only these ids are accepted. */
 const TIPS = ['market-sim','chart-candles','order-review','portfolio-diversify','portfolio-costs','news-fictional','profile-ratios','risk-volatility'];
-const fresh = (now=null) => ({cv:CV, tips:[], orders:[], xp:0, done:[], passed:[], skipped:[], exams:[], failed:{}, quiz:{}, cash:START_CASH, hold:{}, watch:[], trades:0, sub:null, days:{}, activeDays:0, drills:0, drill:null, pending:null, earned:{}, lsteps:{}, qhold:{},
+const fresh = (now=null) => ({cv:CV, tips:[], orders:[], xp:0, done:[], passed:[], skipped:[], exams:[], failed:{}, quiz:{}, cash:START_CASH, hold:{}, watch:[], prefs:{}, trades:0, sub:null, days:{}, activeDays:0, drills:0, drill:null, pending:null, earned:{}, lsteps:{}, qhold:{},
   basis:{}, realized:0, round:0, start:{t:now, cash:START_CASH, hold:{}}});
 const cents = x => Math.round(x*100)/100;
 const renameKeys = o => Object.fromEntries(Object.entries(o||{}).map(([k,v])=>[canon(k),v]));
@@ -155,6 +155,7 @@ function migrate(old) {
     if (ex.length) { s.legacyExams = [...new Set([...(s.legacyExams||[]), ...ex])]; s.exams = s.exams.filter(u => !ex.includes(u)); }
   }
   s.cv = CV;
+  if (!s.prefs || typeof s.prefs!=='object') s.prefs = {};
   const unwritten = s.done.filter(i => !LESSONS[i]);
   if (unwritten.length) { s.passed = [...new Set([...s.passed, ...unwritten])]; s.done = s.done.filter(i => LESSONS[i]); }
   /* Old tickers become .TQ tickers. Running this again changes nothing. */
@@ -504,6 +505,14 @@ function change(s, name, a, ctx, day) {
   /* Market tips the learner has dismissed (shown again after tipsReset). */
   if (name==='tipDismiss') { if (!TIPS.includes(a.id)) return err('Unknown tip.'); if (!s.tips.includes(a.id)) s.tips.push(a.id); return {}; }
   if (name==='tipsReset') { s.tips = []; return {}; }
+  /* Display preferences that follow the account across devices: appearance (dark, light or system) and whether the
+     Profile achievements section is open. Unknown keys and values are refused, so the record stays small and valid. */
+  if (name==='prefs') {
+    const p = {...(s.prefs||{})};
+    if ('theme' in a) { if (!['dark','light','system'].includes(a.theme)) return err('Unknown appearance.'); p.theme = a.theme; }
+    if ('achOpen' in a) p.achOpen = !!a.achOpen;
+    s.prefs = p; return {prefs:p};
+  }
   const c = COMPANIES.find(x=>x.k===canon(a.k));
   if (!c) return err('Unknown action.');
   if (name==='watch') { s.watch = s.watch.includes(c.k) ? s.watch.filter(k=>k!==c.k) : [...s.watch,c.k]; return {}; }

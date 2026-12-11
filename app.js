@@ -306,6 +306,12 @@ async function accountSubmit(id, val) {
   if (id==='deleteForm') { if (await call('delete',{password:val('delPw')})) { V=null; page=null; authMode='signup'; acctOpen=null; say('Your account and all its data were deleted.','ok'); } }
   render();
 }
+/* Appearance: dark (the brand default), light, or follow the device. Saved in this browser and on the account. */
+function appearance() {
+  const cur=window.TQTheme?.get()||'dark';
+  return `<div class="card"><div class="row sp"><div><b>Theme</b><p class="mut">Dark is TradeQuest’s default. System follows your device’s setting.</p></div>
+  <div class="seg" role="group" aria-label="Theme">${[['dark','Dark'],['light','Light'],['system','System']].map(([t,n])=>`<button data-a="theme" data-v="${t}" aria-pressed="${t===cur}">${n}</button>`).join('')}</div></div></div>`;
+}
 const views = {
 home() {
   const g=V.goal, c=V.career, f=V.frontier, h=holdings(), t=totalValue(h), recent=V.achievements.filter(a=>a.done).sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,3);
@@ -425,6 +431,7 @@ portfolio() {
 },
 profile() {
   return `<h1>Profile</h1>${note()}<div class="card"><p class="eyebrow">${V.career.ranks[V.career.level]}</p>${xpBar(V.xp)}<div class="mut">${V.xp} XP in total. ${plural(V.done.length,'lesson')}, ${plural(V.exams.length,'exam')}, ${plural(V.drills,'drill')}, ${plural(V.trades,'practice trade')}</div><div class="mut">Learning streak: ${plural(V.streak?.count||0,'day')} now, best ${plural(V.streak?.best||0,'day')}. Up to ${V.streak?.rest??2} rest days in a row never break a streak.</div></div><div class="card row sp plan-line"><span>Plan: <b>${V.ent.state==='preview'?'Premium preview':V.ent.premium?'Premium':'Free'}</b>${V.ent.state==='preview'?` <span class="mut">until ${new Date(V.ent.until).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</span>`:''}</span><a class="btn alt sm" href="#plans">Compare plans</a></div><h2>Achievements</h2><div class="grid ach">${V.achievements.map(a=>`<div class="card ${a.done?'best':''}"><h3>${a.name}</h3><div class="mut">${a.done?'Earned'+(a.date?' '+a.date:''):a.progress?`${a.progress[0]} of ${a.progress[1]}`:'Not yet'}</div>${!a.done&&a.progress?bar(a.progress[0],a.progress[1]):''}</div>`).join('')}</div>
+  <h2>Appearance</h2>${appearance()}
   <h2>Account</h2>${local?'<div class="row"><button class="foot" data-a="reset">Reset the model</button><a class="foot" href="#plans">Plans</a></div>':accountView()}`;
 },
 plans() {
@@ -454,6 +461,8 @@ addEventListener('resize', () => { const n=$id('nav'); n.classList.remove('has-p
 document.fonts?.ready.then(placePill);
 function render() {
   const m=$id('main'), nav=$id('nav');
+  /* The account's appearance wins over this browser's copy, so a choice made on one device follows the learner. */
+  if (V?.prefs?.theme && window.TQTheme && V.prefs.theme!==TQTheme.get()) TQTheme.set(V.prefs.theme);
   const [h0,tok]=hashParts();
   if (!V || (h0==='reset' && tok)) {
     const up=authMode==='signup';
@@ -610,6 +619,7 @@ document.addEventListener('click', async e => {
   else if (a==='exam') { const u=+(v||page.u); const r=await call('examStart',{u}); if (r) { page={type:'exam',u,r}; scrollTo(0,0); } }
   else if (a==='range') { chartRange=v; revealCharts=true; }
   else if (a==='tipDismiss') await call('tipDismiss',{id:v});
+  else if (a==='theme') { if (window.TQTheme?.set(v)) { V.prefs={...(V.prefs||{}), theme:v}; render(); await call('prefs',{theme:v}); } }
   else if (a==='tipsReset') { if (await call('tipsReset')) say('Tips will show again on the market screens.'); }
   else if (a==='tipLesson') await openLesson(+v);
   else if (a==='marketFilter') marketFilter=v==='watch'?'watch':'all';

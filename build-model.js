@@ -42,5 +42,6 @@ fs.writeFileSync(__dirname+'/tradequest.html', `<title>TradeQuest</title>
 <style>${read('styles.css').replace(/url\(\/fonts\/([\w-]+\.woff2)\)/g, (m,f) => `url(data:font/woff2;base64,${fs.readFileSync(__dirname+'/fonts/'+f).toString('base64')})`)}</style>
 <div class="app"><nav id="nav" hidden></nav><main id="main"></main></div>
 <script>${cur}${read('core.js')}${read('sim.js')}${shim}</script>
+<script data-boot="theme">${read('theme.js')}</script>
 <script>${read('charts.js')}${read('lessons.js')}</script>
 <script>${read('app.js')}</script>`);

@@ -65,7 +65,7 @@ function createServer(dbFile = process.env.DB_FILE || path.join(__dirname,'trade
   const baseHeaders = req => ({'X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer',
     'Permissions-Policy':'camera=(), microphone=(), geolocation=(), payment=()','Cross-Origin-Opener-Policy':'same-origin',
     ...(PROD||isHttps(req) ? {'Strict-Transport-Security':'max-age=31536000; includeSubDomains'} : {})});
-  const files = {'/':['index.html','text/html'], '/app.js':['app.js','text/javascript'], '/charts.js':['charts.js','text/javascript'], '/lessons.js':['lessons.js','text/javascript'], '/styles.css':['styles.css','text/css'],
+  const files = {'/':['index.html','text/html'], '/app.js':['app.js','text/javascript'], '/theme.js':['theme.js','text/javascript'], '/charts.js':['charts.js','text/javascript'], '/lessons.js':['lessons.js','text/javascript'], '/styles.css':['styles.css','text/css'],
     ...Object.fromEntries(fs.readdirSync(path.join(__dirname,'fonts')).filter(f=>f.endsWith('.woff2')).map(f=>['/fonts/'+f,['fonts/'+f,'font/woff2']]))};
 
   return http.createServer(async (req,res) => {
