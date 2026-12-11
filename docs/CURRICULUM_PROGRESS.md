@@ -84,7 +84,8 @@ learners' places on placeholder lessons (as "passed", no credit) and moves place
 | 52 | Diversification and Asset Allocation | 6cc2a1d |
 | 53 | Risk and Return | 1e61465 |
 | 54 | Volatility and Market Risk | 52b5696 |
-| 55 | Position Sizing and Capital Allocation | see git log |
+| 55 | Position Sizing and Capital Allocation | 532fecd |
+| 56 | Correlation and Portfolio Balance | see git log |
 
 ## Remaining batches
 
@@ -118,6 +119,9 @@ labels, with fictional numbers, no success rates and no named indexes or histori
   as ways of organising evidence, with no success rates claimed.
 - **Unit 54** (Volatility and Market Risk): the 10% “correction” and 20% “bear market” labels are taught as
   conventions; volatility clustering is described qualitatively; no historical crash figures are quoted.
+- **Unit 55** (Position Sizing): “1% risk” and “5% cap” style rules are examples, not recommendations.
+- **Unit 56** (Correlation and Portfolio Balance): no correlation figures are quoted; correlation is estimated by
+  counting same-direction days on fictional charts.
 
 ## Known issues found and fixed
 
