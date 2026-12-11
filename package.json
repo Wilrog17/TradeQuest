@@ -12,7 +12,7 @@
     "curriculum:validate": "node tools/curriculum.js validate",
     "curriculum:report": "node tools/curriculum.js report",
     "build-model": "node build-model.js",
-    "e2e": "node e2e/smoke.js && node e2e/journey.js && node e2e/stepper.js && node e2e/check.js && node e2e/live.js && node e2e/premium.js && node e2e/chartdraw.js && node e2e/theme.js",
+    "e2e": "node e2e/smoke.js && node e2e/journey.js && node e2e/stepper.js && node e2e/check.js && node e2e/live.js && node e2e/premium.js && node e2e/chartdraw.js && node e2e/theme.js && node e2e/profile.js",
     "backup": "node tools/backup.js"
   }
 }

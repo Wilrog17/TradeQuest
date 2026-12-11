@@ -306,10 +306,19 @@ async function accountSubmit(id, val) {
   if (id==='deleteForm') { if (await call('delete',{password:val('delPw')})) { V=null; page=null; authMode='signup'; acctOpen=null; say('Your account and all its data were deleted.','ok'); } }
   render();
 }
+/* Profile achievements: one collapsible section (closed by default so Profile stays short). Earned badges come first,
+   then the locked ones with their progress. Open or closed is remembered on the account and in this browser. */
+function achievementsSection() {
+  const list=[...V.achievements].sort((a,b)=>b.done-a.done), got=list.filter(a=>a.done).length;
+  const open=V.prefs?.achOpen ?? (()=>{ try { return localStorage.getItem('tq-ach-open')==='1'; } catch { return false; } })();
+  const card=a=>`<div class="card ${a.done?'best':''}"><h3>${esc(a.name)}</h3><div class="mut">${a.done?'Earned'+(a.date?' '+a.date:''):a.progress?`${a.progress[0]} of ${a.progress[1]}`:'Not yet earned'}</div>${!a.done&&a.progress?bar(a.progress[0],a.progress[1]):''}</div>`;
+  return `<details class="ach-sec card" id="achSec"${open?' open':''}><summary><span class="ach-h"><b>Achievements</b><span class="mut">${got} of ${list.length} earned</span></span><span class="chev" aria-hidden="true"></span></summary>
+  <p class="mut">Badges for milestones in learning and practice. They don’t add XP: XP comes from lessons, quizzes, exams and drills.</p><div class="grid ach">${list.map(card).join('')}</div></details>`;
+}
 /* Appearance: dark (the brand default), light, or follow the device. Saved in this browser and on the account. */
 function appearance() {
   const cur=window.TQTheme?.get()||'dark';
-  return `<div class="card"><div class="row sp"><div><b>Theme</b><p class="mut">Dark is TradeQuest’s default. System follows your device’s setting.</p></div>
+  return `<div class="card"><div class="appear"><div><b>Theme</b><p class="mut">Dark is TradeQuest’s default. System follows your device’s setting.</p></div>
   <div class="seg" role="group" aria-label="Theme">${[['dark','Dark'],['light','Light'],['system','System']].map(([t,n])=>`<button data-a="theme" data-v="${t}" aria-pressed="${t===cur}">${n}</button>`).join('')}</div></div></div>`;
 }
 const views = {
@@ -430,7 +439,7 @@ portfolio() {
     ${resetAsk?`<p><b>Reset your simulated portfolio now?</b></p><div class="row"><button class="btn danger" data-a="portfolioReset">Yes, reset portfolio</button><button class="btn alt" data-a="resetCancel">Keep my portfolio</button></div>`:'<button class="btn alt" data-a="resetAsk">Reset portfolio</button>'}</div>`;
 },
 profile() {
-  return `<h1>Profile</h1>${note()}<div class="card"><p class="eyebrow">${V.career.ranks[V.career.level]}</p>${xpBar(V.xp)}<div class="mut">${V.xp} XP in total. ${plural(V.done.length,'lesson')}, ${plural(V.exams.length,'exam')}, ${plural(V.drills,'drill')}, ${plural(V.trades,'practice trade')}</div><div class="mut">Learning streak: ${plural(V.streak?.count||0,'day')} now, best ${plural(V.streak?.best||0,'day')}. Up to ${V.streak?.rest??2} rest days in a row never break a streak.</div></div><div class="card row sp plan-line"><span>Plan: <b>${V.ent.state==='preview'?'Premium preview':V.ent.premium?'Premium':'Free'}</b>${V.ent.state==='preview'?` <span class="mut">until ${new Date(V.ent.until).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</span>`:''}</span><a class="btn alt sm" href="#plans">Compare plans</a></div><h2>Achievements</h2><div class="grid ach">${V.achievements.map(a=>`<div class="card ${a.done?'best':''}"><h3>${a.name}</h3><div class="mut">${a.done?'Earned'+(a.date?' '+a.date:''):a.progress?`${a.progress[0]} of ${a.progress[1]}`:'Not yet'}</div>${!a.done&&a.progress?bar(a.progress[0],a.progress[1]):''}</div>`).join('')}</div>
+  return `<h1>Profile</h1>${note()}<div class="card"><p class="eyebrow">${V.career.ranks[V.career.level]}</p>${xpBar(V.xp)}<div class="mut">${V.xp} XP in total. ${plural(V.done.length,'lesson')}, ${plural(V.exams.length,'exam')}, ${plural(V.drills,'drill')}, ${plural(V.trades,'practice trade')}</div><div class="mut">Learning streak: ${plural(V.streak?.count||0,'day')} now, best ${plural(V.streak?.best||0,'day')}. Up to ${V.streak?.rest??2} rest days in a row never break a streak.</div></div><div class="card row sp plan-line"><span>Plan: <b>${V.ent.state==='preview'?'Premium preview':V.ent.premium?'Premium':'Free'}</b>${V.ent.state==='preview'?` <span class="mut">until ${new Date(V.ent.until).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</span>`:''}</span><a class="btn alt sm" href="#plans">Compare plans</a></div>${achievementsSection()}
   <h2>Appearance</h2>${appearance()}
   <h2>Account</h2>${local?'<div class="row"><button class="foot" data-a="reset">Reset the model</button><a class="foot" href="#plans">Plans</a></div>':accountView()}`;
 },
@@ -682,6 +691,12 @@ function liveCandle(k) {
   Object.assign(last, {t:q.asOf, c:q.price, h:Math.max(last.h,q.price), l:Math.min(last.l,q.price)});
   if (fig && !Charts.live(fig, {...last})) { const el=fig.closest('[data-slot]'); el.innerHTML=slotHTML(el.dataset.kind, key, e.value); }
 }
+/* Achievements section opened or closed: remember it (toggle does not bubble, so listen while capturing). */
+document.addEventListener('toggle', e => {
+  if (e.target.id!=='achSec' || !V) return; const open=e.target.open;
+  try { localStorage.setItem('tq-ach-open', open?'1':'0'); } catch {}
+  if (V.prefs?.achOpen===open) return; V.prefs={...(V.prefs||{}), achOpen:open}; api('prefs',{achOpen:open});
+}, true);
 setInterval(tick, TICK_MS);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
 /* Every 30 seconds the account view and the other charts are refreshed too, still without redrawing the page. */
