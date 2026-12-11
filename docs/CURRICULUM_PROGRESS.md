@@ -101,7 +101,8 @@ learners' places on placeholder lessons (as "passed", no credit) and moves place
 | 69 | Trading Psychology and Discipline | ff116cf |
 | 70 | Taxes and Investing | 3692af6 |
 | 71 | Macroeconomics and Financial Markets | 0ed09f6 |
-| 72 | Federal Reserve Policy and Monetary Economics | see git log |
+| 72 | Federal Reserve Policy and Monetary Economics | da6571a |
+| 73 | Market History and Financial Crises | see git log |
 
 ## Remaining batches
 
@@ -168,6 +169,11 @@ labels, with fictional numbers, no success rates and no named indexes or histori
 - **Unit 71** (Macroeconomics and Financial Markets): no BEA (GDP) or BLS employment-situation source. GDP, the
   business cycle, the unemployment rate and fiscal policy are taught as standard definitions with fictional figures;
   no actual GDP, unemployment or deficit numbers and no recession dates. CPI, Fed goals and the 2% PCE target are sourced.
+- **Unit 73** (Market History and Financial Crises): no primary historical data source. Episodes (1929 and the
+  Depression, 1970s inflation, 1987, the dot-com boom, 2008) are named with widely known years and described
+  qualitatively; every percentage, index level and recovery time is fictional and labelled so. FDIC (created 1933;
+  $250,000), SIPC ($500,000 incl. $250,000 cash) and circuit-breaker levels (7%, 13%, 20%) are sourced. Add a primary
+  history source (e.g. Federal Reserve History essays) before launch.
 
 ## Known issues found and fixed
 
