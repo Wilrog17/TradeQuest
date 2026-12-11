@@ -275,7 +275,6 @@ const xpBar = (xp, from) => `<div class="xpbar"><div class="row sp"><b>Level ${l
 const unitDots = u => `<ol class="udots" aria-label="Lessons in this unit">${[...Array(10)].map((_,l)=>{ const i=u*10+l; return `<li class="${V.done.includes(i)?'on':i===V.frontier?'cur':''}" title="Lesson ${l+1}"></li>`; }).join('')}</ol>`;
 const unitLine = u => { const d=[...Array(10)].filter((_,l)=>V.done.includes(u*10+l)).length; return `<div class="uprog"><div class="row sp"><b>Unit ${u+1}: ${esc(V.units[u])}</b><span class="mut">${d} of 10 lessons</span></div>${unitDots(u)}</div>`; };
 /* The next milestone with the most progress, so there is always a near goal in view. */
-const nextMilestone = () => V.achievements.filter(a=>!a.done && a.progress).sort((a,b)=>b.progress[0]/b.progress[1]-a.progress[0]/a.progress[1])[0];
 /* Inline line icons (24px grid), drawn with the current text color. */
 const ICONS = {
   home: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/>',
@@ -323,21 +322,17 @@ function appearance() {
 }
 const views = {
 home() {
-  const g=V.goal, c=V.career, f=V.frontier, h=holdings(), t=totalValue(h), recent=V.achievements.filter(a=>a.done).sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,3);
-  const watched=V.watch.length?V.watch:[];
+  const g=V.goal, c=V.career, f=V.frontier, u=Math.floor(Math.min(f,799)/10), units=80, examsDone=V.exams.length;
+  const lessonsDone=V.done.length, total=units*10;
   return `${note()}<section class="hero"><div><p class="eyebrow">${c.ranks[c.level]}</p><h1>${isNew()?'Welcome to TradeQuest':'Welcome back'}</h1>${xpBar(V.xp)}${streakLine()}
     ${nextLesson()?`<button class="btn" data-a="continue">Continue learning</button><p class="mut">Next: ${nextLesson()}${V.written.includes(f)?'':' (not written yet)'}</p>`:''}</div>
     <div class="ring" style="--p:${Math.min(1,g.count/g.target)}" role="img" aria-label="Daily goal ${g.count} of ${g.target}"><b>${Math.min(g.count,g.target)}/${g.target}</b><span>daily goal</span></div></section>
-  ${isNew()?`<section class="card welcome"><h3>How TradeQuest works</h3><ol><li><b>Learn</b> short lessons, then pass a quiz to unlock the next one.</li><li><b>Practice</b> with $10,000 of virtual cash in a simulated market of fictional companies. No real money is ever used.</li><li><b>Build a streak</b> by learning a little most days. Rest days do not break it.</li></ol><button class="btn" data-a="continue">Start the first lesson</button></section>`:''}
-  <div class="dash">
-    <section class="card"><h3>Today’s missions</h3>${V.missions.map(m=>`<div class="line"><span>${m.done?'<b class="up">✓</b>':'○'} ${m.text}</span>${m.done?'':m.drill?`<button class="btn alt sm" data-a="drill" data-v="${m.drill}">Start</button>`:'<button class="btn alt sm" data-a="continue">Start</button>'}</div>`).join('')}</section>
-    <section class="card"><h3>Career path</h3><ol class="ladder">${c.ranks.map((r,i)=>`<li class="${i<c.level?'past':i===c.level?'now':''}">${r}</li>`).join('')}</ol><p class="mut">${c.next}</p></section>
-    ${V.lessonTitles[Math.floor(Math.min(f,799)/10)]?`<section class="card"><h3>Unit progress</h3>${unitLine(Math.floor(Math.min(f,799)/10))}<p class="mut">Pass all ten lessons to open the unit exam (+50 XP).</p></section>`:''}
-    ${nextMilestone()?(m=>`<section class="card"><h3>Next milestone</h3><p><b>★ ${m.name}</b></p>${bar(m.progress[0],m.progress[1])}<p class="mut">${m.progress[0]} of ${m.progress[1]}</p></section>`)(nextMilestone()):''}
-    <section class="card wide"><div class="row sp"><h3>Market overview</h3><a class="up" href="#market">Open markets</a></div><div class="tiles">${V.companies.slice(0,4).map(x=>{const q=quote(x.k);return `<a class="tile" href="#market/${esc(x.k)}"><b>${esc(x.k)}</b> ${live('px:'+x.k)} ${live('chg:'+x.k)}${Charts.spark(q.spark||x.h)}</a>`}).join('')}</div><p class="mut">${sourceLine(quote(V.companies[0].k))}</p></section>
-    <section class="card"><h3>Virtual portfolio</h3>${live('homepf','div')}<a class="up" href="#portfolio">View portfolio</a></section>
-    <section class="card"><h3>Watchlist</h3>${watched.length?watched.map(k=>`<a class="line" href="#market/${esc(k)}"><b>${esc(k)}</b><span>${live('px:'+k)} ${live('chg:'+k)}</span></a>`).join(''):'<p class="mut">Star a company in Markets to follow it here.</p>'}</section>
-    <section class="card wide"><h3>Recent achievements</h3>${recent.length?`<div class="row">${recent.map(a=>`<span class="chip">★ ${a.name}</span>`).join('')}</div>`:'<p class="mut">Finish a lesson or a drill to earn your first.</p>'}</section>
+  ${isNew()?`<section class="card welcome"><h3>How TradeQuest works</h3><ol><li><b>Learn</b> short lessons, then pass a quiz to unlock the next one.</li><li><b>Practice</b> with $10,000 of virtual cash in a simulated market of fictional companies. No real money is ever used.</li><li><b>Build a streak</b> by learning a little most days. Rest days do not break it.</li></ol></section>`:''}
+  <div class="dash home-dash">
+    <section class="card"><h3>Your progress</h3><p><b>${lessonsDone}</b> of ${total} lessons · <b>${examsDone}</b> of ${units} unit exams</p>${bar(lessonsDone,total)}
+      ${V.lessonTitles[u]?`<p class="mut" style="margin-top:10px">Current unit</p>${unitLine(u)}`:''}<a class="up" href="#learn">See all units</a></section>
+    <section class="card"><h3>Practice trading</h3>${live('homepf','div')}<div class="row"><a class="btn alt sm" href="#market">Open markets</a><a class="btn alt sm" href="#portfolio">View portfolio</a></div></section>
+    <section class="card wide"><h3>Today’s missions</h3>${V.missions.map(m=>`<div class="line"><span>${m.done?'<b class="up">✓</b>':'○'} ${m.text}</span>${m.done?'':m.drill?`<button class="btn alt sm" data-a="drill" data-v="${m.drill}">Start</button>`:'<button class="btn alt sm" data-a="continue">Start</button>'}</div>`).join('')}</section>
   </div>`;
 },
 learn() {
@@ -440,6 +435,7 @@ portfolio() {
 },
 profile() {
   return `<h1>Profile</h1>${note()}<div class="card"><p class="eyebrow">${V.career.ranks[V.career.level]}</p>${xpBar(V.xp)}<div class="mut">${V.xp} XP in total. ${plural(V.done.length,'lesson')}, ${plural(V.exams.length,'exam')}, ${plural(V.drills,'drill')}, ${plural(V.trades,'practice trade')}</div><div class="mut">Learning streak: ${plural(V.streak?.count||0,'day')} now, best ${plural(V.streak?.best||0,'day')}. Up to ${V.streak?.rest??2} rest days in a row never break a streak.</div></div><div class="card row sp plan-line"><span>Plan: <b>${V.ent.state==='preview'?'Premium preview':V.ent.premium?'Premium':'Free'}</b>${V.ent.state==='preview'?` <span class="mut">until ${new Date(V.ent.until).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</span>`:''}</span><a class="btn alt sm" href="#plans">Compare plans</a></div>${achievementsSection()}
+  <h2>Career path</h2><div class="card"><ol class="ladder">${V.career.ranks.map((r,i)=>`<li class="${i<V.career.level?'past':i===V.career.level?'now':''}">${r}</li>`).join('')}</ol><p class="mut">${V.career.next}</p></div>
   <h2>Appearance</h2>${appearance()}
   <h2>Account</h2>${local?'<div class="row"><button class="foot" data-a="reset">Reset the model</button><a class="foot" href="#plans">Plans</a></div>':accountView()}`;
 },
