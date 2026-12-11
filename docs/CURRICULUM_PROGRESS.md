@@ -4,10 +4,10 @@ Running record for the "complete Units 5–80" milestone. Updated with every uni
 
 ## Status
 
-- **Last completed unit:** Unit 37 — Growth Stocks and Value Stocks
-- **Next unit to build:** Unit 38 — Competitive Advantages and Economic Moats
-- **Published:** Units 1–37 (370 of 800 lessons)
-- **Remaining:** Units 38–80 (still placeholders; served as "not written yet", skippable only by the skip test)
+- **Last completed unit:** Unit 38 — Competitive Advantages and Economic Moats
+- **Next unit to build:** Unit 39 — Industry and Sector Analysis
+- **Published:** Units 1–38 (380 of 800 lessons)
+- **Remaining:** Units 39–80 (still placeholders; served as "not written yet", skippable only by the skip test)
 
 ## Unit shape: the compact tier
 
@@ -66,7 +66,8 @@ learners' places on placeholder lessons (as "passed", no credit) and moves place
 | 34 | Price-to-Sales and Other Valuation Ratios | 3d124eb |
 | 35 | Intrinsic Value and Discounted Cash Flow | ad0569c |
 | 36 | Dividends and Shareholder Returns | 79fe8a4 |
-| 37 | Growth Stocks and Value Stocks | see git log |
+| 37 | Growth Stocks and Value Stocks | f85e76f |
+| 38 | Competitive Advantages and Economic Moats | see git log |
 
 ## Remaining batches
 
