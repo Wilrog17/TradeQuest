@@ -92,7 +92,8 @@ learners' places on placeholder lessons (as "passed", no credit) and moves place
 | 60 | Building a Long-Term Portfolio | 6ebf609 |
 | 61 | Investing Versus Trading | 8842dcb |
 | 62 | Trading Styles and Time Horizons | c6b94a4 |
-| 63 | Swing Trading Concepts | see git log |
+| 63 | Swing Trading Concepts | b7ac93d |
+| 64 | Day Trading Concepts and Risks | see git log |
 
 ## Remaining batches
 
@@ -145,6 +146,9 @@ labels, with fictional numbers, no success rates and no named indexes or histori
 - **Unit 58** (Behavioral Finance and Investor Psychology): no verified behavioral-finance source in the library.
   Biases are described qualitatively as common tendencies, with no statistics, study results or named researchers.
   Add an SEC/FINRA investor-education source on behavioral pitfalls before launch.
+- **Unit 64** (Day Trading Concepts and Risks): no verified FINRA source on the pattern-day-trader rule or day-trading
+  margin. Lesson 6 says only that special rules apply and points learners to FINRA and their broker; no minimums,
+  trade counts or leverage figures are given. No day-trader success statistics are quoted.
 
 ## Known issues found and fixed
 
