@@ -89,7 +89,8 @@ learners' places on placeholder lessons (as "passed", no credit) and moves place
 | 57 | Rebalancing a Portfolio | 07cc65b |
 | 58 | Behavioral Finance and Investor Psychology | 812110a |
 | 59 | Managing Losses and Investment Risk | 4170c7a |
-| 60 | Building a Long-Term Portfolio | see git log |
+| 60 | Building a Long-Term Portfolio | 6ebf609 |
+| 61 | Investing Versus Trading | see git log |
 
 ## Remaining batches
 
@@ -117,8 +118,8 @@ Titles and order come from `curriculum/map.js` and are not changed.
 ## Checks after each unit
 
 `npm test`, `npm run curriculum:validate` (0 errors, 0 warnings). After each batch also `npm run e2e` and
-`npm run build-model`. Last full run (after Unit 48, batch 4 checkpoint): 152 tests pass; validate 0 errors; `npm run e2e` exit 0 (all
-suites ok); `npm run build:model` exit 0.
+`npm run build-model`. Last full run (after Unit 60, portfolio-block checkpoint, 2026-12-11): 152 tests pass; validate 0 errors; `npm run e2e`
+exit 0 (all suites ok); `npm run build:model` exit 0.
 
 ## Source gaps (taught qualitatively)
 
