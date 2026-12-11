@@ -108,7 +108,8 @@ learners' places on placeholder lessons (as "passed", no credit) and moves place
 | 76 | Options and Derivatives: Concepts and Risks | eb892f9 |
 | 77 | Alternative Investments and Institutional Strategies | 5011f6f |
 | 78 | Portfolio Performance and Benchmarking | ba1ef40 |
-| 79 | Professional Investment Research | see git log |
+| 79 | Professional Investment Research | 48599ce |
+| 80 | The TradeQuest Investment Capstone | see git log |
 
 ## Remaining batches
 

@@ -20,6 +20,9 @@ test('regression: a placeholder unit exam gives no XP, no exam credit, no goal c
   assert.ok(U >= 2 && Number.isInteger(U), 'whole units are published in order');
   for (let i=0;i<WRITTEN;i++) assert.ok(TQ.LESSONS[i], 'no gaps in the published lessons');
   const s = TQ.fresh(); passWritten(s); for (const u of UNITS) assert.equal(passExam(s,u).passed, true, 'exam '+(u+1));
+  if (U >= 80) {  // every unit is published: no placeholder is left, and there is no exam past Unit 80
+    assert.deepEqual(s.exams, UNITS); assert.ok(TQ.act(s,'examStart',{u:80}).error, 'no exam past Unit 80'); return;
+  }
   for (let i=U*10;i<U*10+10;i++) assert.ok(!TQ.act(s,'passOver',{i}).error);
   const xp = s.xp, rank = TQ.career(s).level, start = TQ.act(s,'examStart',{u:U});
   assert.match(start.error, /not written yet/);

@@ -156,13 +156,15 @@ test('formulas match hand calculations', () => {
   assert.equal(compute({fn: 'bondPrice', args: [1000, 3, 4, 2], fmt: 'usd2'}), '$981.14'); assert.equal(compute({fn: 'rule72', args: [6], fmt: 'num1'}), '12.0');
 });
 test('scaffold creates a draft that the validator flags as incomplete and the app does not serve', () => {
-  /* Uses the first unit that is not yet published, so the test keeps working as units are published in order. */
-  const k = Object.keys(registry.published()).length, n = k + 1;
+  /* Uses the first unit that is not yet published, so the test keeps working as units are published in order.
+     Once all 80 are published it scaffolds Unit 80 into a temporary folder, which must not touch the published unit. */
+  const all = Object.keys(registry.published()).length, n = Math.min(all + 1, 80), k = n - 1;
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tq-')); const f = tool.scaffold(n, dir);
   const u = require(f); assert.equal(u.status, 'draft'); assert.equal(u.unit, k); assert.equal(u.lessons.length, 10); assert.equal(u.title, MAP.units[k].title);
   const res = V.validateUnit({map: MAP.units[k], unit: u, status: 'draft'}); assert.ok(res.errors.length > 10);
   assert.throws(() => tool.scaffold(n, dir), /already exists/); assert.throws(() => tool.scaffold(81, dir));
-  assert.ok(!(k in registry.published()));
+  if (all < 80) assert.ok(!(k in registry.published()));
+  else assert.equal(registry.published()[k].status, 'complete', 'a scaffolded draft never replaces a published unit');
 });
 test('every registered activity has an implementation, and every tool used in lessons is registered', () => {
   const html = LessonView.render; assert.ok(html);

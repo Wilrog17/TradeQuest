@@ -87,6 +87,7 @@ test('the old placeholder path no longer completes written lessons', () => {
   assert.ok(TQ.act(s,'passOver',{i:0}).error);
   assert.ok(TQ.act(s,'complete',{i:0,answer:'x'}).error);
   passUnit(s); passUnit2(s);
+  if (WRITTEN >= 800) { assert.ok(TQ.act(s,'passOver',{i:WRITTEN-1}).error, 'no placeholder left to pass over'); return; }
   assert.equal(TQ.act(s,'lesson',{i:WRITTEN}).placeholder, true);
   assert.ok(start(s, WRITTEN).error);
   TQ.act(s,'passOver',{i:WRITTEN});
