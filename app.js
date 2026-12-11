@@ -152,9 +152,19 @@ async function fetchSlot(key) {
   /* A price chart needs its candles; its trade and news markers are extras that never block it. */
   const r = many ? (rs[0].error ? rs[0] : {result:{...rs[0].result, trades:rs[1].result?.trades||[], news:rs[2]?.result?.news||[]}}) : rs[0];
   store[key] = {at:Date.now(), value: r.error ? (e?.value ?? {error:r.error}) : r.result};
-  document.querySelectorAll('[data-slot]').forEach(el => { if (el.dataset.slot!==key) return; const fresh=!!el.querySelector(':scope>.skeleton'); el.innerHTML = slotHTML(el.dataset.kind, key, store[key].value); el.classList.toggle('reveal', fresh && CHART_KINDS.includes(el.dataset.kind)); });
+  document.querySelectorAll('[data-slot]').forEach(el => { if (el.dataset.slot!==key) return; const fresh=!!el.querySelector(':scope>.skeleton'); el.innerHTML = slotHTML(el.dataset.kind, key, store[key].value); el.classList.toggle('reveal', fresh && CHART_KINDS.includes(el.dataset.kind)); el.classList.toggle('wipe', fresh); markDraw(el); });
 }
 const CHART_KINDS = ['chart','pricechart','perf'];
+/* Opening animation: the first time a stock's price chart is shown in this visit, its candles draw in from left to right.
+   It plays once per stock: changing range, type or overlay, a refresh and live ticks redraw without replaying it. */
+const drawnCharts = new Set();
+function markDraw(el) {
+  if (el.dataset.kind!=='pricechart') return; const fig=el.querySelector(':scope>.pchart'); if (!fig) return;
+  const k=el.dataset.slot.split(':')[1]; if (drawnCharts.has(k)) return; drawnCharts.add(k);
+  const n=Math.max(1, fig.dataset.bars.split(' ').length);
+  el.classList.remove('reveal','wipe'); el.style.setProperty('--draw-n', n); el.classList.add('draw');
+  setTimeout(() => el.classList.remove('draw'), 1400);
+}
 const hydrate = root => root.querySelectorAll('[data-slot]').forEach(el => fetchSlot(el.dataset.slot));
 const AXIS = {'1D':['time','datetime'], '1W':['date','datetime'], '1M':['date','date'], '3M':['date','date'], '6M':['month','date'], '1Y':['month','date'], 'ALL':['month','date']};
 function slotHTML(kind, key, v) {
@@ -467,6 +477,7 @@ function render() {
   if (revealCharts) { CHART_KINDS.forEach(k => m.querySelectorAll(`[data-kind="${k}"]`).forEach(e => e.classList.add('reveal'))); revealCharts=false; }
   was.forEach(u=>m.querySelector(`details[data-u="${u}"]`)?.setAttribute('open',''));
   if (page?.type==='lesson' && page.r.lesson) { const i=page.i; LessonView.init(m, V, {key:i, onStep: at => saveStep(i, at)}); }
+  m.querySelectorAll('[data-kind="pricechart"]').forEach(markDraw);
   hydrate(m);
 }
 const newOid = () => 'o-'+Date.now().toString(36)+'-'+[...crypto.getRandomValues(new Uint32Array(2))].map(x=>x.toString(36)).join('');

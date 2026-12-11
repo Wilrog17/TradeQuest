@@ -320,8 +320,15 @@ main.enter h1.win::after{animation:pop-check .5s var(--ease-out) .35s both}
 @keyframes pop{from{transform:scale(.3);opacity:0}}
 @keyframes pop-check{from{opacity:0;transform:rotate(45deg) scale(.4)}}
 /* A chart that has just switched range or type fades and wipes in; the engine and its numbers are untouched. */
-.reveal>.pchart .pc-area svg,.reveal>.tchart .tc-plot svg,.reveal>svg{animation:wipe .55s var(--ease-out) both}
+/* A chart loading for the first time wipes in; a switch of range, type or overlay only fades, so nothing replays. */
+.reveal.wipe>.pchart .pc-area svg,.reveal.wipe>.tchart .tc-plot svg,.reveal.wipe>svg{animation:wipe .55s var(--ease-out) both}
 .reveal>*{animation:fade var(--dur-3) var(--ease-out) both}
+/* Opening a stock's chart: candles appear one by one, left to right, in under a second. The chart is usable at once
+   (the readout and keys work while it draws), live ticks keep updating, and markers fade in when the drawing ends. */
+.draw>.pchart .pc-area svg,.draw>.pchart .pc-vol svg{animation:wipe .85s steps(var(--draw-n,40),jump-start) both}
+.draw>.pchart .pc-mk,.draw>.pchart .pc-news{animation:fade-in .3s var(--ease-out) .8s both}
+@keyframes fade-in{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){.draw>.pchart .pc-area svg,.draw>.pchart .pc-vol svg,.draw>.pchart .pc-mk,.draw>.pchart .pc-news{animation:none}}
 @keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
 @keyframes fade{from{opacity:.5}}
 .skeleton{background:linear-gradient(100deg,var(--well) 30%,rgba(60,90,150,.18) 50%,var(--well) 70%) 0 0/300% 100%;animation:shimmer 1.4s linear infinite}
