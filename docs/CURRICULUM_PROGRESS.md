@@ -72,7 +72,8 @@ learners' places on placeholder lessons (as "passed", no credit) and moves place
 | 40 | Building a Complete Investment Thesis | ca405b4 |
 | 41 | How Stock Prices Move | baae435 |
 | 42 | Supply, Demand, and Market Sentiment | 903654d |
-| 43 | Market Orders and Limit Orders | see git log |
+| 43 | Market Orders and Limit Orders | 7f4d1e2 |
+| 44 | Bid, Ask, and the Bid-Ask Spread | see git log |
 
 ## Remaining batches
 
