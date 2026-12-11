@@ -18,14 +18,23 @@ Status key:
 | Portfolio: cost basis, realized and unrealized gains, analytics | ✅ | 12-step journey checks to the cent |
 | Watchlists, fictional news, market tips linked to lessons | ✅ | |
 | Every trading screen labelled simulated; no real money, brokerage or order routing | ✅ | No payment or brokerage code exists |
-| Curriculum: 80 units published | ⏳ | **24 of 80 units published (240 of 800 lessons).** Units 1–5 full tier; Units 6–24 compact tier (see `docs/UNIT_STANDARD.md`). Paused for the improvements work; next is Unit 25, Income Statements. Progress: `docs/CURRICULUM_PROGRESS.md` |
-| Unit 2: review the distractors that were lengthened to pass the answer-length check | 👤 | About 105 options; some now read as obviously wrong |
+| Curriculum: 80 units published | ⏳ | **38 of 80 units published (380 of 800 lessons).** Units 1–5 full tier; Units 6–38 compact tier (see `docs/UNIT_STANDARD.md`). Next is Unit 39 |
+| Plain-language limits enforced for every unit (question ≤ 110, option ≤ 60, explanation ≤ 220 characters; no longest-answer giveaway) | ✅ | `npm run curriculum:validate`, `curriculum.test.js` |5, Income Statements. Progress: `docs/CURRICULUM_PROGRESS.md` |
+| Units 1–24: review the distractors that were lengthened to pass the answer-length check | 👤 | Some may now read as obviously wrong |
 | Unit 2 and Unit 3: yearly check of figures that change | 👤 | Tax brackets, FICA wage base, FDIC/NCUA limits, Federal Reserve SHED figures |
 | Unit 2 lesson 9: add the FTC identity-theft page to its sources | 👤 | See Phase 6 |
-| Lessons: one screen per topic, practice activities, resumable progress | ✅ | Unit tests and `e2e/stepper.js`; applies to all 240 published lessons |
+| Lessons: one screen per topic, practice activities, resumable progress | ✅ | Unit tests and `e2e/stepper.js` |
+| Finished lesson activities saved with the account (other tabs, sessions and devices) | ✅ | `test.js`, `e2e/stepper.js` |
 | Knowledge checks and exams require every answer before finishing | ✅ | Server refuses partial submissions; `e2e/check.js` |
 | Rewards: lesson-complete card, levels, unit progress, milestones | ✅ | Unit tests and `e2e/journey.js` |
 | Simulated prices move every 5 seconds, updated in place with a live candle | ✅ | Golden v1 prices unchanged; `e2e/live.js` |
+| Live candle high/low match the server’s bar; MA 20 follows the live close | ✅ | `test.js`, `e2e/premium.js` |
+| Chart opening: candles drawn left to right on first open; not replayed; none with reduced motion | ✅ | `e2e/chartdraw.js` |
+| Appearance: Dark (default), Light, System; saved with the account and the browser; no flash on load | ✅ | `e2e/theme.js`; light screenshots of Home, Learn, Markets, Portfolio, Profile checked |
+| Profile: collapsible Achievements (earned and progress), open state remembered; Career path on Profile | ✅ | `e2e/profile.js`, `e2e/check.js` |
+| Home: welcome, Continue learning, progress, XP and level, streak, daily goal, Practice trading, missions | ✅ | `e2e/smoke.js`, `e2e/journey.js`; Watchlist stays in Markets, achievements in Profile |
+| Touch targets 44px tall on phones (chart toggles, ranges, unit rows, links) | ✅ | Sweep at 390px of Home, Learn, a lesson, Markets, a chart, Portfolio, Profile and Plans |
+| `npm start` serves the app | ✅ | Checked: `/` and `/theme.js` return 200 |
 | Plans: Free and Premium, 7-day no-payment preview | ✅ | `e2e/premium.js`. No payment processing, no billing |
 | Premium price shown as $4.99/month (Plans, locked cards), from one constant `PREMIUM_PRICE` in `core.js` | ✅ | `e2e/premium.js`, `test.js`. Display only: nothing can be charged |
 | Extra practice drills (Premium): dividend yield, position sizing, portfolio weight; refused on Free by the server | ✅ | `test.js`, `e2e/premium.js` |
@@ -35,6 +44,7 @@ Status key:
 | Advanced simulated market scenarios (Premium) | ❌ | Listed as planned; today’s Premium scenarios are the market-fall estimates on Portfolio |
 | Visual refinement: solid cards, glass for feature and floating surfaces | ✅ | Screenshots at 390, 820 and 1440px; see `docs/DESIGN_SYSTEM.md` |
 | Manual screen-reader pass (VoiceOver, NVDA) | 👤 | axe-core passes; a person must still check |
+| “Tested out of a course” badge becomes unearnable once all 80 units are published (the skip test never opens) | 👤 | Product decision: retire or repurpose |
 
 ## Accounts, security and privacy
 
@@ -69,4 +79,4 @@ Status key:
 - [ ] Scrolling smoothness with the blurred floating nav on an older iPhone.
 - [ ] Reduced transparency and Increase Contrast turned on in iOS or macOS settings: surfaces become opaque and strokes stronger.
 - [ ] On a real iPhone and iPad: the home welcome, lesson-complete and knowledge-check start cards stay readable over the blurred background, and scrolling stays smooth.
-- [ ] Lesson activities are remembered per browser tab only: confirm this is acceptable, or store them on the server.
+- [x] Lesson activities are now stored on the server with the account, as well as in the browser.

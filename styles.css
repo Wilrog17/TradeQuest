@@ -575,7 +575,13 @@ label.q:has(input:checked){background:var(--em-wash);box-shadow:inset 0 0 0 1px 
 .ach-sec>summary::-webkit-details-marker{display:none}.ach-sec>summary:hover{background:var(--hover)}
 .ach-h{display:flex;flex-direction:column;gap:2px}.ach-h b{font:700 17px var(--head)}
 .ach-sec .chev::after{content:"+";color:var(--mut);font-size:20px}.ach-sec[open] .chev::after{content:"−"}
-.appear{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}.appear .seg{flex:none}
+.appear{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}.appear .seg{flex:none;grid-template-columns:repeat(3,auto);margin:0}
 @media(max-width:560px){.appear .seg{width:100%;display:grid;grid-template-columns:repeat(3,1fr)}.appear .seg button{min-height:44px}}
 .ach-sec>p,.ach-sec>.grid{margin:0 16px 14px}.ach-sec>p{margin-top:-2px}
 @media(max-width:560px){.ach-sec .grid.ach{grid-template-columns:1fr 1fr}}
+
+/* Touch targets: at least 44px tall on touch screens and phones. */
+@media (pointer: coarse), (max-width: 600px) {
+  .seg button, .ranges button, button.link, details > summary, .unit > summary { min-height: 44px; }
+  .home-dash a.up { display: inline-block; padding: 12px 0; }
+}
