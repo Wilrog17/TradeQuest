@@ -86,7 +86,8 @@ learners' places on placeholder lessons (as "passed", no credit) and moves place
 | 54 | Volatility and Market Risk | 52b5696 |
 | 55 | Position Sizing and Capital Allocation | 532fecd |
 | 56 | Correlation and Portfolio Balance | 6337fa4 |
-| 57 | Rebalancing a Portfolio | see git log |
+| 57 | Rebalancing a Portfolio | 07cc65b |
+| 58 | Behavioral Finance and Investor Psychology | see git log |
 
 ## Remaining batches
 
@@ -136,6 +137,9 @@ labels, with fictional numbers, no success rates and no named indexes or histori
 - **Unit 55** (Position Sizing): “1% risk” and “5% cap” style rules are examples, not recommendations.
 - **Unit 56** (Correlation and Portfolio Balance): no correlation figures are quoted; correlation is estimated by
   counting same-direction days on fictional charts.
+- **Unit 58** (Behavioral Finance and Investor Psychology): no verified behavioral-finance source in the library.
+  Biases are described qualitatively as common tendencies, with no statistics, study results or named researchers.
+  Add an SEC/FINRA investor-education source on behavioral pitfalls before launch.
 
 ## Known issues found and fixed
 
