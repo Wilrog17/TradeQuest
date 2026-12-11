@@ -67,7 +67,8 @@ learners' places on placeholder lessons (as "passed", no credit) and moves place
 | 35 | Intrinsic Value and Discounted Cash Flow | ad0569c |
 | 36 | Dividends and Shareholder Returns | 79fe8a4 |
 | 37 | Growth Stocks and Value Stocks | f85e76f |
-| 38 | Competitive Advantages and Economic Moats | see git log |
+| 38 | Competitive Advantages and Economic Moats | ecb68cd |
+| 39 | Industry and Sector Analysis | see git log |
 
 ## Remaining batches
 
