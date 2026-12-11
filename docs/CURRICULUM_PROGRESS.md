@@ -105,7 +105,8 @@ learners' places on placeholder lessons (as "passed", no credit) and moves place
 | 73 | Market History and Financial Crises | d57e0d2 |
 | 74 | Global Markets and Currency Exchange | 2880443 |
 | 75 | International Investing | 44af993 |
-| 76 | Options and Derivatives: Concepts and Risks | see git log |
+| 76 | Options and Derivatives: Concepts and Risks | eb892f9 |
+| 77 | Alternative Investments and Institutional Strategies | see git log |
 
 ## Remaining batches
 
@@ -197,3 +198,4 @@ labels, with fictional numbers, no success rates and no named indexes or histori
 - **Unit 74 (Global Markets and Currency Exchange):** no foreign-exchange or international-investing primary source is in the registry; exchange rates, tariffs and fees are fictional teaching numbers. Add an official FX/international source (e.g. SEC Investor.gov on international investing) before launch.
 - **Unit 75 (International Investing):** no primary source on international investing, ADRs or foreign dividend withholding is in the registry. The foreign tax credit (and that it generally can’t be used for tax withheld inside an IRA) is stated qualitatively with a pointer to IRS guidance; all weights, fees and withholding rates are fictional. Add Investor.gov's international-investing bulletin and IRS Topic 856 (Foreign Tax Credit) before launch.
 - **Unit 76 (Options and Derivatives: Concepts and Risks):** futures content rests on the CFTC's Basics of Futures Trading, but no primary source on listed equity options is in the registry. Calls, puts, payoffs, the 100-share contract, broker options approval and the *Characteristics and Risks of Standardized Options* disclosure are taught as standard definitions with fictional prices. Add Investor.gov's options bulletin and FINRA's options page before launch.
+- **Unit 77 (Alternative Investments and Institutional Strategies):** REIT, non-traded REIT, commodity ETP, physical metals and smart-beta content rests on registry sources (Investor.gov, CFTC). No primary source on hedge funds, private equity/venture capital, accredited-investor rules or institutional investors (pensions, endowments, sovereign funds) is in the registry; these are taught qualitatively, "2 and 20" is described as a traditional example, and all figures are fictional. Add Investor.gov's hedge fund and private fund bulletins and the SEC accredited-investor page before launch.
