@@ -18,7 +18,7 @@ Status key:
 | Portfolio: cost basis, realized and unrealized gains, analytics | ✅ | 12-step journey checks to the cent |
 | Watchlists, fictional news, market tips linked to lessons | ✅ | |
 | Every trading screen labelled simulated; no real money, brokerage or order routing | ✅ | No payment or brokerage code exists |
-| Curriculum: 80 units published | ⏳ | **70 of 80 units published (700 of 800 lessons).** Units 1–5 full tier; Units 6–70 compact tier (see `docs/UNIT_STANDARD.md`). Checkpoints after Units 60 and 70 passed (152 tests, e2e, build:model). Next is Unit 71 |
+| Curriculum: 80 units published | ✅ | **80 of 80 units published (800 of 800 lessons).** Units 1–5 full tier; Units 6–80 compact tier (see `docs/UNIT_STANDARD.md`). Checkpoints after Units 60, 70 and 80 passed (152 tests, e2e, build:model). Source gaps listed in `docs/CURRICULUM_PROGRESS.md` must be closed before launch |
 | Plain-language limits enforced for every unit (question ≤ 110, option ≤ 60, explanation ≤ 220 characters; no longest-answer giveaway) | ✅ | `npm run curriculum:validate`, `curriculum.test.js` |5, Income Statements. Progress: `docs/CURRICULUM_PROGRESS.md` |
 | Calculation answer keys use the intended formula | ✅ | Units 42–47 had 44 swapped `share()`/`pctOf()` answers; fixed in `889a915`, and the validator now rejects the swap |
 | Units 1–24 and 39–48: review the distractors that were lengthened to pass the answer-length check | 👤 | Some may now read as obviously wrong. From Unit 49 the correct answer is trimmed instead where possible |

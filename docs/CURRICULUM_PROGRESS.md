@@ -109,7 +109,7 @@ learners' places on placeholder lessons (as "passed", no credit) and moves place
 | 77 | Alternative Investments and Institutional Strategies | 5011f6f |
 | 78 | Portfolio Performance and Benchmarking | ba1ef40 |
 | 79 | Professional Investment Research | 48599ce |
-| 80 | The TradeQuest Investment Capstone | see git log |
+| 80 | The TradeQuest Investment Capstone | 912ce83 |
 
 ## Remaining batches
 
@@ -137,8 +137,8 @@ Titles and order come from `curriculum/map.js` and are not changed.
 ## Checks after each unit
 
 `npm test`, `npm run curriculum:validate` (0 errors, 0 warnings). After each batch also `npm run e2e` and
-`npm run build-model`. Last full run (after Unit 70, trading-and-tax checkpoint, 2026-12-11): 152 tests pass; validate 0 errors; `npm run e2e`
-exit 0 (all suites ok); `npm run build:model` exit 0.
+`npm run build-model`. Last full run (after Unit 80, all 80 units published, 2026-12-11): 152 tests pass; validate 0 errors, 12 warnings; `npm run e2e`
+exit 0 (all suites ok); `npm run build:model` exit 0. Three tests that relied on an unpublished placeholder unit now also cover the fully published course.
 
 ## Source gaps (taught qualitatively)
 
