@@ -68,7 +68,8 @@ learners' places on placeholder lessons (as "passed", no credit) and moves place
 | 36 | Dividends and Shareholder Returns | 79fe8a4 |
 | 37 | Growth Stocks and Value Stocks | f85e76f |
 | 38 | Competitive Advantages and Economic Moats | ecb68cd |
-| 39 | Industry and Sector Analysis | see git log |
+| 39 | Industry and Sector Analysis | fbbecf5 |
+| 40 | Building a Complete Investment Thesis | see git log |
 
 ## Remaining batches
 
