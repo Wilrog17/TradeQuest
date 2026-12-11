@@ -102,7 +102,8 @@ learners' places on placeholder lessons (as "passed", no credit) and moves place
 | 70 | Taxes and Investing | 3692af6 |
 | 71 | Macroeconomics and Financial Markets | 0ed09f6 |
 | 72 | Federal Reserve Policy and Monetary Economics | da6571a |
-| 73 | Market History and Financial Crises | see git log |
+| 73 | Market History and Financial Crises | d57e0d2 |
+| 74 | Global Markets and Currency Exchange | see git log |
 
 ## Remaining batches
 
@@ -191,3 +192,4 @@ labels, with fictional numbers, no success rates and no named indexes or histori
   skip: the skip test will never open and the "Tested out of a course" achievement will become unearnable. This follows
   from the existing design and has not been changed; whether to retire or repurpose it is a product decision.
 - **Time-sensitive facts** (IRS limits, rates) are listed in each unit file's header comment with the date checked.
+- **Unit 74 (Global Markets and Currency Exchange):** no foreign-exchange or international-investing primary source is in the registry; exchange rates, tariffs and fees are fictional teaching numbers. Add an official FX/international source (e.g. SEC Investor.gov on international investing) before launch.
