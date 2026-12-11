@@ -107,7 +107,8 @@ learners' places on placeholder lessons (as "passed", no credit) and moves place
 | 75 | International Investing | 44af993 |
 | 76 | Options and Derivatives: Concepts and Risks | eb892f9 |
 | 77 | Alternative Investments and Institutional Strategies | 5011f6f |
-| 78 | Portfolio Performance and Benchmarking | see git log |
+| 78 | Portfolio Performance and Benchmarking | ba1ef40 |
+| 79 | Professional Investment Research | see git log |
 
 ## Remaining batches
 
