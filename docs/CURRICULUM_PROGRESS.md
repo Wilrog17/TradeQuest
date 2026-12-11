@@ -85,7 +85,8 @@ learners' places on placeholder lessons (as "passed", no credit) and moves place
 | 53 | Risk and Return | 1e61465 |
 | 54 | Volatility and Market Risk | 52b5696 |
 | 55 | Position Sizing and Capital Allocation | 532fecd |
-| 56 | Correlation and Portfolio Balance | see git log |
+| 56 | Correlation and Portfolio Balance | 6337fa4 |
+| 57 | Rebalancing a Portfolio | see git log |
 
 ## Remaining batches
 
@@ -96,6 +97,19 @@ learners' places on placeholder lessons (as "passed", no credit) and moves place
 - Batch 5: Units 61–80
 
 Titles and order come from `curriculum/map.js` and are not changed.
+
+## Audit at the start of the engagement phase (2026-12-11)
+
+- Branch `claude/markets-curriculum-milestone`, mirrored to `claude/advisor-opus-82pyfq`; both at `52b5696` when the
+  “Units 54–80, Engagement Features” request arrived, working tree clean except a draft of Unit 55.
+- The request said Unit 53 was the last completed unit, but Unit 54 (Volatility and Market Risk) had already been
+  published at `52b5696` and validated; work resumed at Unit 55 rather than redoing 54.
+- Already built before this phase (not rebuilt): XP and levels, a learning streak with rest days, a daily goal ring,
+  a simple daily mission list (pass a quiz + two rotating free drills, no XP reward of its own), 16 achievements,
+  career ranks, a first-visit “How TradeQuest works” card, a Continue learning button, and Premium preview.
+- Not yet built: mission XP rewards and claim protection, weekly challenges, Market of the Day, a learning
+  statistics page, structured simulated investing challenges.
+- Per-day activity (`s.days`) is kept for 14 days; quiz results are kept per lesson as best score and attempts.
 
 ## Checks after each unit
 
