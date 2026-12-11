@@ -100,7 +100,8 @@ learners' places on placeholder lessons (as "passed", no credit) and moves place
 | 68 | Backtesting and Strategy Evaluation | eedc76d |
 | 69 | Trading Psychology and Discipline | ff116cf |
 | 70 | Taxes and Investing | 3692af6 |
-| 71 | Macroeconomics and Financial Markets | see git log |
+| 71 | Macroeconomics and Financial Markets | 0ed09f6 |
+| 72 | Federal Reserve Policy and Monetary Economics | see git log |
 
 ## Remaining batches
 
