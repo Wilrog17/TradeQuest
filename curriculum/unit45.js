@@ -90,7 +90,7 @@ const lessons = [
     c('A', 'A share fell 4% on 3,200,000 shares; average is 800,000. What is the relative volume?', 'ratio', [3200000, 800000], 'num1', [0.3, 2400000, 3.2], ok => `Divide today by the average: 3,200,000 ÷ 800,000 = ${ok}.`),
     q('A', 'scenario', 'A share drifts up 1% on half its normal volume during a holiday week. What fits?', 'A quiet move with little meaning', ['A powerful new uptrend', 'Proof of strong demand', 'A sign of hidden fraud'], 'Light, holiday trading says little about the business or demand.'),
     q('A', 'scenario', 'Heavy volume appears on the day a share joins a major index, with no other news. Why?', 'Index funds buying the share', ['A sudden change in profits', 'A rise in the firm’s value', 'A pause in trading'], 'Index changes force index funds to buy or sell the share.'),
-    c('A', 'Light-volume day: 150,000 shares versus 600,000 normal. What share of normal is that?', 'share', [150000, 600000], 'pct1', [4, 400, 45], ok => `Divide today by normal: 150,000 ÷ 600,000 = ${ok}.`),
+    c('A', 'Light-volume day: 150,000 shares versus 600,000 normal. What share of normal is that?', 'pctOf', [150000, 600000], 'pct1', [4, 400, 45], ok => `Divide today by normal: 150,000 ÷ 600,000 = ${ok}.`),
     q('N', 'reasoning', 'Why can heavy volume mislead about a company?', 'It may come from routine fund trading', ['Volume is always faked', 'Companies set volume', 'Heavy volume is illegal unless the company approves'], 'Rebalancing or index changes can cause heavy trading.'),
     q('N', 'reasoning', 'Why treat volume as one clue among several?', 'It adds context, not answers', ['It predicts prices exactly', 'It replaces company research', 'It is never useful for anything at all'], 'Volume helps interpret moves but not value.')
   ]
@@ -118,7 +118,7 @@ const lessons = [
     q('A', 'scenario', 'Jo may need her money for a home deposit within a year. What should she favor?', 'Liquid investments', ['Assets that take months to sell', 'A tiny share that trades rarely', 'A long lock-up investment'], 'Money needed soon should be easy to reach.'),
     c('A', 'Selling an illiquid holding worth $20,000 costs 6% in price cuts. What do you receive?', 'product', [20000, 0.94], 'usd', [1200, 21200, 19400], ok => `Keep 94% of the value: $20,000 × 0.94 = ${ok}.`),
     q('A', 'scenario', 'A strong small business has shares that trade rarely. What is true?', 'It can be good but illiquid', ['It must be a poor business', 'It must be liquid if strong', 'It can’t be bought at all'], 'Quality and liquidity are different things.'),
-    c('A', 'Selling costs 0.05% on a $20,000 liquid share holding. How much is that?', 'pctOf', [0.05, 20000], 'usd', [1000, 100, 1], ok => `Take 0.05% of the value: 0.05% × $20,000 = ${ok}.`),
+    c('A', 'Selling costs 0.05% on a $20,000 liquid share holding. How much is that?', 'share', [20000, 0.05], 'usd', [1000, 100, 1], ok => `Take 0.05% of the value: 0.05% × $20,000 = ${ok}.`),
     q('N', 'reasoning', 'Why might a long-term investor accept some illiquidity?', 'For a higher expected reward', ['Illiquid assets never fall', 'Illiquidity removes all risk', 'Liquid assets are banned for long-term investors'], 'Long horizons can tolerate slow selling if paid for it.'),
     q('N', 'reasoning', 'Why isn’t liquidity the same as quality?', 'A great firm can still trade rarely', ['Liquid shares always rise', 'Quality firms can’t be traded', 'Illiquid firms have no real value to their owners'], 'Ease of trading says nothing about the business.')
   ]
@@ -171,9 +171,9 @@ const lessons = [
   quiz: [
     q('F', 'concept', 'Which product do regulators warn can be very hard to sell?', 'A non-traded REIT', ['A large, listed index fund', 'A share in a giant company', 'An insured bank savings account'], 'Non-traded REITs aren’t listed and may limit redemptions.'),
     q('F', 'concept', 'Which describes a lock-up period?', 'A time when money can’t be withdrawn', ['A pause in trading for one share', 'A limit on the price of an order', 'A day when markets are closed'], 'Lock-ups prevent withdrawals for a set time.'),
-    c('A', 'You may redeem 5% of a $40,000 holding each quarter. How much per quarter?', 'pctOf', [5, 40000], 'usd', [200, 8000, 38000], ok => `Take 5% of the holding: 5% × $40,000 = ${ok}.`),
+    c('A', 'You may redeem 5% of a $40,000 holding each quarter. How much per quarter?', 'share', [40000, 5], 'usd', [200, 8000, 38000], ok => `Take 5% of the holding: 5% × $40,000 = ${ok}.`),
     q('A', 'scenario', 'An adviser says a product is “safe because its price never moves.” What should you consider?', 'It may just not be traded', ['It must have no risk', 'It must be liquid', 'Its value is guaranteed'], 'A missing market price can hide changes in value.'),
-    c('A', 'Selling a rarely traded bond worth $10,000 costs 3% in price. How much is that cost?', 'pctOf', [3, 10000], 'usd', [3000, 30, 9700], ok => `Take 3% of the value: 3% × $10,000 = ${ok}.`),
+    c('A', 'Selling a rarely traded bond worth $10,000 costs 3% in price. How much is that cost?', 'share', [10000, 3], 'usd', [3000, 30, 9700], ok => `Take 3% of the value: 3% × $10,000 = ${ok}.`),
     q('A', 'scenario', 'Before buying an illiquid product, what should you ask first?', 'How and how fast could I sell it?', ['What colour is the brochure?', 'Who else has bought it?', 'How old is the salesperson?'], 'Exit routes decide whether you can get money back.'),
     q('N', 'reasoning', 'Why can illiquid investments hide risk?', 'Prices aren’t updated by trading', ['They never lose value', 'Regulators guarantee them', 'They trade every second on major exchanges'], 'Without trades, losses may not show until a sale.'),
     q('N', 'reasoning', 'Why might investors accept illiquidity?', 'For a higher expected return', ['Because it removes risk', 'Because it is required', 'Because illiquid products are always cheaper to own'], 'Some accept slow exits in exchange for more potential reward.')
@@ -201,7 +201,7 @@ const lessons = [
     q('F', 'concept', 'What is forced selling?', 'Selling because you must', ['Selling at a planned target', 'Selling to rebalance calmly', 'Selling after careful study'], 'Forced sellers can’t wait for better prices.'),
     c('A', 'A $0.02 spread widens to $0.50 in a panic. How many times wider?', 'ratio', [0.5, 0.02], 'num1', [0.48, 2.5, 10], ok => `Divide the panic spread by the calm one: 0.50 ÷ 0.02 = ${ok} times.`),
     q('A', 'scenario', 'Sam keeps his house deposit in a volatile small share. A panic hits. What is the risk?', 'He may have to sell at a poor price', ['He will profit from the panic', 'His share can’t fall', 'Spreads will shrink'], 'Money needed soon in illiquid holdings risks forced sales.'),
-    c('A', 'Selling $15,000 in a panic costs 4% more than usual. What is the extra cost?', 'pctOf', [4, 15000], 'usd', [6000, 14400, 60], ok => `Take 4% of the amount: 4% × $15,000 = ${ok}.`),
+    c('A', 'Selling $15,000 in a panic costs 4% more than usual. What is the extra cost?', 'share', [15000, 4], 'usd', [6000, 14400, 60], ok => `Take 4% of the amount: 4% × $15,000 = ${ok}.`),
     q('A', 'scenario', 'Which preparation best avoids forced selling?', 'Keeping near-term money in liquid places', ['Holding all money in one share', 'Borrowing to invest more', 'Ignoring liquidity entirely'], 'Liquid reserves mean you can wait out a panic.'),
     q('N', 'reasoning', 'Why does liquidity vanish when it is most needed?', 'Many sell while buyers step back', ['Exchanges close in panics', 'Shares stop existing', 'Prices are frozen at the previous day’s close'], 'Imbalanced selling meets fewer buyers and quotes.'),
     q('N', 'reasoning', 'Why do circuit breakers exist?', 'To slow extreme falls', ['To guarantee prices', 'To stop all selling for good', 'To raise fees'], 'Pauses give investors time to absorb information and calm down.')
@@ -258,7 +258,7 @@ const lessons = [
     c('A', 'An ETF trades at $49.20 while its holdings are worth $50.00 per share. What is the gap?', 'pctChange', [50, 49.2], 'pct1', [0.8, -0.8, 1.6], ok => `Change divided by holdings’ value: (49.20 − 50.00) ÷ 50.00 = ${ok}.`),
     q('A', 'scenario', 'You need money in six months. Which fund fits best?', 'One holding large, busy shares or cash-like assets', ['One holding rarely traded loans', 'One with a long lock-up', 'One holding tiny private firms'], 'Short horizons need liquid, stable holdings you can sell easily.'),
     q('A', 'scenario', 'In a panic, a niche bond ETF trades well below its holdings’ value. Why?', 'Its holdings are hard to sell quickly', ['The ETF was delisted', 'Bonds stopped paying interest', 'The fund has no holdings'], 'Hard-to-trade holdings can leave the fund price lagging.'),
-    c('A', 'A fund lets investors withdraw 2% of assets a month. How much of $5,000,000 is that?', 'pctOf', [2, 5000000], 'usd', [10000, 1000000, 4900000], ok => `Take 2% of assets: 2% × $5,000,000 = ${ok}.`),
+    c('A', 'A fund lets investors withdraw 2% of assets a month. How much of $5,000,000 is that?', 'share', [5000000, 2], 'usd', [10000, 1000000, 4900000], ok => `Take 2% of assets: 2% × $5,000,000 = ${ok}.`),
     q('N', 'reasoning', 'Why can a fund look liquid but not be?', 'Its shares trade easily but its assets don’t', ['Funds are never liquid', 'Holdings never matter', 'All funds hold only cash, so they are always liquid'], 'The fund’s shares and its holdings are two layers that can differ.'),
     q('N', 'reasoning', 'Why are mismatches tested in a crisis?', 'Many investors want out at once', ['Crises raise all prices', 'Funds close every crisis', 'Assets automatically turn into cash at full value'], 'Mass withdrawals force sales of hard-to-sell assets.')
   ]
@@ -283,8 +283,8 @@ const lessons = [
   quiz: [
     q('F', 'concept', 'Which check comes before buying in the checklist?', 'Average dollar volume', ['Tomorrow’s likely price', 'The company’s logo design', 'What friends are buying now'], 'Dollar volume is the first liquidity check.'),
     q('F', 'concept', 'When a price jumps, what should you check alongside it?', 'Relative volume and the cause', ['Only the size of the jump', 'Only the share’s ticker', 'Only last year’s dividend'], 'Volume and cause help interpret the move.'),
-    c('A', 'You plan $40,000 in a share trading $50,000 a day. What share of daily trading is that?', 'share', [40000, 50000], 'pct1', [125, 8, 0.8], ok => `Divide your order by daily dollar volume: $40,000 ÷ $50,000 = ${ok}.`),
-    c('A', 'Spread $0.06 on a $3.00 share. What is the percentage spread?', 'share', [0.06, 3], 'pct1', [0.06, 20, 0.2], ok => `Divide the spread by the price: $0.06 ÷ $3.00 = ${ok}.`),
+    c('A', 'You plan $40,000 in a share trading $50,000 a day. What share of daily trading is that?', 'pctOf', [40000, 50000], 'pct1', [125, 8, 0.8], ok => `Divide your order by daily dollar volume: $40,000 ÷ $50,000 = ${ok}.`),
+    c('A', 'Spread $0.06 on a $3.00 share. What is the percentage spread?', 'pctOf', [0.06, 3], 'pct1', [0.06, 20, 0.2], ok => `Divide the spread by the price: $0.06 ÷ $3.00 = ${ok}.`),
     q('A', 'scenario', 'A share drops 5% on light volume with no news. What reading fits best?', 'A quiet, less meaningful move', ['A broad, decisive sell-off', 'Certain fraud at the company', 'A guaranteed rebound'], 'Light volume suggests few participants and a less meaningful move.'),
     q('A', 'scenario', 'You need money in three months. The checklist flags long exit time. What fits?', 'Choose a more liquid alternative', ['Buy anyway and hope', 'Double the position', 'Ignore the checklist, since it is only a guide'], 'Near-term money needs easy, low-cost exits.'),
     q('N', 'reasoning', 'Why ask whether you could hold in a panic?', 'Liquidity can vanish when you need it', ['Panics never happen', 'Holding is banned', 'Prices always rise during panics, so holding is easy'], 'If you can hold, you avoid selling into thin markets.'),
@@ -312,7 +312,7 @@ const exam = [
   x(8, 'A', 'scenario', 'A volume spike appears on a day the price fell sharply. What next?', 'Find what happened that day', ['Assume it was random', 'Ignore it', 'Buy at once before the price recovers'], 'Spikes usually mark events worth understanding.'),
   x(9, 'A', 'scenario', 'A fund offers daily access but holds hard-to-sell loans. What is this?', 'A liquidity mismatch', ['A perfect balance', 'A guaranteed fund', 'A cash fund with guaranteed daily prices'], 'Easy access on illiquid assets can fail in stress.'),
   x(9, 'N', 'reasoning', 'Why can a fund’s price lag its holdings in a panic?', 'Its holdings are hard to sell', ['It was delisted', 'Funds have no holdings', 'Prices are fixed by the fund’s managers each day'], 'Illiquid holdings slow the fund’s ability to sell.'),
-  xc(10, 'A', 'You plan $30,000 in a share trading $60,000 a day. What share of daily trading is that?', 'share', [30000, 60000], 'pct1', [200, 5, 0.5], ok => `Divide your order by daily dollar volume: $30,000 ÷ $60,000 = ${ok}.`),
+  xc(10, 'A', 'You plan $30,000 in a share trading $60,000 a day. What share of daily trading is that?', 'pctOf', [30000, 60000], 'pct1', [200, 5, 0.5], ok => `Divide your order by daily dollar volume: $30,000 ÷ $60,000 = ${ok}.`),
   x(10, 'N', 'reasoning', 'Why check liquidity before buying, not after?', 'Exits are hardest when you need them', ['Liquidity never changes', 'Buying fixes liquidity', 'Checks after buying lower the price you paid'], 'Knowing the exit in advance avoids forced, costly sales.')
 ];
 

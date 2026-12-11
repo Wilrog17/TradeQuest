@@ -147,7 +147,7 @@ const lessons = [
     c('A', 'Resistance is $46 and the share closes at $47.00. How far above is the close in percent?', 'pctChange', [46, 47], 'pct1', [1, 2.1, 97.9], ok => `Change divided by the level: (47 − 46) ÷ 46 = ${ok}.`),
     q('A', 'scenario', 'A share closes above resistance on 3× normal volume. How might traders view it?', 'A more convincing breakout', ['A clear false break', 'A breakdown below support', 'A guaranteed doubling'], 'A close beyond the level on heavy volume adds weight.'),
     q('A', 'scenario', 'You bought a breakout, and the next day it falls back below the old level. What fits a careful plan?', 'Follow your pre-set exit for a failed break', ['Buy much more to average down', 'Ignore it, since breaks never fail', 'Remove your exit to avoid a loss'], 'Planned exits limit damage when breaks fail.'),
-    c('A', 'Of 20 breakouts you tracked, 8 failed. What share failed?', 'share', [8, 20], 'pct1', [60, 2.5, 12], ok => `Divide failures by the total: 8 ÷ 20 = ${ok}.`),
+    c('A', 'Of 20 breakouts you tracked, 8 failed. What share failed?', 'pctOf', [8, 20], 'pct1', [60, 2.5, 12], ok => `Divide failures by the total: 8 ÷ 20 = ${ok}.`),
     q('N', 'reasoning', 'Why do many traders wait for a close beyond a level?', 'Brief pokes often reverse', ['Closes are set by the company', 'Intraday prices aren’t real', 'Brokers only fill at the close'], 'A close shows where the period settled after any brief pokes.'),
     q('N', 'reasoning', 'Why keep breakout positions small?', 'Some breaks fail even with every check', ['Breakouts always succeed', 'Small positions earn more', 'Large positions are illegal when buying breakouts'], 'Size limits the damage from failed breaks.')
   ]
@@ -257,7 +257,7 @@ const lessons = [
   quiz: [
     q('F', 'concept', 'What does hindsight bias mean?', 'Seeing past events as more predictable', ['Checking predictions fairly in advance', 'Recording every miss and hit', 'Asking for a second opinion'], 'Looking back makes outcomes seem obvious.'),
     q('F', 'concept', 'Which is a good use of support and resistance?', 'Planning stops and targets', ['Predicting exact turning points', 'Ignoring company news', 'Justifying very large bets'], 'Levels help plan orders and exits, not predict turns.'),
-    c('A', 'You drew 30 levels in advance and 14 held. What share held?', 'share', [14, 30], 'pct1', [53.3, 2.1, 16], ok => `Divide held levels by the total: 14 ÷ 30 = ${ok}.`),
+    c('A', 'You drew 30 levels in advance and 14 held. What share held?', 'pctOf', [14, 30], 'pct1', [53.3, 2.1, 16], ok => `Divide held levels by the total: 14 ÷ 30 = ${ok}.`),
     q('A', 'scenario', 'A share bursts through resistance after winning a huge contract. What explains it best?', 'The business news', ['The level was drawn too high', 'A rule ended resistance', 'The chart reversed roles'], 'Fundamental changes can overrule levels.'),
     q('A', 'scenario', 'Looking back at a chart, every level you see seems to have held. What should you suspect?', 'You are noticing only the levels that worked', ['Levels always hold', 'The chart is fictional', 'Nothing at all'], 'Hindsight hides the levels that failed and keeps the winners.'),
     c('A', 'Level trades gained $1,500 but cost $1,800 in spreads and fees. What is the net?', 'diff', [1500, 1800], 'usd', [3300, 300, 0], ok => `Subtract costs from gains: $1,500 − $1,800 = ${ok}.`),
@@ -285,7 +285,7 @@ const lessons = [
   quiz: [
     q('F', 'concept', 'When should you write a level in your journal?', 'Before the price returns to it', ['After you see whether it held', 'Only when it works out', 'Never, memory is enough'], 'Writing first avoids hindsight changing what you think you saw.'),
     q('F', 'concept', 'What real cost do TradeQuest practice fills leave out?', 'Spreads and slippage', ['Your own reasoning time', 'The share’s price changes', 'Your position size'], 'Practice fills use the simulated price directly.'),
-    c('A', 'A practice portfolio is $100,000 and you risk 1% on a trade. How much is that?', 'pctOf', [1, 100000], 'usd', [100, 10000, 99000], ok => `Take 1% of the portfolio: 1% × $100,000 = ${ok}.`),
+    c('A', 'A practice portfolio is $100,000 and you risk 1% on a trade. How much is that?', 'share', [100000, 1], 'usd', [100, 10000, 99000], ok => `Take 1% of the portfolio: 1% × $100,000 = ${ok}.`),
     c('A', 'You risk $1,000 with $2.50 risk per share. How many shares?', 'ratio', [1000, 2.5], 'int', [2500, 40, 997], ok => `Divide total risk by risk per share: $1,000 ÷ $2.50 = ${ok} shares.`),
     q('A', 'scenario', 'A practice trade hit its stop, but you followed your plan exactly. How should you judge it?', 'A well-run trade that lost', ['A failure of discipline', 'Proof levels never work', 'A reason to drop stops'], 'Following a sound plan is good practice even in a loss.'),
     q('A', 'scenario', 'You moved your stop lower to avoid a loss, and the loss grew. What lesson fits?', 'Stick to the stop you planned', ['Always move stops lower', 'Remove stops entirely so losses never get locked in', 'Double the position'], 'Moving stops to avoid losses usually makes them bigger.'),
@@ -314,7 +314,7 @@ const exam = [
   x(8, 'N', 'reasoning', 'Why can a stop fill below its price?', 'It becomes a market order when triggered', ['Stops are cancelled overnight', 'Brokers ignore stops', 'Stops sell at the day’s high by design'], 'Gaps and fast falls lead to lower fills.'),
   x(9, 'F', 'concept', 'Which is a sound use of levels?', 'Planning stops and targets', ['Predicting the exact day a price will turn', 'Ignoring business news that conflicts with them', 'Justifying a huge bet on one share'], 'Levels are tools for planning orders, not for predicting turns.'),
   x(9, 'A', 'scenario', 'A share falls through support after an outlook cut. What does that show?', 'Business news can overrule levels', ['Levels always hold', 'The chart is wrong', 'Outlooks don’t matter'], 'Fundamental changes can break any level.'),
-  xc(10, 'A', 'You drew 25 levels in advance and 11 held. What share held?', 'share', [11, 25], 'pct1', [56, 2.3, 14], ok => `Divide held levels by the total: 11 ÷ 25 = ${ok}.`),
+  xc(10, 'A', 'You drew 25 levels in advance and 11 held. What share held?', 'pctOf', [11, 25], 'pct1', [56, 2.3, 14], ok => `Divide held levels by the total: 11 ÷ 25 = ${ok}.`),
   x(10, 'N', 'reasoning', 'Why write levels down before the price returns?', 'It avoids hindsight bias', ['It makes them hold', 'It changes prices', 'It is required by brokers before trading near levels'], 'Advance records allow an honest count of hits and misses.')
 ];
 

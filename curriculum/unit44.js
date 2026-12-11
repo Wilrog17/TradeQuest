@@ -60,7 +60,7 @@ const lessons = [
   quiz: [
     q('F', 'concept', 'Why measure a spread as a percentage?', 'To compare shares at different prices', ['To find the company’s yearly profit', 'To work out the dividend yield', 'To set the exchange’s trading hours'], 'Percent makes a $2 share and a $500 share comparable.'),
     q('F', 'concept', 'Which describes a round trip?', 'Buying and later selling the same shares', ['Trading at two exchanges at once', 'Holding a share for exactly a year', 'Selling a share you do not own'], 'Buying in and selling out again is a round trip, costing about one spread.'),
-    c('A', 'Quote $50.00 × $50.10, midpoint $50.05. What is the percentage spread?', 'share', [0.1, 50.05], 'pct2', [0.1, 2, 10], ok => `Divide the spread by the midpoint: $0.10 ÷ $50.05 = ${ok}.`),
+    c('A', 'Quote $50.00 × $50.10, midpoint $50.05. What is the percentage spread?', 'pctOf', [0.1, 50.05], 'pct2', [0.1, 2, 10], ok => `Divide the spread by the midpoint: $0.10 ÷ $50.05 = ${ok}.`),
     c('A', 'You buy 500 shares and the spread is $0.04. Roughly what does one round trip cost?', 'product', [500, 0.04], 'usd', [2, 500.04, 200], ok => `Multiply shares by the spread: 500 × $0.04 = ${ok}.`),
     q('A', 'scenario', 'Two shares both have a $0.05 spread; one costs $5, the other $100. Which costs more to trade in percent?', 'The $5 share', ['The $100 share', 'Both cost the same', 'Neither has a cost'], 'The same dollar spread is a bigger slice of a cheap share.'),
     c('A', 'A trader makes 40 round trips a year at $15 of spread each. What is the yearly spread cost?', 'product', [40, 15], 'usd', [55, 2.67, 6000], ok => `Multiply trips by the cost of each: 40 × $15 = ${ok}.`),
@@ -174,8 +174,8 @@ const lessons = [
   quiz: [
     q('F', 'concept', 'Which kind of fund trades with a bid-ask spread?', 'An exchange-traded fund', ['A mutual fund bought at NAV', 'A savings account at a bank', 'A certificate of deposit'], 'ETFs trade on exchanges with bid and ask quotes, like shares.'),
     q('F', 'concept', 'What does an ETF’s net asset value show?', 'The value of its holdings per share', ['The fund’s last trade price', 'The spread on its shares', 'The fund manager’s salary'], 'NAV values what the fund owns, divided by its shares.'),
-    c('A', 'An ETF is quoted $40.00 × $40.12, midpoint $40.06. What is the percentage spread?', 'share', [0.12, 40.06], 'pct2', [0.12, 12, 3.3], ok => `Divide the spread by the midpoint: $0.12 ÷ $40.06 = ${ok}.`),
-    c('A', 'A $20,000 holding has a 0.65% expense ratio. What is the yearly fee?', 'pctOf', [0.65, 20000], 'usd', [13000, 1300, 1.3], ok => `Take 0.65% of the holding: 0.65% × $20,000 = ${ok}.`),
+    c('A', 'An ETF is quoted $40.00 × $40.12, midpoint $40.06. What is the percentage spread?', 'pctOf', [0.12, 40.06], 'pct2', [0.12, 12, 3.3], ok => `Divide the spread by the midpoint: $0.12 ÷ $40.06 = ${ok}.`),
+    c('A', 'A $20,000 holding has a 0.65% expense ratio. What is the yearly fee?', 'share', [20000, 0.65], 'usd', [13000, 1300, 1.3], ok => `Take 0.65% of the holding: 0.65% × $20,000 = ${ok}.`),
     q('A', 'scenario', 'You plan to trade an ETF in and out weekly. Which cost deserves extra attention?', 'The spread', ['Only the expense ratio', 'The fund’s name', 'The NAV date'], 'Frequent trades pay the spread again and again.'),
     q('A', 'scenario', 'An ETF trades at $50.10 while its NAV is $50.00. What does that mean?', 'It trades slightly above NAV', ['It trades below NAV', 'Its spread is $50.10', 'Its NAV must have been calculated wrongly'], 'Market prices can sit a little above or below NAV.'),
     q('N', 'reasoning', 'Why do niche ETFs often have wider spreads?', 'They trade less or hold harder assets', ['Regulators set their spreads', 'They have no market makers by law', 'They charge no fees'], 'Lighter trading and hard-to-trade holdings raise risk.'),
@@ -286,7 +286,7 @@ const lessons = [
   quiz: [
     q('F', 'concept', 'What is the first step of the quote checklist?', 'Read the bid, ask and sizes', ['Place a market order at once', 'Check the company’s dividend', 'Ask a friend what they think'], 'You need the quote before you can judge it.'),
     q('F', 'concept', 'When does the checklist suggest a limit order?', 'When anything looks unusual', ['Always, without exception', 'Never, as limits are risky', 'Only on the last day of a month'], 'Wide, odd or thin quotes call for price control.'),
-    c('A', 'A quote is $12.00 × $12.06, midpoint $12.03. What is the spread in percent?', 'share', [0.06, 12.03], 'pct2', [0.06, 6, 1.2], ok => `Divide the spread by the midpoint: $0.06 ÷ $12.03 = ${ok}.`),
+    c('A', 'A quote is $12.00 × $12.06, midpoint $12.03. What is the spread in percent?', 'pctOf', [0.06, 12.03], 'pct2', [0.06, 6, 1.2], ok => `Divide the spread by the midpoint: $0.06 ÷ $12.03 = ${ok}.`),
     q('A', 'scenario', 'A share’s usual spread is 0.05%, but today it is 0.8% at midday with no news. What fits?', 'Use a limit or wait', ['Trade a large market order', 'Assume the quote is fine', 'Trade twice as often'], 'An unusual spread is a caution sign, so control the price or wait.'),
     c('A', 'You want 2,400 shares and the ask size is 600. How many times the quote size is your order?', 'ratio', [2400, 600], 'num1', [0.3, 1800, 3000], ok => `Divide your order by the quote size: 2,400 ÷ 600 = ${ok} times.`),
     q('A', 'scenario', 'It is 9:31, just after the open. What does the checklist flag?', 'The time is a caution sign', ['Nothing at all', 'The bid is always wrong', 'The share is closed for trading until noon'], 'Spreads are often wider right after the open.'),
@@ -299,7 +299,7 @@ const lessons = [
 const exam = [
   x(1, 'F', 'concept', 'Which price do you pay when you buy with a market order?', 'About the ask', ['About the bid', 'The midpoint', 'Yesterday’s close'], 'Buyers pay what sellers are asking, the ask.'),
   xc(1, 'A', 'A quote reads $63.20 × $63.28. What is the midpoint?', 'weighted', [[[0.5, 63.2], [0.5, 63.28]]], 'usd2', [0.08, 63.28, 126.48], ok => `Add bid and ask and halve: (63.20 + 63.28) ÷ 2 = ${ok}.`),
-  xc(2, 'A', 'A $0.05 spread on a $2.50 share. What is that in percent?', 'share', [0.05, 2.5], 'pct1', [0.05, 5, 50], ok => `Divide the spread by the price: $0.05 ÷ $2.50 = ${ok}.`),
+  xc(2, 'A', 'A $0.05 spread on a $2.50 share. What is that in percent?', 'pctOf', [0.05, 2.5], 'pct1', [0.05, 5, 50], ok => `Divide the spread by the price: $0.05 ÷ $2.50 = ${ok}.`),
   x(2, 'N', 'reasoning', 'Why does each round trip cost about one spread?', 'You buy at the ask and sell at the bid', ['Brokers charge it twice', 'Spreads double on sales', 'The bid rises automatically after you buy'], 'Paying the high side and receiving the low side costs the gap.'),
   x(3, 'F', 'concept', 'Who quotes both a bid and an ask, ready to trade?', 'A market maker', ['A company’s auditor', 'A listing committee', 'A fund’s board'], 'Market makers stand ready on both sides.'),
   x(3, 'N', 'reasoning', 'Why do spreads pay market makers?', 'Holding shares exposes them to price risk', ['Regulators require a fee', 'Spreads are a tax', 'They never hold shares'], 'Prices can move against the shares they hold.'),

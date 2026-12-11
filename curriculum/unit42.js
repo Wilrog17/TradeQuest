@@ -120,7 +120,7 @@ const lessons = [
   quiz: [
     q('F', 'concept', 'Which comparison does market breadth make?', 'Shares rising versus shares falling', ['Today’s price versus last year’s', 'A firm’s sales versus its costs', 'The bid price versus the ask price'], 'Breadth counts how many shares joined the move.'),
     q('F', 'concept', 'Where is a share trading when it hits a 52-week high?', 'At its highest price in a year', ['At its lowest price in a year', 'At its price on the first trading day', 'At the average of the last 52 weeks'], 'A 52-week high is the top of the past year’s range.'),
-    c('A', '380 shares rose and 120 fell. What share of the 500 rose?', 'share', [380, 500], 'pct1', [31.6, 76, 3.2], ok => `Divide risers by the total: 380 ÷ 500 = ${ok}.`),
+    c('A', '380 shares rose and 120 fell. What share of the 500 rose?', 'pctOf', [380, 500], 'pct1', [31.6, 24, 3.2], ok => `Divide risers by the total: 380 ÷ 500 = ${ok}.`),
     q('A', 'scenario', 'The index is up 1%, but 70% of shares fell. How would you describe the rally?', 'Narrow and possibly fragile', ['Broad and fully confident', 'Impossible, so the data is wrong', 'A sign that every share will rise'], 'A few big gainers lifted the index alone.'),
     c('A', 'There were 30 new highs and 150 new lows. How many lows per high?', 'ratio', [150, 30], 'num1', [0.2, 120, 180], ok => `Divide lows by highs: 150 ÷ 30 = ${ok} lows for each high.`),
     q('A', 'scenario', 'Most shares rise and new highs far outnumber new lows. What does that suggest?', 'Broad, confident mood', ['Widespread fear', 'A market-wide trading halt', 'A narrow, fragile rally'], 'Wide participation and many highs point to confidence.'),
@@ -237,7 +237,7 @@ const lessons = [
     q('A', 'scenario', 'A contrarian buys during panic, and prices fall 10% further first. What happened?', 'They were early, as often happens', ['The contrarian idea is always wrong', 'The market made an error', 'Their value estimate must be zero'], 'Extreme moods can become more extreme before they turn.'),
     c('A', 'Your value estimate is $50 and fear drives the price to $35. What is the gap as a share of value?', 'pctChange', [50, 35], 'pct1', [-15, 42.9, 70], ok => `Change divided by value: (35 − 50) ÷ 50 = ${ok}.`),
     q('A', 'scenario', 'Everyone is bearish, but the firm’s profits are falling fast. What should a contrarian conclude?', 'The gloom may be justified', ['It is a certain buy', 'Fear is always wrong', 'Value no longer matters'], 'Contrarians still need value on their side, not just gloom.'),
-    c('A', 'A contrarian limits a position to 5% of a $20,000 portfolio. How much is that?', 'pctOf', [5, 20000], 'usd', [100, 4000, 19000], ok => `Take 5% of the total: 5% × $20,000 = ${ok}.`),
+    c('A', 'A contrarian limits a position to 5% of a $20,000 portfolio. How much is that?', 'share', [20000, 5], 'usd', [100, 4000, 19000], ok => `Take 5% of the total: 5% × $20,000 = ${ok}.`),
     q('N', 'reasoning', 'Why isn’t contrarian just “do the opposite”?', 'Crowds are often right for long stretches', ['Crowds are always wrong', 'Opposites cost less in fees', 'Rules require it'], 'The real question is whether price has moved far from value.'),
     q('N', 'reasoning', 'Why keep contrarian positions modest?', 'Moods can grow more extreme first', ['Big positions are banned', 'Contrarians never lose', 'Small positions always win over time'], 'Being early can bring losses before any turn.')
   ]
@@ -294,7 +294,7 @@ const lessons = [
     c('A', 'Your value estimate is $60 and the price is $84 in a euphoric market. How far above value?', 'pctChange', [60, 84], 'pct1', [24, 28.6, 140], ok => `Change divided by value: (84 − 60) ÷ 60 = ${ok}.`),
     q('A', 'scenario', 'Panic hits, but a firm you own reports steady sales. What fits the checklist?', 'Review value and follow your plan', ['Sell everything at once', 'Ignore the firm’s results', 'Buy with borrowed money'], 'With the business unchanged, value and plan guide you.'),
     q('A', 'scenario', 'A share fell 15% on a guidance cut while the market was calm. What should you do?', 'Revisit the thesis', ['Blame market mood', 'Ignore it as noise', 'Buy more without checking'], 'A business change calls for a fresh look at the thesis.'),
-    c('A', '420 of 500 shares fell today. What share fell?', 'share', [420, 500], 'pct1', [16, 42, 0.8], ok => `Divide fallers by the total: 420 ÷ 500 = ${ok}.`),
+    c('A', '420 of 500 shares fell today. What share fell?', 'pctOf', [420, 500], 'pct1', [16, 42, 0.8], ok => `Divide fallers by the total: 420 ÷ 500 = ${ok}.`),
     q('N', 'reasoning', 'Why is sentiment a “useful lens but a poor master”?', 'It explains moves but not value', ['It always predicts prices', 'It never affects prices', 'It replaces company reports'], 'Mood helps explain moves; value guides decisions.'),
     q('N', 'reasoning', 'Why practice mood-reading with paper money?', 'It builds calm habits without real loss', ['Paper trades always profit', 'Real markets have no mood', 'It is required by law'], 'Practice builds judgment before real money is at stake.')
   ]
@@ -309,7 +309,7 @@ const exam = [
   x(3, 'F', 'concept', 'What does a bearish investor expect?', 'Prices to fall', ['Prices to keep rising steadily for years', 'Dividends to double', 'Shares to split'], 'Bearish describes an expectation that prices will fall.'),
   xc(3, 'A', 'A firm earns $4 a share. Mood lifts the multiple from 15 to 18. What is the new price?', 'product', [4, 18], 'usd', [60, 22, 12], ok => `Multiply profit per share by the multiple: $4 × 18 = ${ok}.`),
   x(4, 'A', 'scenario', 'The index rose but most shares fell. What does breadth suggest?', 'A narrow rally', ['A broad, confident rally', 'A data error', 'A coming split'], 'A few large gainers lifted the index while most shares slipped.'),
-  xc(4, 'A', '120 of 400 shares rose. What share rose?', 'share', [120, 400], 'pct1', [70, 3.3, 12], ok => `Divide risers by the total: 120 ÷ 400 = ${ok}.`),
+  xc(4, 'A', '120 of 400 shares rose. What share rose?', 'pctOf', [120, 400], 'pct1', [70, 3.3, 12], ok => `Divide risers by the total: 120 ÷ 400 = ${ok}.`),
   x(5, 'A', 'scenario', 'An investor buys “because everyone is making money.” Which feeling is at work?', 'Greed', ['Panic about falling prices', 'Careful analysis', 'Rebalancing'], 'Buying because others profit is a sign of greed.'),
   x(5, 'N', 'reasoning', 'Why does a plan set in calm times help in a panic?', 'It puts facts ahead of fear', ['It stops prices falling', 'It guarantees a profit', 'It tells you exactly when prices will bottom'], 'Calm decisions are less driven by fear or greed.'),
   x(6, 'F', 'concept', 'Which is a common bubble warning sign?', 'Price rising far faster than profits', ['Profits rising faster than price', 'A steady, modest dividend', 'Very few buyers interested'], 'A price far ahead of profits suggests value is not keeping up.'),

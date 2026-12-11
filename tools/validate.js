@@ -33,6 +33,10 @@ function checkQuestion(x, where, out, opts = {}) {
   if (opts.exam && !(Number.isInteger(x.l) && x.l >= 0 && x.l <= 10)) e('exam question needs l (lesson 1-10, or 0 for integrative)');
   if (x.calc) { try { if (compute(x.calc) !== x.o[0]) e(`answer key ${x.o[0]} does not match recomputed ${compute(x.calc)}`); } catch (err) { e('calc check failed: ' + err.message); } }
   else if (x.type === 'calc') out.stats.uncheckedCalc++;
+  /* share(amount, pct) returns money and pctOf(part, total) returns a percent; a percent format on share, or a money
+     format on pctOf, means the two were swapped (this happened in Units 42–47 before it was caught). */
+  if (x.calc && x.calc.fn === 'share' && /^pct/.test(x.calc.fmt)) e('share() returns an amount, not a percent: use pctOf(part, total)');
+  if (x.calc && x.calc.fn === 'pctOf' && /^usd/.test(x.calc.fmt)) e('pctOf() returns a percent, not an amount: use share(amount, pct)');
   plainCheck(x, opts.plain, m => e(m));
 }
 /* Plain-language limits. In strict mode an over-long part is an error; otherwise it is counted for review. */

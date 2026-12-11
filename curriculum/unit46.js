@@ -116,7 +116,7 @@ const lessons = [
   quiz: [
     q('F', 'concept', 'What does a long candle body show?', 'A large move from open to close', ['A large number of shares traded', 'A big gap between bid and ask', 'A long time since the last trade'], 'Body size is the open-to-close move, so a long body is a big move.'),
     q('F', 'concept', 'A candle has a small body inside a wide range. What does that show?', 'A back-and-forth period', ['A steady, one-way move', 'No movement at all', 'A guaranteed reversal in the next period'], 'The price travelled but ended near its open.'),
-    c('A', 'A body is $2.40 and the range is $3.00. What share of the range is the body?', 'share', [2.4, 3], 'pct1', [0.6, 125, 24], ok => `Divide body by range: 2.40 ÷ 3.00 = ${ok}.`),
+    c('A', 'A body is $2.40 and the range is $3.00. What share of the range is the body?', 'pctOf', [2.4, 3], 'pct1', [0.6, 125, 24], ok => `Divide body by range: 2.40 ÷ 3.00 = ${ok}.`),
     c('A', 'Open $70.00, close $70.35, high $72, low $68. What is the body size?', 'diff', [70.35, 70], 'usd2', [4, 140.35, 1.65], ok => `Subtract the open from the close: 70.35 − 70.00 = ${ok}.`),
     q('A', 'scenario', 'A long rising body appears on a quiet day with tiny volume. What is sensible?', 'Treat it with caution', ['Treat it as a certain signal', 'Buy as much as possible', 'Assume a data error'], 'Light volume makes a single candle less meaningful.'),
     q('A', 'scenario', 'A long falling body appears on the day of a profit warning. What fits?', 'Sellers reacted strongly to news', ['The warning was ignored', 'Buyers controlled the day', 'Nothing happened, since warnings rarely matter'], 'A long red body with bad news shows a strong reaction.'),
@@ -145,7 +145,7 @@ const lessons = [
     q('F', 'concept', 'What does a long upper wick show?', 'Higher prices were reached but not held', ['The price closed at its high', 'The price never rose above the open', 'Volume was higher than usual, with no change in price'], 'The price fell back from the high before the close.'),
     q('F', 'concept', 'What does a long lower wick show?', 'Lower prices drew buyers back', ['The price closed at its low', 'The price never fell below the open', 'The share paid a dividend'], 'The price recovered from the low before the close.'),
     c('A', 'Body top $25.00, high $27.00. How long is the upper wick?', 'diff', [27, 25], 'usd2', [52, 0.93, 25], ok => `Subtract the body top from the high: $27.00 − $25.00 = ${ok}.`),
-    c('A', 'Lower wick $1.50 and range $2.00. What share of the range is the lower wick?', 'share', [1.5, 2], 'pct1', [133.3, 50, 1.5], ok => `Divide wick by range: 1.50 ÷ 2.00 = ${ok}.`),
+    c('A', 'Lower wick $1.50 and range $2.00. What share of the range is the lower wick?', 'pctOf', [1.5, 2], 'pct1', [133.3, 50, 1.5], ok => `Divide wick by range: 1.50 ÷ 2.00 = ${ok}.`),
     q('A', 'scenario', 'A long upper wick formed from one odd trade on very light volume. What is sensible?', 'Give it little weight', ['Treat it as a strong signal', 'Sell everything at once', 'Assume the high will return'], 'A single trade on light volume says little.'),
     q('A', 'scenario', 'A candle has long wicks both above and below a small body. What does it show?', 'Wide swings both ways', ['A calm, steady day', 'No trading at all', 'A certain breakout to new highs in the next period'], 'Long wicks on both sides show a jumpy period.'),
     q('N', 'reasoning', 'Why is “rejected” a description, not a forecast?', 'It reports what happened, not what will', ['Rejected prices never return', 'Rejection is set by the exchange', 'Wicks are random'], 'Future periods bring new orders and news.'),
@@ -175,7 +175,7 @@ const lessons = [
     c('A', 'Open $30.10, close $30.08. How big is the body?', 'diff', [30.1, 30.08], 'usd2', [60.18, 0.2, 30.09], ok => `Subtract the close from the open: 30.10 − 30.08 = ${ok}.`),
     q('A', 'scenario', 'A doji forms on a quiet holiday afternoon. What is sensible?', 'Give it little weight', ['Treat it as a strong signal', 'Sell all holdings', 'Buy as much as possible'], 'Quiet days often produce doji that mean little.'),
     q('A', 'scenario', 'After ten rising days, a doji appears on heavy volume. What is a fair response?', 'Watch more closely for what follows', ['Assume the rise is over', 'Assume the rise will double', 'Ignore all later candles'], 'It hints at slowing buying but proves nothing.'),
-    c('A', 'A body is $0.05 and the range $2.50. What share of the range is the body?', 'share', [0.05, 2.5], 'pct1', [50, 0.05, 20], ok => `Divide body by range: 0.05 ÷ 2.50 = ${ok}.`),
+    c('A', 'A body is $0.05 and the range $2.50. What share of the range is the body?', 'pctOf', [0.05, 2.5], 'pct1', [50, 0.05, 20], ok => `Divide body by range: 0.05 ÷ 2.50 = ${ok}.`),
     q('N', 'reasoning', 'Why shouldn’t you act on a doji alone?', 'Doji are common and often followed by nothing', ['Doji are always wrong', 'Doji only form on Mondays', 'Doji are banned from trading strategies by regulators'], 'Frequent shapes rarely carry strong signals on their own.'),
     q('N', 'reasoning', 'Why track how often a pattern is followed by nothing?', 'It keeps expectations realistic', ['It changes the pattern', 'It guarantees profit', 'It removes noise from the chart so patterns work better'], 'Remembering the misses guards against seeing only hits.')
   ]
@@ -231,7 +231,7 @@ const lessons = [
     c('A', 'Yesterday’s low was $62.00. Today’s high is $58.40. What is the gap?', 'diff', [62, 58.4], 'usd2', [120.4, 0.36, 4.6], ok => `Subtract today’s high from yesterday’s low: 62.00 − 58.40 = ${ok}.`),
     q('A', 'scenario', 'Your stop to sell is at $38. The share gaps from $40 to $34. What is likely?', 'A fill near $34', ['A fill at exactly $38', 'No fill at all', 'A fill at $40'], 'No trades happened at $38, so the order fills lower.'),
     q('A', 'scenario', 'Results are due tonight. What helps limit gap damage?', 'A position size you can afford to gap', ['A stop order that guarantees a price', 'Doubling the position before results', 'Ignoring the results date'], 'No order guarantees a price across a gap.'),
-    c('A', 'A $5,000 position gaps down 18%. What is the loss?', 'pctOf', [18, 5000], 'usd', [4100, 90, 5900], ok => `Take 18% of the position: 18% × $5,000 = ${ok}.`),
+    c('A', 'A $5,000 position gaps down 18%. What is the loss?', 'share', [5000, 18], 'usd', [4100, 90, 5900], ok => `Take 18% of the position: 18% × $5,000 = ${ok}.`),
     q('N', 'reasoning', 'Why can’t a waiting order fill inside a gap?', 'No trades happened at those prices', ['Gaps freeze all orders', 'Brokers cancel them by law', 'Gaps are drawn by hand, so orders inside them are void'], 'The price jumped past those levels without trading there.'),
     q('N', 'reasoning', 'Why is “gaps always close” not a safe rule?', 'Some gaps stay open for a long time', ['Gaps never happen', 'Gaps always close within an hour', 'Gaps close by regulation before the next results date'], 'There is no reliable rule for when gaps fill.')
   ]
@@ -257,7 +257,7 @@ const lessons = [
   quiz: [
     q('F', 'concept', 'Which describes confirmation bias?', 'Remembering hits and forgetting misses', ['Checking facts before acting', 'Counting every result fairly', 'Asking others to review your work'], 'People notice evidence that fits what they believe.'),
     q('F', 'concept', 'What can a candle chart reliably show?', 'How trading went in past periods', ['Exactly where prices go next', 'The company’s future profits', 'Which news will come out'], 'Candles describe history, not the future.'),
-    c('A', 'A pattern appeared 50 times and was followed by a rise 27 times. What share is that?', 'share', [27, 50], 'pct1', [23, 2.7, 185], ok => `Divide rises by appearances: 27 ÷ 50 = ${ok}.`),
+    c('A', 'A pattern appeared 50 times and was followed by a rise 27 times. What share is that?', 'pctOf', [27, 50], 'pct1', [23, 2.7, 185], ok => `Divide rises by appearances: 27 ÷ 50 = ${ok}.`),
     q('A', 'scenario', 'Looking back, a pattern appears before every big rise you can see. What should you question?', 'How many times it appeared with no rise', ['Nothing, it clearly works', 'Whether the chart is real', 'The colour of the candles'], 'Hindsight hides the failures that came to nothing.'),
     q('A', 'scenario', 'A pattern “worked” 55% of the time before costs. What else must you check?', 'Whether costs erase the edge', ['Nothing more is needed', 'Only the best example', 'Only the share’s logo and sector, nothing else'], 'Trading costs can turn a small edge into a loss.'),
     c('A', 'A pattern gives $60 average gain but costs $70 a trade. What is the net per trade?', 'diff', [60, 70], 'usd', [130, 10, 0], ok => `Subtract costs from the gain: $60 − $70 = ${ok} per trade.`),
@@ -288,7 +288,7 @@ const lessons = [
     c('A', 'A 1M chart opened at $52 and the latest close is $57.20. What is the change?', 'pctChange', [52, 57.2], 'pct1', [5.2, 9.1, 109.1], ok => `Change divided by the start: (57.20 − 52) ÷ 52 = ${ok}.`),
     q('A', 'scenario', 'The biggest candle on a chart sits beside a fictional news marker. What fits?', 'The news may explain the move', ['The marker is unrelated by rule', 'The candle must be an error', 'News never moves prices'], 'Linking big candles to news helps explain them.'),
     q('A', 'scenario', 'A share looks calm on the 1Y range but jumpy on 1D. What fits?', 'Daily noise inside a calmer long trend', ['The 1Y chart is broken', 'The share changed company', 'Ranges show different shares with the same name'], 'Short ranges show more noise than long ones.'),
-    c('A', 'Your 6 practice buys came after long rising candles 5 times. What share is that?', 'share', [5, 6], 'pct1', [16.7, 1.2, 30], ok => `Divide those buys by all buys: 5 ÷ 6 = ${ok}.`),
+    c('A', 'Your 6 practice buys came after long rising candles 5 times. What share is that?', 'pctOf', [5, 6], 'pct1', [16.7, 1.2, 30], ok => `Divide those buys by all buys: 5 ÷ 6 = ${ok}.`),
     q('N', 'reasoning', 'Why describe charts without forecasting?', 'It keeps you honest about what you know', ['Forecasts are always right', 'Descriptions change prices', 'It is required by law'], 'Describing facts avoids false confidence.'),
     q('N', 'reasoning', 'Why review your own trade markers on the chart?', 'They reveal habits such as chasing', ['They set future prices', 'They earn bonus XP by rule', 'They remove trading costs from earlier practice trades'], 'Seeing where you traded shows patterns in your behavior.')
   ]
@@ -302,7 +302,7 @@ const exam = [
   x(2, 'A', 'scenario', 'Open $33, close $35, high $36, low $32. Which is true?', 'It is a rising candle with wicks both ways', ['It is a falling candle with no wicks', 'It is a doji with no body', 'It has no lower wick at all'], 'Close above open, with a high above and a low below the body.'),
   x(3, 'F', 'concept', 'What does each candle on a weekly chart represent?', 'One week of trading', ['One day of trading', 'One minute of trading', 'One year of trading'], 'Weekly candles sum up a full week of trading in one shape.'),
   x(3, 'N', 'reasoning', 'Why do long-term investors favour longer timeframes?', 'They smooth out short-term noise', ['They show future prices', 'They cost less to view', 'They hide all losses so the chart always looks calm'], 'Longer candles show the bigger picture and hide daily noise.'),
-  xc(4, 'A', 'A body is $1.80 and the range $2.00. What share of the range is the body?', 'share', [1.8, 2], 'pct1', [111.1, 18, 0.2], ok => `Divide body by range: 1.80 ÷ 2.00 = ${ok}.`),
+  xc(4, 'A', 'A body is $1.80 and the range $2.00. What share of the range is the body?', 'pctOf', [1.8, 2], 'pct1', [111.1, 18, 0.2], ok => `Divide body by range: 1.80 ÷ 2.00 = ${ok}.`),
   x(4, 'N', 'reasoning', 'Why is one long body not a forecast?', 'The next period brings new orders and news', ['Bodies are random', 'Long bodies never repeat', 'Candles show only volume'], 'Each period reflects fresh information and new orders.'),
   x(5, 'F', 'concept', 'A candle dips far below its body, then closes higher. What does that show?', 'Lower prices were reached but not held', ['The close was the low', 'There was no trading', 'A dividend was paid and the price adjusted down'], 'The price recovered from the low before the close.'),
   x(5, 'A', 'scenario', 'A long wick came from one odd trade on light volume. What is sensible?', 'Give it little weight', ['Treat it as a strong signal', 'Sell at once', 'Buy at once'], 'Single trades on light volume say little.'),
@@ -313,7 +313,7 @@ const exam = [
   xc(8, 'A', 'Yesterday’s high was $18.20; today’s low is $19.60. What is the gap?', 'diff', [19.6, 18.2], 'usd2', [37.8, 0.14, 1.04], ok => `Subtract yesterday’s high from today’s low: 19.60 − 18.20 = ${ok}.`),
   x(8, 'A', 'scenario', 'A stop to sell sits at $27, and the share gaps from $30 to $24. What is likely?', 'A fill near $24', ['A fill at $27', 'No fill', 'A fill at $30'], 'No trades occurred at $27, so the order fills lower.'),
   x(9, 'F', 'concept', 'A trader recalls every pattern that worked and none that failed. What is going wrong?', 'Noticing hits and ignoring misses', ['Counting every result', 'Testing ideas fairly', 'Asking others for second opinions on your work'], 'People tend to see evidence that fits their beliefs.'),
-  xc(9, 'A', 'A pattern appeared 80 times and led to a rise 41 times. What share is that?', 'share', [41, 80], 'pct1', [39, 4.1, 195.1], ok => `Divide rises by appearances: 41 ÷ 80 = ${ok}.`),
+  xc(9, 'A', 'A pattern appeared 80 times and led to a rise 41 times. What share is that?', 'pctOf', [41, 80], 'pct1', [39, 4.1, 195.1], ok => `Divide rises by appearances: 41 ÷ 80 = ${ok}.`),
   x(10, 'F', 'concept', 'What do markers on TradeQuest charts show?', 'Fictional news and your trades', ['Real company news', 'Other players’ trades', 'Future price targets set by TradeQuest’s analysts'], 'Markers show simulated news and your practice trades.'),
   x(10, 'N', 'reasoning', 'Why describe a chart before forming a view?', 'It separates facts from guesses', ['Descriptions set prices', 'Views are always wrong', 'It is required before the app lets you trade at all'], 'Starting with facts avoids false confidence.')
 ];
