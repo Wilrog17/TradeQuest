@@ -79,7 +79,8 @@ learners' places on placeholder lessons (as "passed", no credit) and moves place
 | 47 | Support and Resistance | 889a915 |
 | 48 | Trends and Moving Averages | 937757b |
 | 49 | Technical Indicators | 0ab3d3b |
-| 50 | Combining Technical and Fundamental Analysis | see git log |
+| 50 | Combining Technical and Fundamental Analysis | a3a31c9 |
+| 51 | Introduction to Portfolio Management | see git log |
 
 ## Remaining batches
 
