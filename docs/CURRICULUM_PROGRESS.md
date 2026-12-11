@@ -104,7 +104,8 @@ learners' places on placeholder lessons (as "passed", no credit) and moves place
 | 72 | Federal Reserve Policy and Monetary Economics | da6571a |
 | 73 | Market History and Financial Crises | d57e0d2 |
 | 74 | Global Markets and Currency Exchange | 2880443 |
-| 75 | International Investing | see git log |
+| 75 | International Investing | 44af993 |
+| 76 | Options and Derivatives: Concepts and Risks | see git log |
 
 ## Remaining batches
 
@@ -195,3 +196,4 @@ labels, with fictional numbers, no success rates and no named indexes or histori
 - **Time-sensitive facts** (IRS limits, rates) are listed in each unit file's header comment with the date checked.
 - **Unit 74 (Global Markets and Currency Exchange):** no foreign-exchange or international-investing primary source is in the registry; exchange rates, tariffs and fees are fictional teaching numbers. Add an official FX/international source (e.g. SEC Investor.gov on international investing) before launch.
 - **Unit 75 (International Investing):** no primary source on international investing, ADRs or foreign dividend withholding is in the registry. The foreign tax credit (and that it generally can’t be used for tax withheld inside an IRA) is stated qualitatively with a pointer to IRS guidance; all weights, fees and withholding rates are fictional. Add Investor.gov's international-investing bulletin and IRS Topic 856 (Foreign Tax Credit) before launch.
+- **Unit 76 (Options and Derivatives: Concepts and Risks):** futures content rests on the CFTC's Basics of Futures Trading, but no primary source on listed equity options is in the registry. Calls, puts, payoffs, the 100-share contract, broker options approval and the *Characteristics and Risks of Standardized Options* disclosure are taught as standard definitions with fictional prices. Add Investor.gov's options bulletin and FINRA's options page before launch.
