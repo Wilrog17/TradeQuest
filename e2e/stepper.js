@@ -63,6 +63,15 @@ const SHOTS = process.env.SHOTS;
         await p.reload(); await p.waitForSelector('.lstepper');
         assert.equal(await p.locator(`.lstep[data-s="${k}"] [data-req][data-done]`).count(), req, 'activities remembered');
         assert.equal(await p.locator('[data-lv=next]').getAttribute('aria-disabled'), 'false');
+        /* ...and in a new browser with empty storage: they are saved with the account. */
+        await p.waitForTimeout(400);
+        const other = await b.newContext({viewport: {width: 1280, height: 900}}), q = await other.newPage();
+        await q.goto(B); await q.click('[data-a="switch"]'); await q.waitForSelector('#email');
+        await q.fill('#email', 'stepper@example.test'); await q.fill('#pw', 'correct horse battery'); await q.click('#auth button'); await q.waitForSelector('nav a');
+        await q.goto(B + '#learn/lesson/0'); await q.waitForSelector('.lstepper');
+        assert.equal(await q.locator(`.lstep[data-s="${k}"] [data-req][data-done]`).count(), req, 'activities remembered on another device');
+        await other.close();
+        ok('finished activities stay finished after a refresh and in another browser');
       }
       if (k === 4) {
         /* A step save lost on the way (a dropped connection) must not trap the learner before the knowledge check. */

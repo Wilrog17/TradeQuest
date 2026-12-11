@@ -194,13 +194,15 @@ function go(st, at) {
   show(st, at, true);
   if (onStep) onStep(at);
 }
-/* Finished activities are remembered for this browser tab, so a refresh does not ask for them again. */
-let actKey = null;
-const actStore = () => { try { return JSON.parse(sessionStorage.getItem(actKey)) || {}; } catch { return {}; } };
+/* Finished activities are saved with the account (opts.acts, opts.onAct) and in this browser, so another tab, a later
+   visit or a refresh does not ask for them again. */
+let actKey = null, onAct = null;
+const actStore = () => { try { return JSON.parse(localStorage.getItem(actKey)) || {}; } catch { return {}; } };
 const actId = box => { const sec = box.closest('.lstep'); return sec ? [sec.dataset.s, [...sec.querySelectorAll('[data-req]')].indexOf(box)].join(':') : null; };
 function done(box) {
   box.dataset.done = '1'; const st = box.closest('.lstepper'); if (st) gate(st);
-  const id = actId(box); if (actKey && id) { const d = actStore(); d[id] = 1; try { sessionStorage.setItem(actKey, JSON.stringify(d)); } catch {} }
+  const id = actId(box); if (actKey && id) { const d = actStore(); d[id] = 1; try { localStorage.setItem(actKey, JSON.stringify(d)); } catch {} }
+  if (id && onAct) onAct(id);
 }
 /* Shows a remembered activity as finished, with its answer. */
 function restore(box) {
@@ -218,8 +220,9 @@ function init(container, view, opts={}) {
   container.querySelectorAll('[data-tool]').forEach(el => TOOLS[el.dataset.tool].run(el));
   /* Quick checks and sort-it items count as activities on their screen. */
   container.querySelectorAll('.lstep [data-check], .lstep .item[data-ans]').forEach(x => x.setAttribute('data-req',''));
-  actKey = opts.key ? 'tq-acts-' + opts.key : null;
-  if (actKey) { const d = actStore(); container.querySelectorAll('.lstep [data-req]').forEach(box => { if (d[actId(box)]) restore(box); }); }
+  actKey = opts.key!==undefined && opts.key!==null ? 'tq-acts-' + opts.key : null; onAct = opts.onAct || null;
+  const saved = new Set(opts.acts || []);
+  if (actKey || saved.size) { const d = actKey ? actStore() : {}; container.querySelectorAll('.lstep [data-req]').forEach(box => { const id = actId(box); if (d[id] || saved.has(id)) restore(box); }); }
   const st = container.querySelector('.lstepper'); if (st) show(st, +st.dataset.at, false);
 }
 const near = (a, b, dp) => Math.abs(a-b) <= Math.max(Math.abs(b)*0.005, 0.5*10**-dp, 1e-9);

@@ -64,6 +64,13 @@ const num = s => Number(String(s).replace(/[^0-9.\-]/g, ''));
     await p.goto(B + '#market/BYTE.TQ'); await p.waitForSelector('.pchart'); await p.click('[data-a=ma]'); await p.waitForSelector('.pc-ma');
     await p.evaluate(() => { document.querySelector('.pchart').dataset.keep = '1'; }); await p.waitForTimeout(11000);
     assert.equal(await p.evaluate(() => document.querySelector('.pchart')?.dataset.keep), '1', 'live candle still updates in place with the overlay');
+    /* The overlay's newest point is the average of the last 20 closes, including the live one, as the price moves. */
+    const maGap = await p.evaluate(() => { const f = document.querySelector('.pchart'), lo = +f.dataset.lo, hi = +f.dataset.hi;
+      const closes = () => f.dataset.bars.split(' ').map(x => +x.split('_')[4]), last = f.dataset.bars.split(' ').at(-1).split('_').map(Number);
+      const c = lo + (hi - lo) * 0.85; if (!Charts.live(f, {t: last[0], o: last[1], h: Math.max(last[2], c), l: Math.min(last[3], c), c, v: last[5]})) return 'redrawn';
+      const avg = closes().slice(-20).reduce((a, x) => a + x, 0) / 20, y = +document.querySelector('.pc-ma').getAttribute('points').trim().split(' ').at(-1).split(',')[1];
+      return Math.abs(y - (hi - avg) / (hi - lo) * 300); });
+    assert.ok(typeof maGap === 'number' && maGap < 0.2, `MA 20 newest point follows the live close (${maGap})`);
     ok('MA 20 draws a moving average, and the live candle keeps updating in place with it');
 
     /* End the preview: back to Free, nothing lost. */

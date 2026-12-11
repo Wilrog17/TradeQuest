@@ -492,7 +492,7 @@ function render() {
   m.innerHTML=views[r]();
   if (revealCharts) { CHART_KINDS.forEach(k => m.querySelectorAll(`[data-kind="${k}"]`).forEach(e => e.classList.add('reveal'))); revealCharts=false; }
   was.forEach(u=>m.querySelector(`details[data-u="${u}"]`)?.setAttribute('open',''));
-  if (page?.type==='lesson' && page.r.lesson) { const i=page.i; LessonView.init(m, V, {key:i, onStep: at => saveStep(i, at)}); }
+  if (page?.type==='lesson' && page.r.lesson) { const i=page.i; LessonView.init(m, V, {key:i, acts:page.r.acts, onStep: at => saveStep(i, at), onAct: id => { (page.r.acts||(page.r.acts=[])).push(id); stepChain=stepChain.then(() => api('lessonAct',{i,id})).catch(() => {}); }}); }
   m.querySelectorAll('[data-kind="pricechart"]').forEach(markDraw);
   hydrate(m);
 }

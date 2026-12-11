@@ -173,3 +173,31 @@ chart, portfolio and plans at 390px (iPhone), 820px (iPad) and 1440px (desktop) 
 errors. These are Chromium viewports at phone, tablet and desktop widths, not Safari on real devices; real-device
 checks are listed in the launch checklist. A computed-style check confirms glass and blur on the three feature
 surfaces and solid fills elsewhere. `npm run curriculum:validate`: 0 errors, 0 warnings.
+
+## Next phase: improvements before Units 39–80
+
+| Phase | What changed | Tests |
+|---|---|---|
+| Chart opening | On a stock chart's first open in a visit, candles are drawn left to right (about 0.85 s, stepped per bar). Not replayed on range changes, reloads of the same chart or live updates; none under reduced motion | `e2e/chartdraw.js` |
+| Appearance | Profile → Appearance: Dark (default), Light, System. Saved with the account and in the browser; applied before first paint by `theme.js` (no flash). Light theme has its own palette and chart colours (contrast ≥ 4.5:1 for text) | `e2e/theme.js` |
+| Profile | Achievements are a collapsible section with earned and locked badges and progress; open or closed is remembered (account and browser). Career path moved here from Home | `e2e/profile.js`, `e2e/check.js` |
+| Quiz difficulty | Plain-language limits (question ≤ 110, option ≤ 60 characters, explanation ≤ 220) are now errors for every unit; Units 1–24 rewritten to meet them, answer-length giveaways removed, NOT-style questions rewritten as positive ones | `npm run curriculum:validate`, `curriculum.test.js` |
+| Home | Welcome and Continue learning, daily goal, XP and level, streak, Your progress (lessons, unit exams, current unit), Practice trading, Today’s missions. Watchlist (still in Markets), Recent achievements and Next milestone (in Profile), Market overview (Markets) removed from Home | `e2e/smoke.js`, `e2e/journey.js` |
+| Premium | $4.99/month from one constant, shown on Plans and every locked card; extra practice drills (Premium, refused on Free by the server); locked cards explain the benefit; challenges and advanced scenarios listed as planned. No checkout or billing | `test.js`, `e2e/premium.js` |
+
+### Technical fixes
+
+1. **Practice activities**: finished activities are saved with the account (`lessonAct`) and in localStorage, so they
+   stay finished in other tabs, later sessions and other devices (previously one browser tab only).
+2. **Live candle high/low**: from the 5-second cutover the server's bar high/low now include every 5-second price
+   (finished minutes cached). Before, about 38% of ticks fell outside the server's bar, so a live candle shrank
+   when re-fetched. A test checks every tick of the newest 1D, 1W and 1M bars.
+3. **Moving average**: the MA 20 overlay's newest point now follows the live close; before, it stayed at the value
+   from the last full redraw.
+4. **Duplicate rewards**: confirmed none. Each request reads and saves the record with nothing awaited in between;
+   tests cover XP once per lesson and exam, and badges once.
+5. **Lesson progress and answers**: confirmed persisted on the server (`lsteps`, knowledge check in progress);
+   `e2e/stepper.js` covers refresh mid-lesson and mid-check.
+6. **Theme**: confirmed consistent across reloads, browsers and the System setting (`e2e/theme.js`).
+7. **Progression**: confirmed enforced on the server (locked lessons, one screen at a time, every screen before the
+   check, the whole unit before the exam); covered by `test.js` and `e2e/check.js`.

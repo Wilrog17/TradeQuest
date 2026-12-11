@@ -527,3 +527,24 @@ test('every published lesson can deal a full check that covers all three levels'
     assert.deepEqual([...new Set(r.questions.map(q=>q.level))].sort(), ['A','F','N'], 'lesson '+i);
   }
 });
+test('finished lesson activities are saved with the account and come back when the lesson reopens', () => {
+  const s = TQ.fresh();
+  assert.deepEqual(TQ.act(s,'lesson',{i:0}).acts, []);
+  assert.deepEqual(TQ.act(s,'lessonAct',{i:0,id:'2:0'}).acts, ['2:0']);
+  TQ.act(s,'lessonAct',{i:0,id:'2:0'}); TQ.act(s,'lessonAct',{i:0,id:'3:1'});
+  assert.deepEqual(TQ.act(s,'lesson',{i:0}).acts, ['2:0','3:1'], 'no duplicates');
+  assert.ok(TQ.act(s,'lessonAct',{i:0,id:'<b>'}).error); assert.ok(TQ.act(s,'lessonAct',{i:1,id:'1:0'}).error, 'locked lesson refused');
+  const back = TQ.migrate(JSON.parse(JSON.stringify(s))); assert.deepEqual(TQ.act(back,'lesson',{i:0}).acts, ['2:0','3:1'], 'survives a save and load');
+  assert.ok(!('lacts' in TQ.view(s,Date.now(),0)));
+});
+test('a live candle built from 5-second quotes stays inside the bar the server returns for the same moment', () => {
+  const S = require('./sim'), sim = S.createSim(TQ.COMPANIES), now = S.FINE + 3 * 864e5 + 7 * 6e4 + 35e3;
+  let n = 0;
+  for (const range of ['1D', '1W', '1M']) for (const c of TQ.COMPANIES.slice(0, 4)) {
+    const pts = sim.candles(c.k, range, now).points, last = pts.at(-1), from = pts.at(-2).t;
+    for (let t = Math.ceil(from / S.TICK) * S.TICK + S.TICK; t <= last.t; t += S.TICK) {
+      const p = sim.priceAt(c.k, t); n++; assert.ok(p <= last.h && p >= last.l, `${c.k} ${range}: ${p} outside ${last.l}–${last.h}`);
+    }
+  }
+  assert.ok(n > 1000);
+});
