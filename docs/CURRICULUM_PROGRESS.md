@@ -127,7 +127,7 @@ Titles and order come from `curriculum/map.js` and are not changed.
 ## Checks after each unit
 
 `npm test`, `npm run curriculum:validate` (0 errors, 0 warnings). After each batch also `npm run e2e` and
-`npm run build-model`. Last full run (after Unit 60, portfolio-block checkpoint, 2026-12-11): 152 tests pass; validate 0 errors; `npm run e2e`
+`npm run build-model`. Last full run (after Unit 70, trading-and-tax checkpoint, 2026-12-11): 152 tests pass; validate 0 errors; `npm run e2e`
 exit 0 (all suites ok); `npm run build:model` exit 0.
 
 ## Source gaps (taught qualitatively)
@@ -163,6 +163,9 @@ labels, with fictional numbers, no success rates and no named indexes or histori
   no capital-gains rates, thresholds, capital-loss deduction limit or wash-sale window, and rates in calculations are
   labelled as examples. The 2026 IRA ($7,500) and 401(k) ($24,500) limits are sourced. Add IRS Topic no. 409 and
   Publication 550 before launch.
+- **Unit 71** (Macroeconomics and Financial Markets): no BEA (GDP) or BLS employment-situation source. GDP, the
+  business cycle, the unemployment rate and fiscal policy are taught as standard definitions with fictional figures;
+  no actual GDP, unemployment or deficit numbers and no recession dates. CPI, Fed goals and the 2% PCE target are sourced.
 
 ## Known issues found and fixed
 
