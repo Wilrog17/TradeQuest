@@ -85,6 +85,18 @@ test('tools/restore.js restores a backup over the live file, keeps the old files
   assert.equal((await s.post('login', {email: 'after@example.com', password: 'correct horse battery'})).status, 200, 'data written after the restore survives a rerun');
 });
 
+test('abuse-limit rows (addresses, emails) older than 10 minutes are cleared when the server starts', async t => {
+  const file = path.join(tmp(t), 'old.db');
+  let s = await boot(t, file); await s.stop();
+  const db = new DatabaseSync(file);
+  db.prepare('INSERT INTO attempts VALUES(?,?)').run('fail:old@example.com', Date.now() - 3600000);
+  db.prepare('INSERT INTO attempts VALUES(?,?)').run('ip:203.0.113.9', Date.now() - 1000);
+  db.close();
+  s = await boot(t, file);
+  const keys = s.server.db.prepare('SELECT key FROM attempts').all().map(r => r.key);
+  assert.ok(!keys.includes('fail:old@example.com'), 'the hour-old row is gone'); assert.ok(keys.includes('ip:203.0.113.9'), 'a recent row is kept');
+});
+
 test('JSON and text files are gzipped when the browser accepts it; fonts are not; Vary is set', async t => {
   const s = await boot(t); await signup(s, 'z@example.com');
   const r = await s.post('state', {}, {'Accept-Encoding': 'gzip'});
