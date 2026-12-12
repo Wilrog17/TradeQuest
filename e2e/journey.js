@@ -18,7 +18,8 @@ const money = x => '$' + x.toLocaleString('en-US', {minimumFractionDigits: 2, ma
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tq-journey-'));
   /* The simulated market's clock can be moved forward, so the sale happens at a different price from the purchase. */
   let ahead = 0;
-  const srv = createServer(path.join(dir, 'j.db'), createMarket({MARKET_PROVIDER: 'sim'}, {now: () => Date.now() + ahead}), createMailer({log: () => {}, production: false}));
+  const market = createMarket({MARKET_PROVIDER: 'sim'}, {now: () => Date.now() + ahead});
+  const srv = createServer(path.join(dir, 'j.db'), market, createMailer({log: () => {}, production: false}));
   await new Promise(r => srv.listen(0, r));
   const B = `http://localhost:${srv.address().port}/`, b = await chromium.launch(), problems = [];
   const step = (n, what) => console.log(`  ${String(n).padStart(2)}. ${what}`);
@@ -74,8 +75,12 @@ const money = x => '$' + x.toLocaleString('en-US', {minimumFractionDigits: 2, ma
     assert.ok((await p.locator('.stats4').innerText()).includes(money(cents(TQ.START_CASH - buy.total))), 'virtual cash on the page');
     step(8, `portfolio shows 7 shares at an average cost of ${money(cents(buy.total / 7))}`);
 
-    /* 9. Sell some, three simulated hours later. */
-    ahead = 3 * 3600e3;
+    /* 9. Sell some, at least three simulated hours later. A calm practice share can sit on the same cent for hours,
+       so pick the first whole-hour offset (from 3 h) where the simulated price is at least 5 cents away from the buy
+       price; the margin covers the few real seconds before the sell executes. The assertion below is unchanged. */
+    ahead = 0;
+    for (let h = 3; h <= 72 && !ahead; h++) if (Math.abs(market.priceAt('FARM.TQ', Date.now() + h * 3600e3) - buy.price) >= 0.05) ahead = h * 3600e3;
+    assert.ok(ahead, 'found a simulated time when the FARM.TQ price differs from the buy price');
     await p.goto(B + '#market/FARM.TQ'); await p.waitForSelector('.pchart');
     await p.click('[data-a=side][data-v=sell]'); await p.fill('#qty', '3'); await p.click('[data-a=reviewOrder]'); await p.click('[data-a=confirmOrder]');
     await p.waitForFunction(() => /Sold 3 shares/.test(document.querySelector('.note.ok')?.textContent || ''));
