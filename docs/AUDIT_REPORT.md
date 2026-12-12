@@ -131,4 +131,5 @@ Changes, each committed and pushed to `claude/markets-curriculum-milestone`:
   - The browser job failed twice (runs for commits 5684f8b and 49ba40c) on the journey assertion "the price moved between the trades".
   - Cause: the test sold 3 simulated hours after buying, and the calm practice share FARM.TQ was on the same cent at that offset in about 6% of start times (369 of 6,236 sampled over a week).
   - Fix: the test now picks the first whole-hour offset from 3 h where the simulated price differs by at least 5 cents. The assertion itself is unchanged.
+  - The new offset search found a valid sell time in all 6,236 sampled start times (the largest offset needed was 23 h, within its 72 h limit).
   - The live-price suite was checked the same way: no flat 40-second window in 6,236 samples.
