@@ -4,7 +4,7 @@ This file records which curriculum facts were checked against a primary source d
 
 ## Validator
 
-`npm run curriculum:validate`: **0 errors, 0 warnings** (it had 12 warnings before this review). `npm test`: 206 pass, 0 fail.
+`npm run curriculum:validate`: **0 errors, 0 warnings** (it had 12 warnings before this review). `npm test`: 208 pass, 0 fail (at the end of this review).
 
 How the 12 warnings were resolved:
 

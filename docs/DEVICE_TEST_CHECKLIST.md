@@ -18,7 +18,7 @@
 |---|---|---|---|---|---|---|
 | 1 | Landing | Open the site signed out. Scroll the whole landing page. | No sideways scrolling; text readable without zooming; "Educational paper trading" clear at the top. | | | |
 | 2 | Legal pages | Open Terms, Privacy, Disclaimer and Beta from the footer. | Each opens and reads cleanly; back navigation works. | | | |
-| 3 | Sign up | Create an account, entering a birth date with the iOS date picker. | Picker opens and sets the date; signup completes. With a birth date under 13 the app refuses ("TradeQuest is for ages 13 and up"). | | | |
+| 3 | Sign up | Create an account with an adult birth date, using the iOS date picker. | Picker opens and sets the date; signup completes. | | | |
 | 4 | Keyboard and inputs | Type in email and password fields. | Page doesn't zoom on focus; correct keyboard type (email keyboard for email); the on-screen keyboard doesn't hide the field or submit button. | | | |
 | 5 | Bottom navigation | Use every nav tab on iPhone in portrait. | Nav clears the home indicator (safe area); every tab reachable; the active tab is clear. | | | |
 | 6 | Lesson | Open Unit 1 Lesson 1. Go through every step with Next and Back. | Steps advance; the progress bar updates; Next isn't covered by the nav bar. | | | |
@@ -38,9 +38,10 @@
 | 20 | VoiceOver: trade | With VoiceOver, place one practice trade. | Quantity field, order review and confirmation are all announced and usable. | | | |
 | 21 | Feedback | Send feedback from the in-app form. | Form submits; confirmation shown. | | | |
 | 22 | Account deletion | On a test account, delete the account from Profile. | Confirmation is clear; afterwards you are signed out and can't sign back in with that account. | | | |
-| 23 | Session | Close Safari completely, reopen the site. | Still signed in (or signed out, as designed); no error. | | | |
+| 23 | Session | Close Safari completely, reopen the site. | Still signed in (sessions last 7 days); no error. | | | |
 | 24 | Add to Home Screen | Share, Add to Home Screen; open from the icon. | Opens and works; the page title and icon look reasonable. Not a required feature: note what happens. | | | |
 | 25 | Offline or slow network | Turn on Airplane Mode mid-session and try an action, then turn it off. | A clear error appears; nothing breaks permanently; the action works once back online. | | | |
+| 26 | Under-13 refusal (do last, in a Private tab) | In a new Private Browsing tab, try to sign up with a birth date under 13. | Signup is refused ("TradeQuest is for ages 13 and up"). **Warning:** this sets a one-day cookie that blocks every signup in that browser, so never do it in the browser used for other steps. Close the Private tab afterwards. | | | |
 
 ## After the pass
 

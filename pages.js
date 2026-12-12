@@ -1,7 +1,7 @@
 /* Pages that work without signing in: the landing page, the legal summaries and the beta page. Also the feedback form.
    Plain-language summaries of the drafts in docs/legal/. Keep both in step. No claims about investment returns. */
 (function (root) {
-  const DRAFT = '<p class="note info" role="note"><b>Beta draft.</b> This page is a plain-language summary that is still being reviewed. The full drafts are being checked by a lawyer before public launch.</p>';
+  const DRAFT = '<p class="note info" role="note"><b>Beta draft.</b> This page is a plain-language summary that is still being reviewed. The full drafts have not been reviewed by a lawyer yet; that review must happen before public launch.</p>';
   const back = signedIn => `<p><a class="back-link" href="#${signedIn ? 'profile' : ''}">← ${signedIn ? 'Back to Profile' : 'Back to TradeQuest'}</a></p>`;
   const links = () => `<div class="legal-links" role="navigation" aria-label="About TradeQuest"><a href="#beta">About the beta</a><a href="#disclaimer">Disclaimers</a><a href="#terms">Terms</a><a href="#privacy">Privacy</a></div>`;
 

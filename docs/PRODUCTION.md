@@ -22,18 +22,27 @@ Sources (Render docs, read through search results on 2026-12-12; render.com coul
 - [Blueprint spec](https://render.com/docs/blueprint-spec)
 - [Pricing](https://render.com/pricing)
 - [Workspace plans changelog](https://render.com/changelog/updated-plans-for-render-workspaces)
+- [Web Services](https://render.com/docs/web-services)
+- [Health Checks](https://render.com/docs/health-checks)
+- [Setting your Node.js version](https://render.com/docs/node-version)
+- [SSH and Shell access](https://render.com/docs/ssh)
+
+Rows marked *(not confirmed)* weren't found in Render's docs during this review. Check them before relying on them.
 
 | Render behaviour | Consequence here |
 |---|---|
 | Disks attach only to **paid** services | The free instance can't be used: it has no disk, so the database would be lost on every deploy. The server refuses to start in production without `DB_FILE`. |
 | A service with a disk runs **one instance** and gets **no zero-downtime deploys**: the old instance stops before the new one starts | Expect a short outage (seconds to a minute) on each deploy. Deploy at quiet times. One instance is plenty for a beta. |
-| The disk is **not available during the build or pre-deploy command** (they run on separate machines), or to one-off jobs and cron jobs | Nothing may touch the database at build time; the build is only `npm ci --omit=dev`. Schema changes run when the server starts, which is already how `server.js` works. A Render **cron job can't run the backup**, because it can't see the disk. |
+| The disk is **not available during the build or pre-deploy command** (they run on separate machines), or to one-off jobs. Cron jobs are separate services, so they presumably can't see it either *(not confirmed)* | Nothing may touch the database at build time; the build is only `npm ci --omit=dev`. Schema changes run when the server starts, which is already how `server.js` works. Don't plan on a Render cron job running the backup. |
 | Only files under the **mount path** persist | `DB_FILE` and `BACKUP_DIR` must both be under the mount path (`/var/data` below). |
 | Automatic **disk snapshots every 24 hours, kept 7 days**, restorable from the dashboard | This is the main automatic backup. It is on the same provider and region, so it isn't an off-site copy. |
 | On shutdown Render sends SIGTERM, then SIGKILL after the shutdown delay (default 30 s; the docs say it can't be changed for services with a disk) | The server exits within 10 s of SIGTERM (`server.js`): it stops accepting connections and lets requests in flight finish. That is inside the 30 s limit. WAL mode keeps the database consistent even after a hard stop. |
-| HTTPS: managed TLS certificates for the `onrender.com` address and for custom domains; HTTP redirected to HTTPS | Set `TRUST_PROXY=1` so the server sees HTTPS through Render's proxy. Cookies are `Secure` and HSTS is sent in production regardless. |
-| Render sets `PORT` (its default is 10000) | `server.js` reads `PORT` and listens on all interfaces, so nothing else is needed. |
-| Logs: stdout and stderr shown in the dashboard; a log stream can be added | `server.js` writes one JSON line per event. Logs leave out request bodies, emails, passwords and tokens. How long Render keeps logs depends on the plan: check before relying on it. |
+| HTTPS: managed TLS certificates for the `onrender.com` address and for custom domains. HTTP is redirected to HTTPS *(redirect not confirmed)* | Set `TRUST_PROXY=1` so the server sees HTTPS through Render's proxy. Cookies are `Secure` and HSTS is sent in production regardless. |
+| Render sets `PORT` (default 10000) and expects the app to bind to 0.0.0.0 | `server.js` reads `PORT` and listens on all interfaces, so nothing else is needed. |
+| The Node version comes from `NODE_VERSION`, which takes precedence over a `.node-version` file. Render's own default is Node 24 | Set `NODE_VERSION=22` to match CI (`.node-version` already says 22). `node:sqlite` needs no flag on Node 22.13 or later (`package.json` engines `>=22.13`); `NODE_VERSION=22` resolves to the latest 22.x. |
+| Health checks are TCP by default. An HTTP health-check path can be set; it must return 2xx/3xx within 5 s | Set the path to `/health`, which queries the database. |
+| Dashboard Shell and SSH are available for paid web services. The docs mention ephemeral shell instances | **Check on first deploy that the Shell sees the disk** (`ls /var/data`). `npm run backup`, `tools/restore.js` and `npm run admin` depend on it. If the Shell can't see the disk, use SSH to the running instance, and rely on Render snapshots for backups. |
+| Logs: stdout and stderr shown in the dashboard *(retention per plan not confirmed)* | `server.js` writes one JSON line per event. Logs leave out request bodies, emails, passwords and tokens. Check how long Render keeps logs before relying on them. |
 
 ### Estimated monthly cost (dated 2026-12-12; verify every figure on render.com/pricing before purchase)
 
@@ -84,7 +93,8 @@ Never put secrets in git or in a committed `render.yaml`. Enter them in the serv
 7. **Check:**
    - `https://<service>.onrender.com/health` returns `{"ok":true}`.
    - The site loads over HTTPS.
-   - Sign up with a test account, then run `npm run admin -- mark-test <email>` from the service's Shell.
+   - Open the service's Shell and run `ls /var/data`: `tradequest.db` must be listed. If it isn't, the Shell isn't on the running instance; use SSH instead (see the table above).
+   - Sign up with a test account, then run `npm run admin -- mark-test <email>` from the Shell.
    - Do a lesson and a practice trade.
    - Open `/admin` with the token.
 8. **Restart test:** use Manual Deploy to redeploy the same commit, then sign in again with the test account. Progress must still be there. That proves the database is on the disk.
