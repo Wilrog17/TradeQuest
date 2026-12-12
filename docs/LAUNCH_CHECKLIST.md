@@ -18,8 +18,8 @@ Status key:
 | Portfolio: cost basis, realized and unrealized gains, analytics | ✅ | 12-step journey checks to the cent |
 | Watchlists, fictional news, market tips linked to lessons | ✅ | |
 | Every trading screen labelled simulated; no real money, brokerage or order routing | ✅ | No payment or brokerage code exists |
-| Curriculum: 80 units published | ✅ | **80 of 80 units published (800 of 800 lessons).** Units 1–5 full tier; Units 6–80 compact tier (see `docs/UNIT_STANDARD.md`). Checkpoints after Units 60, 70 and 80 passed (152 tests, e2e, build:model). Source gaps listed in `docs/CURRICULUM_PROGRESS.md` must be closed before launch |
-| Plain-language limits enforced for every unit (question ≤ 110, option ≤ 60, explanation ≤ 220 characters; no longest-answer giveaway) | ✅ | `npm run curriculum:validate`, `curriculum.test.js` |5, Income Statements. Progress: `docs/CURRICULUM_PROGRESS.md` |
+| Curriculum: 80 units published | ✅ | **80 of 80 units published (800 of 800 lessons).** Units 1–5 full tier; Units 6–80 compact tier (see `docs/UNIT_STANDARD.md`). Checkpoints after Units 60, 70 and 80 passed (152 tests, e2e, build:model). Source gaps listed in `docs/CURRICULUM_PROGRESS.md` must be closed before launch (Unit 70’s IRS gap was closed on 2026-12-12) |
+| Plain-language limits enforced for every unit (question ≤ 110, option ≤ 60, explanation ≤ 220 characters; no longest-answer giveaway) | ✅ | `npm run curriculum:validate`, `curriculum.test.js` |
 | Calculation answer keys use the intended formula | ✅ | Units 42–47 had 44 swapped `share()`/`pctOf()` answers; fixed in `889a915`, and the validator now rejects the swap |
 | Units 1–24 and 39–48: review the distractors that were lengthened to pass the answer-length check | 👤 | Some may now read as obviously wrong. From Unit 49 the correct answer is trimmed instead where possible |
 | Unit 2 and Unit 3: yearly check of figures that change | 👤 | Tax brackets, FICA wage base, FDIC/NCUA limits, Federal Reserve SHED figures |
@@ -39,6 +39,14 @@ Status key:
 | Plans: Free and Premium, 7-day no-payment preview | ✅ | `e2e/premium.js`. No payment processing, no billing |
 | Premium price shown as $4.99/month (Plans, locked cards), from one constant `PREMIUM_PRICE` in `core.js` | ✅ | `e2e/premium.js`, `test.js`. Display only: nothing can be charged |
 | Extra practice drills (Premium): dividend yield, position sizing, portfolio weight; refused on Free by the server | ✅ | `test.js`, `e2e/premium.js` |
+| Unit 70 (Taxes and Investing) uses IRS.gov figures, tax year stated, source links with a last-checked date | ✅ | 17 IRS.gov links returned HTTP 200 on 2026-12-12; `curriculum.test.js`. Tax figures change each year: re-check every January |
+| Skip lesson: confirm first, no XP, completion or mastery credit, shown as Skipped, reopenable, saved with the account | ✅ | `skip.test.js`, `e2e/skip.js`. The unit exam still needs every lesson passed |
+| Learn: curriculum progress as passed, in progress, skipped, not started, not yet available; units grouped into 8 stages with per-stage progress | ✅ | `progress.test.js`, smoke at 4 widths. The “more units are being written” placeholder is gone |
+| Progressive simulated capital: $1,000 start, level rewards up to $50,000, each credited once, history kept, reset cannot farm it | ✅ | `capital.test.js` (7 tests). Older accounts keep $10,000. Drill XP is not capped, so drills also move learners toward capital rewards: 👤 decide whether to cap |
+| Market of the Day lives on Markets, with why it matters, a related lesson, an optional question and source links | ✅ | `engage.test.js`, `e2e/engage.js`. Home links to it |
+| Markets: 90 real Nasdaq-listed companies (tickers and names checked against Nasdaq Trader’s directory of 2026-12-11), search, sector and AI filters, watchlist, charts, simulated trading | ✅ | `catalog.test.js`, `e2e/markets.js` at 390, 820 and 1366px. Prices are simulated and labelled; no live, delayed or historical data |
+| Re-check the Nasdaq company list before launch (delistings, ticker changes) | 👤 | Download `nasdaqlisted.txt` again and re-run `catalog.test.js` against it |
+| Live or delayed market data for the Nasdaq companies | 👤 | Needs a paid data licence and your approval. The MarketData.app provider exists but is off |
 | Whether to offer the 7-day preview at launch | 👤 | Your decision |
 | Payment provider and verified webhook for real subscriptions | 👤 | Needs your explicit approval; nothing is integrated |
 | Investment challenges (Premium) | ❌ | Listed as planned on the Plans page |

@@ -123,9 +123,10 @@ const companyView = () => COMPANIES.map(({h, sim, p, ...c}) => c);
 const OLD_TICKERS = Object.fromEntries(COMPANIES.map(c=>[c.k.replace('.TQ',''), c.k]));
 /* Real Nasdaq-listed companies (catalog.js): real names and tickers, SIMULATED prices. A synthetic starting level from
    the ticker, between $12 and $240, keeps every price clearly the simulator's own (never a remembered real price) and
-   keeps shares affordable with the starting capital. Node only: the browser gets the list from the server. */
+   keeps shares affordable with the starting capital. The browser gets the list from the server; the offline model bundles catalog.js. */
 const anchorLevel = k => { let h = 2166136261; for (let i=0;i<k.length;i++) { h ^= k.charCodeAt(i); h = Math.imul(h, 16777619); } return 12 + ((h>>>0) % 22800)/100; };
-if (typeof require==='function') { const CAT = require('./catalog');
+const CAT = typeof require==='function' ? require('./catalog') : root.TQ_CATALOG;
+if (CAT) {
   CAT.REAL.forEach(([k,n,legal,sec,themes,about], j) => { const level = +anchorLevel(k).toFixed(2), p = CAT.START[k] || level, i = COMPANIES.length, h=[level];
     for (let d=1; d<30; d++) h.unshift(+(h[0]/(1+Math.sin(d*(i+2)*1.7)*.021+Math.cos(d*.4+i)*.006)).toFixed(2));
     COMPANIES.push({k, n, sec, p, h, about, fictional:false, real:true, legal, themes, listing:'Nasdaq', listedAsOf:CAT.LISTED, sim:CAT.SIM_SECTOR[sec]}); }); }

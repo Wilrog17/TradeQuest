@@ -26,22 +26,23 @@ window.TQ_LOCAL=async(name,a)=>{const now=Date.now();let result={};a.k=TQ.canon(
  else if(name==='quotes'){result={quotes:symbols.map(k=>sim.quote(k,now))}}
  else if(name==='candles'){result=symbols.includes(a.k)?sim.candles(a.k,a.range||'1M',now):{error:'Unknown symbol.'}}
  else if(name==='trades'){const lim=a.limit||50,rows=log.filter(x=>x.round===s.round&&(a.k===undefined||x.k===a.k&&x.t>=(a.since||0))).reverse();result={trades:rows.slice(0,lim),more:rows.length>lim,round:s.round}}
- else if(name==='performance'){const range=TQ.PERF_RANGES[a.range]?a.range:'1M';result={range,start:TQ.START_CASH,estimated:false,
-   points:TQ.performance(s.start,log.filter(x=>x.round===s.round),TQ.perfTimes(range,now,s.start.t),(k,t)=>sim.priceAt(k,t))}}
+ else if(name==='performance'){const range=TQ.PERF_RANGES[a.range]?a.range:'1M';result={range,start:TQ.roundCapital(s),estimated:false,
+   points:TQ.performance(s.start,log.filter(x=>x.round===s.round),TQ.perfTimes(range,now,s.start.t),(k,t)=>sim.priceAt(k,t),(s.capital.grants||[]).filter(g=>g.round===s.round))}}
  else if(name==='news'){result=a.k!==undefined&&!symbols.includes(a.k)?{error:'Unknown symbol.'}:{news:await market.news(a.k??null,Number.isInteger(a.days)&&a.days>0&&a.days<=90?a.days:14),fictional:true}}
  else if(name==='profiles'){result={profiles:Object.fromEntries(symbols.map(k=>[k,market.profile(k)])),marketVol:market.marketVol}}
  else if(name==='company'){result=symbols.includes(a.k)?{risk:market.profile(a.k)}:{error:'Unknown symbol.'}}
+ else if(name==='state'){TQ.grantCapital(s,now)}
  else if(name!=='state'){result=TQ.act(s,name,a,{now,price:symbols.includes(a.k)?sim.priceAt(a.k,now):null});if(result.trade&&!result.duplicate)log.push(result.trade)}
  const view={...TQ.view(s,now,a.tz),quotes:symbols.map(k=>sim.quote(k,now))};
  if(result.error)return{error:result.error,view}
  try{localStorage.setItem(KEY,JSON.stringify(s));localStorage.setItem(LOG,JSON.stringify(log))}catch(e){}
  return{result,view}}})();`;
 fs.writeFileSync(__dirname+'/tradequest.html', `<title>TradeQuest</title>
-<meta name="claude:search" content="Clickable model of TradeQuest, a finance learning app with lessons unlocked in order, skip tests, unit exams, a simulated $10,000 portfolio with moving simulated prices, company pages and trade history, XP and subscription plans. Dark navy and emerald. Companies are made up; no payments are taken.">
+<meta name="claude:search" content="Clickable model of TradeQuest, a finance learning app with lessons unlocked in order, skip tests, unit exams, a simulated portfolio that starts at $1,000 and grows with level rewards, moving simulated prices, company pages and trade history, XP and subscription plans. Dark navy and emerald. Real Nasdaq-listed companies and fictional practice companies, all with simulated prices; no payments are taken.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>${read('styles.css').replace(/url\(\/fonts\/([\w-]+\.woff2)\)/g, (m,f) => `url(data:font/woff2;base64,${fs.readFileSync(__dirname+'/fonts/'+f).toString('base64')})`)}</style>
 <div class="app"><nav id="nav" hidden></nav><main id="main"></main></div>
-<script>${cur}${read('core.js')}${read('sim.js')}${shim}</script>
+<script>(()=>{const module={exports:{}};${read('catalog.js')};window.TQ_CATALOG=module.exports})();${cur}${read('core.js')}${read('sim.js')}${shim}</script>
 <script data-boot="theme">${read('theme.js')}</script>
 <script>${read('charts.js')}${read('lessons.js')}</script>
 <script>${read('app.js')}</script>`);
