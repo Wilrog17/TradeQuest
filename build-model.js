@@ -44,5 +44,5 @@ fs.writeFileSync(__dirname+'/tradequest.html', `<title>TradeQuest</title>
 <div class="app"><nav id="nav" hidden></nav><main id="main"></main></div>
 <script>(()=>{const module={exports:{}};${read('catalog.js')};window.TQ_CATALOG=module.exports})();${cur}${read('core.js')}${read('sim.js')}${shim}</script>
 <script data-boot="theme">${read('theme.js')}</script>
-<script>${read('charts.js')}${read('lessons.js')}</script>
+<script>${read('charts.js')}${read('lessons.js')}${read('pages.js')}</script>
 <script>${read('app.js')}</script>`);

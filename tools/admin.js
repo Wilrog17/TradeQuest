@@ -3,6 +3,7 @@
      reset-link <email>     Print a one-hour password-reset link to send to the learner yourself (no email provider yet).
      mark-test <email>      Flag an account as a test account, so it is left out of the beta analytics.
      unmark-test <email>    Remove that flag.
+     stats                  Print the same totals as the admin dashboard (test accounts excluded).
    Uses DB_FILE (default ./tradequest.db) and APP_URL (default http://localhost:3000). */
 const {DatabaseSync} = require('node:sqlite');
 const crypto = require('node:crypto'), fs = require('node:fs'), path = require('node:path');
@@ -34,6 +35,7 @@ if (require.main === module) {
     const db = open(file);
     if (cmd === 'reset-link') console.log(`Reset link for ${arg} (works once, for one hour). Send it to them privately:\n${resetLink(db, arg, process.env.APP_URL || 'http://localhost:' + (process.env.PORT || 3000))}`);
     else if (cmd === 'mark-test' || cmd === 'unmark-test') console.log(`${markTest(db, arg, cmd === 'mark-test')} is ${cmd === 'mark-test' ? 'now' : 'no longer'} a test account.`);
+    else if (cmd === 'stats') console.log(JSON.stringify(require('../analytics').summary(db, Date.now()), null, 2));
     else { console.log(fs.readFileSync(__filename, 'utf8').split('*/')[0]); process.exitCode = cmd ? 1 : 0; }
     db.close();
   } catch (e) { console.error(e.message); process.exit(1); }

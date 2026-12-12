@@ -705,6 +705,7 @@ function change(s, name, a, ctx, day) {
     const p = {...(s.prefs||{})};
     if ('theme' in a) { if (!['dark','light','system'].includes(a.theme)) return err('Unknown appearance.'); p.theme = a.theme; }
     if ('achOpen' in a) p.achOpen = !!a.achOpen;
+    if ('onboarded' in a) p.onboarded = !!a.onboarded;
     s.prefs = p; return {prefs:p};
   }
   const c = COMPANIES.find(x=>x.k===canon(a.k));
