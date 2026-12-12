@@ -386,6 +386,9 @@ main.enter h1.win::after{animation:pop-check .5s var(--ease-out) .35s both}
 .ltopics button:disabled{opacity:.45;cursor:default}
 .ltopics button.seen{color:var(--fg)}.ltopics button.seen .lt-n{background:var(--emd);color:var(--em)}
 .ltopics button.cur{color:var(--em);border-color:var(--stroke-em);background:var(--em-wash)}.ltopics button.cur .lt-n{background:var(--em);color:#06261a}
+[data-theme="light"] .ltopics button.cur{color:#05603e}
+/* Light: emerald text on emerald tints sat near 4.5:1; the darker shade keeps small labels well above it. */
+[data-theme="light"] .tag,[data-theme="light"] .lr.next .tag{color:#05603e}
 .ltopics button.kc{border-style:dashed}
 .lt-n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:rgba(150,180,235,.12);font:700 12px var(--head);flex:none}
 .lt-t{overflow:hidden;text-overflow:ellipsis;max-width:22ch}

@@ -53,7 +53,7 @@ const lessons = [
     {h: 'Combining both', blocks: [
       {p: 'Each approach has blind spots. Top-down analysts may pick a weak company in a strong industry. Bottom-up analysts may love a great company while missing a downturn that will hit its whole industry.'},
       {p: 'A practical mix: find a company bottom-up, then step back and ask top-down questions. Is its industry growing or shrinking? How sensitive is it to interest rates or recessions? The later units on industries and the economy go deeper into these questions. Writing down both views for each idea helps you spot what you might be missing.'},
-      chk('Nia notices her favorite gym chain is always busy and starts studying its reports. Which approach is this?', 'Bottom-up', ['Top-down', 'Technical analysis', 'Random picking'], ['Top-down would start with the economy.', 'Technical analysis studies price charts.', 'She chose the firm for a reason, then researched it.'], 'Starting from one company and studying it closely is bottom-up.')
+      chk('Nia notices her favorite gym chain is always busy and starts studying its reports. Which approach is this?', 'Bottom-up', ['Top-down', 'Technical analysis', 'Index investing'], ['Top-down would start with the economy.', 'Technical analysis studies price charts.', 'Index investing buys a whole market, not one chosen firm.'], 'Starting from one company and studying it closely is bottom-up.')
     ]}
   ],
   terms: [['Top-down', 'Starting with the economy, then industries, then companies.'], ['Bottom-up', 'Starting with one company and studying it closely.'], ['Industry', 'A group of companies that sell similar things.']],
@@ -64,7 +64,7 @@ const lessons = [
     q('F', 'concept', 'Where does a bottom-up approach start?', 'One company', ['The economy', 'Interest rates', 'All industries'], 'Bottom-up begins with a single business and studies it closely.'),
     c('A', 'You screen 400 firms and keep 6% for deeper study. How many is that?', 'product', [400, 0.06], 'int', [6, 240, 66], ok => `Multiply the firms by the share kept: 400 × 0.06 = ${ok}.`),
     c('A', 'Of 30 firms in a growing industry, you shortlist 9. What share is that?', 'pctOf', [9, 30], 'pct1', [9, 333.3, 70], ok => `Divide the shortlist by the total: 9 ÷ 30 = ${ok}.`),
-    q('A', 'scenario', 'Theo expects an aging population to boost health spending, then picks clinic chains. Which approach?', 'Top-down', ['Bottom-up', 'Technical', 'Random'], 'He started from a big trend and narrowed down to firms.'),
+    q('A', 'scenario', 'Theo expects an aging population to boost health spending, then picks clinic chains. Which approach?', 'Top-down', ['Bottom-up', 'Technical', 'Value investing'], 'He started from a big trend and narrowed down to firms.'),
     q('A', 'scenario', 'A great company sits in an industry about to shrink sharply. Which approach spots that best?', 'Top-down', ['Bottom-up only', 'Neither', 'Charting'], 'Looking at the industry picture reveals threats to every firm in it.'),
     q('N', 'reasoning', 'What is a blind spot of the top-down approach?', 'Picking a weak firm', ['Ignoring the economy', 'Ignoring industries', 'Too few trends'], 'A strong industry can still contain poorly run companies.'),
     q('N', 'reasoning', 'Why combine the two approaches?', 'Each covers the other’s gaps', ['It is required by market rules', 'It removes all risk', 'It sets prices'], 'Company detail and big-picture checks together give a fuller view.')
@@ -212,7 +212,7 @@ const lessons = [
     q('A', 'scenario', 'Kai compares a grocer’s 4% margin with a software firm’s 30%. What is wrong?', 'Different business models', ['Nothing at all, it is fair', 'Wrong currency used', 'Wrong year only'], 'Grocers and software firms have very different normal margins.'),
     q('A', 'scenario', 'A firm led its peers for one year after a one-off sale. How convincing is that?', 'Not very', ['Extremely', 'Proof of an advantage', 'Proof of fraud'], 'A single year boosted by a one-off doesn’t show a lasting edge.'),
     q('N', 'reasoning', 'Why do numbers mean more next to peers?', 'Normal levels vary by industry', ['Numbers are always equal', 'Peers set prices', 'It hides risk'], 'What counts as good depends on the type of business.'),
-    q('N', 'reasoning', 'Why is beating peers for years more convincing?', 'It suggests a lasting edge', ['The number of years doesn’t matter', 'It is random', 'It lowers taxes'], 'Repeated outperformance points to a real advantage.')
+    q('N', 'reasoning', 'Why is beating peers for years more convincing?', 'It suggests a lasting edge', ['The number of years doesn’t matter', 'Peers report less often', 'It lowers taxes'], 'Repeated outperformance points to a real advantage.')
   ]
 },
 {
@@ -307,7 +307,7 @@ const lessons = [
 const exam = [
   x(1, 'F', 'concept', 'What is the core question of fundamental analysis?', 'What is the business worth?', ['What is the logo?', 'What will happen tomorrow?', 'Who is the CEO’s friend?'], 'It estimates value from the business’s future earnings.'),
   x(1, 'N', 'reasoning', 'Why can price and value differ?', 'Prices react to moods and news', ['They never differ', 'Value changes every second', 'Prices are fixed'], 'Prices swing quickly; value changes as the business does.'),
-  x(2, 'A', 'scenario', 'Ari studies trends in electric cars, then picks battery makers. Which approach?', 'Top-down', ['Bottom-up', 'Technical', 'Random'], 'He moved from a big trend to an industry to companies.'),
+  x(2, 'A', 'scenario', 'Ari studies trends in electric cars, then picks battery makers. Which approach?', 'Top-down', ['Bottom-up', 'Technical', 'Value investing'], 'He moved from a big trend to an industry to companies.'),
   x(2, 'N', 'reasoning', 'What is a blind spot of a purely bottom-up approach?', 'Missing industry-wide trouble', ['Ignoring the company', 'Too much detail', 'Ignoring statements'], 'A great firm can still be hurt by a downturn across its industry.'),
   xc(3, 'A', 'A firm has 50 million shares at $40. What is its market cap in millions?', 'product', [50, 40], 'int', [90, 1.25, 200], ok => `Multiply shares by price: 50 × $40 = $${ok} million.`),
   x(3, 'F', 'concept', 'Why does a low share price not mean a cheap firm?', 'Share counts differ', ['Prices are fake', 'Shares are free', 'Value is fixed'], 'You need price times shares to know what the business costs.'),

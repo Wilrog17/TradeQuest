@@ -16,7 +16,7 @@
 | Session cookie (`tq`) | Keeps you signed in for up to 7 days. Strictly necessary | `sessions` (hashed) |
 | Age-check cookie (`tq_age`) | Set for one day if a birth date under 13 is entered, so the age check is not simply retried | Your browser only |
 | Time zone offset | Sent with each request so daily goals and streaks follow your local day. Not stored | Not stored |
-| Sign-in attempt log | IP address and time, kept for 10 minutes, to limit password guessing | `attempts` |
+| Abuse-limit log | IP address and time for each sign-in, sign-up, reset and admin attempt; for failed sign-ins, the email typed; for some account actions, the account number. Kept for 10 minutes to limit password guessing and spam, then deleted (also cleared when the server starts) | `attempts` |
 
 | Activity days (`seen`) | For each account, the days it was active and which features it used that day (for example "opened a lesson", "made a simulated trade", "viewed Plans"). Used to measure the beta: how many learners return, finish lessons and use each feature. No page addresses, IP addresses, device or browser details, or timings | `seen`, deleted with the account |
 | Feedback and bug reports | What you write in the feedback form, the kind (feedback, bug or idea), an optional 1–5 rating, the name of the screen you were on, and an error reference number if you add one. Used to fix problems and improve TradeQuest | `feedback`, deleted with the account |
@@ -41,10 +41,10 @@ Teen accounts work like adult accounts, with the same minimal data. TradeQuest h
 
 ## How long we keep data
 - Account data is kept until you delete the account.
-- Sign-in attempt records are kept for 10 minutes.
+- Abuse-limit records (IP address, the email typed in a failed sign-in) are kept for 10 minutes.
 - Error reports: the newest 1,000 are kept.
 - Expired sessions and one-time links are deleted when they are next checked.
-- [State how long backups are kept. The included backup script keeps the newest 14 copies.] A backup is a full copy of the database. It includes sign-in attempt records, sessions and one-time links as they were at that moment, so these last as long as the backup does, longer than the times above. Deleted accounts also remain in backups until those backups are rotated out.
+- [State how long backups are kept. The included backup script keeps the newest 14 copies; if hosted on Render as recommended, the host also keeps daily disk snapshots for 7 days; an off-site copy, if the owner sets one up, adds its own retention.] A backup is a full copy of the database. It includes sign-in attempt records, sessions and one-time links as they were at that moment, so these last as long as the backup does, longer than the times above. Deleted accounts also remain in backups until those backups are rotated out.
 
 ## Security
 - Passwords are hashed with scrypt.

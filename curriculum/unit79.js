@@ -33,7 +33,7 @@ const lessons = [
   recap: ['Start with a clear question.', 'Use primary sources first.', 'Write down what would prove you wrong.'],
   sources: [SRC.read10k, SRC.risk],
   quiz: [
-    q('F', 'concept', 'What is the first step in a research process?', 'Define a clear question', ['Buy shares before reading anything', 'Read social media posts about it', 'Pick a target price at random'], 'A clear question guides what evidence to gather.'),
+    q('F', 'concept', 'What is the first step in a research process?', 'Define a clear question', ['Buy shares before reading anything', 'Read social media posts about it', 'Pick a target price first'], 'A clear question guides what evidence to gather.'),
     q('F', 'concept', 'Which is a primary source for company research?', 'The company’s own SEC filings', ['A stranger’s post about the shares', 'A news headline about the sector', 'A friend’s opinion over dinner'], 'Primary sources are original documents the company must file.'),
     c('A', 'You read 3 of a company’s last 5 annual reports. What share have you read?', 'pctOf', [3, 5], 'pct1', [35, 40, 167], ok => `Divide reports read by the total: 3 ÷ 5 = ${ok}.`),
     c('A', 'You spend 2 hours on filings and 6 on news. What share of time went to filings?', 'pctOf', [2, 8], 'pct1', [33.3, 75, 20], ok => `Divide filing time by total time: 2 ÷ 8 = ${ok}.`),

@@ -55,7 +55,7 @@ const lessons = [
     ]},
     {h: 'When tolerance and capacity differ', blocks: [
       {p: 'Someone may feel brave about risk but need the money soon, so their capacity is low. Someone else may have decades to invest but panic at every fall. A sensible portfolio respects the lower of the two. If you would sell in a panic after a big fall, a riskier mix may hurt you more than it helps, because selling at the bottom locks in losses. Write your goal, horizon and comfort level down before you choose holdings.'},
-      chk('Money for a home deposit is needed in two years. Which mix fits best?', 'Mostly lower-risk holdings', ['Almost all growth shares for the highest return', 'One exciting new share', 'Whatever rose most last year'], ['A big fall could leave too little time to recover.', 'One share concentrates risk on a short horizon.', 'Past winners are not a plan.'], 'Short horizons leave little time to recover from falls.')
+      chk('Money for a home deposit is needed in two years. Which mix fits best?', 'Mostly lower-risk holdings', ['Almost all growth shares', 'One exciting new share', 'Whatever rose most last year'], ['A big fall could leave too little time to recover.', 'One share concentrates risk on a short horizon.', 'Past winners are not a plan.'], 'Short horizons leave little time to recover from falls.')
     ]}
   ],
   terms: [['Risk tolerance', 'How comfortable you are with falls in value.'], ['Risk capacity', 'How much loss you can afford without harming your plans.'], ['Goal', 'What the money is for.']],
@@ -306,7 +306,7 @@ const exam = [
   xc(3, 'A', 'Fund A is 70% and rose 10%; Fund B is 30% and fell 10%. What is the portfolio change?', 'weighted', [[[70, 10], [30, -10]]], 'pct1', [0, 10, 7], ok => `Weight each move: 0.70 × 10 + 0.30 × (−10) = ${ok}.`),
   x(3, 'N', 'reasoning', 'Why can ten holdings still be concentrated?', 'One may hold most of the value', ['Any portfolio of ten holdings counts as concentrated', 'Holdings can’t differ', 'Weights never change'], 'Weights, not counts, show where risk sits.'),
   x(4, 'F', 'concept', 'Which asset class usually swings least but may lag inflation?', 'Cash equivalents', ['Stocks', 'Commodities', 'Growth shares'], 'Cash holds steady in dollars but can lose buying power.'),
-  x(4, 'A', 'scenario', 'A friend says bonds can never lose value. What is true?', 'Rate rises can cut bond prices', ['They are right; only shares can lose value', 'Bonds pay no interest', 'Bonds are cash'], 'Rising rates and defaults can cause bond losses.'),
+  x(4, 'N', 'scenario', 'A friend says bonds can never lose value. What is true?', 'Rate rises can cut bond prices', ['They are right; only shares can lose value', 'Bonds pay no interest', 'Bonds are cash'], 'Rising rates and defaults can cause bond losses.'),
   x(5, 'F', 'concept', 'What does passive management aim for?', 'Matching an index', ['Beating every index', 'Avoiding all falls', 'Picking few shares'], 'Passive funds track an index, less costs.'),
   xc(5, 'A', 'Your picks returned 11%; the index returned 8%. By how much did you beat it?', 'diff', [11, 8], 'num1', [19, 1.4, -3], ok => `Subtract the index return: 11 − 8 = ${ok} points.`),
   xc(6, 'A', 'A fund charges 0.75% a year. What is the yearly cost on $16,000?', 'feeCost', [16000, 0.75], 'usd', [1200, 12, 213], ok => `Multiply the balance by the rate: 16,000 × 0.0075 = ${ok}.`),

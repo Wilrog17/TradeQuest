@@ -92,11 +92,11 @@ test('browser error reports: need a session, strip tokens, keep only the screen 
   assert.equal(anon.status, 401);
   const write = process.stderr.write; process.stderr.write = () => true;
   try {
-    await c.post('clientError', {msg: 'TypeError at #reset/' + 'a'.repeat(64), screen: 'learn'});
+    await c.post('clientError', {msg: 'TypeError at #reset/' + 'a'.repeat(64) + ' for sam.lee@example.com', screen: 'learn'});
     for (let i = 0; i < 25; i++) await c.post('clientError', {msg: 'spam ' + i, screen: 'learn'});
   } finally { process.stderr.write = write; }
   const rows = server.db.prepare("SELECT route, msg FROM errors WHERE source='client'").all();
-  assert.equal(rows.length, 20, 'capped at 20 in 10 minutes'); assert.ok(!rows[0].msg.includes('a'.repeat(32)), 'the token is removed'); assert.equal(rows[0].route, '#learn');
+  assert.equal(rows.length, 20, 'capped at 20 in 10 minutes'); assert.ok(!rows[0].msg.includes('a'.repeat(32)), 'the token is removed'); assert.ok(!rows[0].msg.includes('@') && rows[0].msg.includes('[email]'), 'the email is removed'); assert.equal(rows[0].route, '#learn');
 });
 
 test('the summary works on an empty database and has every section the dashboard shows', () => {

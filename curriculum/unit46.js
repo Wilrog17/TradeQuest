@@ -30,7 +30,7 @@ const lessons = [
   recap: ['Each period has an open, high, low and close.', 'Line charts usually show only closes.', 'The range shows how far the price travelled.'],
   sources: [SRC.exchangeGloss, SRC.stocks],
   quiz: [
-    q('F', 'concept', 'Which price is the last trade of the period?', 'The close', ['The open, the first trade of the period', 'The high', 'The low'], 'The close is where the period’s trading ended.'),
+    q('F', 'concept', 'Which price is the last trade of the period?', 'The close', ['The open', 'The high', 'The low'], 'The close is where the period’s trading ended.'),
     q('F', 'concept', 'What does a line chart usually plot?', 'One price per period, often the close', ['All four prices for each period', 'Only the highest price each week', 'The number of shares traded'], 'Line charts usually join the closing prices.'),
     c('A', 'A day opened at $30.20 and closed at $31.05. How much did it change?', 'diff', [31.05, 30.2], 'usd2', [61.25, 0.15, 8.5], ok => `Subtract the open from the close: 31.05 − 30.20 = ${ok}.`),
     c('A', 'High $88.40, low $85.90. What is the range?', 'diff', [88.4, 85.9], 'usd2', [174.3, 3.5, 0.25], ok => `Subtract the low from the high: 88.40 − 85.90 = ${ok}.`),
@@ -89,10 +89,10 @@ const lessons = [
     q('F', 'concept', 'On a daily chart, what does each candle represent?', 'One trading day', ['One trading minute', 'One calendar month', 'One company report'], 'Daily charts have one candle per trading day.'),
     q('F', 'concept', 'Which timeframe shows the most noise?', 'Very short, such as minutes', ['Weekly candles', 'Monthly candles', 'Yearly candles'], 'Short timeframes capture small, random swings.'),
     q('A', 'scenario', 'Daily highs this week were $21, $22.50, $22, $21.80 and $22.30. What is the weekly high?', '$22.50', ['$22.30, the last day’s high', '$21.92, the average high', '$21.00, the first day’s high'], 'A weekly candle’s high is the highest trade of the week, $22.50.'),
-    q('A', 'scenario', 'Lee invests for 20 years. Which chart view suits his plan?', 'Weekly or monthly candles', ['One-minute candles', 'Five-minute candles', 'Only today’s individual ticks, trade by trade'], 'Long horizons need the bigger picture that longer candles give.'),
+    q('A', 'scenario', 'Lee invests for 20 years. Which chart view suits his plan?', 'Weekly or monthly candles', ['One-minute candles', 'Five-minute candles', 'Hourly candles'], 'Long horizons need the bigger picture that longer candles give.'),
     q('A', 'scenario', 'A share looks jumpy on a 5-minute chart but steady on a weekly chart. What fits?', 'Short-term noise within a steady trend', ['The weekly chart is wrong', 'The share is two companies', 'Charts can’t be compared'], 'Long timeframes smooth out short-term noise.'),
     c('A', 'A week opened at $50 and closed at $47.50. What was the weekly change in percent?', 'pctChange', [50, 47.5], 'pct1', [-2.5, 5, -47.5], ok => `Change divided by the open: (47.50 − 50) ÷ 50 = ${ok}.`),
-    q('N', 'reasoning', 'Why can the timeframe change your impression of a share?', 'Each shows a different slice of detail', ['Prices differ by timeframe', 'Shares trade differently on weekends', 'Candles are drawn at random for each timeframe chosen'], 'Detail and noise rise as timeframes shrink.'),
+    q('N', 'reasoning', 'Why can the timeframe change your impression of a share?', 'Each shows a different slice of detail', ['Prices differ by timeframe', 'Shares trade differently on weekends', 'Longer timeframes hide all losses'], 'Detail and noise rise as timeframes shrink.'),
     q('N', 'reasoning', 'Why do long-term investors gain little from minute candles?', 'Minute moves are mostly noise', ['Minute data is illegal', 'Minute candles show the future', 'Long-term prices never change'], 'Their plans depend on years, not minutes.')
   ]
 },
@@ -120,7 +120,7 @@ const lessons = [
     c('A', 'Open $70.00, close $70.35, high $72, low $68. What is the body size?', 'diff', [70.35, 70], 'usd2', [4, 140.35, 1.65], ok => `Subtract the open from the close: 70.35 − 70.00 = ${ok}.`),
     q('A', 'scenario', 'A long rising body appears on a quiet day with tiny volume. What is sensible?', 'Treat it with caution', ['Treat it as a certain signal', 'Buy as much as possible', 'Assume a data error'], 'Light volume makes a single candle less meaningful.'),
     q('A', 'scenario', 'A long falling body appears on the day of a profit warning. What fits?', 'Sellers reacted strongly to news', ['The warning was ignored', 'Buyers controlled the day', 'Nothing happened, since warnings rarely matter'], 'A long red body with bad news shows a strong reaction.'),
-    q('N', 'reasoning', 'Why can’t one long body predict the next period?', 'The next period has new orders and news', ['Bodies are random shapes', 'Candles show only volume', 'Prices never move in the same direction twice in a row'], 'Each period brings fresh information and trading.'),
+    q('N', 'reasoning', 'Why can’t one long body predict the next period?', 'The next period has new orders and news', ['Long bodies always reverse', 'Candles show only volume', 'Prices never move in the same direction twice in a row'], 'Each period brings fresh information and trading.'),
     q('N', 'reasoning', 'Why compare a body with the whole range?', 'It shows how decisive the move was', ['It sets the next open', 'It equals the spread', 'It measures the profit made by buyers that period'], 'A body filling the range shows a one-way period.')
   ]
 },
@@ -147,8 +147,8 @@ const lessons = [
     c('A', 'Body top $25.00, high $27.00. How long is the upper wick?', 'diff', [27, 25], 'usd2', [52, 0.93, 25], ok => `Subtract the body top from the high: $27.00 − $25.00 = ${ok}.`),
     c('A', 'Lower wick $1.50 and range $2.00. What share of the range is the lower wick?', 'pctOf', [1.5, 2], 'pct1', [133.3, 50, 1.5], ok => `Divide wick by range: 1.50 ÷ 2.00 = ${ok}.`),
     q('A', 'scenario', 'A long upper wick formed from one odd trade on very light volume. What is sensible?', 'Give it little weight', ['Treat it as a strong signal', 'Sell everything at once', 'Assume the high will return'], 'A single trade on light volume says little.'),
-    q('A', 'scenario', 'A candle has long wicks both above and below a small body. What does it show?', 'Wide swings both ways', ['A calm, steady day', 'No trading at all', 'A certain breakout to new highs in the next period'], 'Long wicks on both sides show a jumpy period.'),
-    q('N', 'reasoning', 'Why is “rejected” a description, not a forecast?', 'It reports what happened, not what will', ['Rejected prices never return', 'Rejection is set by the exchange', 'Wicks are random'], 'Future periods bring new orders and news.'),
+    q('A', 'scenario', 'A candle has long wicks both above and below a small body. What does it show?', 'Wide swings both ways', ['A calm, steady day', 'No trading at all', 'A strong uptrend'], 'Long wicks on both sides show a jumpy period.'),
+    q('N', 'reasoning', 'Why is “rejected” a description, not a forecast?', 'It reports what happened, not what will', ['Rejected prices never return', 'Rejection is set by the exchange', 'A wick always marks a top'], 'Future periods bring new orders and news.'),
     q('N', 'reasoning', 'Why do wicks grow around news?', 'Prices spike briefly as orders rush in', ['News shortens candles', 'Exchanges extend wicks', 'Wicks show the company’s profit for the day'], 'Fast reactions push prices to extremes that may not hold.')
   ]
 },
@@ -201,8 +201,8 @@ const lessons = [
     q('F', 'concept', 'Which describes a bullish engulfing pattern?', 'A rising body covering a prior falling body', ['A falling body covering a prior rising body', 'Two candles with the exact same prices', 'A candle with no body at all'], 'The rising body swallows the falling one.'),
     q('F', 'concept', 'Which describes an inside candle?', 'Its range sits within the prior range', ['Its range is double the prior range', 'It opens far above the prior high', 'It has no wicks at all'], 'An inside candle trades within the last one’s range.'),
     c('A', 'Day 1 range: high $60, low $56. Day 2 range: high $59, low $57. How much narrower is day 2?', 'diff', [4, 2], 'usd2', [6, 0.5, 115], ok => `Day 1 range is $4 and day 2 is $2: $4 − $2 = ${ok}.`),
-    q('A', 'scenario', 'A bullish engulfing pattern forms in a long downtrend on light volume. What is fair?', 'It may be a brief bounce', ['The downtrend is over', 'A large rise is certain', 'The chart must be wrong, since downtrends never pause'], 'Light volume and the wider trend weaken the signal.'),
-    q('A', 'scenario', 'A bearish engulfing pattern forms, but your thesis on the business is unchanged. What fits?', 'Note it and check your plan', ['Sell everything at once', 'Ignore your plan', 'Double your position to ride the bearish pattern down'], 'Patterns are evidence to weigh, not orders to follow.'),
+    q('A', 'scenario', 'A bullish engulfing pattern forms in a long downtrend on light volume. What is fair?', 'It may be a brief bounce', ['The downtrend is over', 'A large rise is certain', 'Volume confirms a reversal'], 'Light volume and the wider trend weaken the signal.'),
+    q('A', 'scenario', 'A bearish engulfing pattern forms, but your thesis on the business is unchanged. What fits?', 'Note it and check your plan', ['Sell everything at once', 'Ignore your plan', 'Buy more right away'], 'Patterns are evidence to weigh, not orders to follow.'),
     c('A', 'Day 1: open $48, close $50. Day 2 opens at $50.30 and closes at $47.60. What is day 2’s body?', 'diff', [50.3, 47.6], 'usd2', [97.9, 2, 0.3], ok => `Subtract the close from the open: 50.30 − 47.60 = ${ok}.`),
     q('N', 'reasoning', 'Why are pattern names useful even if they don’t predict well?', 'They make charts easier to describe', ['They set future prices', 'They are required by law', 'They remove risk from trading by labelling each shape'], 'Shared names help people talk about shapes.'),
     q('N', 'reasoning', 'Why do results for candle patterns vary?', 'Markets and periods differ', ['Patterns are fixed by rule', 'Every pattern always works', 'Charts are always identical'], 'What works in one setting may fail in another.')
@@ -303,7 +303,7 @@ const exam = [
   x(3, 'F', 'concept', 'What does each candle on a weekly chart represent?', 'One week of trading', ['One day of trading', 'One minute of trading', 'One year of trading'], 'Weekly candles sum up a full week of trading in one shape.'),
   x(3, 'N', 'reasoning', 'Why do long-term investors favour longer timeframes?', 'They smooth out short-term noise', ['They show future prices', 'They cost less to view', 'They hide all losses so the chart always looks calm'], 'Longer candles show the bigger picture and hide daily noise.'),
   xc(4, 'A', 'A body is $1.80 and the range $2.00. What share of the range is the body?', 'pctOf', [1.8, 2], 'pct1', [111.1, 18, 0.2], ok => `Divide body by range: 1.80 ÷ 2.00 = ${ok}.`),
-  x(4, 'N', 'reasoning', 'Why is one long body not a forecast?', 'The next period brings new orders and news', ['Bodies are random', 'Long bodies never repeat', 'Candles show only volume'], 'Each period reflects fresh information and new orders.'),
+  x(4, 'N', 'reasoning', 'Why is one long body not a forecast?', 'The next period brings new orders and news', ['Long bodies always reverse', 'Long bodies never repeat', 'Candles show only volume'], 'Each period reflects fresh information and new orders.'),
   x(5, 'F', 'concept', 'A candle dips far below its body, then closes higher. What does that show?', 'Lower prices were reached but not held', ['The close was the low', 'There was no trading', 'A dividend was paid and the price adjusted down'], 'The price recovered from the low before the close.'),
   x(5, 'A', 'scenario', 'A long wick came from one odd trade on light volume. What is sensible?', 'Give it little weight', ['Treat it as a strong signal', 'Sell at once', 'Buy at once'], 'Single trades on light volume say little.'),
   x(6, 'F', 'concept', 'Which candle has an open and close almost equal?', 'A doji', ['A long rising body', 'A gap up', 'A long falling body'], 'A doji’s body is almost a line because open and close match.'),

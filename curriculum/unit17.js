@@ -262,7 +262,7 @@ const lessons = [
   sources: [SRC.cftcMetals, SRC.cftcMetals10],
   quiz: [
     q('F', 'concept', 'Which is a red flag in a metals pitch?', 'A guaranteed quick profit', ['A written price quote', 'A registered firm', 'A clear fee list'], 'No one can guarantee quick profits from metal prices.'),
-    q('F', 'concept', 'Where can you check a futures firm’s registration?', 'The NFA and CFTC', ['A social media ad', 'The caller’s website', 'A random forum post'], 'Regulators and the NFA keep registration and disciplinary records.'),
+    q('F', 'concept', 'Where can you check a futures firm’s registration?', 'The NFA and CFTC', ['A social media ad', 'The caller’s website', 'A testimonial page'], 'Regulators and the NFA keep registration and disciplinary records.'),
     c('A', 'A buyer pays 20% down on $50,000 of metal. How much is financed?', 'diff', [50000, 10000], 'usd', [10000, 50000, 60000], ok => `Down payment is 20% × 50,000 = $10,000; the rest, ${ok}, is financed.`),
     c('A', 'Metal worth $50,000 is bought with $10,000 down and falls 15%. What is the loss?', 'share', [50000, 15], 'usd', [1500, 10000, 42500], ok => `The loss is on the full value: 15% × 50,000 = ${ok}, most of the deposit.`),
     q('A', 'scenario', 'A firm says its metals deals are not regulated by anyone. What should Ana do?', 'Treat it as a warning', ['Invest more quickly', 'Keep it secret', 'Send cash by wire'], 'False claims about regulation are a known warning sign.'),

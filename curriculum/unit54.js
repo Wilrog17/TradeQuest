@@ -26,7 +26,7 @@ const lessons = [
     ]},
     {h: 'Normal, not rare', blocks: [
       {p: 'Over a typical year, a stock market has many down days and some sizeable falls, even in years that end higher. Prices of shares rise and fall, as the SEC’s investor pages remind readers. Expecting volatility helps you avoid treating every dip as a crisis. The fictional TradeQuest market also has whole-market moves: news marked “Whole market” on a company page moves all fictional companies at once.'},
-      chk('A broad index falls 1.5% on a day of mixed economic news. What is the best description?', 'A normal market swing', ['A crash that requires selling everything at once', 'A single company’s problem', 'A trading error'], ['A 1.5% day is ordinary, not a crash.', 'A broad index covers many companies.', 'Normal news-driven moves are not errors.'], 'Moves of this size happen often in ordinary years.')
+      chk('A broad index falls 1.5% on a day of mixed economic news. What is the best description?', 'A normal market swing', ['A crash: sell everything', 'A single company’s problem', 'A trading error'], ['A 1.5% day is ordinary, not a crash.', 'A broad index covers many companies.', 'Normal news-driven moves are not errors.'], 'Moves of this size happen often in ordinary years.')
     ]}
   ],
   terms: [['Market volatility', 'How much the whole market swings.'], ['Broad index', 'A measure of many companies’ prices together.'], ['Market-wide news', 'Events that affect most companies at once.']],
@@ -34,9 +34,9 @@ const lessons = [
   sources: [SRC.stocks, SRC.risk],
   quiz: [
     q('F', 'concept', 'What does market volatility describe?', 'How much the whole market swings', ['How one company’s profits change from year to year', 'A fund’s fees', 'A share’s dividend'], 'It refers to broad, market-wide moves, not one company’s swings.'),
-    q('F', 'concept', 'Can owning more shares remove market volatility?', 'No', ['Yes, with twenty or more different shares', 'Only with bonds', 'Only for one day'], 'Market-wide forces affect nearly all shares.'),
+    q('F', 'concept', 'Can owning more shares remove market volatility?', 'No', ['Yes, with twenty shares', 'Only with bonds', 'Only for one day'], 'Market-wide forces affect nearly all shares.'),
     c('A', 'An index was 4,000 and fell to 3,940. What was the change?', 'pctChange', [4000, 3940], 'pct1', [-60, 1.5, -15], ok => `Change divided by the start: (3,940 − 4,000) ÷ 4,000 = ${ok}.`),
-    q('A', 'scenario', 'Your fund fell on a day when almost every share fell. What does this show?', 'Market risk at work', ['Your fund made a serious mistake in its choices', 'Company risk only', 'A trading error'], 'Broad falls hit diversified funds too, because nearly all shares drop.'),
+    q('A', 'scenario', 'Your fund fell on a day when almost every share fell. What does this show?', 'Market risk at work', ['Your fund made a mistake', 'Company risk only', 'A trading error'], 'Broad falls hit diversified funds too, because nearly all shares drop.'),
     c('A', 'An index rose from 3,200 to 3,520 over a year. What was the change?', 'pctChange', [3200, 3520], 'pct1', [32, 9.1, 110], ok => `Change divided by the start: (3,520 − 3,200) ÷ 3,200 = ${ok}.`),
     q('A', 'scenario', 'A year ends 8% higher but had several falls of 5% along the way. What fits?', 'Swings are normal even in good years', ['The year must have been a bad one overall', 'The data is wrong', 'Falls only happen in bad years'], 'Up years usually still contain sizeable dips.'),
     q('N', 'reasoning', 'Why does expecting volatility help?', 'Dips feel less like emergencies', ['It prevents the dips', 'It raises returns', 'It lowers fees'], 'Knowing swings are normal reduces panic selling.'),
@@ -54,7 +54,7 @@ const lessons = [
     ]},
     {h: 'Surprise is the key', blocks: [
       {p: 'Markets react mostly to news that differs from what was expected. If everyone expects a rate rise and it happens, the move may be small. If rates rise much more than expected, prices can move sharply. This is the same idea as earnings surprises, applied to the whole economy. It is why nobody can reliably predict market moves just from knowing the news is “good” or “bad.”'},
-      chk('Everyone expected a rate rise, and it happened exactly as forecast. What is the likely market reaction?', 'A small move', ['A huge crash right after the announcement', 'Markets close for a week', 'All shares double'], ['Expected news is largely priced in.', 'Markets don’t close for expected news.', 'Expected news rarely moves prices much.'], 'Prices move most on surprises, not on what was already expected.')
+      chk('Everyone expected a rate rise, and it happened exactly as forecast. What is the likely market reaction?', 'A small move', ['A huge crash', 'Markets close for a week', 'All shares double'], ['Expected news is largely priced in.', 'Markets don’t close for expected news.', 'Expected news rarely moves prices much.'], 'Prices move most on surprises, not on what was already expected.')
     ]}
   ],
   terms: [['Interest rate', 'The cost of borrowing money.'], ['Recession', 'A broad, lasting fall in economic activity.'], ['Surprise', 'News that differs from expectations.']],
@@ -122,7 +122,7 @@ const lessons = [
     c('A', 'A share has a beta of 0.6 and the market rises 8%. Roughly how much might it rise?', 'product', [0.6, 8], 'num1', [8, 13.3, 2.4], ok => `Multiply beta by the market move: 0.6 × 8 = about ${ok}%.`),
     c('A', 'A share has a beta of 1.8 and the market falls 5%. Roughly how much might it fall?', 'product', [1.8, 5], 'num1', [5, 6.8, 2.8], ok => `Multiply beta by the market move: 1.8 × 5 = about ${ok}%.`),
     q('A', 'scenario', 'A low-beta share fell 25% on a failed product. What does this show?', 'Beta ignores company news', ['Its beta must have been calculated wrongly', 'The market fell 25%', 'Low beta prevents falls'], 'Company-specific shocks lie outside beta.'),
-    q('A', 'scenario', 'Two practice shares: beta 0.7 and beta 1.6. Whole-market bad news arrives. Which likely falls more?', 'The beta 1.6 share', ['The beta 0.7 share, since it is calmer', 'Both fall the same', 'Neither'], 'Higher beta means more sensitivity to market moves.'),
+    q('A', 'scenario', 'Two practice shares: beta 0.7 and beta 1.6. Whole-market bad news arrives. Which likely falls more?', 'The beta 1.6 share', ['The beta 0.7 share', 'Both fall the same', 'Neither'], 'Higher beta means more sensitivity to market moves.'),
     q('N', 'reasoning', 'Why does beta change over time?', 'It is estimated from changing past data', ['It is set by law each year', 'It never changes', 'Companies choose it'], 'Different periods give different estimates.'),
     q('N', 'reasoning', 'Why is beta only a rough guide?', 'It depends on past periods', ['It predicts exact moves', 'It includes all news', 'It is always 1.0'], 'Past sensitivity may not match future behaviour.')
   ]
@@ -145,7 +145,7 @@ const lessons = [
   recap: ['Portfolio beta = Σ weight × beta.', 'Cash has a beta of zero.', 'Beta × fall × value gives a rough loss estimate.'],
   sources: [SRC.risk, SRC.alloc],
   quiz: [
-    q('F', 'concept', 'What beta does cash have?', 'Zero', ['One, the same as the market', 'Two', 'It varies daily'], 'Cash doesn’t move with the share market.'),
+    q('F', 'concept', 'What beta does cash have?', 'Zero', ['One', 'Two', 'It varies daily'], 'Cash doesn’t move with the share market.'),
     q('F', 'concept', 'How is a portfolio beta found?', 'Weight each beta and add them', ['Take the single highest beta in the portfolio', 'Count the holdings', 'Use the share prices'], 'It is a weighted average of the holdings’ betas.'),
     c('A', 'Holdings: 60% with beta 1.0 and 40% with beta 0.5. What is the portfolio beta?', 'weighted', [[[60, 1], [40, 0.5]]], 'num1', [1.5, 0.5, 1], ok => `Weight each beta: 0.6 × 1.0 + 0.4 × 0.5 = ${ok}.`),
     c('A', 'A $30,000 portfolio has a beta of 0.8. Roughly how much might it lose if the market falls 10%?', 'product', [30000, 0.8, 0.1], 'usd', [3000, 24000, 800], ok => `Beta × fall × value: 0.8 × 0.10 × $30,000 = ${ok}.`),
@@ -174,7 +174,7 @@ const lessons = [
   sources: [SRC.risk, SRC.alloc],
   quiz: [
     q('F', 'concept', 'What is volatility clustering?', 'Big moves often follow big moves', ['Prices that never change at all for a long time', 'Many funds in one sector', 'A fee schedule'], 'Stormy periods tend to last a while before settling.'),
-    q('F', 'concept', 'When is the best time to check your mix?', 'During calm periods', ['In the middle of a crash, when risk is clear', 'Never', 'Only after losses'], 'Preparing calmly avoids rushed decisions.'),
+    q('F', 'concept', 'When is the best time to check your mix?', 'During calm periods', ['In the middle of a crash', 'Never', 'Only after losses'], 'Preparing calmly avoids rushed decisions.'),
     c('A', 'Daily moves in a calm week averaged 0.4%; in a stormy week 2.2%. How many times larger?', 'ratio', [2.2, 0.4], 'num1', [1.8, 0.2, 8.8], ok => `Divide stormy by calm: 2.2 ÷ 0.4 = ${ok} times.`),
     q('A', 'scenario', 'You sold in a storm and the market jumped 5% two days later. What does this show?', 'Big rises often come near big falls', ['Storms only bring falls, never rises', 'Selling was perfectly timed', 'Prices were fixed'], 'Rebounds often happen during stormy spells.'),
     q('A', 'scenario', 'After a shock, markets keep making big moves for weeks. What fits?', 'A stormy spell, as is common', ['A permanent new state for the market', 'A data error', 'Calm has returned'], 'Volatility often stays high for a while after a shock.'),
@@ -206,8 +206,8 @@ const lessons = [
     c('A', 'The S&P 500 closed at 5,000. Roughly what level would trigger Level 1?', 'product', [5000, 0.93], 'int', [4000, 4350, 4993], ok => `A 7% fall leaves 93% of the close: 5,000 × 0.93 = ${ok}.`),
     c('A', 'The S&P 500 closed at 6,000. Roughly what level would trigger Level 2?', 'product', [6000, 0.87], 'int', [5580, 4800, 5987], ok => `A 13% fall leaves 87% of the close: 6,000 × 0.87 = ${ok}.`),
     q('A', 'scenario', 'After a Level 1 pause, prices keep falling when trading resumes. What does this show?', 'Pauses don’t stop further falls', ['The circuit breaker failed and broke the rules', 'Trading should never resume', 'Prices are fixed'], 'A pause slows trading; it doesn’t set prices.'),
-    q('A', 'scenario', 'A circuit breaker triggers and you feel the urge to sell everything. What fits best?', 'Check your plan first', ['Sell everything as soon as trading resumes', 'Borrow to buy more', 'Ignore your plan'], 'Extreme days are when a written plan helps most.'),
-    q('N', 'reasoning', 'Why pause the whole market rather than single shares?', 'Panic can spread across everything', ['Single shares can’t be paused', 'It saves fees', 'It is random'], 'Market-wide falls call for market-wide pauses.'),
+    q('A', 'scenario', 'A circuit breaker triggers and you feel the urge to sell everything. What fits best?', 'Check your plan first', ['Sell when trading resumes', 'Borrow to buy more', 'Ignore your plan'], 'Extreme days are when a written plan helps most.'),
+    q('N', 'reasoning', 'Why pause the whole market rather than single shares?', 'Panic can spread across everything', ['Single shares can’t be paused', 'It saves fees', 'Single halts take too long'], 'Market-wide falls call for market-wide pauses.'),
     q('N', 'reasoning', 'Why does TradeQuest not show circuit breakers?', 'Its market is a simplified simulation', ['They don’t exist in real markets', 'They are secret', 'It has no prices'], 'The simulation leaves out many real-market rules.')
   ]
 },
@@ -285,12 +285,12 @@ const lessons = [
   recap: ['Whole-market news moves every company.', 'Profiles show simulated beta.', 'Estimate portfolio beta by hand and compare.'],
   sources: [SRC.risk, SRC.alloc],
   quiz: [
-    q('F', 'concept', 'In TradeQuest, which news moves every fictional company?', 'Whole market news', ['News about one company’s new product launch', 'Your own trades', 'Lesson updates'], 'Items labelled Whole market affect all companies.'),
+    q('F', 'concept', 'In TradeQuest, which news moves every fictional company?', 'Whole market news', ['One company’s product news', 'Your own trades', 'Lesson updates'], 'Items labelled Whole market affect all companies.'),
     q('F', 'concept', 'Where can you find a company’s simulated beta?', 'On its company profile', ['On the lesson map', 'In your XP history', 'In the settings menu'], 'Profiles show simulated beta and typical yearly swing.'),
     c('A', 'A share with simulated beta 1.3 on a −2% whole-market day. Roughly how much might it fall?', 'product', [1.3, 2], 'num1', [2, 3.3, 1.5], ok => `Multiply beta by the market move: 1.3 × 2 = about ${ok}%.`),
     c('A', 'Holdings: 30% beta 1.4, 50% beta 0.8, 20% cash. What is the portfolio beta?', 'weighted', [[[30, 1.4], [50, 0.8], [20, 0]]], 'num1', [2.2, 1.1, 0.7], ok => `Weight each beta: 0.3 × 1.4 + 0.5 × 0.8 + 0.2 × 0 = ${ok}.`),
     q('A', 'scenario', 'Your estimate said −2.4%, but your portfolio fell 4%. What explains the gap?', 'Company-specific moves', ['Beta must be useless for every purpose', 'Cash fell', 'The market rose'], 'Company news adds moves that beta doesn’t capture.'),
-    q('A', 'scenario', 'Two practice shares fell on the same day after Whole market news. What fits?', 'Market risk hit both', ['Both companies had separate bad news that day', 'A display error', 'Nothing happened'], 'Whole-market news moves all companies together.'),
+    q('A', 'scenario', 'Two practice shares fell on the same day after whole-market news. What fits?', 'Market risk hit both', ['Each had its own bad news', 'A display error', 'Nothing happened'], 'Whole-market news moves all companies together.'),
     q('N', 'reasoning', 'Why compare your estimate with what actually happened?', 'To learn what beta misses', ['To change the prices', 'To earn fees', 'It is required'], 'The gap shows the role of company-specific moves.'),
     q('N', 'reasoning', 'What can your TradeQuest beta exercise show you?', 'Intuition, not proof about real markets', ['Exact real-world betas for listed firms', 'Future prices', 'Your tax bill'], 'The market is simulated, so it builds intuition, not real-world evidence.')
   ]
@@ -298,23 +298,23 @@ const lessons = [
 ];
 
 const exam = [
-  x(1, 'F', 'concept', 'Which kind of volatility can’t be removed by owning more shares?', 'Market volatility', ['Company volatility from one firm’s news', 'Fee volatility', 'Dividend volatility'], 'Market-wide forces affect nearly all shares.'),
+  x(1, 'F', 'concept', 'Which kind of volatility can’t be removed by owning more shares?', 'Market volatility', ['Company volatility', 'Fee volatility', 'Dividend volatility'], 'Market-wide forces affect nearly all shares.'),
   xc(1, 'A', 'An index fell from 5,200 to 5,096. What was the change?', 'pctChange', [5200, 5096], 'pct1', [-104, 2, -20], ok => `Change divided by the start: (5,096 − 5,200) ÷ 5,200 = ${ok}.`),
-  x(2, 'A', 'scenario', 'Rates rise much more than expected. What is a likely reaction?', 'Shares fall', ['Shares rise sharply on the good news', 'No change', 'Markets close'], 'Unexpected rate rises often weigh on share prices.'),
+  x(2, 'A', 'scenario', 'Rates rise much more than expected. What is a likely reaction?', 'Shares fall', ['Shares rise sharply', 'No change', 'Markets close'], 'Unexpected rate rises often weigh on share prices.'),
   x(2, 'N', 'reasoning', 'Why does expected news often move markets little?', 'It is already priced in', ['Markets ignore all news', 'It is secret', 'It is illegal'], 'Prices react mostly to surprises, not to expected news.'),
   xc(3, 'A', 'An index fell from 6,000 to 4,680. How big was the fall?', 'pctChange', [6000, 4680], 'pct1', [-1320, 28.2, -78], ok => `Change from the high: (4,680 − 6,000) ÷ 6,000 = ${ok}.`),
-  x(3, 'F', 'concept', 'A fall of about 10% from a high is commonly called what?', 'A correction', ['A bear market of the most serious kind', 'A bull market', 'A circuit breaker'], 'About 10% is the common correction convention.'),
+  x(3, 'F', 'concept', 'A fall of about 10% from a high is commonly called what?', 'A correction', ['A bear market', 'A bull market', 'A circuit breaker'], 'About 10% is the common correction convention.'),
   xc(4, 'A', 'A share has a beta of 1.2. The market falls 15%. Roughly how much might it fall?', 'product', [1.2, 15], 'num1', [15, 12.5, 16.2], ok => `Multiply beta by the market move: 1.2 × 15 = about ${ok}%.`),
   x(4, 'N', 'reasoning', 'Why can a low-beta share still fall sharply?', 'Company news is outside beta', ['Beta is always wrong', 'Low beta means high risk', 'Markets set it'], 'Beta covers only the market-related part of moves.'),
   xc(5, 'A', 'Holdings: 60% beta 1.0, 40% cash. What is the portfolio beta?', 'weighted', [[[60, 1], [40, 0]]], 'num1', [1, 0.4, 1.4], ok => `Weight each beta: 0.6 × 1.0 + 0.4 × 0 = ${ok}.`),
   xc(5, 'A', 'A $50,000 portfolio has a beta of 0.9. Roughly how much might it lose in a 20% market fall?', 'product', [50000, 0.9, 0.2], 'usd', [10000, 4500, 45000], ok => `Beta × fall × value: 0.9 × 0.20 × $50,000 = ${ok}.`),
   x(6, 'F', 'concept', 'After a shock, how does market volatility usually behave?', 'It stays high for a while', ['It returns to calm the very next day', 'It drops to zero', 'It is fixed'], 'Stormy spells tend to last before settling.'),
-  x(6, 'A', 'scenario', 'Calm has lasted years and you want to double your risk. What is wise?', 'Check your mix can survive a storm', ['Double your risk now while it is calm', 'Assume calm is permanent', 'Ignore your plan'], 'Long calm spells can hide how much risk you carry.'),
+  x(6, 'N', 'scenario', 'Calm has lasted years and you want to double your risk. What is wise?', 'Check your mix can survive a storm', ['Double your risk now while it is calm', 'Assume calm is permanent', 'Ignore your plan'], 'Long calm spells can hide how much risk you carry.'),
   x(7, 'F', 'concept', 'What S&P 500 fall triggers a Level 1 pause?', '7%', ['20%', '13%', '3%'], 'Level 1 is a 7% fall from the prior close.'),
   x(7, 'N', 'reasoning', 'Does a circuit breaker stop further falls?', 'No; it only pauses trading', ['Yes, prices are frozen at that level', 'Yes, for a week', 'Only for funds'], 'Prices can keep falling once trading resumes.'),
   x(8, 'A', 'scenario', 'You sell in a fall and buy back after a rebound. What usually results?', 'Selling low, buying higher', ['Perfect timing on both trades', 'No losses at all', 'Lower fees'], 'Panic trades lock in losses and pay more to get back in.'),
   xc(8, 'A', 'You sold at $45 and bought back at $52. How much more did you pay per share?', 'diff', [52, 45], 'usd2', [97, 1.16, 45], ok => `Subtract the sale price: $52 − $45 = ${ok} per share.`),
-  x(9, 'F', 'concept', 'Which money suits big swings best?', 'Money for decades away', ['Money needed within a year for a purchase', 'Emergency money', 'Next month’s rent'], 'Long horizons give money time to recover from falls.'),
+  x(9, 'F', 'concept', 'Which money suits big swings best?', 'Money for decades away', ['Money needed within a year', 'Emergency money', 'Next month’s rent'], 'Long horizons give money time to recover from falls.'),
   xc(9, 'A', 'You have $40,000; $10,000 is needed this year. What share is short-term money?', 'pctOf', [10000, 40000], 'pct1', [10, 75, 40], ok => `Divide short-term money by the total: 10,000 ÷ 40,000 = ${ok}.`),
   x(10, 'F', 'concept', 'In TradeQuest, what do Whole market news items do?', 'Move every company', ['Move only one company’s price', 'Change your XP', 'Close the market'], 'They act on the shared market factor, moving every company.'),
   xc(10, 'A', 'Holdings: 50% beta 1.2, 30% beta 1.0, 20% cash. What is the portfolio beta?', 'weighted', [[[50, 1.2], [30, 1], [20, 0]]], 'num1', [2.2, 1.1, 0.6], ok => `Weight each beta: 0.5 × 1.2 + 0.3 × 1.0 + 0.2 × 0 = ${ok}.`)

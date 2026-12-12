@@ -32,8 +32,8 @@ const lessons = [
   sources: [SRC.alloc, SRC.guide],
   quiz: [
     q('F', 'concept', 'What does a correlation of 0 mean?', 'Their moves are unrelated', ['They always move together by the same amount', 'They always move opposite', 'They never move'], 'Zero correlation means no consistent link between their moves.'),
-    q('F', 'concept', 'Which correlation gives the least smoothing when combined?', '+1', ['0, since the moves are unrelated', '−0.5', '−1'], 'Holdings that move in perfect step don’t offset each other at all.'),
-    q('A', 'scenario', 'Two bank shares have a correlation of +0.9. You own both. What fits?', 'You hold nearly one bet', ['You are very widely diversified across banks', 'Your risk is zero', 'They will move opposite'], 'High correlation means they tend to rise and fall together.'),
+    q('F', 'concept', 'Which correlation gives the least smoothing when combined?', '+1', ['0', '−0.5', '−1'], 'Holdings that move in perfect step don’t offset each other at all.'),
+    q('A', 'scenario', 'Two bank shares have a correlation of +0.9. You own both. What fits?', 'You hold nearly one bet', ['You are widely diversified', 'Your risk is zero', 'They will move opposite'], 'High correlation means they tend to rise and fall together.'),
     c('A', 'Share A rose on 18 of 20 days that Share B rose. What share of those days matched?', 'pctOf', [18, 20], 'pct1', [18, 11.1, 2], ok => `Divide matching days by B’s up days: 18 ÷ 20 = ${ok}.`),
     q('A', 'scenario', 'A fund and a share have a correlation near 0. What does combining them do?', 'Smooths the combined swings', ['Doubles the risk of each of the two holdings', 'Removes all losses', 'Makes them move together'], 'Unrelated moves partly offset each other.'),
     c('A', 'A 50/50 mix: one holding rose 8%, the other fell 4%. What is the mix return?', 'weighted', [[[50, 8], [50, -4]]], 'pct1', [12, 4, 6], ok => `Weight each: 0.5 × 8 + 0.5 × (−4) = ${ok}.`),
@@ -52,7 +52,7 @@ const lessons = [
     ]},
     {h: 'Short periods mislead', blocks: [
       {p: 'Over ten days, two unrelated shares can move together by chance on seven or eight of them. Longer periods give more reliable readings. Even then, the reading describes the past and can change. Also remember the count ignores the size of moves: two shares that rise together by 0.1% and fall apart by 5% would look “mostly together” but act differently. In TradeQuest, compare two fictional companies’ 1M charts day by day.'},
-      chk('Two shares moved the same way on 15 of 30 days. What is the rough reading?', 'Close to unrelated', ['Strongly positive, since 15 is a lot of days', 'Strongly negative', 'Perfectly matched'], ['Half the days is what chance alone would give.', 'Strongly negative would need mostly opposite days.', 'Perfect matching needs all 30 days.'], 'About half the days in step suggests little consistent link.')
+      chk('Two shares moved the same way on 15 of 30 days. What is the rough reading?', 'Close to unrelated', ['Strongly positive', 'Strongly negative', 'Perfectly matched'], ['Half the days is what chance alone would give.', 'Strongly negative would need mostly opposite days.', 'Perfect matching needs all 30 days.'], 'About half the days in step suggests little consistent link.')
     ]}
   ],
   terms: [['Same-direction day', 'A day when both prices rose or both fell.'], ['Rough reading', 'An estimate, not an exact measure.'], ['Sample size', 'How many days or periods are compared.']],
@@ -64,7 +64,7 @@ const lessons = [
     c('A', 'Two shares moved the same way on 34 of 40 days. What share of days is that?', 'pctOf', [34, 40], 'pct1', [34, 6, 117.6], ok => `Divide same-direction days by all days: 34 ÷ 40 = ${ok}.`),
     c('A', 'Two shares moved opposite on 12 of 40 days. On how many days did they move the same way?', 'diff', [40, 12], 'int', [52, 12, 3], ok => `Subtract opposite days from all days: 40 − 12 = ${ok}.`),
     q('A', 'scenario', 'Over 8 days, two unrelated shares moved together on 7. What is wise?', 'Check a longer period', ['Conclude they are linked for good', 'Sell both at once', 'Assume +1 correlation forever'], 'Short samples can show patterns by chance.'),
-    q('A', 'scenario', 'Two shares rise together by tiny amounts but fall apart by large amounts. What does the count miss?', 'The size of the moves', ['The direction of the moves on each day', 'The number of days', 'The share names'], 'Counting direction ignores how big each move is.'),
+    q('A', 'scenario', 'Two shares rise together by tiny amounts but fall apart by large amounts. What does the count miss?', 'The size of the moves', ['The direction of the moves', 'The number of days', 'The share names'], 'Counting direction ignores how big each move is.'),
     q('N', 'reasoning', 'Why is a day count only a rough guide?', 'It ignores move sizes', ['It uses future prices', 'It is illegal', 'It counts fees'], 'The full measure also weighs how large moves are.'),
     q('N', 'reasoning', 'Why can a correlation reading change?', 'It describes past behaviour', ['It is set by law', 'It never changes', 'Companies choose it'], 'Future conditions can link or separate holdings differently.')
   ]
@@ -115,7 +115,7 @@ const lessons = [
   recap: ['Moving together doesn’t prove cause.', 'Look for shared drivers and sensible reasons.', 'Comparing many pairs finds chance patterns.'],
   sources: [SRC.risk, SRC.alloc],
   quiz: [
-    q('F', 'concept', 'What does correlation alone tell you about cause?', 'Nothing certain', ['That one of the two definitely causes the other', 'That both are illegal', 'That prices are fixed'], 'Correlation shows a link, not its reason.'),
+    q('F', 'concept', 'What does correlation alone tell you about cause?', 'Nothing certain', ['That one causes the other', 'That both are illegal', 'That prices are fixed'], 'Correlation shows a link, not its reason.'),
     q('F', 'concept', 'Two homebuilders move together. What is the likely reason?', 'A shared driver like mortgage rates', ['One company secretly owns the other one', 'Coincidence every day', 'Exchange rules'], 'Both depend on the same factor, mortgage and interest rates.'),
     c('A', 'You compared 200 random pairs, and 5% looked strongly linked by chance. How many pairs is that?', 'share', [200, 5], 'int', [40, 195, 1000], ok => `Take 5% of the 200 pairs compared: 200 × 0.05 = ${ok} pairs.`),
     q('A', 'scenario', 'A rule based on a 2-week pattern fails as soon as you use it. What fits?', 'It was likely coincidence', ['The market is cheating you on purpose', 'Rules always work later', 'You used it wrongly'], 'Chance patterns rarely repeat once you start relying on them.'),
@@ -143,10 +143,10 @@ const lessons = [
   recap: ['Correlations change with market conditions.', 'They often rise in panics.', 'Plan for imperfect diversification.'],
   sources: [SRC.guide, SRC.risk],
   quiz: [
-    q('F', 'concept', 'Why do correlations change?', 'The forces driving prices change', ['Exchanges reset them every month by rule', 'They are random numbers', 'Companies choose them'], 'Different conditions link different assets.'),
-    q('F', 'concept', 'What often happens to correlations in a panic?', 'They rise', ['They drop to zero for every asset', 'They become negative', 'They disappear'], 'Broad selling pushes many assets down together.'),
+    q('F', 'concept', 'Why do correlations change?', 'The forces driving prices change', ['Index providers recalculate them', 'Trading volume falls each year', 'Companies choose them'], 'Different conditions link different assets.'),
+    q('F', 'concept', 'What often happens to correlations in a panic?', 'They rise', ['They drop to zero', 'They become negative', 'They disappear'], 'Broad selling pushes many assets down together.'),
     c('A', 'In a panic, a portfolio fell 18% while its worst asset fell 30%. How many points less did it fall?', 'diff', [30, 18], 'num1', [48, 1.7, 18], ok => `Subtract the portfolio’s fall from the worst asset’s: 30 − 18 = ${ok} points.`),
-    q('A', 'scenario', 'A portfolio only works if correlations stay low. What is the danger?', 'It may fail in a crisis', ['There is no danger, as correlations never change', 'Fees rise', 'It earns too much'], 'Correlations often rise when they matter most.'),
+    q('A', 'scenario', 'A portfolio only works if correlations stay low. What is the danger?', 'It may fail in a crisis', ['None; correlations are stable', 'Fees rise', 'It earns too much'], 'Correlations often rise when they matter most.'),
     c('A', 'A $30,000 portfolio falls 18% in a panic. How much is lost?', 'share', [30000, 18], 'usd', [540, 24600, 1667], ok => `Take 18% of $30,000: 30,000 × 0.18 = ${ok}.`),
     q('A', 'scenario', 'Rates jump and many rate-sensitive holdings fall together. What fits?', 'A shared driver linked them', ['Pure coincidence across every single holding', 'Diversification is illegal', 'Nothing happened'], 'A common factor raised their correlation.'),
     q('N', 'reasoning', 'Why is diversification still worth having?', 'It handles everyday risks well', ['It prevents all losses', 'It doubles returns', 'It is required'], 'Single-company and sector shocks are common and diversifiable.'),
@@ -171,11 +171,11 @@ const lessons = [
   recap: ['Bonds have often cushioned stock falls.', 'Rising rates can make both fall.', 'Treat bonds as steadier, not as insurance.'],
   sources: [SRC.rateRisk, SRC.alloc, SRC.guide],
   quiz: [
-    q('F', 'concept', 'What happens to bond prices when interest rates rise?', 'They fall', ['They rise along with the higher rates', 'They stay fixed', 'They double'], 'Existing bonds become less attractive as new ones pay more.'),
-    q('F', 'concept', 'Which bonds are less sensitive to rate changes?', 'Shorter-term bonds', ['Long-term bonds lasting thirty years or more', 'All bonds equally', 'None'], 'Shorter bonds are repaid sooner, so rates matter less.'),
+    q('F', 'concept', 'What happens to bond prices when interest rates rise?', 'They fall', ['They rise', 'They stay fixed', 'They double'], 'Existing bonds become less attractive as new ones pay more.'),
+    q('F', 'concept', 'Which bonds are less sensitive to rate changes?', 'Shorter-term bonds', ['Long-term bonds', 'All bonds equally', 'None'], 'Shorter bonds are repaid sooner, so rates matter less.'),
     c('A', 'A 60/40 portfolio: stocks fall 20% and bonds rise 4%. What is the change?', 'weighted', [[[60, -20], [40, 4]]], 'pct1', [-16, -24, -8], ok => `Weight each: 0.6 × (−20) + 0.4 × 4 = ${ok}.`),
     c('A', 'A 50/50 portfolio: stocks fall 12% and bonds fall 6%. What is the change?', 'weighted', [[[50, -12], [50, -6]]], 'pct1', [-18, -6, -12], ok => `Weight each: 0.5 × (−12) + 0.5 × (−6) = ${ok}.`),
-    q('A', 'scenario', 'Inflation surges and rates rise fast. What might happen to a stock-bond mix?', 'Both parts may fall', ['Bonds will certainly rise to offset stocks', 'Nothing changes', 'Stocks must rise'], 'Rising rates can hurt both stocks and bonds.'),
+    q('A', 'scenario', 'Inflation surges and rates rise fast. What might happen to a stock-bond mix?', 'Both parts may fall', ['Bonds will rise to offset stocks', 'Nothing changes', 'Stocks must rise'], 'Rising rates can hurt both stocks and bonds.'),
     q('A', 'scenario', 'A friend calls bonds “guaranteed insurance” for stocks. What is a fair reply?', 'They often help, but not always', ['They are right in every market condition', 'Bonds never pay interest', 'Bonds are stocks'], 'The cushion depends on conditions such as whether rates are rising.'),
     q('N', 'reasoning', 'Why do bonds still help even when they don’t move opposite?', 'They usually swing less and pay income', ['They always rise each year', 'They have no risk', 'They are free'], 'Steadier holdings reduce overall swings.'),
     q('N', 'reasoning', 'Why can a growth scare help bonds?', 'Rates often fall then', ['Bonds pay more in scares', 'Stocks stop trading', 'Fees fall'], 'Falling rates raise existing bond prices.')
@@ -200,7 +200,7 @@ const lessons = [
   sources: [SRC.risk, SRC.alloc],
   quiz: [
     q('F', 'concept', 'What is risk contribution?', 'How much of the swing comes from one part', ['How much money is in each part of the mix', 'A fund’s fee', 'A tax'], 'It shows where the portfolio’s movement really comes from.'),
-    q('F', 'concept', 'In a 60/40 mix, what usually drives most of the swings?', 'Stocks', ['Bonds, because they are the steadier part', 'Cash', 'Fees'], 'Stocks swing much more than bonds, so they drive most movement.'),
+    q('F', 'concept', 'In a 60/40 mix, what usually drives most of the swings?', 'Stocks', ['Bonds', 'Cash', 'Fees'], 'Stocks swing much more than bonds, so they drive most movement.'),
     c('A', 'Stocks are 70% with an 18% swing. What is weight × swing?', 'product', [0.7, 18], 'num1', [18, 88, 25.7], ok => `Multiply weight by swing: 0.7 × 18 = ${ok}.`),
     c('A', 'Stocks contribute 9 points and bonds 2. What share comes from stocks?', 'pctOf', [9, 11], 'pct1', [9, 18.2, 450], ok => `Divide stocks’ part by the total: 9 ÷ 11 = ${ok}.`),
     q('A', 'scenario', 'A 50/50 portfolio still feels like an all-stock one in falls. Why?', 'Stocks drive most of its swings', ['Its bond half must be held entirely in cash', 'Fees are high', 'It holds no stocks'], 'Bonds’ smaller swings add little movement.'),
@@ -220,17 +220,17 @@ const lessons = [
     ]},
     {h: 'Balancing drivers', blocks: [
       {p: 'If most of your holdings share one driver, a single change can hit your whole portfolio. Spreading across different drivers is a more meaningful kind of balance than spreading across sector labels alone. This is judgment, not precise measurement, and drivers can change. In TradeQuest, read each fictional company’s profile and note its main driver in your journal before adding it to your practice portfolio. Review the list at each portfolio review, since a company’s main driver can change as its business changes.'},
-      chk('A homebuilder and a regional bank sit in different sectors. What might link them?', 'Interest rates', ['Nothing, because the sectors differ', 'Oil prices only', 'Their ticker letters'], ['Different labels can hide a shared driver.', 'Neither depends mainly on oil.', 'Tickers don’t move prices.'], 'Both are sensitive to changes in interest rates.')
+      chk('A homebuilder and a regional bank sit in different sectors. What might link them?', 'Interest rates', ['Nothing, because the sectors differ', 'Oil prices only', 'Their share prices'], ['Different labels can hide a shared driver.', 'Neither depends mainly on oil.', 'A share’s price level doesn’t link it to another firm.'], 'Both are sensitive to changes in interest rates.')
     ]}
   ],
   terms: [['Driver', 'A factor that strongly moves a company’s results.'], ['Driver grouping', 'Grouping holdings by what moves them.'], ['Hidden link', 'A shared driver across different sectors.']],
   recap: ['Rates, spending, commodities and growth drive many firms.', 'Group holdings by main driver.', 'Balance drivers, not just sector labels.'],
   sources: [SRC.alloc, SRC.risk],
   quiz: [
-    q('F', 'concept', 'Which firms are often sensitive to interest rates?', 'Banks and homebuilders', ['Firms that never borrow and hold no loans', 'Only miners', 'None'], 'Rates affect lending and housing demand.'),
+    q('F', 'concept', 'Which firms are often sensitive to interest rates?', 'Banks and homebuilders', ['Firms with no debt', 'Only miners', 'None'], 'Rates affect lending and housing demand.'),
     q('F', 'concept', 'What question helps find a holding’s main driver?', 'What change would hurt it most?', ['What colour is its company logo?', 'How old is it?', 'Who founded it?'], 'The biggest threat usually points to the main driver.'),
     c('A', 'Rate-sensitive holdings are $6,000, $4,000 and $5,000 in a $30,000 portfolio. What is their share?', 'pctOf', [15000, 30000], 'pct1', [15, 200, 33.3], ok => `Add them, then divide: 15,000 ÷ 30,000 = ${ok}.`),
-    q('A', 'scenario', 'Your hotel, airline and restaurant shares fell together in a spending slowdown. What linked them?', 'Consumer spending', ['Interest rates on government bonds only', 'Coincidence', 'Their sector labels'], 'All three depend on people spending on leisure.'),
+    q('A', 'scenario', 'Your hotel, airline and restaurant shares fell together in a spending slowdown. What linked them?', 'Consumer spending', ['Government bond rates', 'Coincidence', 'Their sector labels'], 'All three depend on people spending on leisure.'),
     q('A', 'scenario', 'Most of your holdings would be hurt by higher fuel prices. What fits?', 'Spread across other drivers', ['Add more fuel-sensitive shares', 'Ignore it', 'Sell everything'], 'One driver dominating means hidden concentration.'),
     c('A', 'You grouped 12 holdings and 9 share one driver. What share is that?', 'pctOf', [9, 12], 'pct1', [9, 133.3, 25], ok => `Divide grouped holdings by the total: 9 ÷ 12 = ${ok}.`),
     q('N', 'reasoning', 'Why can driver grouping beat sector labels?', 'Labels can hide shared drivers', ['Labels are always wrong', 'It lowers fees', 'It is required'], 'Firms in different sectors can depend on the same factor.'),
@@ -255,12 +255,12 @@ const lessons = [
   recap: ['Count same-direction days on two charts.', 'Whole-market days move both together.', 'Company news days split them.'],
   sources: [SRC.risk, SRC.alloc],
   quiz: [
-    q('F', 'concept', 'On Whole market news days, how do two TradeQuest companies usually move?', 'The same way', ['In opposite directions every single time', 'Not at all', 'Randomly'], 'Whole-market news moves all fictional companies together.'),
+    q('F', 'concept', 'On Whole market news days, how do two TradeQuest companies usually move?', 'The same way', ['In opposite directions', 'Not at all', 'Only the larger one moves'], 'Whole-market news moves all fictional companies together.'),
     q('F', 'concept', 'What often splits two companies’ moves?', 'Company-specific news', ['Whole market news days', 'Weekends', 'Your XP'], 'A company’s own news moves it alone, so the pair can split.'),
     c('A', 'Two companies moved the same way on 16 of 22 days. What share is that?', 'pctOf', [16, 22], 'pct1', [16, 137.5, 27.3], ok => `Divide same-direction days by all days: 16 ÷ 22 = ${ok}.`),
     c('A', 'Company A closed at $42.00 and then $43.26. What was the daily change?', 'pctChange', [42, 43.26], 'pct1', [1.26, 2.9, 103], ok => `Change divided by the prior close: (43.26 − 42.00) ÷ 42.00 = ${ok}.`),
-    q('A', 'scenario', 'Two companies matched on 20 of 22 days, mostly on whole-market news. What fits?', 'They share a lot of risk', ['They are perfectly independent of each other', 'One causes the other', 'The chart is wrong'], 'High matching on market days shows shared risk.'),
-    q('A', 'scenario', 'A pair matched on 11 of 22 days. What is the rough reading?', 'Fairly independent', ['Strongly positive, since 11 is high', 'Perfectly negative', 'Identical'], 'Half matching is close to what chance gives.'),
+    q('A', 'scenario', 'Two companies matched on 20 of 22 days, mostly on whole-market news. What fits?', 'They share a lot of risk', ['They are independent', 'One causes the other', 'The chart is wrong'], 'High matching on market days shows shared risk.'),
+    q('A', 'scenario', 'A pair matched on 11 of 22 days. What is the rough reading?', 'Fairly independent', ['Strongly positive', 'Perfectly negative', 'Identical'], 'Half matching is close to what chance gives.'),
     q('N', 'reasoning', 'Why is one month of simulated data only practice?', 'It is short and fictional', ['It is real and long', 'It has no prices', 'It is illegal'], 'Short, simulated periods don’t describe real shares.'),
     q('N', 'reasoning', 'Why note which days had news?', 'To see shared versus own moves', ['To change prices', 'To earn fees', 'It is required'], 'News type explains why the pair agreed or differed.')
   ]
@@ -283,8 +283,8 @@ const lessons = [
   recap: ['Review weights, sectors, drivers and betas.', 'Make one change with a written reason.', 'Repeat and compare after two weeks.'],
   sources: [SRC.alloc, SRC.guide],
   quiz: [
-    q('F', 'concept', 'Which TradeQuest page shows your holdings’ weights and sectors?', 'The Portfolio page', ['The lesson page for the current unit', 'The settings page', 'The XP page'], 'Its allocation and sector charts show weights.'),
-    q('F', 'concept', 'Why make one balancing change at a time?', 'To learn its effect', ['Because many changes at once are banned', 'To raise fees', 'It is faster'], 'Single changes show clear cause and effect.'),
+    q('F', 'concept', 'Which TradeQuest page shows your holdings’ weights and sectors?', 'The Portfolio page', ['The lesson page', 'The settings page', 'The XP page'], 'Its allocation and sector charts show weights.'),
+    q('F', 'concept', 'Why make one balancing change at a time?', 'To learn its effect', ['Many changes are banned', 'To raise fees', 'It is faster'], 'Single changes show clear cause and effect.'),
     c('A', 'Tech is $36,000 of a $60,000 practice portfolio. What is the tech weight?', 'pctOf', [36000, 60000], 'pct1', [36, 166.7, 24], ok => `Divide tech by the total: 36,000 ÷ 60,000 = ${ok}.`),
     c('A', 'Holdings: 50% beta 1.6, 30% beta 1.2, 20% cash. What is the portfolio beta?', 'weighted', [[[50, 1.6], [30, 1.2], [20, 0]]], 'num1', [2.8, 1.4, 0.6], ok => `Weight each beta: 0.5 × 1.6 + 0.3 × 1.2 + 0.2 × 0 = ${ok}.`),
     q('A', 'scenario', 'Two holdings match on 90% of days. What might you do?', 'Keep one and use the money elsewhere', ['Buy a third holding just like them', 'Ignore it', 'Sell everything'], 'Two near-identical holdings add little balance.'),
@@ -304,13 +304,13 @@ const exam = [
   xc(3, 'A', 'A 60/40 mix: A gains 15%, B loses 5%. What is the mix return?', 'weighted', [[[60, 15], [40, -5]]], 'pct1', [10, 20, 5], ok => `Weight each: 0.6 × 15 + 0.4 × (−5) = ${ok}.`),
   x(4, 'A', 'scenario', 'Two homebuilders move together. What is the most likely reason?', 'A shared driver like rates', ['One of them owns all of the other’s shares', 'Coincidence', 'A sports result'], 'Both depend on the same factor, mortgage and interest rates.'),
   x(4, 'N', 'reasoning', 'Why do trading rules built on coincidences fail?', 'Chance patterns don’t repeat', ['Rules are illegal', 'Markets punish rules', 'Fees cancel them'], 'Without a real cause, the pattern stops.'),
-  x(5, 'F', 'concept', 'What often happens to correlations in a market panic?', 'They rise', ['They drop to zero for every asset', 'They turn negative', 'They vanish'], 'Many assets fall together when investors rush for cash.'),
+  x(5, 'F', 'concept', 'What often happens to correlations in a market panic?', 'They rise', ['They drop to zero', 'They turn negative', 'They vanish'], 'Many assets fall together when investors rush for cash.'),
   x(5, 'A', 'scenario', 'Your plan only works if correlations stay low. What is the risk?', 'It may fail when it matters most', ['There is none, since correlations are fixed', 'Fees rise', 'Returns double'], 'Correlations often rise in crises, just when protection is needed.'),
   xc(6, 'A', 'A 70/30 portfolio: stocks fall 10% and bonds fall 4%. What is the change?', 'weighted', [[[70, -10], [30, -4]]], 'pct1', [-14, -7, -5.8], ok => `Weight each: 0.7 × (−10) + 0.3 × (−4) = ${ok}.`),
   x(6, 'N', 'reasoning', 'Why can stocks and bonds fall together?', 'Rising rates can hurt both', ['Bonds always copy stocks', 'Bonds have no interest', 'It never happens'], 'Higher rates lower bond prices and can weigh on stocks.'),
   xc(7, 'A', 'Stocks are 80% with a 15% swing. What is weight × swing?', 'product', [0.8, 15], 'num1', [15, 95, 18.8], ok => `Multiply weight by swing: 0.8 × 15 = ${ok}.`),
-  x(7, 'F', 'concept', 'What usually drives most of a 60/40 portfolio’s swings?', 'Stocks', ['Bonds, since they are 40% of the money', 'Cash', 'Fees'], 'Stocks swing far more than bonds, so they drive most of the movement.'),
-  x(8, 'A', 'scenario', 'A bank and a homebuilder are in different sectors. What might link them?', 'Interest rates', ['Nothing, since their sectors are different', 'Oil prices', 'Their logos'], 'Both are sensitive to rate changes despite their different sectors.'),
+  x(7, 'F', 'concept', 'What usually drives most of a 60/40 portfolio’s swings?', 'Stocks', ['Bonds', 'Cash', 'Fees'], 'Stocks swing far more than bonds, so they drive most of the movement.'),
+  x(8, 'A', 'scenario', 'A bank and a homebuilder are in different sectors. What might link them?', 'Interest rates', ['Nothing at all', 'Oil prices', 'Their CEOs'], 'Both are sensitive to rate changes despite their different sectors.'),
   xc(8, 'A', 'Fuel-sensitive holdings are $9,000 of a $36,000 portfolio. What is their share?', 'pctOf', [9000, 36000], 'pct1', [9, 400, 36], ok => `Divide them by the total: 9,000 ÷ 36,000 = ${ok}.`),
   x(9, 'F', 'concept', 'In TradeQuest, what usually moves two companies the same way?', 'Whole market news', ['One company’s own product news', 'Your trades', 'Lesson progress'], 'Whole-market news acts on every fictional company.'),
   xc(9, 'A', 'A pair moved the same way on 13 of 26 days. What share is that?', 'pctOf', [13, 26], 'pct1', [13, 200, 26], ok => `Divide same-direction days by all days: 13 ÷ 26 = ${ok}.`),

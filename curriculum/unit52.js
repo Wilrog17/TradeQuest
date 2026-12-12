@@ -33,7 +33,7 @@ const lessons = [
   sources: [SRC.alloc, SRC.guide],
   quiz: [
     q('F', 'concept', 'What does diversification mainly protect against?', 'Big losses from one holding', ['Every market fall, including broad crashes', 'Paying any fees', 'Owning funds'], 'Spreading money limits the damage from any single holding.'),
-    q('F', 'concept', 'Does diversification guarantee a profit?', 'No', ['Yes, over any period of five years or more', 'Only with index funds', 'Only for bonds'], 'Investor guides state it does not guarantee against loss.'),
+    q('F', 'concept', 'Does diversification guarantee a profit?', 'No', ['Yes, over five years or more', 'Only with index funds', 'Only for bonds'], 'Investor guides state it does not guarantee against loss.'),
     c('A', 'You own 10 equal holdings and one falls 30%. Roughly how much does the portfolio lose from it?', 'product', [0.1, 30], 'num1', [30, 10, 0.3], ok => `Each holding is 10%, so 0.10 × 30 = ${ok} points.`),
     q('A', 'scenario', 'The whole market falls 20% and your diversified portfolio falls 18%. What fits?', 'Broad falls hit diversified portfolios too', ['Diversification failed', 'The portfolio was concentrated', 'Your fees caused it'], 'Most shares fall together in a broad decline.'),
     c('A', 'With 25 equal holdings, what weight is each one?', 'pctOf', [1, 25], 'pct1', [25, 0.4, 2.5], ok => `Divide one by the number of holdings: 1 ÷ 25 = ${ok}.`),
@@ -61,7 +61,7 @@ const lessons = [
   sources: [SRC.alloc, SRC.risk],
   quiz: [
     q('F', 'concept', 'Which event is company risk?', 'A product recall at one firm', ['A recession', 'A rise in interest rates', 'Widespread fear across every market at once'], 'It affects one business, not the whole market.'),
-    q('F', 'concept', 'Which risk does spreading across many shares reduce most?', 'Company risk', ['Market risk', 'Every kind of risk equally and completely', 'Inflation risk'], 'One firm’s bad luck matters less when it is a small part.'),
+    q('F', 'concept', 'Which risk does spreading across many shares reduce most?', 'Company risk', ['Market risk', 'All risk equally', 'Inflation risk'], 'One firm’s bad luck matters less when it is a small part.'),
     q('A', 'scenario', 'One of your 40 holdings loses a big lawsuit and drops 35%. What is the likely effect?', 'A small dent in the portfolio', ['A huge loss for the whole portfolio', 'No effect at all', 'Every holding falls 35%'], 'A single firm’s problem is diluted across many holdings.'),
     c('A', 'That holding was 2.5% of the portfolio and fell 35%. How many points did the portfolio lose?', 'product', [0.025, 35], 'num1', [35, 14, 8.8], ok => `Weight times move: 0.025 × 35 = ${ok} points.`),
     q('A', 'scenario', 'Interest rates jump and nearly all your shares fall. What can help with this risk?', 'Holding other asset classes', ['Buying more shares of the same kind', 'Picking a different broker', 'Ignoring it'], 'Market risk is managed with asset mix and time, not more shares.'),
@@ -116,8 +116,8 @@ const lessons = [
   recap: ['Asset classes often behave differently.', 'Mixing them usually smooths swings.', 'Classes can fall together; no cushion is guaranteed.'],
   sources: [SRC.alloc, SRC.guide],
   quiz: [
-    q('F', 'concept', 'Deciding how much goes into stocks, bonds and cash is called what?', 'Asset allocation', ['Stock picking', 'Market timing by the day of the week', 'Fee planning'], 'It decides the mix of stocks, bonds, cash and others.'),
-    q('F', 'concept', 'A stock-and-bond mix usually swings how, compared with all stocks?', 'Less', ['More, because it holds two classes', 'The same', 'Not at all'], 'Bonds and cash usually swing less than stocks.'),
+    q('F', 'concept', 'Deciding how much goes into stocks, bonds and cash is called what?', 'Asset allocation', ['Stock picking', 'Market timing', 'Fee planning'], 'It decides the mix of stocks, bonds, cash and others.'),
+    q('F', 'concept', 'A stock-and-bond mix usually swings how, compared with all stocks?', 'Less', ['More', 'The same', 'Not at all'], 'Bonds and cash usually swing less than stocks.'),
     c('A', 'A 70/30 portfolio: stocks rise 10%, bonds rise 2%. What is the portfolio’s return?', 'weighted', [[[70, 10], [30, 2]]], 'pct1', [12, 6, 10], ok => `Weight each: 0.70 × 10 + 0.30 × 2 = ${ok}.`),
     c('A', 'A 50/50 portfolio: stocks fall 16%, bonds rise 4%. What is the portfolio’s change?', 'weighted', [[[50, -16], [50, 4]]], 'pct1', [-12, -20, -16], ok => `Weight each: 0.50 × (−16) + 0.50 × 4 = ${ok}.`),
     q('A', 'scenario', 'Rates rise fast, and both your stocks and bonds fall. What does this show?', 'Classes can fall together', ['Bonds are broken', 'Your mix was all cash', 'The cushion is guaranteed in future'], 'Some conditions hit several classes at once.'),
@@ -200,7 +200,7 @@ const lessons = [
   recap: ['Diversification works best for single-firm risk.', 'In panics, many assets fall together.', 'Expect falls; avoid permanent wipe-outs.'],
   sources: [SRC.guide, SRC.risk],
   quiz: [
-    q('F', 'concept', 'Two shares nearly always rise and fall together. What does that show?', 'High correlation', ['That they are both well-diversified funds', 'Low fees', 'Equal prices'], 'High correlation means they tend to move in the same direction.'),
+    q('F', 'concept', 'Two shares nearly always rise and fall together. What does that show?', 'High correlation', ['Low correlation', 'Low fees', 'Equal prices'], 'High correlation means they tend to move in the same direction.'),
     q('F', 'concept', 'What is diversification mainly designed to avoid?', 'A wipe-out from one bad pick', ['Any fall at all in any year, however small', 'Paying taxes', 'Owning funds'], 'It limits the damage any single holding can do.'),
     c('A', 'A diversified portfolio fell 22% while a one-share portfolio fell 60%. How many points less did it fall?', 'diff', [60, 22], 'num1', [82, 2.7, 22], ok => `Subtract the smaller fall from the larger: 60 − 22 = ${ok} points.`),
     q('A', 'scenario', 'In a panic, your stocks and bonds both drop. What fits?', 'Correlations can rise in stress', ['Your bonds were mislabelled as shares', 'Diversification is useless', 'Nothing fell'], 'Assets that usually differ can fall together in panics.'),
@@ -221,7 +221,7 @@ const lessons = [
     ]},
     {h: 'Know what you own', blocks: [
       {p: 'Not every fund is broad. A sector fund or a fund with only a few holdings can be concentrated. Read the fund’s summary to see what it holds, how many holdings it has and what it costs. A fund also carries the risks of what it holds: a stock fund falls when stocks fall. In TradeQuest, practice trades use fictional single shares, so you can feel how hard it is to diversify by hand and why funds are popular.'},
-      chk('Which option usually has the least company risk?', 'A broad index fund', ['Three single shares picked after careful research', 'A sector fund', 'One share'], ['Three shares leave each firm’s news very important.', 'A sector fund still carries sector risk.', 'One share carries the most company risk.'], 'Holding hundreds of firms across sectors dilutes company risk the most.')
+      chk('Which option usually has the least company risk?', 'A broad index fund', ['Three carefully chosen shares', 'A sector fund', 'One share'], ['Three shares leave each firm’s news very important.', 'A sector fund still carries sector risk.', 'One share carries the most company risk.'], 'Holding hundreds of firms across sectors dilutes company risk the most.')
     ]}
   ],
   terms: [['Basket', 'A group of investments held together.'], ['Sector fund', 'A fund focused on one industry.'], ['Balanced fund', 'A fund holding both stocks and bonds.']],
@@ -229,7 +229,7 @@ const lessons = [
   sources: [SRC.mf, SRC.etf, SRC.indexFunds],
   quiz: [
     q('F', 'concept', 'What does a balanced fund hold?', 'Both stocks and bonds', ['Only one sector of shares', 'Only cash', 'Only gold'], 'It combines stocks and bonds, two asset classes, in one fund.'),
-    q('F', 'concept', 'Which fund can still be concentrated?', 'A sector fund', ['A broad index fund holding thousands of firms', 'A balanced fund', 'A total-market fund'], 'It focuses on one industry, keeping sector risk.'),
+    q('F', 'concept', 'Which fund can still be concentrated?', 'A sector fund', ['A broad index fund', 'A balanced fund', 'A total-market fund'], 'It focuses on one industry, keeping sector risk.'),
     c('A', 'A fund holds 500 companies equally. What weight is each?', 'pctOf', [1, 500], 'pct2', [5, 0.5, 2], ok => `Divide one by the number of holdings: 1 ÷ 500 = ${ok}.`),
     q('A', 'scenario', 'Your stock index fund fell 18% in a market drop. What fits?', 'Funds carry their holdings’ risk', ['The fund must have been mismanaged badly', 'Index funds can’t fall', 'Fees caused it'], 'A stock fund falls when its stocks fall.'),
     c('A', 'Buying 1 share each of 40 firms at about $60 each would cost how much?', 'product', [40, 60], 'usd', [100, 240, 24000], ok => `Multiply shares by price: 40 × $60 = ${ok}.`),
@@ -288,7 +288,7 @@ const lessons = [
     q('F', 'concept', 'Why are practice results not proof about real markets?', 'The market is simulated', ['Real markets have no risk', 'Practice money is real money', 'Charts are hidden'], 'Simulated prices show patterns, not real-world evidence.'),
     c('A', 'The spread portfolio went +2%, −3%, −4% over three weeks. What is the simple sum?', 'sum', [2, -3, -4], 'num1', [9, -9, 1], ok => `Add the weekly changes: 2 − 3 − 4 = ${ok} points.`),
     c('A', 'The one-share portfolio went from $10,000 to $8,100. What is the change?', 'pctChange', [10000, 8100], 'pct1', [-1.9, 23.5, -81], ok => `Change divided by the start: (8,100 − 10,000) ÷ 10,000 = ${ok}.`),
-    q('A', 'scenario', 'A market-wide event hits and both portfolios fall about 4%. What fits?', 'Market risk hits both', ['The spread portfolio has stopped working completely', 'The single share is safer', 'Nothing happened'], 'Broad events move concentrated and spread portfolios alike.'),
+    q('A', 'scenario', 'A market-wide event hits and both portfolios fall about 4%. What fits?', 'Market risk hits both', ['Diversification has failed', 'The single share is safer', 'Nothing happened'], 'Broad events move concentrated and spread portfolios alike.'),
     q('A', 'scenario', 'You felt panicky when the one-share portfolio fell 18%. What does this tell you?', 'A concentrated mix may not suit you', ['You should borrow and buy even more of it', 'Feelings don’t matter', 'You should hold only that share'], 'How you react to losses helps you choose a mix you can hold.'),
     q('N', 'reasoning', 'Why track the second portfolio in your journal?', 'To compare both under the same news', ['To double your XP', 'To change prices', 'It is required'], 'Tracking both shows how spread changes results.'),
     q('N', 'reasoning', 'Why note feelings during bad weeks?', 'Reactions affect which mix you can hold', ['Feelings set prices', 'It earns badges', 'It removes risk'], 'A mix you abandon in a fall doesn’t help you.')
@@ -307,14 +307,14 @@ const exam = [
   x(4, 'N', 'reasoning', 'Why mix asset classes as well as shares?', 'It helps with market risk', ['It removes company risk fully', 'It raises returns every year', 'It avoids all fees'], 'Different classes often respond differently to the same events.'),
   xc(5, 'A', 'Using “110 minus age,” what stock weight would a 25-year-old hold?', 'diff', [110, 25], 'num1', [135, 75, 25], ok => `Subtract age from 110: 110 − 25 = ${ok}% stocks.`),
   x(5, 'F', 'concept', 'What is a target-date fund?', 'A fund that grows more cautious over time', ['A fund that pays a fixed amount on its target date', 'A savings account', 'A sector fund'], 'It shifts toward lower-risk holdings as its year nears.'),
-  x(6, 'A', 'scenario', 'Your two index funds share most of their top holdings. What fits?', 'They overlap heavily', ['They are perfectly independent of each other', 'One holds bonds', 'They have no costs'], 'Shared holdings mean the second fund adds little variety.'),
+  x(6, 'A', 'scenario', 'Your two index funds share most of their top holdings. What fits?', 'They overlap heavily', ['They are fully independent', 'One holds bonds', 'They have no costs'], 'Shared holdings mean the second fund adds little variety.'),
   xc(6, 'A', 'Two funds share 7 of their top 10 holdings. What share overlaps?', 'pctOf', [7, 10], 'pct1', [7, 30, 14.3], ok => `Divide shared holdings by the total: 7 ÷ 10 = ${ok}.`),
   x(7, 'A', 'scenario', 'In a panic, a diversified portfolio still falls 25%. What fits?', 'Many assets can fall together', ['It was not diversified at all, so it failed', 'The fall is an error', 'Diversification never helps'], 'Correlations can rise in market stress, so many assets fall.'),
   xc(7, 'A', 'A $25,000 portfolio falls 25%. What is it worth after the fall?', 'product', [25000, 0.75], 'usd', [6250, 24975, 31250], ok => `Keep 75% of the value: 25,000 × 0.75 = ${ok}.`),
-  x(8, 'F', 'concept', 'Which option usually spreads company risk the most?', 'A broad index fund', ['A single sector fund with dozens of firms', 'Two single shares', 'One share'], 'Hundreds of firms across sectors dilute company risk.'),
+  x(8, 'F', 'concept', 'Which option usually spreads company risk the most?', 'A broad index fund', ['A sector fund', 'Two single shares', 'One share'], 'Hundreds of firms across sectors dilute company risk.'),
   x(8, 'N', 'reasoning', 'Why does a stock fund fall when stocks fall?', 'It carries its holdings’ risk', ['Its fees rise', 'It holds only cash', 'Funds are closed'], 'A fund’s value comes from what it holds.'),
   xc(9, 'A', 'A $4,000 balanced fund is 70% stocks. How much counts as stocks?', 'share', [4000, 70], 'usd', [1200, 280, 5714], ok => `Take 70% of $4,000: 4,000 × 0.70 = ${ok}.`),
-  x(9, 'F', 'concept', 'What is a target allocation?', 'The mix your plan aims for', ['Your current mix after this month’s price moves', 'A fund’s fee', 'A tax rate'], 'It is the planned mix you compare your actual mix with.'),
+  x(9, 'F', 'concept', 'What is a target allocation?', 'The mix your plan aims for', ['Your current mix', 'A fund’s fee', 'A tax rate'], 'It is the planned mix you compare your actual mix with.'),
   x(10, 'A', 'scenario', 'Bad news hits one company; your spread portfolio dips 2%. Why so little?', 'The company is a small weight', ['The news was fake', 'Spread portfolios never fall', 'Cash rose'], 'Small weights limit one company’s effect.'),
   x(10, 'N', 'reasoning', 'Why does your reaction to losses matter when choosing a mix?', 'You need a mix you can hold', ['Reactions set prices', 'It earns badges', 'It removes risk'], 'A mix abandoned in a fall locks in losses.')
 ];

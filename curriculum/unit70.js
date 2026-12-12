@@ -27,7 +27,7 @@
    Nothing here is tax advice. All figures are fictional. */
 const {pick} = require('./sources');
 const {q, x, c, xc, chk} = require('./compact');
-const SRC = pick('iras', 'iraLimits', 'irs2026', 'k401', 'brackets', 'recordkeeping', 'keepRecords', 'tc409', 'tc404', 'tc403', 'p550', 'tc703', 'p551', 'tc559', 'infl2026', 'f1099b', 'f8949', 'schD');
+const SRC = pick('infl2027', 'iras', 'iraLimits', 'irs2026', 'irs2027', 'k401', 'brackets', 'recordkeeping', 'keepRecords', 'tc409', 'tc404', 'tc403', 'p550', 'tc703', 'p551', 'tc559', 'infl2026', 'f1099b', 'f8949', 'schD');
 
 const lessons = [
 {
@@ -41,14 +41,14 @@ const lessons = [
     ]},
     {h: 'Getting it right', blocks: [
       {p: 'Tax rules are detailed, change over time and depend on your income, filing status and where you live. This unit gives general ideas, quotes figures from IRS.gov with their tax year, and uses example rates in calculations, not your actual ones. The Internal Revenue Service (IRS) publishes the official rules, including current brackets and limits. For decisions with real money, many people use tax software or a qualified tax professional. A useful habit is to think about tax *before* acting, such as before selling a big winner or choosing which account to hold an investment in, rather than only at filing time, when the choices have already been made.'},
-      {p: '**Which tax year?** Figures in this unit were checked on IRS.gov on 12 December 2026. Brackets, the standard deduction and account limits are for **tax year 2026**, meaning income earned in 2026 and reported in 2027. For 2026, the IRS sets the standard deduction at $16,100 for single filers, $32,200 for married couples filing jointly and $24,150 for heads of household. Capital-gain thresholds are for **tax year 2025**, the latest year on the IRS capital-gains page. Most figures change every year, so use the linked IRS page for the year you are filing.'},
+      {p: '**Which tax year?** Figures in this unit were checked on IRS.gov on 12 December 2026. Brackets, the standard deduction and account limits are for **tax year 2026**, meaning income earned in 2026 and reported in 2027. For 2026, the IRS sets the standard deduction at $16,100 for single filers, $32,200 for married couples filing jointly and $24,150 for heads of household. Capital-gain thresholds are for **tax year 2025**, the latest year on the IRS capital-gains page. Most figures change every year, so use the linked IRS page for the year you are filing. The IRS has already announced tax year 2027 figures, for returns filed in 2028: for example, a $16,600 standard deduction for single filers.'},
       {table: {head: ['2026 rate', 'Single: taxable income over', 'Married filing jointly: over'], rows: [['10%', '$0', '$0'], ['12%', '$12,400', '$24,800'], ['22%', '$50,400', '$100,800'], ['24%', '$105,700', '$211,400'], ['32%', '$201,775', '$403,550'], ['35%', '$256,225', '$512,450'], ['37%', '$640,600', '$768,700']]}},
       chk('An investment earned $1,000 of interest, taxed at an example rate of 22%. What do you keep after tax?', '$780', ['$220', '$1,000', '$978'], ['That is the tax, not what you keep.', 'That ignores the tax altogether.', 'That subtracts $22, not 22%.'], 'Tax is 22% of $1,000 = $220, so you keep 1,000 − 220 = $780.')
     ]}
   ],
   terms: [['After-tax return', 'What you keep once tax is paid.'], ['Realised gain', 'A profit locked in by selling.'], ['Taxable account', 'A regular brokerage account with no special tax treatment.']],
   recap: ['Interest, dividends and gains can all be taxed.', 'Gains are usually taxed when you sell.', 'Check official IRS guidance; this is not advice.'],
-  sources: [SRC.infl2026, SRC.brackets, SRC.tc409, SRC.tc404, SRC.tc403],
+  sources: [SRC.infl2026, SRC.infl2027, SRC.brackets, SRC.tc409, SRC.tc404, SRC.tc403],
   quiz: [
     q('F', 'concept', 'In a taxable account, when is a gain on a share usually taxed?', 'When you sell it', ['Every day it rises in value', 'When you first buy the share', 'Only when the company is closed'], 'An unsold rise is not usually taxed; selling realises the gain.'),
     q('F', 'concept', 'What is an after-tax return?', 'What you keep once tax is paid', ['The return before any tax is taken', 'The tax a broker charges per trade', 'The interest the IRS pays to savers'], 'After-tax return is what matters for reaching your goals.'),
@@ -178,7 +178,7 @@ const lessons = [
   intro: 'Retirement accounts such as IRAs and 401(k)s offer tax advantages in exchange for rules about contributions and withdrawals. Unit 9 introduced them; this lesson looks at how they change the tax picture for investors.',
   sections: [
     {h: 'Three kinds of account', blocks: [
-      {p: 'In a **taxable** account, you invest money already taxed, and interest, dividends and realised gains are taxed along the way. In a **traditional** IRA or 401(k), contributions may be deductible or made before tax, investments grow without yearly tax, and withdrawals are generally taxed as ordinary income. In a **Roth** IRA or Roth 401(k), contributions are made after tax, growth is not taxed yearly, and qualified withdrawals are tax-free. For 2026, the IRS limit for employee contributions to a 401(k) is $24,500, and the IRA limit is $7,500 across all your traditional and Roth IRAs, with extra catch-up amounts for older savers.'},
+      {p: 'In a **taxable** account, you invest money already taxed, and interest, dividends and realised gains are taxed along the way. In a **traditional** IRA or 401(k), contributions may be deductible or made before tax, investments grow without yearly tax, and withdrawals are generally taxed as ordinary income. In a **Roth** IRA or Roth 401(k), contributions are made after tax, growth is not taxed yearly, and qualified withdrawals are tax-free. For 2026, the IRS limit for employee contributions to a 401(k) is $24,500, and the IRA limit is $7,500 across all your traditional and Roth IRAs, with extra catch-up amounts for older savers. For 2027, the IRS has raised the 401(k) limit to $25,500, and the IRA limit stays $7,500. Limits change most years, so check IRS.gov for the current year.'},
       {table: {head: ['', 'Taxable', 'Traditional', 'Roth'], rows: [['Money in', 'After tax', 'Often before tax', 'After tax'], ['Yearly tax on growth', 'Yes', 'No', 'No'], ['Withdrawals', 'Gains taxed when sold', 'Taxed as income', 'Qualified: tax-free'], ['2026 limit', 'None', 'IRA $7,500; 401(k) $24,500', 'Same shared limits']]}}
     ]},
     {h: 'Why they help', blocks: [
@@ -187,8 +187,8 @@ const lessons = [
     ]}
   ],
   terms: [['Traditional account', 'Often pre-tax money in; withdrawals taxed as income.'], ['Roth account', 'After-tax money in; qualified withdrawals tax-free.'], ['Contribution limit', 'The most you can put in each year.']],
-  recap: ['No yearly tax on growth in IRAs and 401(k)s.', '2026 limits: IRA $7,500; 401(k) $24,500.', 'Withdrawal rules are the trade-off.'],
-  sources: [SRC.irs2026, SRC.iraLimits, SRC.iras, SRC.k401],
+  recap: ['No yearly tax on growth in IRAs and 401(k)s.', '2026 limits: IRA $7,500; 401(k) $24,500. For 2027: $7,500 and $25,500.', 'Withdrawal rules are the trade-off.'],
+  sources: [SRC.irs2026, SRC.irs2027, SRC.iraLimits, SRC.iras, SRC.k401],
   quiz: [
     q('F', 'concept', 'What is the 2026 IRA contribution limit across all your IRAs, before catch-up amounts?', '$7,500', ['$24,500', '$6,500', '$15,000'], 'The IRS set the 2026 IRA limit at $7,500, shared across IRAs.'),
     q('F', 'concept', 'In a Roth IRA, how are qualified withdrawals generally taxed?', 'They are tax-free', ['As ordinary income', 'At long-term gain rates', 'At a flat 10% rate'], 'Roth contributions are taxed first, so qualified withdrawals are tax-free.'),

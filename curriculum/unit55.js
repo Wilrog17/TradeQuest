@@ -90,7 +90,7 @@ const lessons = [
   sources: [SRC.risk, SRC.orders],
   quiz: [
     q('F', 'concept', 'What is a risk budget?', 'The most you plan to lose on one idea', ['The total amount you invest in the position', 'A fee for trading', 'A tax'], 'It is the planned worst loss, in dollars.'),
-    q('F', 'concept', 'Can a real loss be bigger than the risk budget?', 'Yes, if the price gaps', ['No, the budget sets a strict and guaranteed limit', 'Only for funds', 'Only on weekends'], 'Prices can jump past your planned exit, so losses can exceed the plan.'),
+    q('F', 'concept', 'Can a real loss be bigger than the risk budget?', 'Yes, if the price gaps', ['No, the budget is a hard limit', 'Only for funds', 'Only on weekends'], 'Prices can jump past your planned exit, so losses can exceed the plan.'),
     c('A', 'Your portfolio is $25,000 and you risk 1% per position. What is the risk budget?', 'share', [25000, 1], 'usd', [2500, 25, 2000], ok => `Take 1% of $25,000: 25,000 × 0.01 = ${ok}.`),
     c('A', 'You risk 1% per idea and lose on 8 ideas in a row. Roughly how much of the portfolio is lost?', 'product', [8, 1], 'num1', [1, 80, 0.8], ok => `Multiply losses by risk each: 8 × 1% = about ${ok}%.`),
     q('A', 'scenario', 'A trader risks 10% per idea. What is the danger?', 'A few losses could do great harm', ['There is no danger with a 10% limit', 'Fees fall', 'Gains are capped'], 'Large risk per idea makes a losing streak very costly.'),
@@ -118,7 +118,7 @@ const lessons = [
   sources: [SRC.orders, SRC.finraOrders],
   quiz: [
     q('F', 'concept', 'How is loss per share found?', 'Entry price minus exit price', ['Entry price plus the planned exit price', 'Budget times price', 'Shares times fees'], 'The gap between entry and exit is the planned loss.'),
-    q('F', 'concept', 'What happens when a stop order’s price is reached?', 'It becomes a market order', ['It is cancelled automatically and never fills', 'It fills at exactly the stop', 'It becomes a limit order'], 'The fill can differ from the stop price.'),
+    q('F', 'concept', 'What happens when a stop order’s price is reached?', 'It becomes a market order', ['It is cancelled', 'It fills at exactly the stop', 'It becomes a limit order'], 'The fill can differ from the stop price.'),
     c('A', 'Budget $240, entry $40, planned exit $37. How many shares?', 'ratio', [240, 3], 'int', [6, 600, 24], ok => `Loss per share is $3, so 240 ÷ 3 = ${ok} shares.`),
     c('A', 'You buy 60 shares at $25. What is the position cost?', 'product', [60, 25], 'usd', [85, 2.4, 150], ok => `Multiply shares by price: 60 × $25 = ${ok}.`),
     c('A', 'Your cap is $5,000 and the share costs $50. How many shares fit within the cap?', 'ratio', [5000, 50], 'int', [10, 250, 1000], ok => `Divide the cap by the price: 5,000 ÷ 50 = ${ok} shares.`),
@@ -138,7 +138,7 @@ const lessons = [
     ]},
     {h: 'Sizing for uncertainty', blocks: [
       {p: 'A useful question before sizing is: what would I lose if this idea were completely wrong, and could I live with it? Writing your reasons and the evidence that would prove you wrong also helps keep conviction honest. In TradeQuest, try sizing three ideas within a cap and compare the results with what you would have done by feel. The difference is often surprising.'},
-      chk('You feel certain about a share and want 40% in it. Your cap is 6%. What fits?', 'Stay within the cap', ['Ignore the cap because you feel certain', 'Put 100% in it', 'Borrow to buy more'], ['Feeling certain is when caps matter most.', 'That removes all diversification.', 'Borrowing adds more risk.'], 'Caps exist to stop strong feelings from setting your size.')
+      chk('You feel certain about a share and want 40% in it. Your cap is 6%. What fits?', 'Stay within the cap', ['Ignore the cap this time', 'Put 100% in it', 'Borrow to buy more'], ['Feeling certain is when caps matter most.', 'That removes all diversification.', 'Borrowing adds more risk.'], 'Caps exist to stop strong feelings from setting your size.')
     ]}
   ],
   terms: [['Overconfidence', 'Overrating your own knowledge or predictions.'], ['Conviction', 'How strongly you believe in an idea.'], ['Uncertainty', 'Not knowing how things will turn out.']],
@@ -178,7 +178,7 @@ const lessons = [
     c('A', '$1,500 in a share with a 45% typical swing gives how many dollars of swing?', 'share', [1500, 45], 'usd', [3333, 6750, 1455], ok => `Multiply amount by swing: 1,500 × 0.45 = ${ok}.`),
     c('A', 'Share C swings 20% a year and Share D 60%. How many times more does D swing?', 'ratio', [60, 20], 'num1', [40, 0.3, 1.2], ok => `Divide D’s swing by C’s: 60 ÷ 20 = ${ok} times.`),
     c('A', 'You want $900 of swing from a share that swings 30% a year. How much should you invest?', 'ratio', [900, 0.3], 'usd', [270, 300, 930], ok => `Divide the target swing by the swing rate: 900 ÷ 0.30 = ${ok}.`),
-    q('A', 'scenario', 'A calm practice share suddenly doubles its typical swing after bad news. What fits?', 'Review its size', ['Keep it exactly the same, since history is fixed', 'Buy much more', 'Ignore the news'], 'Changing volatility can change how much risk a position adds.'),
+    q('A', 'scenario', 'A calm practice share suddenly doubles its typical swing after bad news. What fits?', 'Review its size', ['Keep its size the same', 'Buy much more', 'Ignore the news'], 'Changing volatility can change how much risk a position adds.'),
     q('N', 'reasoning', 'Why can volatility-based sizing mislead?', 'Past swings can change suddenly', ['Swings never change at all', 'It sets prices', 'It is illegal'], 'Calm shares can turn volatile on news, so past swings may mislead.'),
     q('N', 'reasoning', 'Why isn’t volatility sizing a judgment of the business?', 'It only looks at price swings', ['It reads the 10-K', 'It counts profits', 'It checks management'], 'Swings say little about business quality.')
   ]
@@ -258,7 +258,7 @@ const lessons = [
   sources: [SRC.guide, SRC.alloc],
   quiz: [
     q('F', 'concept', 'In a core-and-satellite plan, what usually holds most of the money?', 'The core of broad funds', ['The satellite of individual share ideas', 'The cash reserve', 'A single share'], 'The core provides broad diversification.'),
-    q('F', 'concept', 'Why might a beginner keep the satellite small?', 'So mistakes are affordable', ['Because satellites are not allowed for beginners', 'To raise fees', 'Satellites can’t fall'], 'Learning mistakes cost less when the satellite is small.'),
+    q('F', 'concept', 'Why might a beginner keep the satellite small?', 'So mistakes are affordable', ['To earn higher returns', 'To raise fees', 'Satellites can’t fall'], 'Learning mistakes cost less when the satellite is small.'),
     c('A', 'A $60,000 portfolio keeps 10% in the satellite. How much is that?', 'share', [60000, 10], 'usd', [600, 54000, 10000], ok => `Take 10% of $60,000: 60,000 × 0.10 = ${ok}.`),
     c('A', 'Your satellite is $6,000 and each idea is capped at $750. How many full ideas fit?', 'ratio', [6000, 750], 'num1', [48, 0.1, 6800], ok => `Divide the satellite by the cap: 6,000 ÷ 750 = ${ok}, so eight full ideas.`),
     q('A', 'scenario', 'One satellite idea doubled, and you want to move half your core into it. What fits?', 'Stick to the written split', ['Move the money right away while it is working', 'Sell the whole core', 'Ignore your caps'], 'The plan, not one success, sets the split.'),
@@ -285,13 +285,13 @@ const lessons = [
   recap: ['Write five sizing lines before each trade.', 'Check caps and group caps.', 'Review whether you followed the rules.'],
   sources: [SRC.orders, SRC.guide],
   quiz: [
-    q('F', 'concept', 'Where can you find your practice portfolio value?', 'On the Portfolio page', ['On the lesson map next to your progress', 'In the settings menu', 'On the badge list'], 'The Portfolio page shows the account total.'),
+    q('F', 'concept', 'Where can you find your practice portfolio value?', 'On the Portfolio page', ['On the lesson map', 'In the settings menu', 'On the badge list'], 'The Portfolio page shows the account total.'),
     q('F', 'concept', 'Why must you sell yourself at a planned exit in TradeQuest?', 'Practice trades are market orders', ['Stops are illegal in every market', 'Exits happen automatically', 'Prices never fall'], 'Write the exit down and act on it by hand.'),
     c('A', 'Portfolio $80,000 and a 5% cap per share. What is the cap in dollars?', 'share', [80000, 5], 'usd', [400, 16000, 8000], ok => `Take 5% of $80,000: 80,000 × 0.05 = ${ok}.`),
     c('A', 'Risk budget $600, entry $45, exit $41. How many shares?', 'ratio', [600, 4], 'int', [13, 2400, 60], ok => `Loss per share is $4, so 600 ÷ 4 = ${ok} shares.`),
     c('A', 'You buy 150 shares at $45. What is the cost?', 'product', [150, 45], 'usd', [195, 3.3, 600], ok => `Multiply shares by price: 150 × $45 = ${ok}.`),
     q('A', 'scenario', 'Your exit was reached, but you held, hoping for a recovery. What does the review show?', 'You broke your exit rule', ['You followed your plan exactly as written', 'Exits don’t matter', 'Hope is a plan'], 'Holding past a planned exit is a common sizing failure.'),
-    q('N', 'reasoning', 'Why review whether you followed rules, not just profits?', 'Process matters more than one result', ['Profits are always random', 'Rules set prices', 'It earns badges'], 'Good habits matter more than single outcomes.'),
+    q('N', 'reasoning', 'Why review whether you followed rules, not just profits?', 'Process matters more than one result', ['Profits don’t count in practice', 'Rules set prices', 'It earns badges'], 'Good habits matter more than single outcomes.'),
     q('N', 'reasoning', 'Why would real results differ from practice?', 'Real fills have costs and gaps', ['Real prices are fixed', 'Practice adds fees', 'Real orders always fill better'], 'Spreads, slippage and gaps change real outcomes.')
   ]
 }
@@ -301,12 +301,12 @@ const exam = [
   x(1, 'F', 'concept', 'Why does position size matter?', 'It sets how much a mistake costs', ['It decides the future price of the share', 'It removes all risk', 'It lowers fees'], 'Larger positions turn the same fall into a bigger loss.'),
   xc(1, 'A', 'A 15% position falls 40%. How many points does the portfolio lose?', 'product', [0.15, 40], 'num1', [40, 15, 55], ok => `Multiply size by fall: 0.15 × 40 = ${ok} points.`),
   xc(2, 'A', 'Your cap is 6% of a $45,000 portfolio. What is the most for one share?', 'share', [45000, 6], 'usd', [270, 7500, 4500], ok => `Take 6% of $45,000: 45,000 × 0.06 = ${ok}.`),
-  x(2, 'A', 'scenario', 'A winner grew past your cap. What should happen?', 'A deliberate trim-or-keep decision', ['Nothing, since winners always keep rising', 'Sell all other holdings', 'Raise the cap forever'], 'Growth past the cap calls for a choice, not an accident.'),
+  x(2, 'N', 'scenario', 'A winner grew past your cap. What should happen?', 'A deliberate trim-or-keep decision', ['Nothing, since winners always keep rising', 'Sell all other holdings', 'Raise the cap forever'], 'Growth past the cap calls for a choice, not an accident.'),
   xc(3, 'A', 'Your portfolio is $40,000 and you risk 0.5% per idea. What is the risk budget?', 'share', [40000, 0.5], 'usd', [2000, 20, 400], ok => `Take 0.5% of $40,000: 40,000 × 0.005 = ${ok}.`),
   x(3, 'N', 'reasoning', 'Why can a real loss exceed a risk budget?', 'Prices can gap past exits', ['Budgets always shrink over time', 'Brokers add losses', 'Exits are illegal'], 'Gaps skip over planned exit prices, so fills can be worse.'),
   xc(4, 'A', 'Budget $400, entry $60, exit $55. How many shares?', 'ratio', [400, 5], 'int', [7, 2000, 8], ok => `Loss per share is $5, so 400 ÷ 5 = ${ok} shares.`),
-  x(4, 'F', 'concept', 'When a stop order’s price is hit, what does it become?', 'A market order', ['A limit order at exactly that price', 'A cancelled order', 'A dividend'], 'The fill can differ from the stop price.'),
-  x(5, 'A', 'scenario', 'You feel certain about one share and want 50% in it. What fits?', 'Keep within your cap', ['Follow the feeling, as certainty is rare', 'Borrow to buy more', 'Sell the rest'], 'Caps stop strong feelings from setting size.'),
+  x(4, 'F', 'concept', 'When a stop order’s price is hit, what does it become?', 'A market order', ['A limit order', 'A cancelled order', 'A dividend'], 'The fill can differ from the stop price.'),
+  x(5, 'A', 'scenario', 'You feel certain about one share and want 50% in it. What fits?', 'Keep within your cap', ['Follow the feeling', 'Borrow to buy more', 'Sell the rest'], 'Caps stop strong feelings from setting size.'),
   x(5, 'N', 'reasoning', 'Why do confident ideas often cause the biggest losses?', 'They tend to be sized largest', ['They always fail', 'They have high fees', 'They are illegal'], 'Their large size turns a single mistake into a big loss.'),
   xc(6, 'A', '$2,000 in a share with a 40% typical swing gives how many dollars of swing?', 'share', [2000, 40], 'usd', [80, 5000, 2040], ok => `Multiply amount by swing: 2,000 × 0.40 = ${ok}.`),
   x(6, 'F', 'concept', 'Which holding should usually get a smaller size?', 'The more volatile one', ['The calmer one with steady prices', 'The cheaper one', 'The newer one'], 'Jumpier holdings add more swing per dollar.'),

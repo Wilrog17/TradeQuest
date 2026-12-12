@@ -54,13 +54,13 @@ No critical security hole was found: no account takeover, injection or cross-use
 |---|---|---|---|
 | M1 | Responses are not compressed: 108 KB of JSON per state call and 250 KB of static assets on a phone connection. | Performance | Fixed: gzip for JSON over 1 KB and for text files (cached), with `Vary: Accept-Encoding`. Fonts are left as they are. Tested. |
 | M2 | No structured logs. Errors go to `console.error` with no request id, route or time, which makes production faults hard to trace. | Reliability | Fixed: JSON log lines (`logLine`), `X-Request-Id` on every response, the reference id shown on 500s, and an `errors` table. Tested. |
-| M3 | No graceful shutdown. On a deploy, SIGTERM kills the process with requests in flight and the database open. | Reliability | Fixed: SIGTERM/SIGINT close the server, then the database (10 s cap). Unhandled rejections are logged. |
-| M4 | CI runs only on `main` and `curriculum-infrastructure`, so development branches are never checked, and the browser tests never run in CI. | Testing | Partly fixed: CI now also runs on `claude/**`. Browser tests in CI need Playwright as a dev dependency: 👤. |
+| M3 | No graceful shutdown. On a deploy, SIGTERM kills the process with requests in flight and the database open. | Reliability | Fixed: SIGTERM/SIGINT stop new connections and let requests in flight finish, then close the database and exit (10 s cap, inside Render's 30 s). (2026-12-12: the code didn't actually close the database, though its comment said so; it does now. Checked by hand with SIGTERM.) Unhandled rejections are logged. |
+| M4 | CI runs only on `main` and `curriculum-infrastructure`, so development branches are never checked, and the browser tests never run in CI. | Testing | **Fixed (2026-12-12):** CI runs on `claude/**`. A second job installs the pinned Playwright 1.63.0 from a clean `npm ci`, installs Chromium and runs all 15 browser suites, including axe. No retries; bash `pipefail`; screenshots uploaded on failure. Green on GitHub Actions (see the final report). |
 | M5 | `.env.example` is out of date ("fictional practice companies", "before real symbols are added in Phase 3"). | Docs | Fixed. |
 | M6 | There is no restore procedure or restore test for backups. | Database | Fixed: restore steps in `docs/PRODUCTION.md`. The restore is tested in `production.test.js`. |
 | M7 | Teenagers aged 13–17 can create accounts with no parental notice. Premium describes a monthly price with no guardian step. Possibly in scope: state teen-privacy laws, the UK Age Appropriate Design Code, app-store rules. | Legal, minors | Documented in `docs/legal/MINORS_REVIEW.md` for counsel. In the app: signup notes that under-18s should ask a parent or guardian, and Premium cannot be bought. Decisions on guardian consent remain: 👤⚖️. |
-| M8 | Wrong-answer options in Units 1–24, 39–56 and 66–74 were lengthened to pass an answer-length check and may now read as obviously wrong. Units 49–56 contain some joke options. | Curriculum quality | Outstanding: a content review task. Not a functional fault. |
-| M9 | No automated accessibility scan runs in the test suite (axe-core is not installed). Earlier passes were manual. | Accessibility | Partly fixed: axe-core run by hand on 2026-12-10 and 2026-12-12, no WCAG A/AA violations (`docs/ACCESSIBILITY_REVIEW.md`). Not in CI: needs Playwright and axe-core as dev dependencies 👤. |
+| M8 | Wrong-answer options in Units 1–24, 39–56 and 66–74 were lengthened to pass an answer-length check and may read as obviously wrong. Units 49–56 had joke options. | Curriculum quality | **Fixed (2026-12-12).** Real scope: a scan flagged 249 questions (166 padded, 84 joke), **not "about 12" as an earlier report said** (12 was the validator warning count). 183 wrong options were rewritten across 53 unit files, plus 5 knowledge checks. 77 remain flagged, and spot-checks show these are mostly natural (short correct answers, realistic wrong beliefs). Correct answers and question order are unchanged. The validator now rejects throwaway options. All explanations were re-checked. Details: `docs/CURRICULUM_VERIFICATION.md`. A finance-educator review is still outstanding. |
+| M9 | No automated accessibility scan runs in the test suite (axe-core is not installed). Earlier passes were manual. | Accessibility | **Fixed (2026-12-12):** `e2e/a11y.js` checks axe WCAG A/AA rules on 17 screens in dark and light at 390 and 1280 px (68 checks), runs a keyboard-only journey with focus-ring checks, and checks reduced motion. It runs in CI. It found and fixed two light-theme contrast problems and unfocusable admin tables. The 2026-12-12 manual note claiming "Dark and Light" was wrong: it ran in Dark only, and has been corrected. **No professional accessibility review has taken place.** |
 
 ### Low
 
@@ -105,3 +105,31 @@ No critical security hole was found: no account takeover, injection or cross-use
 | SQL injection | every query is a prepared statement with bound parameters | Verified by review |
 | Secrets | none in the repository; `.env` is ignored; tokens only from the environment | Verified (`git grep` for keys) |
 | Responsive | 390, 820, 1024 and 1440 px, no sideways scroll, 44 px touch targets | Verified: `e2e/smoke.js` |
+
+
+## Final pre-publishing remediation (2026-12-12)
+
+Changes, each committed and pushed to `claude/markets-curriculum-milestone`:
+- **Curriculum:**
+  - M8 fixed (above).
+  - Validator: 0 errors, 0 warnings, down from 12 warnings: seven lessons got worked tables, and five judgment questions were relabelled Analytical.
+  - Units 2–3 and Unit 70 figures checked on IRS.gov; the Additional Medicare wording was corrected and the 2027 limits added.
+  - The Nasdaq list was re-checked (90/90).
+  - FDIC, NCUA, SHED and Investor.gov claims could not be re-checked from this environment. Record: `docs/CURRICULUM_VERIFICATION.md`.
+- **Testing and CI:**
+  - Playwright and axe-core pinned as dev dependencies, with a lockfile and `.node-version`.
+  - A browser job in GitHub Actions, and the accessibility suite (M9).
+- **Hosting:** Render evaluated from its current documentation, with exact deployment, update and rollback steps (`docs/PRODUCTION.md`). Not deployed.
+- **Restore:** `tools/restore.js` (tested). It safely restores one backup file on a host where the server can't be stopped while keeping a shell.
+- **Privacy:**
+  - The abuse-limit record (IP address, and the email typed in a failed sign-in, for 10 minutes) is now disclosed, and old rows are cleared at start.
+  - Emails are redacted from browser error reports.
+  - Inventory: `docs/SENSITIVE_DATA_INVENTORY.md`.
+- **No new high-risk issue was found.** This was an engineering self-review: no external security assessment or penetration test has taken place.
+- **Devices:** the real-device iPhone and iPad checklist is written (`docs/DEVICE_TEST_CHECKLIST.md`) but has not been carried out.
+- **CI flake found and fixed:**
+  - The browser job failed twice (runs for commits 5684f8b and 49ba40c) on the journey assertion "the price moved between the trades".
+  - Cause: the test sold 3 simulated hours after buying, and the calm practice share FARM.TQ was on the same cent at that offset in about 6% of start times (369 of 6,236 sampled over a week).
+  - Fix: the test now picks the first whole-hour offset from 3 h where the simulated price differs by at least 5 cents. The assertion itself is unchanged.
+  - The new offset search found a valid sell time in all 6,236 sampled start times (the largest offset needed was 23 h, within its 72 h limit).
+  - The live-price suite was checked the same way: no flat 40-second window in 6,236 samples.

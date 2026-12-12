@@ -88,7 +88,7 @@ const lessons = [
   recap: ['Cap weighting: big companies count most.', 'Price weighting: high-priced shares count most.', 'Equal weighting spreads influence but trades more.'],
   sources: [SRC.indexFunds, SRC.smartBeta],
   quiz: [
-    q('F', 'concept', 'Which weighting do most major stock indexes use?', 'Market-cap weighting', ['Price weighting', 'Alphabetical weighting', 'Random weighting'], 'Most major indexes weight by market value.'),
+    q('F', 'concept', 'Which weighting do most major stock indexes use?', 'Market-cap weighting', ['Price weighting', 'Alphabetical weighting', 'Equal weighting'], 'Most major indexes weight by market value.'),
     q('F', 'concept', 'In an equal-weighted index, how much does each company count?', 'The same', ['By its price', 'By its size', 'By its age'], 'Every holding gets an equal weight, whatever its size or price.'),
     c('A', 'An index is 70% Stock X (+8%) and 30% Stock Y (−2%). What is the index return?', 'weighted', [[[70, 8], [30, -2]]], 'pct1', [6, 3, 10], ok => `0.70 × 8% + 0.30 × −2% = 5.6% − 0.6% = ${ok}.`),
     c('A', 'An equal-weighted index of four stocks returns +12%, +4%, −6% and +2%. What is its return?', 'weighted', [[[1, 12], [1, 4], [1, -6], [1, 2]]], 'pct1', [12, 3.5, 6], ok => `Average the four returns: (12 + 4 − 6 + 2) ÷ 4 = ${ok}.`),
@@ -236,7 +236,7 @@ const lessons = [
     c('A', 'A thematic fund charges 0.68% and a broad index fund 0.03%. On $10,000, what is the yearly difference?', 'feeCost', [10000, 0.65], 'usd', [6500, 3, 68], ok => `The gap is 0.65%: 0.65% × 10,000 = ${ok} a year.`),
     q('A', 'scenario', 'A low-volatility fund lags the market in a strong rally. Is that surprising?', 'No, it is by design', ['Yes, it is fraud', 'Yes, it is impossible', 'Only for bonds'], 'Rules that favor calmer stocks can trail in strong rallies.'),
     q('A', 'scenario', 'An AI-themed fund holds 25 similar tech stocks. What risk stands out?', 'Concentration', ['Too much diversification', 'Bond risk', 'No risk'], 'A few similar stocks in one theme can fall sharply together.'),
-    q('A', 'scenario', 'Lee adds a dividend fund to a total market fund. What should he check?', 'Overlap and fit', ['The logo color', 'The ticker length', 'The launch party'], 'The new fund may duplicate much of what he already owns.'),
+    q('A', 'scenario', 'Lee adds a dividend fund to a total market fund. What should he check?', 'Overlap and fit', ['Last month’s return', 'The ticker length', 'How popular the fund is'], 'The new fund may duplicate much of what he already owns.'),
     q('N', 'reasoning', 'Why can back-tested results be optimistic?', 'Rules can be fit to the past', ['They include future data', 'They are audited by the SEC', 'They are guaranteed'], 'Rules chosen because they worked in the past may not work going forward.'),
     q('N', 'reasoning', 'Why do many investors keep thematic funds small?', 'They are concentrated bets', ['They are illegal', 'They never move', 'They pay fixed interest'], 'Narrow bets can swing widely, so a small slice limits harm.')
   ]

@@ -179,7 +179,7 @@ const lessons = [
     c('A', 'A $10,000 bond fund with duration 6 sees rates rise 1 point. About how much does it fall?', 'product', [10000, 0.06], 'usd', [6, 1667, 60000], ok => `Duration 6 × 1 point ≈ a 6% drop, and 6% of 10,000 is ${ok}.`),
     q('A', 'scenario', 'Kai needs his money in one year and fears rising rates. Which suits him?', 'Short-duration bonds', ['30-year bonds', 'Zero-coupon 30-year', 'Long bond funds'], 'Short-duration bonds barely move when rates change, protecting near-term money.'),
     q('N', 'reasoning', 'Why do zero-coupon bonds have high duration?', 'All payment comes at the end', ['They pay high coupons', 'They are short-term', 'They are insured'], 'With nothing paid early, the whole value depends on a distant payment.'),
-    q('N', 'reasoning', 'Why is the duration rule only an estimate?', 'It fits small moves best', ['Duration is random', 'Rates never change', 'Prices are fixed'], 'For large rate moves the actual price change differs from the straight-line estimate.')
+    q('N', 'reasoning', 'Why is the duration rule only an estimate?', 'It fits small moves best', ['It only works for stocks', 'Rates never change', 'Prices are fixed'], 'For large rate moves the actual price change differs from the straight-line estimate.')
   ]
 },
 {

@@ -79,6 +79,8 @@ const LIB = {
   f8949: ["Internal Revenue Service","About Form 8949, Sales and other Dispositions of Capital Assets","https://www.irs.gov/forms-pubs/about-form-8949","2026-12-12"],
   schD: ["Internal Revenue Service","About Schedule D (Form 1040), Capital Gains and Losses","https://www.irs.gov/forms-pubs/about-schedule-d-form-1040","2026-12-12"],
   irs2026: ["Internal Revenue Service","401(k) limit increases to $24,500 for 2026, IRA limit increases to $7,500 (IR-2025-111)","https://www.irs.gov/newsroom/401k-limit-increases-to-24500-for-2026-ira-limit-increases-to-7500","2026-12-12"],
+  infl2027: ["Internal Revenue Service","IRS releases tax inflation adjustments for tax year 2027 (IR-2026-133)","https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2027-taxpayers-continue-to-benefit-from-the-working-families-tax-cuts","2026-12-12"],
+  irs2027: ["Internal Revenue Service","401(k) limit increases to $25,500 for 2027, IRA limit remains $7,500 (IR-2026-136)","https://www.irs.gov/newsroom/401k-limit-increases-to-25500-for-2027-ira-limit-remains-7500","2026-12-12"],
   iraLimits: ["Internal Revenue Service","Retirement topics - IRA contribution limits","https://www.irs.gov/retirement-plans/plan-participant-employee/retirement-topics-ira-contribution-limits","2026-12-12"],
   iras: ["Internal Revenue Service","Traditional and Roth IRAs","https://www.irs.gov/retirement-plans/traditional-and-roth-iras","2026-12-12"],
   k401: ["U.S. Securities and Exchange Commission (Investor.gov)","401(k) Plans","https://www.investor.gov/introduction-investing/retirement-plans/employer-sponsored-plans/traditional-roth-401k-plans"],

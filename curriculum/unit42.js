@@ -82,6 +82,7 @@ const lessons = [
     ]},
     {h: 'Why it matters', blocks: [
       {p: 'Mood shifts can change the price investors pay for each dollar of profit. If a company earns $2 a share, a hopeful market might pay 20 times that, $40, while a gloomy one pays 14 times, $28. The business is the same; the mood is not. Knowing this helps you avoid treating every swing as news about the company.'},
+      {table: {head: ['Market mood', 'Profit per share', 'Multiple', 'Price'], rows: [['Gloomy', '$2', '14 times', '$2 × 14 = $28'], ['Hopeful', '$2', '20 times', '$2 × 20 = $40']]}},
       chk('A firm earns $3 a share. Mood lifts the multiple from 12 to 16. What is the new price?', '$48', ['$36', '$51', '$16'], ['$36 is the old price at 12 times profits.', '$51 adds rather than multiplies the numbers.', '$16 is the multiple, not the price.'], 'Multiply profit per share by the new multiple: $3 × 16 = $48.')
     ]}
   ],
@@ -95,7 +96,7 @@ const lessons = [
     q('A', 'scenario', 'Profits are unchanged, but the price fell 20% as worry spread. What changed most?', 'Investor sentiment', ['The company’s sales', 'The number of shares in issue', 'The exchange’s trading rules'], 'With facts steady, the mood drove the fall.'),
     c('A', 'The multiple falls from 20 to 15 with profits steady. By what percentage does the price fall?', 'pctChange', [20, 15], 'pct1', [-5, 33.3, -15], ok => `Change divided by the start: (15 − 20) ÷ 20 = ${ok}.`),
     q('A', 'scenario', 'A friend says, “This dip is a chance to buy more.” Which view is that?', 'Bullish', ['Bearish', 'A forecast of a recession', 'A plan to sell everything'], 'Seeing a fall as a buying chance expects future gains.'),
-    q('N', 'reasoning', 'Why can prices swing more than profits do?', 'Mood changes what investors pay', ['Profits change every second', 'Prices are set by companies', 'Exchanges add random moves'], 'The multiple investors pay rises and falls with sentiment.'),
+    q('N', 'reasoning', 'Why can prices swing more than profits do?', 'Mood changes what investors pay', ['Profits change every second', 'Prices are set by companies', 'Prices only follow dividends'], 'The multiple investors pay rises and falls with sentiment.'),
     q('N', 'reasoning', 'Why keep facts and sentiment separate when reviewing a share?', 'Mood can shift while value holds', ['Facts change faster than mood', 'Sentiment is always correct', 'Facts never affect prices'], 'Separating them stops you treating every swing as news.')
   ]
 },
@@ -249,7 +250,8 @@ const lessons = [
   sections: [
     {h: 'News, opinion and hype', blocks: [
       {p: '**News** reports something that happened, such as a firm’s results or a new law. **Opinion** is someone’s view about what it means. **Hype** is exaggerated excitement, often with promises of quick, large gains. A post that says “this share will triple by Friday” is hype, not news. Hype can move prices for a short time, especially in small, thinly traded shares.'},
-      {p: 'Some schemes deliberately spread hype to lift a price, then sell to the new buyers. This is called a **pump and dump**, and it is illegal. Warning signs include promises of guaranteed returns, pressure to act now, unknown companies with little real business, and posts from accounts you can’t verify.'}
+      {p: 'Some schemes deliberately spread hype to lift a price, then sell to the new buyers. This is called a **pump and dump**, and it is illegal. Warning signs include promises of guaranteed returns, pressure to act now, unknown companies with little real business, and posts from accounts you can’t verify.'},
+      {table: {head: ['Type', 'What it is', 'Example'], rows: [['News', 'A report of something that happened', 'A firm’s filed quarterly results'], ['Opinion', 'Someone’s view of what it means', 'A writer argues the results look weak'], ['Hype', 'Exaggerated excitement, quick-gain promises', '“This share will triple by Friday”']]}}
     ]},
     {h: 'Check before acting', blocks: [
       {p: 'Before acting on any tip, ask: Who is saying this, and what do they gain? Is there a filing or official report behind it? Would the claim still make sense if the price had not moved? Checking a company’s own reports and waiting a day can save you from many costly mistakes.'},
@@ -303,10 +305,10 @@ const lessons = [
 
 const exam = [
   x(1, 'F', 'concept', 'Why is a company’s share supply nearly fixed in the short run?', 'Issues and buybacks are rare', ['Exchanges limit daily trading', 'Shares expire every week', 'Brokers fix the share count'], 'The count changes only through occasional company actions.'),
-  x(1, 'A', 'scenario', 'Demand for a share jumps while owners hold on. What is likely?', 'The price rises', ['The price falls as new shares appear to meet demand', 'The share count doubles', 'Nothing, since supply is fixed'], 'More demand with little supply pushes the price up.'),
+  x(1, 'A', 'scenario', 'Demand for a share jumps while owners hold on. What is likely?', 'The price rises', ['The company issues new shares', 'The share count doubles', 'Nothing, since supply is fixed'], 'More demand with little supply pushes the price up.'),
   x(2, 'F', 'concept', 'Which trader tends to lift a price?', 'An urgent buyer', ['A patient seller waiting high', 'An urgent seller', 'An investor holding for years'], 'Urgent buyers accept the ask and raise the price.'),
   xc(2, 'A', 'A fund sells 250,000 shares a day. How many days to sell 1,500,000?', 'ratio', [1500000, 250000], 'num1', [0.2, 1250, 375], ok => `Divide the total by the daily amount: 1,500,000 ÷ 250,000 = ${ok} days.`),
-  x(3, 'F', 'concept', 'What does a bearish investor expect?', 'Prices to fall', ['Prices to keep rising steadily for years', 'Dividends to double', 'Shares to split'], 'Bearish describes an expectation that prices will fall.'),
+  x(3, 'F', 'concept', 'What does a bearish investor expect?', 'Prices to fall', ['Prices to rise', 'Dividends to double', 'Shares to split'], 'Bearish describes an expectation that prices will fall.'),
   xc(3, 'A', 'A firm earns $4 a share. Mood lifts the multiple from 15 to 18. What is the new price?', 'product', [4, 18], 'usd', [60, 22, 12], ok => `Multiply profit per share by the multiple: $4 × 18 = ${ok}.`),
   x(4, 'A', 'scenario', 'The index rose but most shares fell. What does breadth suggest?', 'A narrow rally', ['A broad, confident rally', 'A data error', 'A coming split'], 'A few large gainers lifted the index while most shares slipped.'),
   xc(4, 'A', '120 of 400 shares rose. What share rose?', 'pctOf', [120, 400], 'pct1', [70, 3.3, 12], ok => `Divide risers by the total: 120 ÷ 400 = ${ok}.`),

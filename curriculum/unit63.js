@@ -30,7 +30,7 @@ const lessons = [
   sources: [SRC.orders, SRC.risk],
   quiz: [
     q('F', 'concept', 'Which three parts make up a basic swing setup?', 'Trend, pullback and trigger', ['Open, close and volume', 'Earnings, debt and dividends', 'Bid, ask and spread'], 'The setup needs a trend, a dip, and a sign the trend is resuming.'),
-    q('F', 'concept', 'In an uptrend, what pattern do highs and lows make?', 'Higher highs and higher lows', ['Lower highs and lower lows', 'Higher highs but steadily lower lows', 'Random highs with no pattern'], 'Rising peaks and rising dips define an uptrend.'),
+    q('F', 'concept', 'In an uptrend, what pattern do highs and lows make?', 'Higher highs and higher lows', ['Lower highs and lower lows', 'Higher highs and lower lows', 'Lower highs and higher lows'], 'Rising peaks and rising dips define an uptrend.'),
     q('F', 'concept', 'What is the trigger in a swing setup?', 'The signal to enter', ['The broker’s fee on the trade', 'The target price for exit', 'The company’s earnings date'], 'The trigger tells you the trend may be resuming.'),
     c('A', 'A swing rises from $40 to $46 before pulling back. How big was the swing in percent?', 'pctChange', [40, 46], 'pct1', [6, 13, 115], ok => `Divide the $6 rise by the $40 start: 6 ÷ 40 = ${ok}.`),
     c('A', 'A pullback goes from $46 down to $43. How big is the dip in percent?', 'pctChange', [46, 43], 'pct1', [-3, 7, -7], ok => `Divide the $3 drop by the $46 peak: −3 ÷ 46 = ${ok}.`),

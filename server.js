@@ -70,6 +70,8 @@ function createServer(dbFile = process.env.DB_FILE || path.join(__dirname,'trade
        admin:<address>   admin requests with a wrong token           20 */
   db.exec('CREATE TABLE IF NOT EXISTS attempts(key TEXT NOT NULL, t INTEGER NOT NULL); CREATE INDEX IF NOT EXISTS attempts_key ON attempts(key, t);');
   const WINDOW = 600000, LIMITS = {ip:100, fail:10, signup:30, reset:10, acct:10, feedback:5, cerr:20, admin:20};
+  /* Rows older than the window are never needed: clear them at start too, so a quiet server does not keep addresses or emails. */
+  db.prepare('DELETE FROM attempts WHERE t<=?').run(Date.now()-WINDOW);
   const count = key => db.prepare('SELECT COUNT(*) n FROM attempts WHERE key=? AND t>?').get(String(key), Date.now()-WINDOW).n;
   const note = key => { const now = Date.now(); db.prepare('DELETE FROM attempts WHERE t<=?').run(now-WINDOW); db.prepare('INSERT INTO attempts VALUES(?,?)').run(String(key), now); };
   /* Records one attempt and says whether the limit for that kind is now exceeded. */
@@ -229,7 +231,7 @@ function createServer(dbFile = process.env.DB_FILE || path.join(__dirname,'trade
       }
       if (name==='clientError') {
         /* A browser error: the message and the screen name only (never the full address, which can hold a reset link). */
-        if (!limited('cerr', me.id)) logError(typeof body.screen==='string' && /^[a-z]{1,20}$/.test(body.screen) ? '#'+body.screen : '#', 'client', String(body.msg||'unknown').replace(/[0-9a-f]{32,}/g,'[token]').slice(0,300), 'client');
+        if (!limited('cerr', me.id)) logError(typeof body.screen==='string' && /^[a-z]{1,20}$/.test(body.screen) ? '#'+body.screen : '#', 'client', String(body.msg||'unknown').replace(/[0-9a-f]{32,}/g,'[token]').replace(/[^\s@"'<>]+@[^\s@"'<>]+/g,'[email]').slice(0,300), 'client');
         return send(200,{result:{ok:true}});
       }
       /* Account changes that need the current password. Wrong guesses count toward the same limit as logins. */
@@ -354,7 +356,7 @@ if (require.main===module) {
   const port = process.env.PORT||3000, dbFile = process.env.DB_FILE || path.join(__dirname,'tradequest.db');
   const server = createServer(dbFile).listen(port, ()=>logLine('info', 'TradeQuest started', {url:'http://localhost:'+port, db:dbFile, market:process.env.MARKET_PROVIDER||'sim', production:process.env.NODE_ENV==='production'}));
   /* Graceful shutdown: stop taking new connections, let requests in flight finish, close the database, then exit. */
-  const stop = sig => { logLine('info', 'shutting down', {signal:sig}); server.close(() => process.exit(0)); server.closeIdleConnections?.(); setTimeout(() => process.exit(1), 10000).unref(); };
+  const stop = sig => { logLine('info', 'shutting down', {signal:sig}); server.close(() => { try { server.db.close(); } catch {} process.exit(0); }); server.closeIdleConnections?.(); setTimeout(() => process.exit(1), 10000).unref(); };
   /* Last line of defence: a stray rejected promise is logged instead of taking every learner's session down. */
   process.on('unhandledRejection', e => logLine('error', 'unhandled rejection', {err:String(e?.message||e).slice(0,300)}));
   process.on('SIGTERM', () => stop('SIGTERM')); process.on('SIGINT', () => stop('SIGINT'));

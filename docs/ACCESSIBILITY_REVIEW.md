@@ -5,10 +5,32 @@ Date: 2026-12-10. Scope: the signup, Home, Learn, a lesson, a quiz, Markets, a c
 ## Automated check
 axe-core 4 was run against WCAG 2.0 A and AA and WCAG 2.1 AA, in Chromium at 1280px, while signed in:
 - **Result:** no violations on any page checked.
-- **How to repeat it:** the script is not committed, because it needs an extra package. Load axe-core into each page and call `axe.run` with `runOnly: ['wcag2a','wcag2aa','wcag21aa']`. The page's CSP blocks injected scripts, so open the page with CSP bypass turned on.
+- **How to repeat it:** now committed as `e2e/a11y.js` (see below).
 
-## Re-check for the beta pages (2026-12-12)
-The same axe-core 4 rules were run, in Chromium at 1280px with Dark and Light appearance, on: the landing page, Terms, Privacy, Disclaimers and About the beta (signed out), Home with the onboarding card, the feedback form, About the beta (signed in), and the admin sign-in and dashboard. **Result: no violations on any of them.** axe was installed in a scratch folder only, not added to the project; the run used Playwright's `bypassCSP` option to load it.
+## Re-check for the beta pages (2026-12-12): corrected
+
+An earlier version of this section said the scratch run covered "Dark and Light appearance". **That overstated it.** The app's default theme is Dark, and the scratch script never switched themes, so every page in that run was checked in Dark only. The light theme was first checked by the committed suite below, which also found real light-theme problems.
+
+## Committed automated suite: `e2e/a11y.js` (2026-12-12)
+
+- **Tools:** axe-core 4.14.1 and Playwright 1.63.0, pinned as dev dependencies. Runs in `npm run e2e` locally and in the GitHub Actions "Browser tests" job (green on the run for commit 0daf9b5 and later).
+- **Rules:** WCAG 2.0 A and AA and WCAG 2.1 AA (`wcag2a`, `wcag2aa`, `wcag21aa`).
+- **Coverage:** 17 screens × {dark, light} × {390 px, 1280 px} = 68 checks.
+  - The suite sets the theme before each page loads and asserts the page really is in that theme.
+  - Screens: the signed-out landing, Terms, Privacy, Disclaimers and Beta pages; Home with onboarding; a lesson; Learn; Markets; a company page; order review; Portfolio; Profile; Plans; Feedback; admin sign-in and the admin dashboard.
+- **Found and fixed by this suite:**
+  - In the light theme, emerald text on emerald tints (the current lesson topic and `.tag` labels) had borderline contrast; it now uses a darker emerald.
+  - Admin tables that scroll sideways weren't keyboard-focusable; they are now focusable regions with labels.
+- **Keyboard-only journey:**
+  - The skip link moves focus into the main content.
+  - Then, using only the keyboard: sign up, complete every activity in lesson 1, answer the quiz, search Markets, buy shares, and go backwards with Shift+Tab.
+  - Every focus stop must show a visible focus ring.
+- **Reduced motion:** with `prefers-reduced-motion: reduce`, no animation longer than 50 ms runs. A control run shows the animations do run otherwise.
+
+**What this does not cover:**
+- Automated rules catch only part of WCAG.
+- No screen reader was used, and no real iPhone or iPad was tested (see `docs/DEVICE_TEST_CHECKLIST.md`).
+- **No professional or external accessibility review has taken place.**
 
 ## Already in place
 - The page language is set (`lang="en"`).
@@ -25,7 +47,7 @@ The same axe-core 4 rules were run, in Chromium at 1280px with Dark and Light ap
 
 ## Not yet checked (a person is needed)
 - A full pass with a screen reader: VoiceOver on iPhone and Mac, and NVDA on Windows. Check especially that lesson interactives (classify, knowledge checks) and quiz feedback are announced.
-- A pass using only the keyboard through a whole lesson, quiz and trade.
+- A person repeating the keyboard pass. The automated keyboard journey covers lesson 1, its quiz and a trade, but not every unit's activities, exams or the admin pages.
 - Zooming to 200% and 400%, and text-spacing overrides.
 - Contrast of muted text on the panel gradients. axe passed, but gradients are sampled unreliably.
 - Whether the time limits that exist (the session expires after 7 days) need warnings.

@@ -7,6 +7,7 @@ const {createServer} = require('./server');
 const {createMarket} = require('./market');
 const {createMailer} = require('./mailer');
 const {backup} = require('./tools/backup');
+const {restore} = require('./tools/restore');
 const TQ = require('./core');
 
 const tmp = t => { const d = fs.mkdtempSync(path.join(os.tmpdir(), 'tq-prod-')); t.after(() => fs.rmSync(d, {recursive: true, force: true})); return d; };
@@ -57,6 +58,43 @@ test('the database uses WAL mode, and a backup taken while trades are written re
   const db = new DatabaseSync(copy); assert.equal(db.prepare('SELECT COUNT(*) n FROM users').get().n, 1); db.close();
   const r = await boot(t, copy);
   assert.equal((await r.post('login', {email: 'b@example.com', password: 'correct horse battery'})).status, 200, 'the restored copy accepts the login');
+});
+
+test('tools/restore.js restores a backup over the live file, keeps the old files, and never restores twice', async t => {
+  const dir = tmp(t), file = path.join(dir, 'live.db');
+  let s = await boot(t, file);
+  await signup(s, 'early@example.com');
+  const out = backup(file, path.join(dir, 'backups'));
+  await signup(s, 'later@example.com');
+  await s.stop();
+  assert.throws(() => restore(file, path.join(dir, 'missing.db')), /Backup not found/);
+  const junk = path.join(dir, 'junk.db'); fs.writeFileSync(junk, 'not a database');
+  assert.throws(() => restore(file, junk));
+  assert.ok(fs.existsSync(file), 'a failed check leaves the live database where it was');
+  const r = restore(file, out, new Date('2026-12-12T10:00:00Z'));
+  assert.equal(r.skipped, false);
+  assert.ok(r.aside.length >= 1 && r.aside.every(f => fs.existsSync(f)), 'the previous files are kept, not deleted');
+  const kept = new DatabaseSync(r.aside[0]); assert.equal(kept.prepare('SELECT COUNT(*) n FROM users').get().n, 2, 'the set-aside copy still holds the newer data'); kept.close();
+  s = await boot(t, file);
+  assert.equal((await s.post('login', {email: 'early@example.com', password: 'correct horse battery'})).status, 200);
+  assert.equal((await s.post('login', {email: 'later@example.com', password: 'correct horse battery'})).status, 401, 'the restored file is the backup');
+  await signup(s, 'after@example.com');
+  await s.stop();
+  assert.equal(restore(file, out).skipped, true, 'a second run with the same backup is skipped');
+  s = await boot(t, file);
+  assert.equal((await s.post('login', {email: 'after@example.com', password: 'correct horse battery'})).status, 200, 'data written after the restore survives a rerun');
+});
+
+test('abuse-limit rows (addresses, emails) older than 10 minutes are cleared when the server starts', async t => {
+  const file = path.join(tmp(t), 'old.db');
+  let s = await boot(t, file); await s.stop();
+  const db = new DatabaseSync(file);
+  db.prepare('INSERT INTO attempts VALUES(?,?)').run('fail:old@example.com', Date.now() - 3600000);
+  db.prepare('INSERT INTO attempts VALUES(?,?)').run('ip:203.0.113.9', Date.now() - 1000);
+  db.close();
+  s = await boot(t, file);
+  const keys = s.server.db.prepare('SELECT key FROM attempts').all().map(r => r.key);
+  assert.ok(!keys.includes('fail:old@example.com'), 'the hour-old row is gone'); assert.ok(keys.includes('ip:203.0.113.9'), 'a recent row is kept');
 });
 
 test('JSON and text files are gzipped when the browser accepts it; fonts are not; Vary is set', async t => {

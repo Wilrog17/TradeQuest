@@ -40,7 +40,7 @@ const lessons = [
     q('A', 'scenario', 'A grocery chain’s balance sheet shows a lot of one current asset. Which?', 'Inventory', ['Patents', 'Railway tracks', 'Mines'], 'A grocer holds large stocks of goods waiting to be sold.'),
     q('A', 'scenario', 'A customer bought on credit and will pay next month. What asset is that?', 'Accounts receivable', ['Inventory held for sale', 'Prepaid expenses', 'Cash and equivalents'], 'Money customers owe for past sales is accounts receivable.'),
     q('N', 'reasoning', 'Why are assets listed from most to least liquid?', 'To show how fast cash is available', ['To hide debts from the readers', 'Because the law bans other orders', 'To make the firm look larger'], 'The order helps readers see what could pay near-term bills.'),
-    q('N', 'reasoning', 'Why can two healthy firms have very different asset mixes?', 'Their businesses differ', ['One of them must be failing', 'Asset mixes are set by law', 'Assets are listed at random'], 'A shop, a railway and a software firm need different assets.')
+    q('N', 'reasoning', 'Why can two healthy firms have very different asset mixes?', 'Their businesses differ', ['One of them must be failing', 'Asset mixes are set by law', 'Accountants choose any mix'], 'A shop, a railway and a software firm need different assets.')
   ]
 },
 {
