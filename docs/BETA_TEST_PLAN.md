@@ -1,6 +1,6 @@
 # TradeQuest closed beta: test plan
 
-Status: **ready to use once the owner approves hosting and invites testers.** No tester has been invited. Nothing in this plan has been run with real testers yet.
+Status: **ready to use once the owner approves hosting and invites testers.** No tester has been invited. Nothing in this plan has been run with real testers yet. Before inviting testers, do the real-device pass in `docs/DEVICE_TEST_CHECKLIST.md`; testers on iPhones and iPads will then be confirming known-good flows rather than finding layout bugs.
 
 ## 1. Goal
 

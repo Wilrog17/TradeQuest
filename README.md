@@ -178,7 +178,7 @@ Then open:
 
 http://localhost:3000
 
-The application does not require additional package installation according to the current project setup.
+The server has no runtime dependencies (production installs use npm ci --omit=dev). The dev tools are only for tests.
 
 Run tests
 
@@ -228,9 +228,20 @@ Closed beta and owner tools
 
 Tests
 
-* npm test: unit, API, security, persistence and beta tests (no browser needed).
-* npm run e2e: 14 browser suites, including e2e/launch.js (15 beta scenarios at 390, 820 and 1440 px). Needs Playwright, which is not in package.json yet: install it once with `npm i --no-save playwright && npx playwright install chromium` (adding it as a dev dependency is waiting for approval; see docs/LAUNCH_CHECKLIST.md).
-* npm run curriculum:validate: checks all 80 units.
+Node 22.13 or later (CI uses the version in .node-version). From a clean checkout:
+
+    npm ci                               # installs the two pinned dev tools: playwright 1.63.0 and axe-core 4.14.1
+    npx playwright install chromium      # one-time browser download for the pinned Playwright
+    npm test                             # unit, API, security, persistence and beta tests (no browser)
+    npm run curriculum:validate          # all 80 units: expect 0 errors, 0 warnings
+    npm run e2e                          # 15 browser suites, about 5 minutes
+
+* npm run e2e starts its own servers on free ports with throwaway databases; it never touches tradequest.db.
+* The suites include e2e/launch.js (15 beta scenarios at 390, 820 and 1440 px) and e2e/a11y.js: automated axe-core checks (WCAG 2.0/2.1 A and AA rules) on 17 screens in dark and light themes at phone and desktop widths, a keyboard-only journey, and a reduced-motion check.
+* Every suite fails on any console error and exits non-zero on failure. Screenshots go to shots/ (ignored by git).
+* If the browser is already installed somewhere else (for example a managed container), set PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 for npm ci and skip the install step. The installed browser must match Playwright 1.63.0.
+* GitHub Actions (.github/workflows/quality-checks.yml) runs two jobs on every push and pull request: "Unit tests and curriculum" and "Browser tests (Playwright, axe)". No retries; on failure the screenshots are uploaded as an artifact.
+* Automated accessibility checks are not a professional accessibility audit, and none has taken place. Real-device checks: docs/DEVICE_TEST_CHECKLIST.md.
 
 Security and Privacy
 
