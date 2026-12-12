@@ -1,0 +1,96 @@
+# TradeQuest pre-launch audit
+
+Audit date: 2026-12-12. Branch `claude/markets-curriculum-milestone` at `ac29003` (also pushed to `claude/advisor-opus-82pyfq`).
+The Resolution column says Planned until a fix lands, then names the commit and test.
+
+## Baseline before any change
+
+| Check | Result |
+|---|---|
+| `npm test` (Node test runner) | 183 pass, 0 fail |
+| `npm run e2e` (Playwright, 13 suites) | all pass: smoke (7 pages × 4 widths), journey (12 steps), stepper, check, live, premium, chartdraw, theme, profile, engage, skip, markets, polish |
+| `npm run curriculum:validate` | 0 errors, 12 warnings (exam question-type mix) |
+| Dependencies | none (`package.json` has no dependencies); the browser tests use the Playwright that is installed on the machine |
+| Payload | first `state` response 108 KB uncompressed (42 KB of it is the 96 quotes); app.js 108 KB, styles.css 71 KB, served uncompressed |
+| Request time (local) | `state` 14–24 ms, `quotes` 13 ms, signup 930 ms (scrypt), 50 concurrent `state` requests 690 ms in total |
+
+## Architecture as built
+
+- **Server:** `server.js`, a Node 22 `http` server with no framework. Static files have a fixed allow-list. API: `POST /api/<action>` with a JSON body. `GET /health`.
+- **Storage:** SQLite through `node:sqlite`. Tables: `users` (the learner state is a JSON column), `sessions`, `trades`, `tokens`, `attempts`. Columns are added in place on start-up. The file path comes from `DB_FILE`, default `./tradequest.db`.
+- **Rules:** `core.js` holds every learning, XP, trading and capital rule as pure functions (`act`, `view`, `migrate`). The browser uses the same file in the offline model.
+- **Market:** `sim.js` is a deterministic simulator for all 96 companies. `market.js` also has a demo provider and a licensed MarketData.app provider, which is off.
+- **Front end:** `app.js` (one-page app with hash routes), `lessons.js` (stepper and activities), `charts.js` and `styles.css`.
+
+## Findings
+
+Severity follows the brief: Critical, High, Medium, Low, Enhancement.
+
+### Critical
+
+| # | Finding | Area | Evidence | Resolution |
+|---|---|---|---|---|
+| C1 | The database defaults to a file next to the code. On a host with an ephemeral filesystem (most container and PaaS platforms) every deploy would delete every account. Nothing warns about this. | Database, hosting | `createServer(dbFile = process.env.DB_FILE \|\| path.join(__dirname,'tradequest.db'))` | Planned: in production the server refuses to start without an explicit `DB_FILE`, and it logs the path. The hosting guide requires a persistent volume. |
+
+No critical security hole was found: no account takeover, injection or cross-user access path (see Security below).
+
+### High
+
+| # | Finding | Area | Evidence | Resolution |
+|---|---|---|---|---|
+| H1 | In production there is no way to recover a forgotten password. No email provider is connected, so reset reports "not available". Beta testers who forget their password are locked out. | Accounts | `mailer.js`: `available: !production` | Planned: add `npm run admin -- reset-link <email>`, which prints a one-hour reset link for the owner to send by hand. Choosing an email provider is still 👤. |
+| H2 | Drill XP has no limit. Repeating drills gives unlimited XP, levels, achievements and simulated capital (all $50,000 in a few hundred answers). | Rewards integrity | `drillSubmit`: `s.xp+=5` on every correct answer | Planned: drills earn XP for the first 10 correct answers per day (50 XP). Further answers are still checked and shown, with no XP. The limit is one constant, `DRILL_XP_DAILY`. |
+| H3 | The sign-in rate limit counts every signup, login and reset from one IP together: 20 in 10 minutes. A class or office behind one address would be locked out of signing up. | Accounts, beta | `limited(clientIp(req))` with `MAX_TRIES = 20` | Planned: separate limits for failed logins per email (10), all logins per IP (100), signups per IP (30), reset requests per IP (10) and password-checked account changes per user (10). |
+| H4 | SQLite runs in rollback-journal mode with no busy timeout. `npm run backup` (`VACUUM INTO`) while the server writes can return `SQLITE_BUSY`, which surfaces as a 500 error. | Database reliability | No `journal_mode` or `busy_timeout` set | Planned: WAL mode and a 5-second busy timeout. Tested with a backup taken while writes run. |
+| H5 | The Terms draft is out of date. It says every company is fictional with a `.TQ` ticker and that no paid plan exists. Markets now lists real Nasdaq names, and Premium ($4.99/month) is described in the app. | Legal | `docs/legal/TERMS_OF_SERVICE_DRAFT.md` | Planned: legal drafts rewritten (Phase 5). |
+| H6 | There is no feedback or bug-report channel, no error reporting, no usage measurement and no admin view. A beta could not be run or learned from. | Beta | None exist | Planned for Phase 6/8: feedback and bug reports, privacy-conscious event counts, error log, and a protected admin dashboard. |
+| H7 | Visitors who are not signed in land straight on a sign-up form, with no explanation of what TradeQuest is, its disclaimers or its legal pages. | Landing, trust | `render()` shows `#auth` when there is no session | Planned: a landing page with links to the legal pages (Phase 7). |
+
+### Medium
+
+| # | Finding | Area | Resolution |
+|---|---|---|---|
+| M1 | Responses are not compressed: 108 KB of JSON per state call and 250 KB of static assets on a phone connection. | Performance | Planned: gzip when the browser accepts it. |
+| M2 | No structured logs. Errors go to `console.error` with no request id, route or time, which makes production faults hard to trace. | Reliability | Planned: JSON log lines with a request id, an error log table for the admin view, and an `X-Request-Id` header. |
+| M3 | No graceful shutdown. On a deploy, SIGTERM kills the process with requests in flight and the database open. | Reliability | Planned: SIGTERM/SIGINT stop accepting connections, finish in-flight requests, then close the database. |
+| M4 | CI runs only on `main` and `curriculum-infrastructure`, so development branches are never checked, and the browser tests never run in CI. | Testing | Planned: CI to also run on `claude/**` branches. Browser tests in CI need Playwright added as a dev dependency: 👤 decision (free, but the project has had no dependencies so far). |
+| M5 | `.env.example` is out of date ("fictional practice companies", "before real symbols are added in Phase 3"). | Docs | Planned. |
+| M6 | There is no restore procedure or restore test for backups. | Database | Planned: documented restore steps and a test that restores a backup and reads a user back. |
+| M7 | Teenagers aged 13–17 can create accounts with no parental notice. Premium describes a monthly price with no guardian step. Possibly in scope: state teen-privacy laws, the UK Age Appropriate Design Code, app-store rules. | Legal, minors | Documented in `docs/legal/MINORS_REVIEW.md` for counsel. No paid flow exists, so nothing can be bought. |
+| M8 | Wrong-answer options in Units 1–24, 39–56 and 66–74 were lengthened to pass an answer-length check and may now read as obviously wrong. Units 49–56 contain some joke options. | Curriculum quality | Outstanding: a content review task. Not a functional fault. |
+| M9 | No automated accessibility scan runs in the test suite (axe-core is not installed). Earlier passes were manual. | Accessibility | Outstanding: needs axe-core as a dev dependency (👤), plus a manual screen-reader pass. |
+
+### Low
+
+| # | Finding | Resolution |
+|---|---|---|
+| L1 | scrypt uses Node's defaults (N=16384). OWASP suggests a higher cost for scrypt. | Outstanding; recommended with rehash-on-login (`docs/PRODUCTION.md`). |
+| L2 | Signup says "That email already has an account", so whether an email is registered can be discovered (rate limited). | Accepted: common practice, documented. |
+| L3 | The client sends its time-zone offset with each request (±14 h), so a learner could nudge which day counts for their own streak. It affects only their own streak. | Accepted. |
+| L4 | Profile says "Higher ranks need Analyst Desk research, which is not built yet". | Planned: neutral wording. |
+| L5 | The "Tested out of a course" achievement can no longer be earned, because every unit is written; it is hidden unless already earned. | Accepted, documented (product decision 👤). |
+| L6 | Session lifetime is a fixed 7 days. There is no list of active devices. | Accepted for beta. |
+
+### Enhancement
+
+- Premium "investment challenges" and "advanced scenarios" are listed as planned on Plans.
+- Personal learning statistics with charts (earlier request, never started).
+- Live or delayed market data (needs a paid licence).
+
+## Area-by-area verification
+
+| Area | What was checked | Result |
+|---|---|---|
+| Curriculum | 80 units, 800 lessons, validator, every lesson has screens and a 5+ question check, exams 20 questions | Verified by `curriculum.test.js` and the validator (0 errors). Counts on Learn come from data (`progress.test.js`). |
+| Lesson flow | stepper, resume, knowledge check gating, skip, exam gate | Verified: `e2e/stepper.js`, `e2e/check.js`, `e2e/skip.js`, `skip.test.js` |
+| XP and rewards | lesson 20, exam 50, drill 5, missions, levels, streaks, achievements, capital | Verified by unit tests. H2 found. |
+| Trading | cash, holdings, average cost, realized and unrealized P/L, history, performance, idempotent orders | Verified to the cent: `trading.test.js`, `e2e/journey.js` |
+| Market data | all prices simulated and labelled; no invented financial figures or news for real companies | Verified: `catalog.test.js`, `e2e/markets.js` |
+| Premium | server refuses Premium-only actions on Free; no payment code; `checkout` returns 501 | Verified: `test.js`, `e2e/premium.js` |
+| Auth | scrypt, random 256-bit session tokens stored hashed, HttpOnly + SameSite=Lax cookies, Secure in production, reset and verify tokens stored hashed and single-use | Verified: `account.test.js`, `release.test.js` |
+| Authorization | every learner query is scoped by the session's `user_id`; no endpoint takes a user id | Verified by reading every query; cross-user tests planned for Phase 4 |
+| CSRF | API accepts only `application/json` POSTs (cross-site forms cannot send it; cross-site `fetch` needs a CORS preflight, which is never granted) and SameSite=Lax cookies | Verified by review; test planned |
+| XSS | all dynamic text goes through `esc()`; CSP `default-src 'self'` with no inline scripts | Verified by review; CSP test exists |
+| SQL injection | every query is a prepared statement with bound parameters | Verified by review |
+| Secrets | none in the repository; `.env` is ignored; tokens only from the environment | Verified (`git grep` for keys) |
+| Responsive | 390, 820, 1024 and 1440 px, no sideways scroll, 44 px touch targets | Verified: `e2e/smoke.js` |
