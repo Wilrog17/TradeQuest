@@ -136,7 +136,7 @@ function render(l, o={}) {
     ...l.sections.map(s=>s.blocks.map(block).join('')),
     `<p>Quick practice. It isn’t graded: finish it to unlock the check.</p>${practice(l)}`,
     `<div class="card"><h3>Recap</h3><ul>${l.recap.map(x=>`<li>${fmt(x)}</li>`).join('')}</ul></div><h3>Key terms</h3><dl class="terms">${l.terms.map(([t,d])=>`<div><dt>${esc(t)}</dt><dd>${fmt(d)}</dd></div>`).join('')}</dl>
-     <h3>Sources and further reading</h3><ul>${l.sources.map(([org,t,u])=>`<li>${esc(org)}: <a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t)}</a></li>`).join('')}</ul><p class="mut">All company names and prices in examples are fictional or DEMO. This is education, not personal investment advice.</p>`,
+     <h3>Sources and further reading</h3><ul>${l.sources.map(([org,t,u,d])=>`<li>${esc(org)}: <a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t)}</a>${d?` <span class="mut">(last checked ${esc(new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}))})</span>`:''}</li>`).join('')}</ul><p class="mut">All company names and prices in examples are fictional or DEMO. This is education, not personal investment advice.</p>`,
     `<div class="card kc-intro"><p class="eyebrow"><span class="tag">KNOWLEDGE CHECK</span> Final step</p><h3>Show what you learned</h3>
       <ul class="kc-rules"><li><b>${rule.size} questions</b> on this lesson’s key ideas.</li><li>Answer every question. Pass with <b>${rule.pass} of ${rule.size}</b>.</li><li>One try each. You’ll see why right after you answer.</li></ul>
       ${o.quizOpen ? `<p class="kc-resume">You’ve answered <b>${o.quizOpen} of ${rule.size}</b>. Pick up where you left off.</p>` : ''}

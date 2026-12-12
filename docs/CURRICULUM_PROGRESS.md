@@ -167,12 +167,14 @@ labels, with fictional numbers, no success rates and no named indexes or histori
   trade counts or leverage figures are given. No day-trader success statistics are quoted.
 - **Unit 69** (Trading Psychology and Discipline): same gap as Unit 58. Fear, greed, FOMO and tilt are taught
   qualitatively with practical safeguards; probability examples are plain arithmetic; no studies or trader statistics.
-- **Unit 70** (Taxes and Investing): no IRS capital-gains or wash-sale source in the library (irs.gov could not be
-  reached from the build environment on 2026-12-11). The unit says only that gains on assets held a year or less are
-  generally taxed as ordinary income and longer-held gains and qualified dividends generally at lower rates. It gives
-  no capital-gains rates, thresholds, capital-loss deduction limit or wash-sale window, and rates in calculations are
-  labelled as examples. The 2026 IRA ($7,500) and 401(k) ($24,500) limits are sourced. Add IRS Topic no. 409 and
-  Publication 550 before launch.
+- **Unit 70** (Taxes and Investing): gap closed 2026-12-12. Every IRS figure now comes from IRS.gov pages fetched and
+  read that day, with a "last checked" date shown next to each source: Topic 409 (long-term rates 0/15/20% and
+  thresholds, labelled **tax year 2025**, the latest year on that page; holding period; $3,000 / $1,500 loss limit and
+  carryover), the tax year 2026 inflation-adjustment release (brackets and standard deduction, labelled **tax year
+  2026**), Publication 550 (2025) (30-day wash-sale window and worked example), Topics 403, 404, 559 and 703,
+  Publication 551, and the About pages for Form 1099-B, Form 8949 and Schedule D. All 17 IRS links returned HTTP 200.
+  There is no live IRS API; the figures were read from published pages. The Investor.gov 401(k) page could not be
+  re-checked from this environment (host not allowed); it was verified for an earlier unit.
 - **Unit 71** (Macroeconomics and Financial Markets): no BEA (GDP) or BLS employment-situation source. GDP, the
   business cycle, the unemployment rate and fiscal policy are taught as standard definitions with fictional figures;
   no actual GDP, unemployment or deficit numbers and no recession dates. CPI, Fed goals and the 2% PCE target are sourced.

@@ -354,7 +354,7 @@ function weekly(s, day) {
    are made here. The simulated-market part is added on screen from TradeQuest's own fictional prices (labelled Simulated). */
 const seeded = n => () => { n = (n*1103515245 + 12345) % 2147483648; return n/2147483648; };
 /* Units whose lessons still have a source gap (docs/CURRICULUM_PROGRESS.md) are left out until the gap is closed. */
-const MOTD_SKIP_UNITS = [49,50,54,55,56,58,64,69,70,71,73,74,75,76,77].map(n=>n-1);
+const MOTD_SKIP_UNITS = [49,50,54,55,56,58,64,69,71,73,74,75,76,77].map(n=>n-1);
 const motdIds = () => Object.keys(LESSONS).map(Number).filter(i => !MOTD_SKIP_UNITS.includes(Math.floor(i/10)));
 function motd(s, day) {
   const ids = motdIds(), n = dayNum(day), i = ids[(n*37) % ids.length], l = LESSONS[i];

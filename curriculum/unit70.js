@@ -6,15 +6,28 @@
      qualified withdrawals tax-free (IRS, Traditional and Roth IRAs).
    - US income tax is charged at marginal rates by bracket (IRS, Federal income tax rates and brackets).
    - Keep records that support income and deductions (IRS, Topic no. 305; IRS, How long should I keep records?).
-   Source gap: no IRS capital-gains or wash-sale source is in the library (irs.gov could not be reached on
-   2026-12-11). Consistent with Units 15, 18 and 20, the unit says only that gains on assets held a year or less are
-   generally taxed as ordinary income and gains on assets held more than a year, and qualified dividends, are
-   generally taxed at lower rates. No capital-gains rates, thresholds, loss-deduction limits or wash-sale day counts
-   are given; rates in calculations are labelled as examples. Learners are pointed to the IRS and a tax professional.
+   Checked 2026-12-12 directly on IRS.gov (pages and their "Page Last Reviewed" dates are in curriculum/sources.js):
+   - Topic 409 (tax year 2025): holding more than one year = long-term, counted from the day after acquisition;
+     long-term rates 0%/15%/20%; 0% up to $48,350 single ($96,700 MFJ); 20% above $533,400 single ($600,050 MFJ);
+     net short-term gains taxed as ordinary income; excess capital loss up to $3,000 ($1,500 MFS) against other
+     income, the rest carried forward; report on Form 8949 and Schedule D.
+   - IR release on tax year 2026 inflation adjustments: rates 10% to 37%; single thresholds $12,400 / $50,400 /
+     $105,700 / $201,775 / $256,225 / $640,600 (MFJ $24,800 / $100,800 / $211,400 / $403,550 / $512,450 / $768,700);
+     standard deduction $16,100 single, $32,200 MFJ, $24,150 head of household. It gives no 2026 capital-gain
+     thresholds, so the unit labels the Topic 409 figures as tax year 2025.
+   - Publication 550 (2025): wash sale = loss sale with substantially identical stock or securities bought within
+     30 days before or after, including for an IRA or Roth IRA; disallowed loss is added to the new basis (not for
+     the IRA case); worked example $1,000 / $750 / $800 -> basis $1,050.
+   - Topic 404: qualified dividends are taxed at capital-gain rates; Form 1099-DIV for $10 or more.
+     Topic 403: interest generally taxable; Form 1099-INT for $10 or more; report it even without a form.
+   - Topic 703: basis of stocks or bonds is the purchase price plus costs such as commissions.
+   - Topic 559: 3.8% net investment income tax above MAGI of $200,000 single, $250,000 MFJ, $125,000 MFS.
+   The IRS publishes these as web pages; there is no live IRS API behind this unit. Calculations still use example
+   rates, because a learner's real rate depends on their whole income.
    Nothing here is tax advice. All figures are fictional. */
 const {pick} = require('./sources');
 const {q, x, c, xc, chk} = require('./compact');
-const SRC = pick('iras', 'iraLimits', 'irs2026', 'k401', 'brackets', 'recordkeeping', 'keepRecords');
+const SRC = pick('iras', 'iraLimits', 'irs2026', 'k401', 'brackets', 'recordkeeping', 'keepRecords', 'tc409', 'tc404', 'tc403', 'p550', 'tc703', 'p551', 'tc559', 'infl2026', 'f1099b', 'f8949', 'schD');
 
 const lessons = [
 {
@@ -27,13 +40,15 @@ const lessons = [
       {table: {head: ['Source', 'When taxed', 'General treatment'], rows: [['Interest', 'When paid', 'Ordinary income'], ['Dividends', 'When paid', 'Ordinary or lower rates'], ['Gains on sale', 'When you sell', 'Depends on holding time'], ['Unsold rise', 'Not yet', 'No tax until sold']]}}
     ]},
     {h: 'Getting it right', blocks: [
-      {p: 'Tax rules are detailed, change over time and depend on your income, filing status and where you live. This unit gives general ideas only and uses example rates, not your actual ones. The Internal Revenue Service (IRS) publishes the official rules, including current brackets and limits. For decisions with real money, many people use tax software or a qualified tax professional. A useful habit is to think about tax *before* acting, such as before selling a big winner or choosing which account to hold an investment in, rather than only at filing time, when the choices have already been made.'},
+      {p: 'Tax rules are detailed, change over time and depend on your income, filing status and where you live. This unit gives general ideas, quotes figures from IRS.gov with their tax year, and uses example rates in calculations, not your actual ones. The Internal Revenue Service (IRS) publishes the official rules, including current brackets and limits. For decisions with real money, many people use tax software or a qualified tax professional. A useful habit is to think about tax *before* acting, such as before selling a big winner or choosing which account to hold an investment in, rather than only at filing time, when the choices have already been made.'},
+      {p: '**Which tax year?** Figures in this unit were checked on IRS.gov on 12 December 2026. Brackets, the standard deduction and account limits are for **tax year 2026**, meaning income earned in 2026 and reported in 2027. For 2026, the IRS sets the standard deduction at $16,100 for single filers, $32,200 for married couples filing jointly and $24,150 for heads of household. Capital-gain thresholds are for **tax year 2025**, the latest year on the IRS capital-gains page. Most figures change every year, so use the linked IRS page for the year you are filing.'},
+      {table: {head: ['2026 rate', 'Single: taxable income over', 'Married filing jointly: over'], rows: [['10%', '$0', '$0'], ['12%', '$12,400', '$24,800'], ['22%', '$50,400', '$100,800'], ['24%', '$105,700', '$211,400'], ['32%', '$201,775', '$403,550'], ['35%', '$256,225', '$512,450'], ['37%', '$640,600', '$768,700']]}},
       chk('An investment earned $1,000 of interest, taxed at an example rate of 22%. What do you keep after tax?', '$780', ['$220', '$1,000', '$978'], ['That is the tax, not what you keep.', 'That ignores the tax altogether.', 'That subtracts $22, not 22%.'], 'Tax is 22% of $1,000 = $220, so you keep 1,000 − 220 = $780.')
     ]}
   ],
   terms: [['After-tax return', 'What you keep once tax is paid.'], ['Realised gain', 'A profit locked in by selling.'], ['Taxable account', 'A regular brokerage account with no special tax treatment.']],
   recap: ['Interest, dividends and gains can all be taxed.', 'Gains are usually taxed when you sell.', 'Check official IRS guidance; this is not advice.'],
-  sources: [SRC.brackets, SRC.iras],
+  sources: [SRC.infl2026, SRC.brackets, SRC.tc409, SRC.tc404, SRC.tc403],
   quiz: [
     q('F', 'concept', 'In a taxable account, when is a gain on a share usually taxed?', 'When you sell it', ['Every day it rises in value', 'When you first buy the share', 'Only when the company is closed'], 'An unsold rise is not usually taxed; selling realises the gain.'),
     q('F', 'concept', 'What is an after-tax return?', 'What you keep once tax is paid', ['The return before any tax is taken', 'The tax a broker charges per trade', 'The interest the IRS pays to savers'], 'After-tax return is what matters for reaching your goals.'),
@@ -51,7 +66,7 @@ const lessons = [
   intro: 'To work out a gain or loss, you need to know what you paid. That figure, called the cost basis, is the starting point for nearly every investment tax calculation, so keeping good records of it matters.',
   sections: [
     {h: 'Basis and gain', blocks: [
-      {p: 'Your **cost basis** is generally what you paid for an investment, usually including trading costs. When you sell, your **gain or loss** is the sale amount, minus selling costs, minus the basis. If you bought 50 shares at $40 with a $5 fee, your basis is $2,005. If you later sell them for $55 each with a $5 fee, you receive $2,745, and the gain is 2,745 − 2,005 = $740. When you buy the same investment at several prices over time, each purchase, called a **lot**, has its own basis and date. Reinvested dividends also buy new lots, adding to your basis.'},
+      {p: 'Your **cost basis** is generally what you paid for an investment. For stocks and bonds, the IRS describes it as the purchase price plus any additional costs, such as commissions. When you sell, your **gain or loss** is the sale amount, minus selling costs, minus the basis. If you bought 50 shares at $40 with a $5 fee, your basis is $2,005. If you later sell them for $55 each with a $5 fee, you receive $2,745, and the gain is 2,745 − 2,005 = $740. When you buy the same investment at several prices over time, each purchase, called a **lot**, has its own basis and date. Reinvested dividends also buy new lots, adding to your basis.'},
       {table: {head: ['Item', 'Amount'], rows: [['Bought 50 × $40', '$2,000'], ['Buy fee', '$5'], ['Cost basis', '$2,005'], ['Sold 50 × $55, less $5 fee', '$2,745'], ['Gain', '$740']]}}
     ]},
     {h: 'Which lots you sell', blocks: [
@@ -61,7 +76,7 @@ const lessons = [
   ],
   terms: [['Cost basis', 'What you paid for an investment, generally including costs.'], ['Lot', 'Shares bought together at one price and date.'], ['First in, first out', 'Treating the oldest shares as sold first.']],
   recap: ['Gain = sale proceeds − basis.', 'Each purchase is a lot with its own basis.', 'Keep your own records of basis.'],
-  sources: [SRC.recordkeeping, SRC.keepRecords],
+  sources: [SRC.tc703, SRC.p551, SRC.recordkeeping, SRC.keepRecords],
   quiz: [
     q('F', 'concept', 'What is cost basis?', 'What you paid, generally including costs', ['The current market price of a share on the exchange', 'The yearly dividend a share pays', 'The tax rate on each investment'], 'Basis is the starting point for working out gains and losses.'),
     q('F', 'concept', 'What is a lot in investing records?', 'Shares bought together at one price and date', ['A very large order of a thousand or more shares at once', 'A group of shares from different firms', 'The yearly tax form from a broker'], 'Each lot keeps its own basis and purchase date.'),
@@ -79,7 +94,7 @@ const lessons = [
   intro: 'How long you hold an investment before selling can change how its gain is taxed. In the US, gains on assets held more than a year are generally taxed at lower rates than gains on assets held a year or less.',
   sections: [
     {h: 'The holding period', blocks: [
-      {p: 'A **short-term** gain comes from selling an asset held a year or less; it is generally taxed as **ordinary income**, at your regular marginal rate. A **long-term** gain comes from an asset held more than a year; it is generally taxed at **lower rates**, which depend on your income and filing status. The exact rates and income thresholds are set by law and published by the IRS; this lesson uses example rates only. Because the difference can be large, active trading in a taxable account, where most gains are short-term, often keeps less after tax than holding for longer, even with the same return before tax.'},
+      {p: 'A **short-term** gain comes from selling an asset held a year or less; it is generally taxed as **ordinary income**, at your regular marginal rate. A **long-term** gain comes from an asset held more than a year; it is generally taxed at **lower rates**, which depend on your income and filing status. The IRS counts the holding period from the day after you buy up to and including the day you sell. Long-term gains are taxed at **0%, 15% or 20%**, depending on taxable income. For tax year 2025, the 0% rate applies up to $48,350 of taxable income for single filers ($96,700 for married couples filing jointly), and the 20% rate starts above $533,400 for single filers ($600,050 jointly). Short-term gains are taxed at ordinary rates, from 10% to 37%. The calculations below use example rates, because your rate depends on your whole income. Because the difference can be large, active trading in a taxable account, where most gains are short-term, often keeps less after tax than holding for longer, even with the same return before tax.'},
       {table: {head: ['', 'Short-term', 'Long-term'], rows: [['Held', 'A year or less', 'More than a year'], ['General treatment', 'Ordinary income', 'Lower rates'], ['Example rate', '24%', '15%'], ['Tax on $5,000 gain', '$1,200', '$750']]}}
     ]},
     {h: 'Using it sensibly', blocks: [
@@ -88,10 +103,10 @@ const lessons = [
     ]}
   ],
   terms: [['Short-term gain', 'A gain on an asset held a year or less.'], ['Long-term gain', 'A gain on an asset held more than a year.'], ['Ordinary income', 'Income taxed at regular marginal rates.']],
-  recap: ['Held a year or less: generally ordinary income.', 'Held more than a year: generally lower rates.', 'Don’t let tax override a changed investment view.'],
-  sources: [SRC.brackets, SRC.iras],
+  recap: ['Held a year or less: generally ordinary income.', 'Held more than a year: 0%, 15% or 20% (tax year 2025).', 'Don’t let tax override a changed investment view.'],
+  sources: [SRC.tc409, SRC.infl2026, SRC.brackets],
   quiz: [
-    q('F', 'concept', 'A gain on a share held more than a year is generally called what?', 'A long-term gain', ['A short-term gain from trading', 'An ordinary dividend payment', 'A realised interest payment'], 'Long-term gains generally get lower rates than short-term ones.'),
+    q('F', 'concept', 'For tax year 2025, which rates does the IRS list for long-term capital gains?', '0%, 15% and 20%', ['10%, 12% and 22%', '5%, 10% and 15%', '24%, 32% and 37%'], 'IRS Topic 409 lists 0%, 15% and 20%, depending on taxable income.'),
     q('F', 'concept', 'Gains on assets held a year or less are generally taxed how?', 'As ordinary income', ['At a rate of zero for everyone', 'As a gift from the buyer', 'Only when the money is spent'], 'Short-term gains are generally taxed at your regular marginal rate.'),
     c('A', 'A $4,000 short-term gain is taxed at an example 24%. What is the tax?', 'share', [4000, 24], 'usd', [3040, 96, 1000], ok => `Take 24% of $4,000: 4,000 × 0.24 = ${ok}.`),
     c('A', 'A $4,000 long-term gain is taxed at an example 15%. What do you keep?', 'share', [4000, 85], 'usd', [600, 4600, 3985], ok => `You keep 85% of $4,000: 4,000 × 0.85 = ${ok}.`),
@@ -107,7 +122,7 @@ const lessons = [
   intro: 'Income paid by investments is usually taxed in the year it is paid, even if you reinvest it. How it is taxed depends on whether it is interest or dividends, and on the type of dividend.',
   sections: [
     {h: 'Interest and dividends', blocks: [
-      {p: '**Interest** from bonds, savings accounts and certificates of deposit is generally taxed as ordinary income. Interest on US Treasury securities is generally exempt from state and local income tax, and interest on many municipal bonds is generally exempt from federal income tax, though rules vary. **Dividends** come in two main types. **Qualified dividends**, generally from US companies and some foreign ones where you met a minimum holding period, are generally taxed at the lower long-term rates. **Ordinary dividends** that don’t qualify, including many from REITs and bond funds, are generally taxed as ordinary income. Your broker’s yearly tax statement shows which is which.'},
+      {p: '**Interest** from bonds, savings accounts and certificates of deposit is generally taxed as ordinary income. Interest on US Treasury securities is generally exempt from state and local income tax, and interest on many municipal bonds is generally exempt from federal income tax, though rules vary. **Dividends** come in two main types. **Qualified dividends**, generally from US companies and some foreign ones where you met a minimum holding period, are generally taxed at the lower long-term rates. **Ordinary dividends** that don’t qualify, including many from REITs and bond funds, are generally taxed as ordinary income. The IRS says qualified dividends are ordinary dividends that qualify for the lower capital-gain rates, and the payer marks which are qualified on **Form 1099-DIV**. Payers generally send a 1099-DIV for dividends of $10 or more and a **Form 1099-INT** for interest of $10 or more, but taxable income must be reported even if no form arrives.'},
       {table: {head: ['Income', 'General federal treatment'], rows: [['Bank and bond interest', 'Ordinary income'], ['US Treasury interest', 'Federal tax; generally no state tax'], ['Many municipal bonds', 'Generally no federal tax'], ['Qualified dividends', 'Lower rates'], ['Ordinary dividends', 'Ordinary income']]}}
     ]},
     {h: 'Reinvested income', blocks: [
@@ -117,7 +132,7 @@ const lessons = [
   ],
   terms: [['Qualified dividend', 'A dividend generally taxed at lower long-term rates.'], ['Ordinary dividend', 'A dividend taxed as ordinary income.'], ['Capital-gain distribution', 'A fund’s payout of gains from selling holdings.']],
   recap: ['Interest is generally ordinary income.', 'Qualified dividends generally get lower rates.', 'Reinvested income is still taxed.'],
-  sources: [SRC.brackets, SRC.recordkeeping],
+  sources: [SRC.tc404, SRC.tc403, SRC.tc409],
   quiz: [
     q('F', 'concept', 'How is interest from a bank savings account generally taxed?', 'As ordinary income', ['At the lower long-term rates', 'It is never taxed at all', 'Only when the account closes'], 'Bank and bond interest is generally taxed at regular rates.'),
     q('F', 'concept', 'Which dividends are generally taxed at lower rates?', 'Qualified dividends', ['All REIT dividends', 'Dividends paid in cash only', 'Dividends under $100 a year'], 'Qualified dividends generally receive long-term rates.'),
@@ -135,20 +150,20 @@ const lessons = [
   intro: 'Losses are painful, but in a taxable account a realised loss can reduce the tax on your gains. Investors sometimes sell losers on purpose to do this, though rules limit how it can be done.',
   sections: [
     {h: 'Netting gains and losses', blocks: [
-      {p: 'When you sell investments at a loss in a taxable account, the **capital loss** can generally offset capital gains realised in the same year. Losses are matched against gains following IRS rules that take holding periods into account, and the result is your **net** capital gain or loss. If losses exceed gains, a limited amount can generally be used against other income, and the rest can usually be **carried forward** to future years. The exact limits are set by the IRS and are not covered here. Losses inside IRAs and 401(k)s generally cannot be used this way, since those accounts aren’t taxed trade by trade.'},
+      {p: 'When you sell investments at a loss in a taxable account, the **capital loss** can generally offset capital gains realised in the same year. Losses are matched against gains following IRS rules that take holding periods into account, and the result is your **net** capital gain or loss. If losses exceed gains, you can generally use up to **$3,000** of the excess against other income each year ($1,500 if married filing separately) and **carry forward** the rest to later years. Losses inside IRAs and 401(k)s generally cannot be used this way, since those accounts aren’t taxed trade by trade.'},
       {table: {head: ['Item', 'Example'], rows: [['Gains realised this year', '$8,000'], ['Losses realised this year', '$3,500'], ['Net gain', '$4,500'], ['Example tax at 15%', '$675 instead of $1,200']]}}
     ]},
     {h: 'Tax-loss harvesting and wash sales', blocks: [
-      {p: '**Tax-loss harvesting** means selling an investment at a loss to use that loss against gains, often replacing it with a similar, but not identical, investment to stay invested. **Wash-sale rules** limit this: if you buy the same or a substantially identical investment within a short window around the sale, the loss is generally disallowed for now and added to the basis of the new shares instead. The exact window and the meaning of “substantially identical” are defined by the IRS; check its guidance or a tax professional before harvesting. Harvesting delays tax rather than removing it, because the replacement has a lower basis.'},
+      {p: '**Tax-loss harvesting** means selling an investment at a loss to use that loss against gains, often replacing it with a similar, but not identical, investment to stay invested. **Wash-sale rules** limit this: if, within **30 days before or after** the sale, you buy substantially identical stock or securities, including buying them in your IRA or Roth IRA, you cannot deduct the loss for now. In most cases it is added to the basis of the new shares. IRS Publication 550 gives this example: buy 100 shares for $1,000, sell them for $750, then buy 100 again within 30 days for $800; the $250 loss is disallowed and the new basis is $1,050. Whether two different funds are “substantially identical” depends on the facts, so check IRS guidance or a tax professional before harvesting. Harvesting delays tax rather than removing it, because the replacement has a lower basis.'},
       chk('You realised $7,000 of gains and $2,600 of losses this year. What is your net gain?', '$4,400', ['$9,600', '$2,600', '$7,000'], ['That adds losses to gains.', 'That is only the losses.', 'That ignores the losses.'], 'Subtract losses from gains: 7,000 − 2,600 = $4,400 net gain.')
     ]}
   ],
   terms: [['Capital loss', 'A loss realised by selling below basis.'], ['Tax-loss harvesting', 'Selling at a loss to offset gains.'], ['Wash sale', 'A loss sale paired with a quick repurchase, which limits the loss.']],
-  recap: ['Realised losses generally offset gains.', 'Extra losses may carry forward, within limits.', 'Wash-sale rules limit quick repurchases.'],
-  sources: [SRC.recordkeeping, SRC.iras],
+  recap: ['Realised losses generally offset gains.', 'Up to $3,000 of extra loss a year can offset other income; the rest carries forward.', 'Buying back within 30 days can make it a wash sale.'],
+  sources: [SRC.tc409, SRC.p550],
   quiz: [
     q('F', 'concept', 'In a taxable account, what can a realised capital loss generally do?', 'Offset capital gains', ['Raise your yearly IRA limit', 'Cancel tax on your wages', 'Turn short-term gains long-term'], 'Losses reduce the net gain on which tax is figured.'),
-    q('F', 'concept', 'What is tax-loss harvesting?', 'Selling at a loss to offset gains', ['Buying shares just before dividends', 'Moving gains into a savings account', 'Holding losers to avoid any tax'], 'Harvesting turns paper losses into usable tax losses.'),
+    q('F', 'concept', 'Under IRS wash-sale rules, how long a window before or after a loss sale counts?', '30 days', ['3 days', '90 days', '365 days'], 'Publication 550 uses 30 days before or after the sale.'),
     c('A', 'You realised $9,500 of gains and $4,000 of losses. What is the net gain?', 'diff', [9500, 4000], 'usd', [13500, 4000, 2.4], ok => `Subtract losses from gains: 9,500 − 4,000 = ${ok}.`),
     c('A', 'Harvesting cut your net gain by $3,000, taxed at an example 15%. How much tax is deferred?', 'share', [3000, 15], 'usd', [2550, 20, 3015], ok => `Take 15% of $3,000: 3,000 × 0.15 = ${ok} deferred.`),
     q('A', 'scenario', 'You sell a fund at a loss and buy the same fund back two days later. What is the likely issue?', 'Wash-sale rules may disallow the loss', ['Nothing; the loss counts in full', 'The gain becomes long-term instead', 'The broker will cancel both trades'], 'A quick repurchase of the same investment triggers wash-sale rules.'),
@@ -219,7 +234,7 @@ const lessons = [
   intro: 'Tax drag is the reduction in growth caused by paying tax along the way. Frequent trading and high-turnover funds increase it, and over many years the difference can be large.',
   sections: [
     {h: 'What tax drag does', blocks: [
-      {p: '**Tax drag** is the gap between a portfolio’s return before tax and its return after tax. Each time you pay tax from an investment, that money stops compounding. **Turnover**, the share of a portfolio sold and replaced in a year, drives much of it: high turnover realises gains often, many of them short-term, while low turnover lets gains build untaxed until you sell. A fund with 80% yearly turnover realises far more gains than an index fund with 3%. Fund documents report turnover, and some report after-tax returns, which help compare funds for a taxable account.'},
+      {p: '**Tax drag** is the gap between a portfolio’s return before tax and its return after tax. Each time you pay tax from an investment, that money stops compounding. **Turnover**, the share of a portfolio sold and replaced in a year, drives much of it: high turnover realises gains often, many of them short-term, while low turnover lets gains build untaxed until you sell. A fund with 80% yearly turnover realises far more gains than an index fund with 3%. Fund documents report turnover, and some report after-tax returns, which help compare funds for a taxable account. Higher earners can also owe the 3.8% **net investment income tax**, which the IRS applies above modified adjusted gross income of $200,000 for single filers and $250,000 for married couples filing jointly.'},
       {table: {head: ['', 'Low turnover', 'High turnover'], rows: [['Turnover', '3% a year', '80% a year'], ['Gains realised', 'Few', 'Many'], ['Mostly', 'Long-term, deferred', 'Short-term, yearly'], ['Tax drag', 'Small', 'Larger']]}}
     ]},
     {h: 'The long-run effect', blocks: [
@@ -229,7 +244,7 @@ const lessons = [
   ],
   terms: [['Tax drag', 'Growth lost to tax paid along the way.'], ['Turnover', 'The share of a portfolio sold and replaced each year.'], ['Deferral', 'Putting off tax until a later sale.']],
   recap: ['Tax paid along the way stops compounding.', 'High turnover usually means more tax drag.', 'Small yearly drag adds up over decades.'],
-  sources: [SRC.iras, SRC.brackets],
+  sources: [SRC.tc559, SRC.tc409, SRC.brackets],
   quiz: [
     q('F', 'concept', 'What is tax drag?', 'Growth lost to tax paid along the way', ['The fee a broker charges you each time you trade', 'The delay in filing a tax return', 'A penalty for selling too early'], 'Money paid in tax each year stops compounding for you.'),
     q('F', 'concept', 'What does a fund’s turnover measure?', 'How much of it is sold and replaced yearly', ['How many new investors join the fund each year', 'How much the fund charges in fees', 'How often its price changes daily'], 'High turnover generally realises more gains, often short-term.'),
@@ -251,13 +266,13 @@ const lessons = [
       {table: {head: ['Record', 'Why keep it'], rows: [['Trade confirmations', 'Prove basis and dates'], ['Reinvested dividends', 'Add to basis'], ['Transfer statements', 'Carry basis across brokers'], ['IRA contribution records', 'Track after-tax amounts'], ['Yearly tax statements', 'Report income and sales']]}}
     ]},
     {h: 'Statements and help', blocks: [
-      {p: 'Each year, brokers generally send tax statements listing interest, dividends, distributions and sales, often with cost basis for recent purchases. Check them against your own records; errors and missing basis do happen, particularly after transfers. Statements can be corrected and reissued, so wait for final versions if your broker says corrections are likely. When things become complex, such as many trades, foreign investments, inherited assets or harvesting across accounts, tax software or a qualified professional can help. In TradeQuest, all trades are simulated, so there is nothing to report, but the habits of good records are worth practising.'},
+      {p: 'Each year, brokers generally send tax statements listing interest, dividends, distributions and sales, often with cost basis for recent purchases. Sales appear on **Form 1099-B**; investors then list them on **Form 8949** and total them on **Schedule D** of Form 1040. Check them against your own records; errors and missing basis do happen, particularly after transfers. Statements can be corrected and reissued, so wait for final versions if your broker says corrections are likely. When things become complex, such as many trades, foreign investments, inherited assets or harvesting across accounts, tax software or a qualified professional can help. In TradeQuest, all trades are simulated, so there is nothing to report, but the habits of good records are worth practising.'},
       chk('You bought shares in 2019 and sell them in 2026. How many years after purchase is the sale?', '7 years', ['3 years', '2,026 years', '26 years'], ['That is a common record period, not this gap.', 'That uses the year number itself.', 'That uses only the last two digits.'], 'Subtract the purchase year from the sale year: 2026 − 2019 = 7 years.')
     ]}
   ],
   terms: [['Trade confirmation', 'A broker’s record of a single trade.'], ['Tax statement', 'A yearly broker summary of income and sales.'], ['Corrected statement', 'A reissued tax statement fixing errors.']],
   recap: ['Keep trade, dividend and basis records.', 'Keep property records until after the sale year.', 'Check broker statements; seek help if complex.'],
-  sources: [SRC.recordkeeping, SRC.keepRecords],
+  sources: [SRC.recordkeeping, SRC.keepRecords, SRC.f1099b, SRC.f8949, SRC.schD],
   quiz: [
     q('F', 'concept', 'Which record helps prove the cost basis of a share?', 'The trade confirmation', ['A news article about the company', 'A chart of last year’s prices', 'An email from a friend about it'], 'Confirmations show the date, price, quantity and costs of each trade.'),
     q('F', 'concept', 'How long should records about an investment generally be kept?', 'Until after the period for the sale year', ['Only for the month after buying, then they can be discarded', 'Until the first dividend arrives', 'One week after each statement'], 'Basis records matter until the sale is reported and its period ends.'),
