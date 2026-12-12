@@ -5,6 +5,9 @@ const {DatabaseSync} = require('node:sqlite');
 const TQ = require('./core'), {createSim, simProvider, ANCHOR} = require('./sim');
 const {createMarket} = require('./market'), {createServer} = require('./server');
 const T0 = Date.parse('2026-12-10T15:30:00Z'), MIN = 6e4, DAY = TQ.DAY;
+/* An account holding $10,000 of simulated capital (the same as an account from before capital rewards). New accounts
+   start with TQ.START_CASH; these portfolio tests need room for larger trades. */
+const funded = (now) => Object.assign(TQ.fresh(now), {cash:10000, capital:{legacy:10000, grants:[]}, start:{t:now??null, cash:10000, hold:{}}});
 
 /* ---------- simulated prices ---------- */
 test('simulated prices are deterministic, move minute to minute, and stay realistic', () => {
@@ -58,7 +61,9 @@ test('the provider uses the injected clock', async () => {
 
 /* ---------- ticker safety ---------- */
 test('practice tickers cannot be mistaken for real symbols, and the licensed provider refuses them', () => {
-  assert.ok(TQ.COMPANIES.every(c => c.fictional && /^[A-Z]{4}\.TQ$/.test(c.k)));
+  const practice = TQ.COMPANIES.filter(c => c.fictional), real = TQ.COMPANIES.filter(c => !c.fictional);
+  assert.equal(practice.length, 6); assert.ok(practice.every(c => /^[A-Z]{4}\.TQ$/.test(c.k)));
+  assert.ok(real.length >= 50 && real.every(c => c.real && /^[A-Z]{1,5}$/.test(c.k)), 'real companies use their Nasdaq tickers, never .TQ');
   const env = {MARKET_PROVIDER:'marketdata', MARKETDATA_TOKEN:'t', MARKET_LICENSE_CONFIRMED:'yes'};
   assert.throws(() => createMarket(env), /fictional/);
   assert.throws(() => createMarket({MARKET_PROVIDER:'nasdaq'}), /Unknown/);
@@ -76,7 +81,7 @@ test('migration renames old tickers in holdings and watchlist, backfills cost ba
   assert.deepEqual(again, s);
 });
 test('old tickers still work in actions, so an old browser tab does not break', () => {
-  const s = TQ.fresh();
+  const s = funded();
   assert.ok(!TQ.act(s,'buy',{k:'SOLR',qty:2},{price:10}).error);
   assert.equal(s.hold['SOLR.TQ'], 2);
   TQ.act(s,'watch',{k:'PLAY'}); assert.deepEqual(s.watch, ['PLAY.TQ']);
@@ -84,7 +89,7 @@ test('old tickers still work in actions, so an old browser tab does not break', 
 
 /* ---------- quantities and cost basis ---------- */
 test('buying and selling several shares tracks cost basis, average price and realized gains', () => {
-  const s = TQ.fresh(), k = 'BYTE.TQ';
+  const s = funded(), k = 'BYTE.TQ';
   const b1 = TQ.act(s,'buy',{k,qty:10},{price:100,now:T0});
   assert.deepEqual(b1.trade, {t:T0, round:0, k, side:'buy', qty:10, price:100, total:1000, realized:null, cash:9000});
   TQ.act(s,'buy',{k,qty:10},{price:110,now:T0+1});
@@ -98,7 +103,7 @@ test('buying and selling several shares tracks cost basis, average price and rea
   assert.equal(s.trades, 4); assert.equal(s.xp, 0);
 });
 test('quantities are validated and trades that cannot be paid for or covered are refused', () => {
-  const s = TQ.fresh(), k = 'FARM.TQ';
+  const s = funded(), k = 'FARM.TQ';
   for (const qty of [0, -1, 1.5, '5', null, 1e6, NaN]) assert.match(TQ.act(s,'buy',{k,qty},{price:10}).error, /whole number/, String(qty));
   assert.match(TQ.act(s,'buy',{k,qty:101},{price:100}).error, /Not enough virtual cash/);
   TQ.act(s,'buy',{k,qty:3},{price:10});
@@ -107,7 +112,7 @@ test('quantities are validated and trades that cannot be paid for or covered are
   assert.equal(s.cash, 10000 - 40);
 });
 test('portfolio reset starts a new round and keeps learning progress, XP and achievements', () => {
-  const s = TQ.fresh(); s.xp = 120; s.done = [0,1];
+  const s = funded(); s.xp = 120; s.done = [0,1];
   TQ.act(s,'buy',{k:'MEDI.TQ',qty:5},{price:50,now:T0});
   assert.equal(s.earned.trade, TQ.view(s,T0,0).achievements.find(a=>a.id==='trade').date);
   const r = TQ.act(s,'portfolioReset',{},{now:T0+DAY});
@@ -159,7 +164,7 @@ test('server: simultaneous trades each get one log row', async t => {
   const slow = {async quotes(ks) { await new Promise(r=>setTimeout(r,5)); return ks.map(symbol=>({symbol,price:10,status:'DEMO'})); }};
   const {call, cookie} = await boot(t, slow);
   await Promise.all(Array.from({length:5}, () => call('buy', {k:'SOLR.TQ', qty:2}, cookie)));
-  assert.equal((await call('state', {}, cookie)).view.cash, 9900);
+  assert.equal((await call('state', {}, cookie)).view.cash, TQ.START_CASH - 100);
   assert.equal((await call('trades', {}, cookie)).result.trades.length, 5);
 });
 test('server: performance history, chart ranges and reset', async t => {
@@ -170,7 +175,7 @@ test('server: performance history, chart ranges and reset', async t => {
   assert.equal(perf.estimated, false);
   for (const range of ['1D','1W','1M','3M','6M','1Y']) assert.ok((await call('candles', {k:'PLAY.TQ', range}, cookie)).result.points.length > 0, range);
   const reset = await call('portfolioReset', {}, cookie);
-  assert.equal(reset.view.cash, 10000); assert.deepEqual(reset.view.hold, {}); assert.equal(reset.view.round, 1);
+  assert.equal(reset.view.cash, TQ.START_CASH, 'a reset returns to the capital unlocked so far'); assert.deepEqual(reset.view.hold, {}); assert.equal(reset.view.round, 1);
   assert.equal((await call('trades', {}, cookie)).result.trades.length, 0, 'the new round starts with an empty log');
   assert.equal((await call('trades', {round:0}, cookie)).result.trades.length, 1, 'the old round is kept');
 });
@@ -186,19 +191,19 @@ test('server: a new account starts its performance history at sign-up', async t 
   const before = Date.now(), {call, cookie} = await boot(t);
   const pts = (await call('performance', {range:'1Y'}, cookie)).result.points;
   assert.ok(pts[0].t >= before - 1000, 'no history from before the account existed');
-  assert.ok(pts.every(p => p.value === 10000));
+  assert.ok(pts.every(p => p.value === TQ.START_CASH && p.capital === TQ.START_CASH));
 });
 test('server: a repeated order id (double tap, retry) trades once and writes one log row', async t => {
   const {call, cookie} = await boot(t);
-  const a = await call('buy', {k:'BYTE.TQ', qty:4, oid:'order-0001-aaaa'}, cookie);
-  const b = await call('buy', {k:'BYTE.TQ', qty:4, oid:'order-0001-aaaa'}, cookie);
-  const [c] = await Promise.all([call('buy', {k:'BYTE.TQ', qty:1, oid:'order-0002-bbbb'}, cookie), call('buy', {k:'BYTE.TQ', qty:1, oid:'order-0002-bbbb'}, cookie)]);
+  const a = await call('buy', {k:'FARM.TQ', qty:4, oid:'order-0001-aaaa'}, cookie);
+  const b = await call('buy', {k:'FARM.TQ', qty:4, oid:'order-0001-aaaa'}, cookie);
+  const [c] = await Promise.all([call('buy', {k:'FARM.TQ', qty:1, oid:'order-0002-bbbb'}, cookie), call('buy', {k:'FARM.TQ', qty:1, oid:'order-0002-bbbb'}, cookie)]);
   assert.equal(a.status, 200); assert.equal(b.status, 200); assert.equal(c.status, 200);
   assert.equal(b.result.duplicate, true); assert.deepEqual(b.result.trade, a.result.trade);
-  assert.equal(b.view.hold['BYTE.TQ'], 4);
-  assert.equal((await call('state', {}, cookie)).view.hold['BYTE.TQ'], 5, 'the parallel pair bought one share, not two');
+  assert.equal(b.view.hold['FARM.TQ'], 4);
+  assert.equal((await call('state', {}, cookie)).view.hold['FARM.TQ'], 5, 'the parallel pair bought one share, not two');
   assert.equal((await call('trades', {}, cookie)).result.trades.length, 2, 'exactly one row per order id');
-  assert.equal((await call('buy', {k:'BYTE.TQ', qty:1, oid:'bad id!'}, cookie)).status, 400);
+  assert.equal((await call('buy', {k:'FARM.TQ', qty:1, oid:'bad id!'}, cookie)).status, 400);
 });
 test('server: chart markers ask for one company since a time; news and company risk endpoints', async t => {
   const {call, cookie} = await boot(t);
@@ -215,7 +220,7 @@ test('server: chart markers ask for one company since a time; news and company r
   assert.equal((await call('company', {k:'NOPE'}, cookie)).status, 400);
 });
 test('cost basis with awkward prices: partial sales leave the basis at exactly zero and realized equals proceeds minus cost', () => {
-  const s = TQ.fresh(), k = 'MEDI.TQ';
+  const s = funded(), k = 'MEDI.TQ';
   TQ.act(s,'buy',{k,qty:3},{price:33.33,now:T0}); TQ.act(s,'buy',{k,qty:4},{price:41.17,now:T0+1});
   const cost = 99.99 + 164.68; assert.equal(s.basis[k], cost);
   const a = TQ.act(s,'sell',{k,qty:2},{price:40.01,now:T0+2}).trade, b = TQ.act(s,'sell',{k,qty:5},{price:38.77,now:T0+3}).trade;
@@ -225,7 +230,7 @@ test('cost basis with awkward prices: partial sales leave the basis at exactly z
   assert.equal(Math.round(s.cash*100), Math.round((10000 - cost + proceeds)*100));
 });
 test('tips: dismissing is remembered, unknown tips are refused, and they can all come back', () => {
-  const s = TQ.fresh();
+  const s = funded();
   assert.deepEqual(TQ.act(s,'tipDismiss',{id:'chart-candles'}), {});
   TQ.act(s,'tipDismiss',{id:'chart-candles'});
   assert.deepEqual(s.tips, ['chart-candles']);

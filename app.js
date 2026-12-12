@@ -10,8 +10,8 @@ async function api(name, body={}) {
 }
 let V=null, msg='', msgKind='info', page=null, authMode='signup', drill=null;
 /* Markets and portfolio state that lives only in this tab. */
-let order=null, chartRange='1M', chartType='candle', showMA=false, marketFilter='all', perfRange='1M', tradeLimit=20, resetAsk=false;
-const START=10000, RANGES=['1D','1W','1M','3M','6M','1Y','ALL'], PERF_RANGES=['1W','1M','3M','1Y'];
+let mq='', lq='', msec='all', order=null, chartRange='1M', chartType='candle', showMA=false, marketFilter='all', perfRange='1M', tradeLimit=20, resetAsk=false;
+const RANGES=['1D','1W','1M','3M','6M','1Y','ALL'], PERF_RANGES=['1W','1M','3M','1Y'];
 const money = n => '$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const date = t => new Date(t).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
 const $id = x => document.getElementById(x);
@@ -26,12 +26,41 @@ const tone = n => n<0?'down':'up';
 const plural = (n,w) => `${n.toLocaleString('en-US')} ${w}${n===1?'':'s'}`;
 const say = (text, kind='ok') => { msg=text; msgKind=kind; };
 const cleared = i => V.done.includes(i) || V.passed.includes(i) || (V.skipped.includes(Math.floor(i/100)) && !V.written.includes(i));
-const note = () => msg ? `<div class="note ${msgKind}" role="${msgKind==='err'?'alert':'status'}">${esc(msg)}</div>` : '';
+const STAGE_LABEL = {complete:'Complete', inProgress:'In progress', notStarted:'Not started', upcoming:'Not yet available'};
+const share = (n, of) => `${of ? Math.round(100*n/of) : 0}%`;
+const cstat = (label, n, sub, k) => `<div class="cstat cs-${k}" role="listitem"><span class="cs-n">${num('cs-'+k, n)}</span><span class="cs-l">${label}</span><span class="mut cs-s">${sub}</span></div>`;
+const unitTag = (u, ids) => { if (!V.lessonTitles[u]) return '<span class="tag st-upcoming">Not yet available</span>';
+  const p=ids.filter(i=>V.done.includes(i)).length; if (p===10) return `<span class="tag st-complete">${V.exams.includes(u)?'Complete · exam passed':'Lessons complete'}</span>`;
+  return p || ids.some(i=>skippedL(i) || V.curriculum.started.includes(i)) ? '<span class="tag st-inProgress">In progress</span>' : ''; };
+const skippedL = i => (V.lskip||[]).includes(i) && !cleared(i);
+/* A success or error note animates (a check draws in, or the note shakes) only the first time it is shown. */
+let noteSeen='';
+const note = () => { if (!msg) return ''; const key=msgKind+'|'+msg, fresh=key!==noteSeen; noteSeen=key;
+  return `<div class="note ${msgKind}${fresh?' fresh':''}" role="${msgKind==='err'?'alert':'status'}">${msgKind==='ok'?'<span class="ok-check" aria-hidden="true"></span>':''}${esc(msg)}</div>`; };
+const dollars = n => money(n).replace(/\.00$/,'');
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* A password field with a Show/Hide button. The button only changes the input's type, so autofill keeps working. */
+const pwInput = (id, ac, extra='') => `<span class="pw-wrap"><input id="${id}" type="password" required autocomplete="${ac}" ${extra}><button type="button" class="pw-toggle" data-pw="${id}" aria-pressed="false" aria-label="Show password">Show</button></span>`;
+/* Brief emphasis for something that just changed: the star just tapped, the mission just claimed. */
+let justWatched=null, justClaimed=null;
+/* Numbers that changed since the last screen pop in (scale and fade only, so the value is right at once). */
+const numSeen={};
+const num = (key, n, text=n.toLocaleString('en-US')) => { const was=numSeen[key]; numSeen[key]=n; return `<span class="num${was!==undefined&&was!==n?' num-pop':''}">${text}</span>`; };
+/* Confetti for learning milestones only (a unit exam passed, a new level). Never for trades or gains. */
+function confetti() {
+  if (calm()) return;
+  const layer=document.body.appendChild(Object.assign(document.createElement('div'), {className:'confetti'})); layer.setAttribute('aria-hidden','true');
+  const colors=['var(--em)','#4f9fef','#f0c35a','#e57ab0','#7af0bf'];
+  for (let k=0;k<70;k++) { const i=document.createElement('i');
+    i.style.cssText=`left:${(Math.random()*100).toFixed(1)}%;background:${colors[k%colors.length]};--dx:${(Math.random()*160-80).toFixed(0)}px;--r:${(Math.random()*720-360).toFixed(0)}deg;animation-delay:${(Math.random()*.35).toFixed(2)}s;animation-duration:${(1.6+Math.random()*1.1).toFixed(2)}s`;
+    layer.append(i); }
+  setTimeout(()=>layer.remove(), 3400);
+}
 const quote = k => V.quotes.find(q=>q.symbol===k) || {symbol:k, error:'No quote'};
 const priceText = q => q.error && !q.price ? 'Price unavailable' : money(q.price);
 const badge = q => q.status ? `<span class="badge ${esc(q.status.toLowerCase())}">${q.status==='SIM'?'SIMULATED':esc(q.status)}</span>` : '';
 const sourceLine = q => q.error && !q.price ? `<span class="down">${esc(q.error)}</span>` :
-  q.status==='SIM' ? `${badge(q)} Simulated price for a fictional company, updated ${new Date(q.asOf).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',second:'2-digit'})}. Moves every 5 seconds. Not real market data.` :
+  q.status==='SIM' ? `${badge(q)} Simulated price${company(q.symbol)?.real?`, not ${esc(company(q.symbol).n)}’s actual share price`:' for a fictional company'}, updated ${new Date(q.asOf).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',second:'2-digit'})}. Moves every 5 seconds. Not real market data.` :
   `${badge(q)} ${esc(q.currency)}, ${esc(q.provider)}, ${q.asOf?'updated '+new Date(q.asOf).toLocaleString('en-US'):'fixed sample that never updates'}${q.stale?' <span class="down">(cached: '+esc(q.error)+')</span>':''}`;
 /* Company profile: fixed fictional fundamentals, with ratios worked out from today's simulated price.
    Revenue and net income are yearly, in millions; shares are millions outstanding. */
@@ -80,16 +109,30 @@ function insights(v) {
 /* Statistics from the performance series: return, worst fall from a peak, and the best and worst step. */
 function perfStats(v) {
   const p=v.points.filter(x=>x.value!==null); if (p.length<3) return '<p class="mut">Not enough history yet. Statistics appear as your portfolio builds a record.</p>';
-  let peak=p[0].value, dd=0; for (const x of p) { peak=Math.max(peak,x.value); dd=Math.min(dd,x.value/peak-1); }
-  const ch=p.slice(1).map((x,i)=>x.value/p[i].value-1), best=Math.max(...ch), worst=Math.min(...ch), up=ch.filter(x=>x>0).length;
+  /* Capital added between two points is taken out of that step, so a capital reward never reads as a gain. */
+  const ch=p.slice(1).map((x,i)=>(x.value-((x.capital??0)-(p[i].capital??0)))/p[i].value-1);
+  let idx=1, peak=1, dd=0; for (const c of ch) { idx*=1+c; peak=Math.max(peak,idx); dd=Math.min(dd,idx/peak-1); }
+  const best=Math.max(...ch), worst=Math.min(...ch), up=ch.filter(x=>x>0).length;
   const m=ch.reduce((a,b)=>a+b,0)/ch.length, sd=Math.sqrt(ch.reduce((a,b)=>a+(b-m)**2,0)/Math.max(1,ch.length-1));
-  return `<div class="kv">${stat('Return over the range',pct((p.at(-1).value/p[0].value-1)*100),tone(p.at(-1).value-p[0].value))}${stat('Largest fall from a peak',pctS(dd),dd<0?'down':'')}${stat('Best step',pct(best*100),tone(best))}${stat('Worst step',pct(worst*100),tone(worst))}${stat('Steps up',`${up} of ${ch.length}`)}${stat('Typical step swing','±'+pctS(sd))}</div>
+  return `<div class="kv">${stat('Return over the range',pct((idx-1)*100),tone(idx-1))}${stat('Largest fall from a peak',pctS(dd),dd<0?'down':'')}${stat('Best step',pct(best*100),tone(best))}${stat('Worst step',pct(worst*100),tone(worst))}${stat('Steps up',`${up} of ${ch.length}`)}${stat('Typical step swing','±'+pctS(sd))}</div>
   <p class="mut">Measured on the ${v.range} performance line (${plural(p.length,'point')}). A step is the change from one point to the next.</p>`;
 }
 /* Live parts of the market pages (see LIVE). */
-function homePortfolio() { const h=holdings(), t=totalValue(h); return `<div class="price">${t===null?'Unavailable':money(t)}</div>${t===null?'':`<div class="${tone(t-START)}">${signed(t-START)} (${pct((t-START)/START*100)}) since start</div>`}<p class="mut">Simulated. Cash ${money(V.cash)}, ${plural(h.length,'holding')}.</p>`; }
-function portfolioStats() { const h=holdings(), t=totalValue(h), g=t===null?null:t-START, open=h.reduce((a,x)=>a+(x.gain||0),0);
-  return `${stat('Total value',t===null?'Unavailable':money(t))}${stat('Gain or loss since start',g===null?'—':`${signed(g)} (${pct(g/START*100)})`,g===null?'':tone(g))}${stat('Unrealized gain or loss',signed(open),open?tone(open):'')}${stat('Virtual cash',money(V.cash))}`; }
+function homePortfolio() { const h=holdings(), t=totalValue(h), C=V.capital.roundIn; return `<div class="price">${t===null?'Unavailable':money(t)}</div>${t===null?'':`<div class="${tone(t-C)}">${signed(t-C)} (${pct((t-C)/C*100)}) on ${money(C)} of simulated capital</div>`}<p class="mut">Simulated. Cash ${money(V.cash)}, ${plural(h.length,'holding')}.</p>${capitalNext(true)}`; }
+/* Simulated capital rewards: the next milestone (Home, Portfolio) and the full schedule and history (Portfolio). */
+function capitalNext(short) { const c=V.capital, n=c.next;
+  if (!n) return `<p class="mut sm-note">All simulated capital rewards unlocked: ${money(c.total)}.</p>`;
+  return `<div class="cap-next"><div class="row sp"><span>Next: <b>+${money(n.amount)}</b> simulated capital at Level ${n.level}</span><span class="mut">${n.xpNeeded} XP to go</span></div>${bar(n.progress[0], Math.max(1,n.progress[1]))}${short?'':`<p class="mut sm-note">Earn XP by passing lessons, unit exams, drills and missions.</p>`}</div>`; }
+function capitalCard() { const c=V.capital;
+  return `<div class="card capital"><div class="row sp"><h3>Simulated capital</h3><span class="badge sim">SIMULATED</span></div>
+    <p>You have unlocked <b>${money(c.total)}</b> of simulated capital${c.legacy?`, including the ${money(c.legacy)} that accounts started with before capital rewards`:''}. Capital rewards are for learning, not trading results, so they are never counted as gains.</p>
+    ${capitalNext(false)}
+    <details><summary>All capital rewards</summary><table class="tbl cap-tbl"><thead><tr><th scope="col">Level</th><th scope="col">Adds</th><th scope="col">Capital in total</th><th scope="col">Status</th></tr></thead><tbody>
+      <tr><td>Start</td><td>${money(c.start)}</td><td>${money(c.start)}</td><td>${c.legacy?'Replaced by earlier start':'✓ Unlocked'}</td></tr>
+      ${c.tiers.map(t=>`<tr${t.reached?' class="got"':''}><td>Level ${t.level}</td><td>+${money(t.amount)}</td><td>${money(t.total)}</td><td>${t.grant?(t.grant.covered?'Covered by earlier start':'✓ Unlocked'):t.reached?'Unlocking…':'Locked'}</td></tr>`).join('')}</tbody></table></details>
+    ${c.history.some(g=>g.amount)?`<details><summary>Capital reward history</summary><ul class="cap-hist">${c.history.filter(g=>g.amount).map(g=>`<li>+${money(g.amount)} at Level ${g.level} <span class="mut">${new Date(g.t).toLocaleDateString()}${g.round!==V.round?' (an earlier round)':''}</span></li>`).join('')}</ul></details>`:''}</div>`; }
+function portfolioStats() { const h=holdings(), t=totalValue(h), C=V.capital.roundIn, g=t===null?null:t-C, open=h.reduce((a,x)=>a+(x.gain||0),0);
+  return `${stat('Total value',t===null?'Unavailable':money(t))}${stat('Gain or loss on capital',g===null?'—':`${signed(g)} (${pct(g/C*100)})`,g===null?'':tone(g))}${stat('Unrealized gain or loss',signed(open),open?tone(open):'')}${stat('Virtual cash',money(V.cash))}`; }
 function holdingsList() { const h=holdings(); return `${h.length?`<div class="hlist"><div class="hrow head" aria-hidden="true"><span>Stock</span><span>Shares</span><span>Average cost</span><span>Price</span><span>Value</span><span>Gain or loss</span></div>${h.map(x=>`<a class="hrow" href="#market/${esc(x.k)}"><span class="c-name"><b>${esc(x.k)}</b><small>${esc(company(x.k).n)}</small></span><span><small>Shares</small>${x.n.toLocaleString('en-US')}</span><span><small>Average cost</small>${x.avg===null?'—':money(x.avg)}</span><span><small>Price</small>${priceText(x.q)}</span><span><small>Value</small>${x.val===null?'—':money(x.val)}</span><span class="${x.gain===null?'':tone(x.gain)}"><small>Gain or loss</small>${x.gain===null?'—':`${signed(x.gain)} (${pct(x.gain/x.cost*100)})`}</span></a>`).join('')}</div>`:`<p class="mut">No holdings yet. <a class="up" href="#market">Browse the market</a> to make a practice trade.</p>`}`; }
 function positionCard(k) { const h=holdings().find(x=>x.k===k); return `${h?`<div class="kv">${stat('Shares',h.n.toLocaleString('en-US'))}${stat('Average cost',h.avg===null?'—':money(h.avg))}${stat('Market value',h.val===null?'—':money(h.val))}${stat('Gain or loss',h.gain===null?'—':`${signed(h.gain)} (${pct(h.gain/h.cost*100)})`,h.gain===null?'':tone(h.gain))}</div>`:`<p class="mut">You do not own ${esc(k)} in this portfolio.</p>`}`; }
 /* Live regions: parts of a page that follow simulated prices. Each is redrawn in place on every price tick, so the
@@ -106,7 +149,27 @@ function livePatch(old) {
     if (f==='px' && old?.get(k)?.price && quote(k).price) { const d=quote(k).price-old.get(k).price; if (d) { el.classList.remove('tick-up','tick-down'); void el.offsetWidth; el.classList.add(d>0?'tick-up':'tick-down'); } }
   });
 }
-const watchBtn = k => { const on=V.watch.includes(k); return `<button class="btn alt sm" data-a="watch" data-v="${esc(k)}" aria-pressed="${on}" aria-label="${on?'Stop watching':'Watch'} ${esc(k)}">${on?'★ Watching':'☆ Watch'}</button>`; };
+/* Markets list: search by name or ticker, sector or theme filter, watchlist. Redrawn alone while typing so focus stays. */
+const marketList = () => { const q=mq.trim().toLowerCase();
+  return V.companies.filter(c => (marketFilter==='all' || V.watch.includes(c.k))
+    && (msec==='all' || (msec==='practice' ? c.fictional : msec==='AI' ? (c.themes||[]).includes('AI') : c.sec===msec && c.real))
+    && (!q || c.k.toLowerCase().includes(q) || c.n.toLowerCase().includes(q) || (c.legal||'').toLowerCase().includes(q))); };
+/* Lesson search on Learn: matches lesson and unit titles. Results keep the normal order rules, so a locked lesson
+   shows as locked and cannot be opened from here. */
+function lessonResults() {
+  const q=lq.trim().toLowerCase(); if (q.length<2) return '';
+  const hits=[]; Object.entries(V.lessonTitles).forEach(([uk,ts])=>{ const u=+uk; if (!ts) return; ts.forEach((t,l)=>{ if (t.toLowerCase().includes(q) || V.units[u].toLowerCase().includes(q)) hits.push([u*10+l,t,u]); }); });
+  if (!hits.length) return `<p class="mut" role="status">No lesson title matches “${esc(lq)}”.</p>`;
+  const st=i=>V.done.includes(i)?['Passed','done']:skippedL(i)?['Skipped','skip']:i===V.frontier?['Next','next']:cleared(i)?['Done','done']:['Locked','lock'];
+  return `<p class="mut sm-note" role="status">${plural(hits.length,'lesson')} found${hits.length>25?', showing the first 25':''}</p><ul class="lres">${hits.slice(0,25).map(([i,t,u])=>{ const [label,k]=st(i), open=k!=='lock';
+    return `<li><button class="lr ${k}" data-a="open" data-v="${i}" ${open?'':'disabled'}><span><b>${esc(t)}</b><span class="mut">Unit ${u+1}: ${esc(V.units[u])} · lesson ${i%10+1}</span></span><span class="tag">${label.toUpperCase()}</span></button></li>`; }).join('')}</ul>`;
+}
+function marketRows() { const list=marketList(), all=V.companies.length;
+  if (marketFilter==='watch' && !V.watch.length) return '<div class="card empty"><p>Your watchlist is empty. Tap ☆ Watch on any company to follow it here and on Home.</p><button class="btn alt sm" data-a="marketFilter" data-v="all">Show all companies</button></div>';
+  const groups=[]; for (const c of list) { const g=c.fictional?'Fictional practice companies':c.sec; let G=groups.find(x=>x[0]===g); if (!G) groups.push(G=[g,[]]); G[1].push(c); }
+  groups.sort((a,b)=>(a[0].startsWith('Fictional')?1:0)-(b[0].startsWith('Fictional')?1:0));
+  return `<p class="mut mkt-count" role="status">Showing ${list.length} of ${all} companies</p>${list.length?groups.map(([g,cs])=>`<h3 class="mkt-g">${esc(g)} <span class="mut">${cs.length}</span></h3><div class="mlist" role="list">${cs.map(c=>`<div class="mrow" role="listitem"><a class="mr-main" href="#market/${esc(c.k)}"><b class="mr-k">${esc(c.k)}</b><span class="mr-n">${esc(c.n)}</span><span class="mut mr-s">${c.fictional?'Fictional':esc(c.sec)}${(c.themes||[]).includes('AI')?' · AI':''}${V.hold[c.k]?` · You own ${V.hold[c.k]}`:''}</span></a><span class="mr-px">${live('px:'+c.k,'b','pmd')}${live('chg:'+c.k)}</span>${watchBtn(c.k, true)}</div>`).join('')}</div>`).join(''):`<div class="card empty"><p>No company matches “${esc(mq)}”${msec!=='all'?' in this filter':''}.</p><button class="btn alt sm" data-a="marketClear">Clear search and filter</button></div>`}`; }
+const watchBtn = (k, compact) => { const on=V.watch.includes(k); return `<button class="btn alt sm${compact?' star':''}${justWatched===k?' just':''}" data-a="watch" data-v="${esc(k)}" aria-pressed="${on}" aria-label="${on?'Stop watching':'Watch'} ${esc(k)}"${compact?` title="${on?'Watching':'Add to watchlist'}"`:''}>${compact?(on?'★':'☆'):on?'★ Watching':'☆ Watch'}</button>`; };
 /* Positions with cost basis (average-cost method) and gains. */
 const holdings = () => V.companies.filter(c=>V.hold[c.k]).map(c=>{ const q=quote(c.k), n=V.hold[c.k], cost=(V.basis||{})[c.k] ?? null, val=q.price?n*q.price:null;
   return {...c, q, n, val, cost, avg:cost===null?null:cost/n, gain:val===null||cost===null?null:val-cost, day:q.change===undefined?null:n*q.change}; });
@@ -223,7 +286,7 @@ function orderCheck(k) {
 }
 function estimate(k) {
   const q=quote(k), c=orderCheck(k);
-  return `<dl class="est"><dt>Price now</dt><dd>${money(q.price)}</dd><dt>Estimated ${order.side==='buy'?'cost':'proceeds'}</dt><dd>${c.total===undefined?'—':money(c.total)}</dd>`
+  return `<dl class="est"><dt>Simulated price now</dt><dd>${money(q.price)}</dd><dt>Estimated ${order.side==='buy'?'cost':'proceeds'}</dt><dd>${c.total===undefined?'—':money(c.total)}</dd>`
     + (c.error ? '' : `<dt>Cash after</dt><dd>${money(c.cashAfter)}</dd><dt>Shares after</dt><dd>${c.heldAfter.toLocaleString('en-US')}</dd>`) + `</dl>`
     + (c.error && order.qty!=='' ? `<p class="down" role="alert">${esc(c.error)}</p>` : '');
 }
@@ -246,7 +309,7 @@ function orderPanel(k) {
 /* Contextual tips that link market screens to lessons. Each can be dismissed (stored on the account) and brought back
    from Profile. A link opens a lesson only when it is published and unlocked; a later unit is named as coming later. */
 const TIP = {
-  'market-sim': {t:'These markets are practice', b:'Every company and price here is made up by a simulator. Nothing you do can gain or lose real money, so it is a safe place to try ideas and learn from mistakes.', l:[3]},
+  'market-sim': {t:'These markets are practice', b:'The companies are real Nasdaq-listed businesses plus six fictional practice companies, but every price comes from TradeQuest’s simulator. Nothing you do can gain or lose real money, so it is a safe place to try ideas and learn from mistakes.', l:[3]},
   'chart-candles': {t:'Reading a candle', b:'Each candle is one stretch of time. The thick body runs from the opening price to the closing price: green when it closed higher, red when lower. The thin wicks show the highest and lowest prices in between.', l:[452], later:45},
   'order-review': {t:'Check the total, not only the price', b:'The estimate shows the whole cost and the cash you would have left. Real brokers can add fees, and the gap between buying and selling prices (the spread) is a cost too. TradeQuest charges neither.', l:[16], later:43},
   'portfolio-diversify': {t:'Spread your risk', b:'When most of your money sits in one company or one sector, a single piece of bad news can move your whole portfolio. Holding different kinds of businesses spreads that risk.', l:[2], later:51},
@@ -271,7 +334,7 @@ const streakLine = () => { const st=V.streak||{count:0}; if (!st.count) return `
   return `<p class="streak"><b>${plural(st.count,'learning day')}</b> in your streak. <span class="mut">${rest}</span></p>`; };
 /* Level and XP: 100 XP a level. The bar can grow from an earlier amount (a reward that was just earned). */
 const levelOf = xp => 1+Math.floor(xp/100);
-const xpBar = (xp, from) => `<div class="xpbar"><div class="row sp"><b>Level ${levelOf(xp)}</b><span class="mut">${xp%100} / 100 XP · ${100-xp%100} to level ${levelOf(xp)+1}</span></div>${bar(xp%100, 100, from===undefined||levelOf(from)!==levelOf(xp)?undefined:from%100)}</div>`;
+const xpBar = (xp, from) => `<div class="xpbar"><div class="row sp"><b>Level ${num('level', levelOf(xp))}</b><span class="mut">${xp%100} / 100 XP · ${100-xp%100} to level ${levelOf(xp)+1}</span></div>${bar(xp%100, 100, from===undefined||levelOf(from)!==levelOf(xp)?undefined:from%100)}</div>`;
 /* A unit's ten lessons as dots: passed, the next one, or still to come. */
 const unitDots = u => `<ol class="udots" aria-label="Lessons in this unit">${[...Array(10)].map((_,l)=>{ const i=u*10+l; return `<li class="${V.done.includes(i)?'on':i===V.frontier?'cur':''}" title="Lesson ${l+1}"></li>`; }).join('')}</ol>`;
 const unitLine = u => { const d=[...Array(10)].filter((_,l)=>V.done.includes(u*10+l)).length; return `<div class="uprog"><div class="row sp"><b>Unit ${u+1}: ${esc(V.units[u])}</b><span class="mut">${d} of 10 lessons</span></div>${unitDots(u)}</div>`; };
@@ -286,11 +349,23 @@ const ICONS = {
 };
 const icon = k => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICONS[k]}</svg>`;
 const isNew = () => !V.xp && !V.done.length && !(V.passed||[]).length && !V.trades && !V.drills;
+/* Common questions. Every answer describes what the app does today; keep them in step with core.js. */
+const FAQ = () => [
+  ['Is any of this real money?', 'No. Every balance, price, holding and trade in TradeQuest is simulated. TradeQuest does not connect to a brokerage, place real orders, or take deposits or withdrawals.'],
+  ['Are the stock prices real?', 'No. The company names and tickers on Markets are real Nasdaq listings, checked against Nasdaq’s official symbol directory, plus six fictional practice companies. Every price, chart and volume figure comes from TradeQuest’s simulator. It is not live, delayed or historical market data.'],
+  ['How do I unlock more simulated cash?', `New accounts start with $1,000 of simulated cash${V.capital.start!==1000?`; you started with ${dollars(V.capital.start)}`:''}. Reaching certain levels adds more, once per level: ${V.capital.tiers.map(t=>`Level ${t.level} brings the total to ${dollars(t.total)}`).join(', ')}. It is simulated money, not earnings, and resetting your portfolio never unlocks it again.`],
+  ['How do I earn XP?', 'Passing a lesson’s knowledge check earns 20 XP and a unit exam earns 50 XP, each once. Correct drill answers earn 5 XP, and missions and weekly challenges give XP when you claim them. Every 100 XP is a new level.'],
+  ['What happens if I skip a lesson?', 'You move on to the next lesson, but the skipped one earns no XP and does not count as passed. It is marked Skipped on Learn, and you can open it any time and pass its check for the usual XP. A unit exam opens only when all ten of its lessons are passed, and you need to pass lessons skipped in one unit before skipping in the next.'],
+  ['What does Premium add?', `Free includes every lesson, quiz and exam, simulated trading and portfolio tracking. Premium (${esc(V.price.label)}) adds analysis tools such as extra drills and chart overlays. You can try it free for ${V.ent.previewDays} days without payment details. No payments can be taken in TradeQuest today.`],
+  ['Is TradeQuest financial or tax advice?', 'No. It is for learning. Lessons explain how things work and link to official sources such as the SEC and IRS. For decisions about your own money, use those sources or a qualified professional.'],
+  ['Can I get my data or delete my account?', 'Yes. Under Account below you can download your data as a file, or delete your account and all of its progress and trade history.'],
+];
+const faq = () => `<div class="card faq">${FAQ().map(([q,a])=>`<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>`;
 /* Account settings on the Profile page. One panel opens at a time. */
 let acctOpen=null;
 function accountView() {
   const me=V.me||{}, panel=(k,title,body)=>`<div class="card acct"><button class="acct-h" data-a="acct" data-v="${k}" aria-expanded="${acctOpen===k}">${title}</button>${acctOpen===k?body:''}</div>`;
-  const pw=(id,label='Current password',ac='current-password')=>`<label>${label}<br><input id="${id}" type="password" required autocomplete="${ac}"></label>`;
+  const pw=(id,label='Current password',ac='current-password')=>`<label for="${id}">${label}</label>${pwInput(id, ac)}`;
   return `<div class="card"><div class="row sp"><div><b>${esc(me.email||'')}</b><div class="mut">${me.verified?'Email confirmed.':'Email not confirmed yet.'}</div></div>
     ${me.verified||!me.mail?'':'<button class="btn alt sm" data-a="verifySend">Send confirmation link</button>'}</div></div>
   ${panel('email','Change email',`<form class="form" id="emailForm"><label>New email<br><input id="newEmail" type="email" required autocomplete="email"></label>${pw('emailPw')}<p class="mut">${me.mail?'We will send a link to the new address. The change applies once you open it.':'The change applies right away.'}</p><button class="btn">Change email</button></form>`)}
@@ -323,8 +398,8 @@ function appearance() {
 }
 /* Missions: claim the XP once a mission is done. A Start button takes you to the place to do it. */
 const missionGo = m => m.drill ? `data-a="drill" data-v="${m.drill}"` : m.id==='drills3' ? `data-a="drill" data-v="pe"` : m.id==='trade' ? 'data-a="go" data-v="#market"'
-  : m.id==='motd' ? 'data-a="go" data-v="#motd"' : m.id==='challenge' ? 'data-a="go" data-v="#challenges"' : 'data-a="continueOrReview"';
-const missionLine = m => `<div class="line"><span>${m.claimed?'<b class="up" aria-label="Claimed">✓</b>':m.done?'<b class="up" aria-label="Done">●</b>':'<span aria-label="Not done">○</span>'} ${esc(m.text)}${m.need>1?` <span class="mut">(${m.progress[0]}/${m.need})</span>`:''}</span>
+  : m.id==='motd' ? 'data-a="go" data-v="#motd"' : 'data-a="continueOrReview"';
+const missionLine = m => `<div class="line"><span>${m.claimed?`<b class="up m-check${justClaimed===m.id?' just':''}" aria-label="Claimed">✓</b>`:m.done?'<b class="up" aria-label="Done">●</b>':'<span aria-label="Not done">○</span>'} ${esc(m.text)}${m.need>1?` <span class="mut">(${m.progress[0]}/${m.need})</span>`:''}</span>
   ${m.claimed?`<span class="mut">+${m.xp} XP claimed</span>`:m.done?`<button class="btn sm" data-a="claim" data-v="${m.id}">Claim ${m.xp} XP</button>`:`<button class="btn alt sm" ${missionGo(m)}>Start</button>`}</div>`;
 const weeklyLine = () => { const w=V.weekly; if (!w) return '';
   return `<div class="weekly"><p class="eyebrow">This week’s challenge · resets Monday</p><div class="line"><span>${esc(w.text)} <span class="mut">(${w.progress[0]}/${w.need})</span></span>
@@ -334,17 +409,24 @@ const weeklyLine = () => { const w=V.weekly; if (!w) return '';
 function simMover() { const qs=(V.quotes||[]).filter(q=>Number.isFinite(q.price)&&Number.isFinite(q.prevClose)&&q.prevClose);
   if (!qs.length) return '<p class="mut">Simulated prices are loading.</p>';
   const m=qs.map(q=>({q, p:(q.price-q.prevClose)/q.prevClose*100})).sort((a,b)=>Math.abs(b.p)-Math.abs(a.p))[0];
-  return `<p><span class="tag">SIMULATED</span> Biggest move today among TradeQuest’s fictional companies: <a href="#market/${esc(m.q.symbol)}">${esc(m.q.symbol)}</a> <span class="${m.p>=0?'up':'down'}">${m.p>=0?'+':''}${m.p.toFixed(2)}%</span>. Fictional prices, not real market data.</p>`; }
+  return `<p><span class="tag">SIMULATED</span> Biggest simulated move today in TradeQuest’s market: <a href="#market/${esc(m.q.symbol)}">${esc(m.q.symbol)}</a> <span class="${m.p>=0?'up':'down'}">${m.p>=0?'+':''}${m.p.toFixed(2)}%</span>. Simulated prices, not real market data.</p>`; }
+/* Market of the Day lives on Markets. The concept (from a sourced lesson) and the simulated mover are kept apart and
+   labelled, so educational content is never mistaken for market data. */
 function motdCard() { const m=V.motd; if (!m) return '';
-  const a=m.answer, unit=V.units[m.unit];
-  return `<section class="card wide motd" id="motd"><h3>Market of the Day</h3>
-  <p><span class="tag">CONCEPT</span> From <a href="#" data-a="open" data-v="${m.lesson}">${esc(unit)}: ${esc(m.title)}</a></p>
-  ${m.term?`<p><b>${esc(m.term.name)}:</b> ${esc(m.term.meaning)}</p>`:''}<p class="mut">Takeaway: ${esc(m.takeaway)}</p>
-  <details${a?' open':''}><summary>Today’s question (optional)</summary><p><b>${esc(m.question)}</b></p>
+  const a=m.answer, unit=V.units[m.unit], ext=`target="_blank" rel="noopener noreferrer"`;
+  return `<section class="card motd" id="motd" aria-labelledby="motdHd"><div class="row sp"><h2 id="motdHd">Market of the Day</h2><span class="tag">EDUCATIONAL</span></div>
+  <p class="motd-topic"><b>${esc(m.title)}</b> <span class="mut">· Unit ${m.unit+1}: ${esc(unit)}</span></p>
+  <h3 class="motd-h">Why it matters</h3><p>${esc(m.why)}</p>
+  ${m.term?`<p><b>Key idea, ${esc(m.term.name)}:</b> ${esc(m.term.meaning)}</p>`:''}
+  ${cleared(m.lesson)||skippedL(m.lesson)||m.lesson===V.frontier?`<div class="row wrap"><button class="btn sm" data-a="open" data-v="${m.lesson}">Open the related lesson</button></div>`:`<p class="mut sm-note">Related lesson: Unit ${m.unit+1}, lesson ${m.lesson%10+1}. It unlocks as you work through Learn.</p>`}
+  <details${a?' open':''}><summary>Today’s question (optional, no XP)</summary><p><b>${esc(m.question)}</b></p>
   ${a?m.options.map(o=>`<div class="q ${o===a.correct?'right':o===a.chosen?'wrong':'plain'}">${o===a.correct?'✓ ':o===a.chosen?'✗ ':''}${esc(o)}</div>`).join('')+`<p class="fb ${a.ok?'up':'down'}"><b>${a.ok?'Correct.':'Not correct.'}</b> ${esc(a.why)}</p>`
     :`<div class="row wrap">${m.options.map(o=>`<button class="btn alt sm" data-a="motd" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`}</details>
-  ${live('mover','div')}
-  ${m.source?`<p class="mut sm-note">Source for this lesson: <a href="${esc(m.source.url)}" target="_blank" rel="noopener">${esc(m.source.by)}, ${esc(m.source.title)}</a>. Educational only, not advice.</p>`:''}</section>`; }
+  <details class="motd-more"><summary>Takeaway and further reading</summary><p class="mut">Takeaway: ${esc(m.takeaway)}</p>
+  ${m.sources?.length?`<h3 class="motd-h">Explore further</h3><ul class="motd-src">${m.sources.map(x=>`<li><a href="${esc(x.url)}" ${ext}>${esc(x.title)}<span class="sr-only"> (opens in a new tab)</span></a> <span class="mut">· ${esc(x.by)}</span></li>`).join('')}</ul>`:''}
+  </details>
+  <p class="mut sm-note">Educational content from TradeQuest lessons and the official sources they cite. Not financial advice.</p>
+  <div class="motd-sim">${live('mover','div')}</div></section>`; }
 const views = {
 home() {
   const g=V.goal, c=V.career, f=V.frontier, u=Math.floor(Math.min(f,799)/10), units=80, examsDone=V.exams.length;
@@ -352,21 +434,26 @@ home() {
   return `${note()}<section class="hero"><div><p class="eyebrow">${c.ranks[c.level]}</p><h1>${isNew()?'Welcome to TradeQuest':'Welcome back'}</h1>${xpBar(V.xp)}${streakLine()}
     ${nextLesson()?`<button class="btn" data-a="continue">Continue learning</button><p class="mut">Next: ${nextLesson()}${V.written.includes(f)?'':' (not written yet)'}</p>`:`<p class="milestone">All 800 lessons passed. Course complete.</p><p class="mut">${examsDone<units?`Next: the unit exams you have not passed yet (${examsDone} of ${units}).`:'Keep your skills sharp with missions, simulated challenges and reviews.'}</p><a class="btn" href="#learn">${examsDone<units?'Open unit exams':'Review any unit'}</a>`}</div>
     <div class="ring" style="--p:${Math.min(1,g.count/g.target)}" role="img" aria-label="Daily goal ${g.count} of ${g.target}"><b>${Math.min(g.count,g.target)}/${g.target}</b><span>daily goal</span></div></section>
-  ${isNew()?`<section class="card welcome"><h3>How TradeQuest works</h3><ol><li><b>Learn</b> short lessons, then pass a quiz to unlock the next one.</li><li><b>Practice</b> with $10,000 of virtual cash in a simulated market of fictional companies. No real money is ever used.</li><li><b>Build a streak</b> by learning a little most days. Rest days do not break it.</li></ol></section>`:''}
+  ${isNew()?`<section class="card welcome"><h3>How TradeQuest works</h3><ol><li><b>Learn</b> short lessons, then pass a quiz to unlock the next one.</li><li><b>Practice</b> with $1,000 of simulated cash, and unlock more as you level up. No real money is ever used.</li><li><b>Build a streak</b> by learning a little most days. Rest days do not break it.</li></ol></section>`:''}
   <div class="dash home-dash">
-    <section class="card"><h3>Your progress</h3><p><b>${lessonsDone}</b> of ${total} lessons · <b>${examsDone}</b> of ${units} unit exams</p>${bar(lessonsDone,total)}
+    <section class="card"><h3>Your progress</h3><p><b>${V.curriculum.passed}</b> of ${V.curriculum.published} lessons passed · <b>${examsDone}</b> of ${units} unit exams</p>${bar(V.curriculum.passed,Math.max(1,V.curriculum.published))}${V.curriculum.inProgress||V.curriculum.skipped?`<p class="mut sm-note">${[V.curriculum.inProgress?`${V.curriculum.inProgress} in progress`:'',V.curriculum.skipped?`${V.curriculum.skipped} skipped, to come back to`:''].filter(Boolean).join(' · ')}</p>`:''}
       ${V.lessonTitles[u]?`<p class="mut" style="margin-top:10px">Current unit</p>${unitLine(u)}`:''}<a class="up" href="#learn">See all units</a></section>
-    <section class="card"><h3>Practice trading</h3>${live('homepf','div')}<div class="row"><a class="btn alt sm" href="#market">Open markets</a><a class="btn alt sm" href="#portfolio">View portfolio</a></div></section>
+    <section class="card"><h3>Practice trading</h3>${live('homepf','div')}<div class="row"><a class="btn alt sm" href="#market">Open markets</a><a class="btn alt sm" href="#portfolio">View portfolio</a></div>${V.motd?`<p class="mut sm-note">Market of the Day: <a href="#market" data-a="go" data-v="#motd">${esc(V.motd.title)}</a> is on Markets.</p>`:''}</section>
     <section class="card wide missions"><h3>Today’s missions</h3>${V.missions.map(missionLine).join('')}${weeklyLine()}</section>
-    ${motdCard()}
   </div>`;
 },
 learn() {
   if (page?.type==='drill') return `${back}<h1 style="margin-top:14px">${page.r.title} drill</h1>${note()}<form class="card" id="drillForm"><p>${page.r.q}</p>${page.done?`<p class="${page.done.correct?'up':'down'}">${page.done.correct?`Correct. <span class="xp-pop sm">+${page.done.reward?.xp??5} XP</span>`:'Not quite.'}</p><p>${page.done.how}</p><button type="button" class="btn" data-a="drill" data-v="${page.r.kind}">Another one</button>`:'<div class="row"><input id="drillAnswer" inputmode="decimal" aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></div>'}</form><p class="mut">Drill numbers are made up for practice.</p>`;
   if (page?.type==='lesson') { const {i,r}=page;
     if (r.placeholder) return `${back}<h1 style="margin-top:14px">${V.units[Math.floor(i/10)]}: ${V.kinds[i%10]}</h1>${note()}<div class="card"><p>This lesson has not been written yet. Moving past it earns no XP and does not count as learning.</p><button class="btn alt" data-a="passOver">Move to the next lesson</button></div>`;
-    const l=r.lesson;
-    return `${back}<p class="eyebrow" style="margin-top:14px">Unit ${Math.floor(i/10)+1}, lesson ${i%10+1} · ${l.level} · about ${l.minutes} minutes${V.done.includes(i)?' · <span class="up">✓ Passed</span>':''}</p><h1>${l.title}</h1>${note()}${LessonView.render(l, {done:V.done.includes(i), step:r.step, quizRule:r.openRule||V.quizRule, best:r.best, quizOpen:r.quizOpen})}`; }
+    const l=r.lesson, canSkip=!cleared(i) && !skippedL(i) && i===V.frontier;
+    const skipUi = page.confirmSkip ? `<div class="card skip-confirm" role="region" aria-labelledby="skipHd"><h3 id="skipHd" tabindex="-1">Skip this lesson?</h3>
+      <ul><li>You will miss this lesson’s explanations and practice, and later lessons may build on it.</li><li>A skipped lesson earns <b>no XP</b> and does not count as passed or toward achievements.</li><li>It stays on the Learn page marked <b>Skipped</b>, so you can come back any time.</li><li>This unit’s exam opens only once every lesson in the unit is passed.</li></ul>
+      <div class="row"><button class="btn" data-a="skipLessonNo">Keep learning</button><button class="btn alt" data-a="skipLessonYes">Yes, skip this lesson</button></div></div>`
+      : skippedL(i) ? `<div class="note info" role="status">You skipped this lesson. Read it and pass the knowledge check to count it as passed.</div>`
+      : canSkip && V.skipOwed!=null ? `<p class="mut sm-note skip-row">Skip is not available here: pass the lessons you skipped in Unit ${V.skipOwed+1} first. Skipping stays within one unit at a time.</p>`
+      : canSkip ? `<div class="row skip-row"><button class="btn alt sm" data-a="skipLesson" aria-describedby="skipHint">Skip lesson</button><span class="mut sm-note" id="skipHint">Skipped lessons earn no XP. You can come back later.</span></div>` : '';
+    return `${back}<p class="eyebrow" style="margin-top:14px">Unit ${Math.floor(i/10)+1}, lesson ${i%10+1} · ${l.level} · about ${l.minutes} minutes${V.done.includes(i)?' · <span class="up">✓ Passed</span>':skippedL(i)?' · <span class="tag">SKIPPED</span>':''}</p><h1>${l.title}</h1>${note()}${skipUi}${LessonView.render(l, {done:V.done.includes(i), step:r.step, quizRule:r.openRule||V.quizRule, best:r.best, quizOpen:r.quizOpen})}`; }
   if (page?.type==='quiz') { const r=page.r.rule, j=page.idx||0, q=page.r.questions[j], fb=page.fb;
     const title=V.lessonTitles[Math.floor(page.i/10)][page.i%10];
     return `<button class="btn alt" data-a="lessonAgain">Back to the lesson</button><p class="eyebrow" style="margin-top:14px"><span class="tag">KNOWLEDGE CHECK</span> The final step of the lesson</p><h1>${title}</h1>${checkTrack(page)}${note()}
@@ -390,42 +477,54 @@ learn() {
     ${r.review.map((x,j)=>`<div class="card ${x.ok?'right':'wrong'}"><div class="row sp"><b>${j+1}. ${x.ok?'✓ Correct':'✗ Incorrect'}</b><span class="tag">${LEVEL[x.level]}</span></div><p>${x.q}</p><p class="mut">Your answer: ${x.chosen===null?'none':x.chosen}</p>${x.ok?'':`<p>Correct answer: <b>${x.correct}</b></p><p class="why">${x.why}</p>`}</div>`).join('')}`; }
   if (page?.type==='skip') return `${back}<h1 style="margin-top:14px">Skip test: ${V.courses[page.r.course]}</h1><p>Get ${V.passMark} of 10 right to skip this course. You can still open its lessons later.</p>${note()}${page.r.questions.map((q,j)=>`<div class="card"><h3>${j+1}. ${q.q}</h3>${radios('s'+j,q.options)}</div>`).join('')}<button class="btn" data-a="skipSubmit">Submit test</button>`;
   const f=V.frontier, cur=Math.min(Math.floor(f/100),7), pub=V.written, passedPub=pub.filter(i=>V.done.includes(i)).length;
-  const pubUnits=Object.keys(V.lessonTitles).map(Number), st=V.streak||{count:0};
+  const st=V.streak||{count:0}, C=V.curriculum;
   /* One unit with its lessons. Units without written content stay compact unless the learner is in one. */
   const unitCard = u => { const ids=V.kinds.map((_,l)=>u*10+l), d=ids.filter(cleared).length, written=!!V.lessonTitles[u];
-    return `<details class="card unit" data-u="${u}" ${ids.includes(f)?'open':''}><summary><span>Unit ${u+1}: ${esc(V.units[u])}</span><span class="mut">${written?`${ids.filter(i=>V.done.includes(i)).length}/10 passed`:'not written yet'}</span></summary>
-    <ol class="lessons">${ids.map((i,l)=>{ const open=cleared(i)||i===f; return `<li><button class="lesson-btn ${V.done.includes(i)?'done':''}" data-a="open" data-v="${i}" ${open?'':'disabled'}><span class="ln">${V.done.includes(i)?'✓':l+1}</span>${esc((V.lessonTitles[u]||V.kinds)[l])}${i===f?' <span class="tag">NEXT</span>':''}${V.checksOpen?.[i]?` <span class="tag kc-tag">CHECK ${V.checksOpen[i]}/${V.checksOf?.[i]||V.quizRule.size}</span>`:''}${open?'':' <span class="mut">locked</span>'}</button></li>`; }).join('')}</ol>
+    return `<details class="card unit" data-u="${u}" ${ids.includes(f)?'open':''}><summary><span>Unit ${u+1}: ${esc(V.units[u])} ${unitTag(u, ids)}</span><span class="mut">${written?`${ids.filter(i=>V.done.includes(i)).length}/10 passed`:'not yet available'}</span></summary>
+    <ol class="lessons">${ids.map((i,l)=>{ const sk=skippedL(i), open=cleared(i)||sk||i===f; return `<li><button class="lesson-btn ${V.done.includes(i)?'done':''}${sk?' skipped':''}" data-a="open" data-v="${i}" ${open?'':'disabled'}><span class="ln">${V.done.includes(i)?'✓':sk?'↷':l+1}</span>${esc((V.lessonTitles[u]||V.kinds)[l])}${i===f?' <span class="tag">NEXT</span>':''}${sk?' <span class="tag skip-tag">SKIPPED</span>':''}${V.checksOpen?.[i]?` <span class="tag kc-tag">CHECK ${V.checksOpen[i]}/${V.checksOf?.[i]||V.quizRule.size}</span>`:''}${open?'':' <span class="mut">locked</span>'}</button></li>`; }).join('')}</ol>
     <div class="row">${V.examUnits.includes(u)?`<button class="btn" data-a="exam" data-v="${u}" ${d===10?'':'disabled'}>${V.exams.includes(u)?'✓ Exam passed':'Unit exam'}</button>${d===10?'':'<span class="mut">Opens when all 10 lessons are passed.</span>'}`:'<span class="mut">This unit’s lessons and exam are still being written. Moving past it earns nothing.</span>'}</div></details>`; };
   return `<h1>Learn</h1>${note()}
-  <div class="card journey"><div class="row sp"><h3>Your progress</h3><span class="mut">${V.xp} XP${st.count?` · ${st.count}-day streak`:''}</span></div>
-    <p><b>${passedPub} of ${pub.length}</b> published lessons passed${V.exams.length?`, ${plural(V.exams.length,'unit exam')} passed`:''}.</p>${bar(passedPub, Math.max(1,pub.length))}
-    <p class="mut">${pubUnits.length===1?'Unit 1 is available now.':`Units ${pubUnits.map(u=>u+1).join(', ')} are available now.`} More units are being written and will appear here when they are ready.</p>
+  <div class="card journey"><div class="row sp"><h3>Your curriculum</h3><span class="mut">${V.xp} XP${st.count?` · ${st.count}-day streak`:''}</span></div>
+    <p class="mut">${C.units} units with ${C.lessonsPerUnit} lessons each: ${C.total.toLocaleString('en-US')} lessons in all${C.notAvailable?`. ${C.published.toLocaleString('en-US')} are available now`:', and all of them are available now'}.</p>
+    <div class="cstat-grid" role="list">
+      ${cstat('Passed', C.passed, `of ${C.published.toLocaleString('en-US')} available`, 'pass')}
+      ${cstat('In progress', C.inProgress, 'started, not passed', 'prog')}
+      ${cstat('Skipped', C.skipped, 'to come back to', 'skip')}
+      ${cstat('Not started', C.published-C.passed-C.inProgress-C.skipped, 'available to start', 'todo')}
+      ${cstat('Not yet available', C.notAvailable, C.notAvailable?'still being written':'every unit is published', 'na')}
+    </div>
+    <div class="cbar" role="img" aria-label="${C.passed} passed, ${C.inProgress} in progress, ${C.skipped} skipped, out of ${C.published} available lessons">${['pass','prog','skip'].map((k,n)=>{ const v=[C.passed,C.inProgress,C.skipped][n]; return v?`<span class="cb-${k}" style="width:${(100*v/Math.max(1,C.total)).toFixed(2)}%"></span>`:''; }).join('')}</div>
+    <p class="mut sm-note">${share(C.passed, C.published)} of available lessons passed · ${plural(C.unitsComplete,'unit')} of ${C.units} complete · ${plural(C.examsPassed,'unit exam')} passed</p>
     ${f<800?`<div class="row"><button class="btn" data-a="open" data-v="${f}">Continue: ${esc(nextLesson())}</button>${V.written.includes(f)?'':'<button class="btn alt" data-a="skip">Take a test to skip ahead</button>'}</div>`:'<p>You have reached the end of the lessons.</p>'}</div>
   <div class="card"><h3>Calculation drills</h3><p class="mut">Quick practice with made-up numbers. Each correct answer earns 5 XP.</p><div class="row">${V.drillKinds.filter(d=>!d[2]).map(([k,t])=>`<button class="btn alt sm" data-a="drill" data-v="${k}">${esc(t)}</button>`).join('')}</div>
     <div class="row sp" style="margin-top:12px"><b>Extra practice</b>${premTag}</div>${prem()?`<div class="row">${V.drillKinds.filter(d=>d[2]).map(([k,t])=>`<button class="btn alt sm" data-a="drill" data-v="${k}">${esc(t)}</button>`).join('')}</div>`:lockedCard('exercises')}</div>
-  <h2>Course map</h2>
+  <div class="card lsearch"><label for="lq"><b>Find a lesson</b></label><input id="lq" type="search" placeholder="Search 800 lesson titles, e.g. dividends" autocomplete="off" value="${esc(lq)}"><div id="lres">${lessonResults()}</div></div>
+  <h2>Learning stages</h2><p class="mut">The ${C.units} units are grouped into ${C.stages.length} stages of ${C.stages[0].units} units, from foundations to advanced practice.</p>
   ${V.courses.map((c,ci)=>{ const units=[...Array(10)].map((_,j)=>ci*10+j), written=units.filter(u=>V.lessonTitles[u]), here=units.find(u=>Math.floor(f/10)===u);
     const show=[...new Set([...written, ...(here!==undefined&&!V.lessonTitles[here]?[here]:[])])].sort((a,b)=>a-b), soon=units.filter(u=>!show.includes(u));
     const wl=written.flatMap(u=>V.kinds.map((_,l)=>u*10+l)), wd=wl.filter(i=>V.done.includes(i)).length;
-    return `<details class="phase" data-u="p${ci}" ${ci===cur?'open':''}><summary><span class="ph-n">Phase ${ci+1}</span><span class="ph-t">${esc(c)}${V.skipped.includes(ci)?' <span class="tag">SKIPPED BY TEST</span>':''}</span><span class="mut">${written.length?`${wd}/${wl.length} lessons`:'Coming soon'}</span></summary>
+    const S=C.stages[ci];
+    return `<details class="phase" data-u="p${ci}" ${ci===cur?'open':''}><summary><span class="ph-n">Stage ${ci+1}</span><span class="ph-t">${esc(c)}${V.skipped.includes(ci)?' <span class="tag">SKIPPED BY TEST</span>':''} <span class="tag st-${S.status}">${STAGE_LABEL[S.status]}</span></span><span class="mut ph-c">${S.published?`${S.passed}/${S.published} lessons · ${S.unitsComplete}/${S.units} units`:'Not yet available'}</span><span class="ph-bar" aria-hidden="true">${bar(S.passed, Math.max(1,S.total))}</span></summary>
       ${show.map(unitCard).join('')}
-      ${soon.length?`<div class="soon"><p class="mut">${written.length?'Coming soon in this phase:':'Units in this phase, coming soon:'}</p><ul>${soon.map(u=>`<li>Unit ${u+1}: ${esc(V.units[u])}${[...Array(10)].every((_,l)=>cleared(u*10+l))?' <span class="mut">✓ moved past</span>':''}</li>`).join('')}</ul></div>`:''}
+      ${soon.length?`<div class="soon"><p class="mut">${written.length?'Not yet available in this stage:':'Units in this stage, not yet available:'}</p><ul>${soon.map(u=>`<li>Unit ${u+1}: ${esc(V.units[u])}${[...Array(10)].every((_,l)=>cleared(u*10+l))?' <span class="mut">✓ moved past</span>':''}</li>`).join('')}</ul></div>`:''}
     </details>`; }).join('')}`;
 },
 market() {
   const sel=stockArg(); if (sel) return views.stock(sel);
-  return `<div class="row sp"><h1>Markets</h1><span class="badge sim">SIMULATED</span></div><p class="mut">Practice with fictional companies. Prices are simulated, move every few seconds, and are not real market data.</p>${note()}${tip('market-sim')}
-  <div class="seg" role="group" aria-label="Show companies"><button data-a="marketFilter" data-v="all" aria-pressed="${marketFilter==='all'}">All companies</button><button data-a="marketFilter" data-v="watch" aria-pressed="${marketFilter==='watch'}">Watchlist (${V.watch.length})</button></div>
-  ${marketFilter==='watch'&&!V.watch.length?'<div class="card empty"><p>Your watchlist is empty. Tap ☆ Watch on any company to follow it here and on Home.</p><button class="btn alt sm" data-a="marketFilter" data-v="all">Show all companies</button></div>':''}
-  <div class="grid stocks">${V.companies.filter(c=>marketFilter==='all'||V.watch.includes(c.k)).map(c=>{const q=quote(c.k);return `<div class="card stock"><div class="row sp"><a class="tick" href="#market/${esc(c.k)}"><b>${esc(c.k)}</b><span class="mut">${esc(c.n)} · ${esc(c.sec)}</span></a>${watchBtn(c.k)}</div>
-  <a class="sparkwrap" href="#market/${esc(c.k)}" tabindex="-1" aria-hidden="true">${Charts.spark(q.spark||c.h)}<span class="mut">30 days</span></a>
-  <div class="row sp">${live('px:'+c.k,'b','pmd')}${live('chg:'+c.k)}</div><div class="row sp"><span class="mut">${V.hold[c.k]?`You own ${plural(V.hold[c.k],'share')}`:''}</span><a class="btn sm" href="#market/${esc(c.k)}">View and trade</a></div></div>`}).join('')}</div>
-  <div class="card"><h3>Market news <span class="tag">FICTIONAL</span></h3><p class="mut">Made-up events from the simulator. Whole-market news moves every company a little; company news moves one a lot.</p>${tip('news-fictional')}${slot('n:all:14','news')}</div>`;
+  const real=V.companies.filter(c=>c.real), secs=[...new Set(real.map(c=>c.sec))].sort();
+  return `<div class="row sp"><h1>Markets</h1><span class="badge sim">SIMULATED PRICES</span></div>
+  <p class="mut">${real.length} real Nasdaq-listed companies and ${V.companies.length-real.length} fictional practice companies. Company names and tickers are real for the Nasdaq companies, but <b>every price here comes from the TradeQuest simulator</b>: it is not live, delayed or historical market data, and it is not any company’s actual share price.</p>${note()}${motdCard()}${tip('market-sim')}
+  <div class="card mkt-tools"><div class="mkt-row"><label class="mkt-search"><span class="sr-only">Search companies by name or ticker</span><input id="mq" type="search" placeholder="Search by company or ticker" autocomplete="off" value="${esc(mq)}"></label>
+    <label class="mkt-sec"><span class="sr-only">Filter by sector</span><select id="msec"><option value="all"${msec==='all'?' selected':''}>All sectors</option>${secs.map(x=>`<option value="${esc(x)}"${msec===x?' selected':''}>${esc(x)}</option>`).join('')}<option value="AI"${msec==='AI'?' selected':''}>Theme: AI</option><option value="practice"${msec==='practice'?' selected':''}>Fictional practice companies</option></select></label></div>
+    <div class="seg" role="group" aria-label="Show companies"><button data-a="marketFilter" data-v="all" aria-pressed="${marketFilter==='all'}">All companies</button><button data-a="marketFilter" data-v="watch" aria-pressed="${marketFilter==='watch'}">Watchlist (${V.watch.length})</button></div></div>
+  <div id="mlist">${marketRows()}</div>
+  <div class="card"><h3>Market news <span class="tag">FICTIONAL</span></h3><p class="mut">Made-up, market-wide events from the simulator, plus company news for the fictional practice companies only. Nothing here is real news, and no news is ever invented about a real company.</p>${tip('news-fictional')}${slot('n:all:14','news')}</div>`;
 },
 stock(k) {
   const c=company(k), q=quote(k), h=holdings().find(x=>x.k===k);
   return `<a class="backlink" href="#market">← All markets</a>
-  <div class="stock-head"><div><div class="row"><h1>${esc(k)}</h1><span class="tag">FICTIONAL</span></div><p class="mut">${esc(c.n)} · ${esc(c.sec)}</p></div>${watchBtn(k)}</div>${note()}
+  <div class="stock-head"><div><div class="row"><h1>${esc(k)}</h1><span class="tag">${c.real?'NASDAQ':'FICTIONAL'}</span><span class="badge sim">SIMULATED PRICE</span></div><p class="mut">${esc(c.n)} · ${esc(c.sec)}${(c.themes||[]).includes('AI')?' · AI theme':''}</p></div>${watchBtn(k)}</div>${note()}
+  ${c.real?`<div class="note info sim-warn" role="note"><b>Simulated price.</b> This is not ${esc(c.n)}’s actual share price. TradeQuest has no licensed market-data feed, so prices, charts and volume for every company come from its simulator. Use this page to practise, not to judge the real company.</div>`:''}
   <div class="stock-grid"><div class="s-chart">
     <div class="card"><div class="row sp end"><div>${live('px:'+k,'div','price')}${live('chg:'+k)} <span class="mut">today</span></div>
       <div class="chart-tools"><div class="ranges" role="group" aria-label="Chart type">${[['candle','Candles'],['line','Line']].map(([t,n])=>`<button data-a="chartType" data-v="${t}" aria-pressed="${t===chartType}">${n}</button>`).join('')}<button data-a="ma" aria-pressed="${showMA&&prem()}" title="20-bar moving average (Premium)">MA 20${prem()?'':' <span class="lock" aria-label="Premium">◆</span>'}</button></div>
@@ -437,19 +536,20 @@ stock(k) {
   </aside>
   <div class="s-rest">
     <div class="card"><h3>Key numbers</h3><div class="kv">${q.prevClose!==undefined?stat('Previous close',money(q.prevClose))+stat('Day range',`${money(q.low)} – ${money(q.high)}`)+stat('Volume (simulated)',q.volume.toLocaleString('en-US')):''}${slot(`c:${k}:1Y`,'hilo','role="presentation"')}</div></div>
-    <div class="card"><h3>About ${esc(c.n)}</h3><p>${esc(c.about)}</p><p class="mut">${esc(c.n)} is a fictional company created for practice. Its prices come from the TradeQuest market simulator.</p></div>
+    <div class="card"><h3>About ${esc(c.n)}</h3><p>${esc(c.about)}</p>${c.real?`<dl class="co-facts"><div><dt>Listed as</dt><dd>${esc(c.legal)}</dd></div><div><dt>Exchange</dt><dd>Nasdaq (ticker ${esc(c.k)}), checked against Nasdaq Trader’s symbol directory of ${new Date(c.listedAsOf+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'})}</dd></div><div><dt>Sector</dt><dd>${esc(c.sec)} (TradeQuest grouping)</dd></div></dl><p class="mut">A short description for learning, not investment research. TradeQuest shows no financial figures for real companies, because it has no verified source for them here.</p>`:`<p class="mut">${esc(c.n)} is a fictional company created for practice. Its prices come from the TradeQuest market simulator.</p>`}</div>
     ${profileCard(c, q)}
-    <div class="card"><h3>Fictional news</h3><p class="mut">Made-up events that move simulated prices, with what each one teaches. Never real news.</p>${tip('news-fictional')}${slot(`n:${k}:14`,'news')}</div>
+    <div class="card"><h3>Fictional news</h3><p class="mut">${c.real?`Made-up, market-wide events from the simulator. TradeQuest never invents news about ${esc(c.n)} or any other real company.`:'Made-up events that move simulated prices, with what each one teaches. Never real news.'}</p>${tip('news-fictional')}${slot(`n:${k}:14`,'news')}</div>
     <div class="card"><h3>Your trades in ${esc(k)}</h3>${slot(`t:${k}:${tradeLimit}`,'trades')}</div>
   </div></div>`;
 },
 portfolio() {
-  const h=holdings(), t=totalValue(h), g=t===null?null:t-START, open=h.reduce((a,x)=>a+(x.gain||0),0), realized=V.realized||0;
+  const h=holdings(), t=totalValue(h), open=h.reduce((a,x)=>a+(x.gain||0),0), realized=V.realized||0;
   const sec={}; h.forEach(x=>sec[x.sec]=(sec[x.sec]||0)+(x.val||0));
   return `<div class="row sp"><h1>Portfolio</h1><span class="badge sim">SIMULATED</span></div><p class="mut">Virtual money only. Results here do not predict real investment results and never change your XP or rank.</p>${note()}
   ${live('pstats','div','kv stats4')}
   <div class="card"><div class="row sp"><h3>Performance</h3><div class="ranges" role="group" aria-label="Performance range">${PERF_RANGES.map(r=>`<button data-a="perfRange" data-v="${r}" aria-pressed="${r===perfRange}">${r}</button>`).join('')}</div></div>
-    ${slot('p:'+perfRange,'perf')}<p class="mut">Value of your simulated portfolio. The dashed line is the ${money(START)} you started with.</p></div>
+    ${slot('p:'+perfRange,'perf')}<p class="mut">Value of your simulated portfolio. The dashed line is the simulated capital you have put in this round: your start plus any capital rewards, which are never counted as gains.</p></div>
+  ${capitalCard()}
   <div class="grid prem-grid"><div class="card prem-card"><div class="row sp"><h3>Performance statistics</h3>${premTag}</div>${prem()?slot('p:'+perfRange,'pstats'):lockedCard('stats')}</div>
   <div class="card prem-card"><div class="row sp"><h3>Portfolio insights and scenarios</h3>${premTag}</div>${prem()?slot('pr:all','insights'):lockedCard('insights')}</div></div>
   <div class="card"><h3>Holdings</h3>${live('hlist','div')}
@@ -457,13 +557,14 @@ portfolio() {
   ${t===null||!h.length?'':`<div class="grid"><div class="card"><h3>Asset allocation</h3>${Charts.shares([['Cash',V.cash],...h.map(x=>[x.k,x.val])])}</div><div class="card"><h3>Sector exposure</h3>${Charts.shares(Object.entries(sec))}</div></div>${tip('portfolio-diversify')}`}
   <div class="card"><h3>Trade analytics</h3>${slot('ta:200','analytics')}</div>
   <div class="card"><h3>Trade history</h3>${slot('t:all:'+tradeLimit,'trades')}</div>
-  <div class="card"><h3>Start over</h3><p class="mut">Reset to ${money(START)} in virtual cash with no holdings. Your lessons, XP, achievements and earlier trade history are kept.${V.round?` You have started over ${plural(V.round,'time')}.`:''}</p>
+  <div class="card"><h3>Start over</h3><p class="mut">Reset to ${money(V.capital.total)}, all the simulated capital you have unlocked, with no holdings. Resetting does not unlock capital again. Your lessons, XP, achievements and earlier trade history are kept.${V.round?` You have started over ${plural(V.round,'time')}.`:''}</p>
     ${resetAsk?`<p><b>Reset your simulated portfolio now?</b></p><div class="row"><button class="btn danger" data-a="portfolioReset">Yes, reset portfolio</button><button class="btn alt" data-a="resetCancel">Keep my portfolio</button></div>`:'<button class="btn alt" data-a="resetAsk">Reset portfolio</button>'}</div>`;
 },
 profile() {
   return `<h1>Profile</h1>${note()}<div class="card"><p class="eyebrow">${V.career.ranks[V.career.level]}</p>${xpBar(V.xp)}<div class="mut">${V.xp} XP in total. ${plural(V.done.length,'lesson')}, ${plural(V.exams.length,'exam')}, ${plural(V.drills,'drill')}, ${plural(V.trades,'practice trade')}</div><div class="mut">Learning streak: ${plural(V.streak?.count||0,'day')} now, best ${plural(V.streak?.best||0,'day')}. Up to ${V.streak?.rest??2} rest days in a row never break a streak.</div></div><div class="card row sp plan-line"><span>Plan: <b>${V.ent.state==='preview'?'Premium preview':V.ent.premium?'Premium':'Free'}</b>${V.ent.state==='preview'?` <span class="mut">until ${new Date(V.ent.until).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</span>`:''}</span><a class="btn alt sm" href="#plans">Compare plans</a></div>${achievementsSection()}
   <h2>Career path</h2><div class="card"><ol class="ladder">${V.career.ranks.map((r,i)=>`<li class="${i<V.career.level?'past':i===V.career.level?'now':''}">${r}</li>`).join('')}</ol><p class="mut">${V.career.next}</p></div>
   <h2>Appearance</h2>${appearance()}
+  <h2 id="faq">Questions and answers</h2>${faq()}
   <h2>Account</h2>${local?'<div class="row"><button class="foot" data-a="reset">Reset the model</button><a class="foot" href="#plans">Plans</a></div>':accountView()}`;
 },
 plans() {
@@ -499,9 +600,9 @@ function render() {
   if (!V || (h0==='reset' && tok)) {
     const up=authMode==='signup';
     nav.hidden=true;
-    if (h0==='reset' && tok) { m.innerHTML=`<div class="brand">TradeQuest</div><h1>Choose a new password</h1>${note()}<form class="card form" id="resetForm"><label>New password<br><input id="newpw" type="password" required minlength="10" autocomplete="new-password"></label><p class="mut">At least 10 characters. Signing in elsewhere ends when you save it.</p><button class="btn">Save new password</button></form>`; return; }
+    if (h0==='reset' && tok) { m.innerHTML=`<div class="brand">TradeQuest</div><h1>Choose a new password</h1>${note()}<form class="card form" id="resetForm"><label for="newpw">New password</label>${pwInput('newpw', 'new-password', 'minlength="10"')}<p class="mut">At least 10 characters. Signing in elsewhere ends when you save it.</p><button class="btn">Save new password</button></form>`; return; }
     if (authMode==='forgot') { m.innerHTML=`<div class="brand">TradeQuest</div><h1>Reset your password</h1>${note()}<form class="card form" id="forgotForm"><label>Email<br><input id="email" type="email" required autocomplete="email"></label><button class="btn">Send reset link</button></form><button class="foot" data-a="authMode" data-v="login">Back to log in</button>`; return; }
-    m.innerHTML=`<div class="brand">TradeQuest</div><h1>${up?'Create your account':'Log in'}</h1>${note()}<form class="card form" id="auth"><label>Email<br><input id="email" type="email" required autocomplete="email"></label><label>Password<br><input id="pw" type="password" required autocomplete="${up?'new-password':'current-password'}"></label>${up?'<label>Date of birth<br><input id="birth" type="date" required></label>':''}<button class="btn">${up?'Sign up':'Log in'}</button></form><div class="row"><button class="foot" data-a="switch">${up?'I already have an account':'Create an account'}</button>${up||local?'':'<button class="foot" data-a="authMode" data-v="forgot">Forgot password?</button>'}</div>`;
+    m.innerHTML=`<div class="brand">TradeQuest</div><h1>${up?'Create your account':'Log in'}</h1>${note()}<form class="card form" id="auth"><label>Email<br><input id="email" type="email" required autocomplete="email"></label><label for="pw">Password</label>${pwInput('pw', up?'new-password':'current-password')}${up?'<label>Date of birth<br><input id="birth" type="date" required></label>':''}<button class="btn">${up?'Sign up':'Log in'}</button></form><div class="row"><button class="foot" data-a="switch">${up?'I already have an account':'Create an account'}</button>${up||local?'':'<button class="foot" data-a="authMode" data-v="forgot">Forgot password?</button>'}</div>`;
     return;
   }
   const r=route();
@@ -545,7 +646,8 @@ async function call(name, body) {
   if (r.view) { const before=V&&earnedIds(V), now=earnedIds(r.view); V=r.view;
     if (before) { const fresh=r.view.achievements.filter(a=>now.has(a.id)&&!before.has(a.id)); if (fresh.length) celebrate(fresh); } }
   /* A level reached outside a lesson or exam (a drill) gets a toast; lesson and exam results show it on the page. */
-  if (r.result?.reward?.levelUp && !['quizAnswer','quizSubmit','examSubmit'].includes(name)) celebrate([{name:`Level ${r.result.reward.level} reached`, label:'Milestone'}]);
+  if (r.result?.reward?.levelUp && !['quizAnswer','quizSubmit','examSubmit'].includes(name)) { celebrate([{name:`Level ${r.result.reward.level} reached`, label:'Milestone'}]); confetti(); }
+  const cap=r.result?.reward?.capital; if (cap) celebrate([{name:`+${money(cap.amount)} simulated capital unlocked`, label:`Level ${cap.levels.at(-1)} reward · not earnings`}]);
   if (r.status===401 && name!=='login') { V=null; page=null; }
   msg=r.error||''; if (r.error) msgKind='err';
   return r.error ? null : r.result||{};
@@ -609,9 +711,23 @@ document.addEventListener('submit', async e => {
   $id('main').querySelector('.note')?.remove();
   $id('auth').insertAdjacentHTML('beforebegin', note());
 });
+/* Controls that change one thing in place and must not redraw the page (a redraw would clear typed passwords). */
+document.addEventListener('click', e => {
+  const t=e.target.closest('.pw-toggle');
+  if (t) { const i=$id(t.dataset.pw); if (!i) return; const show=i.type==='password'; i.type=show?'text':'password';
+    t.setAttribute('aria-pressed', String(show)); t.setAttribute('aria-label', show?'Hide password':'Show password'); t.textContent=show?'Hide':'Show'; return; }
+  if (e.target.closest('.skip-link')) { e.preventDefault(); const m=$id('main'), h=m.querySelector('h1'); (h||m).setAttribute('tabindex','-1'); (h||m).focus(); return; }
+  if (e.target.closest('.to-top')) { scrollTo({top:0, behavior:calm()?'auto':'smooth'}); const h=$id('main').querySelector('h1'); if (h) { h.setAttribute('tabindex','-1'); h.focus({preventScroll:true}); } }
+});
+/* Back to top: appears on long pages once the learner has scrolled well down. */
+const toTop = document.body.appendChild(Object.assign(document.createElement('button'), {type:'button', className:'to-top', hidden:true, innerHTML:'<span aria-hidden="true">↑</span><span class="tt-l"> Top</span>'}));
+toTop.setAttribute('aria-label','Back to top');
+const placeTop = () => { toTop.hidden = !V || scrollY < Math.max(900, innerHeight*1.5); };
+addEventListener('scroll', placeTop, {passive:true}); addEventListener('hashchange', () => setTimeout(placeTop, 0));
 document.addEventListener('click', async e => {
   const b=e.target.closest('[data-a]'); if (!b) return;
   const {a,v}=b.dataset; msg='';
+  if (a==='watch') { justWatched=v; setTimeout(()=>{ justWatched=null; }, 700); }
   if (a==='switch') authMode=authMode==='signup'?'login':'signup';
   else if (a==='authMode') authMode=v;
   else if (a==='verifySend') { if (await call('verifyRequest')) say('A confirmation link is on its way. It works for 24 hours.','ok'); }
@@ -619,12 +735,16 @@ document.addEventListener('click', async e => {
   else if (a==='acct') acctOpen=acctOpen===v?null:v;
   else if (a==='back') { page=null; if (route()==='learn') setHash('#learn'); }
   else if (a==='open') await openLesson(+v);
+  else if (a==='skipLesson' && page?.type==='lesson') { page.confirmSkip=true; render(); $id('skipHd')?.focus(); }
+  else if (a==='skipLessonNo' && page?.type==='lesson') { page.confirmSkip=false; render(); }
+  else if (a==='skipLessonYes' && page?.type==='lesson') { const i=page.i, r=await call('lessonSkip',{i, confirm:true});
+    if (r) { await openLesson(r.next<800 && V.written.includes(r.next) ? r.next : i); say(`Lesson skipped: no XP was given. It is marked Skipped on the Learn page, and you can come back to it any time.`, 'info'); render(); } }
   else if (a==='continue') { if (V.frontier<800) await openLesson(V.frontier); }
   else if (a==='continueOrReview') { await openLesson(V.frontier<800 ? V.frontier : (V.done[(new Date().getDate()*7)%Math.max(1,V.done.length)] ?? 0)); }
-  else if (a==='claim') await call('claimMission',{id:v});
+  else if (a==='claim') { justClaimed=v; setTimeout(()=>{ justClaimed=null; }, 900); await call('claimMission',{id:v}); }
   else if (a==='claimWeekly') await call('claimWeekly');
   else if (a==='motd') await call('motdAnswer',{answer:v});
-  else if (a==='go') { if (v==='#motd') { if (route()!=='home') location.hash='#home'; setTimeout(()=>{ const el=$id('motd'); if (el) { el.querySelector('details')?.setAttribute('open',''); el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}); } },80); } else location.hash=v; }
+  else if (a==='go') { if (v==='#motd') { if (route()!=='market' || stockArg()) location.hash='#market'; setTimeout(()=>{ const el=$id('motd'); if (el) { el.querySelector('details')?.setAttribute('open',''); el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}); } },80); } else location.hash=v; }
   else if (a==='check') await openLesson(V.done[0] ?? 0);
   else if (a==='drill') { const r=await call('drillStart',{kind:v}); if (r) { page={type:'drill',r}; toLearn(); } }
   else if (a==='passOver') { const {i}=page; if (await call('passOver',{i})) { page=null; if (i<799) await openLesson(i+1); } }
@@ -635,14 +755,14 @@ document.addEventListener('click', async e => {
     else { msg=''; const r=await call('quizAnswer',{i:page.i,id:q.id,answer:ans}); if (r) { page.fb={...r}; (page.r.given||(page.r.given={}))[q.id]=r; if (r.final) page.final={...r.final, reward:r.reward}; } }
   }
   else if (a==='quizNext') {
-    if (page.final) { page={type:'result',kind:'quiz',i:page.i,r:page.final}; setHash(lessonHash('lesson',page.i)); }
+    if (page.final) { page={type:'result',kind:'quiz',i:page.i,r:page.final}; setHash(lessonHash('lesson',page.i)); if (page.r.reward?.levelUp) setTimeout(confetti, 250); }
     else { const g=page.r.given||{}, qs=page.r.questions, j=page.idx||0; let k=qs.findIndex((x,n)=>n>j && !g[x.id]); if (k<0) k=qs.findIndex(x=>!g[x.id]); page.idx=k<0?j+1:k; page.fb=null; }
     scrollTo(0,0);
   }
   else if (a==='examSubmit') {
     const answers=page.r.questions.map((q,j)=>({id:q.id, answer:page.ans?.[j]??picked('q'+j)??null})), left=answers.filter(x=>x.answer===null).length;
     if (left) { page.missing=true; say(`Answer all ${answers.length} questions, then submit. ${left} ${left===1?'question is':'questions are'} still unanswered, marked below.`,'info'); render(); document.querySelector('.card.missing')?.scrollIntoView({block:'center'}); return; }
-    else { const r=await call(a,{u:page.u,answers}); if (r) { page={type:'result',kind:'exam',i:page.i,u:page.u,r}; scrollTo(0,0); } }
+    else { const r=await call(a,{u:page.u,answers}); if (r) { page={type:'result',kind:'exam',i:page.i,u:page.u,r}; scrollTo(0,0); if (r.passed && r.reward) setTimeout(confetti, 250); } }
   }
   else if (a==='lessonAgain') await openLesson(page.i, false);
   else if (a==='nextLesson') await openLesson(page.i+1, false);
@@ -660,6 +780,7 @@ document.addEventListener('click', async e => {
   else if (a==='tipsReset') { if (await call('tipsReset')) say('Tips will show again on the market screens.'); }
   else if (a==='tipLesson') await openLesson(+v);
   else if (a==='marketFilter') marketFilter=v==='watch'?'watch':'all';
+  else if (a==='marketClear') { mq=''; msec='all'; marketFilter='all'; }
   else if (a==='chartType') { chartType=v==='line'?'line':'candle'; revealCharts=true; }
   else if (a==='ma') { if (prem()) { showMA=!showMA; revealCharts=true; } else say('Moving-average overlays are part of Premium. Open Plans to compare, or start the free 7-day preview.','info'); }
   else if (a==='previewStart') { if (await call(a)) say(`Premium preview started. It ends on ${new Date(V.ent.until).toLocaleDateString('en-US',{month:'long',day:'numeric'})}. Nothing was charged, and no payment details were asked for.`,'ok'); }
@@ -684,14 +805,16 @@ document.addEventListener('click', async e => {
   }
   else if (a==='resetAsk') resetAsk=true;
   else if (a==='resetCancel') resetAsk=false;
-  else if (a==='portfolioReset') { resetAsk=false; if (await call(a)) { say(`Your simulated portfolio was reset to ${money(START)}.`); forget('t:'); forget('p:'); forget('pc:'); forget('ta:'); } }
+  else if (a==='portfolioReset') { resetAsk=false; if (await call(a)) { say(`Your simulated portfolio was reset to ${money(V.capital.total)}.`); forget('t:'); forget('p:'); forget('pc:'); forget('ta:'); } }
   else if (a==='logout') { if (await call(a)) { V=null; page=null; authMode='login'; } }
   else await call(a, {k:v});
   render();
 });
 addEventListener('hashchange', async () => { msg=''; page=null; resetAsk=false; tradeLimit=20; if (order) order.stage='edit'; if (V) await fromHash(); render(); scrollTo(0,0); });
 /* Typing a quantity updates the estimate without redrawing the page. */
-document.addEventListener('input', e => { if (e.target.id==='qty' && order) { order.qty=e.target.value; $id('est').innerHTML=estimate(order.k); } });
+document.addEventListener('input', e => { if (e.target.id==='lq') { lq=e.target.value; const el=$id('lres'); if (el) el.innerHTML=lessonResults(); return; }
+  if (e.target.id==='mq') { mq=e.target.value; const el=$id('mlist'); if (el) { el.innerHTML=marketRows(); hydrate(el); } return; }
+  if (e.target.id==='qty' && order) { order.qty=e.target.value; $id('est').innerHTML=estimate(order.k); } });
 document.addEventListener('keydown', e => { if (e.target.id==='qty' && e.key==='Enter') { e.preventDefault(); document.querySelector('[data-a="reviewOrder"]')?.click(); } });
 /* Simulated prices tick every 5 seconds. On market screens a light request fetches prices only (no account data);
    prices, portfolio values and the newest candle are redrawn in place, so nothing flickers or jumps. Nothing is
@@ -738,7 +861,8 @@ setInterval(async () => {
 function examCount() { const n=page.r.questions.length, a=Object.keys(page.ans||{}).length; return `<p class="exam-count" id="examCount" aria-live="polite"><b>${a} of ${n}</b> answered${a<n?` · ${n-a} to go`:' · ready to submit'}</p>`; }
 /* Choosing an answer: the exam remembers it across redraws; the knowledge check's lock-in button becomes active. */
 document.addEventListener('change', e => {
-  const t=e.target; if (t.type!=='radio') return;
+  const t=e.target; if (t.id==='msec') { msec=t.value; const el=$id('mlist'); if (el) el.innerHTML=marketRows(); return; }
+  if (t.type!=='radio') return;
   if (page?.type==='exam' && /^q\d+$/.test(t.name)) { const j=+t.name.slice(1); (page.ans||(page.ans={}))[j]=t.value;
     const c=t.closest('.card'); c.classList.remove('missing'); c.querySelector('.miss-note')?.remove(); $id('examCount').outerHTML=examCount(); }
   if (page?.type==='quiz' && t.name==='q') document.querySelector('[data-a="quizAnswer"]')?.setAttribute('aria-disabled','false');

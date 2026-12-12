@@ -97,6 +97,8 @@ function createSim(companies) {
       out.push({k: null, kind, title, why, node: 12 + Math.floor(rm() * 252), size: sign * (EV.market[1] + rm() * (EV.market[2] - EV.market[1]))});
     }
     for (const b of book.values()) {
+      /* Company news is invented, so only the fictional practice companies get it. Real companies get none. */
+      if (!b.c.fictional) continue;
       const r = rng(b.seed ^ Math.imul(d + 17, 374761393));
       if (r() < EV.company[0]) {
         const [sign, kind, title, why] = COMPANY_EVENTS[Math.floor(r() * COMPANY_EVENTS.length)];

@@ -47,7 +47,8 @@ test('fictional news: from the epoch on, never in the future, labelled, and it m
 test('candles never extend past now, and ALL covers the whole history quickly', () => {
   const s = createSim(TQ.COMPANIES), now = EPOCH + 3 * DAY + 999 * MIN;
   for (const r of Object.keys(s.RANGES)) { const p = s.candles('PLAY.TQ', r, now).points; assert.ok(p.every(x => x.t <= now), r); assert.equal(p.at(-1).c, s.priceAt('PLAY.TQ', now), r); }
-  const t0 = Date.now(); for (const c of TQ.COMPANIES) s.candles(c.k, 'ALL', now);
+  const practice = TQ.COMPANIES.filter(c => c.fictional);
+  const t0 = Date.now(); for (const c of practice) s.candles(c.k, 'ALL', now);
   assert.ok(Date.now() - t0 < 5000, 'six ALL charts in under 5 s');
   const all = s.candles('PLAY.TQ', 'ALL', now).points; assert.ok(all[0].t <= ANCHOR + 14 * DAY && all.length < 120);
   assert.ok(all.every(p => p.v > 0), 'every bar has volume');

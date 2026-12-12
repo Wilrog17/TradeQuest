@@ -88,3 +88,10 @@ test('the skip-test badge is hidden unless already earned', () => {
   const old = TQ.migrate({skipped:[], earned:{testout:'2026-01-01'}});
   assert.ok(TQ.view(old, at(0), 0).achievements.some(a=>a.id==='testout' && a.done));
 });
+
+test('Market of the Day explains why the topic matters and lists every source its lesson cites', () => {
+  const s = TQ.fresh(), m = TQ.motd(s, '2026-12-12'), l = TQ.LESSONS[m.lesson];
+  assert.equal(m.why, l.intro); assert.ok(m.why.length > 40);
+  assert.equal(m.sources.length, l.sources.length);
+  assert.ok(m.sources.every(x => /^https:\/\//.test(x.url) && x.by && x.title));
+});

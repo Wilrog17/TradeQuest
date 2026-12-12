@@ -18,7 +18,7 @@ const SHOTS = process.env.SHOTS;
     const ctx = await b.newContext({viewport: {width: 1280, height: 900}}), p = await ctx.newPage();
     p.on('pageerror', e => problems.push(e.message)); p.on('console', m => m.type() === 'error' && !/40[01]/.test(m.text()) && problems.push(m.text()));
     await p.goto(B); await p.fill('#email', 'draw@example.test'); await p.fill('#pw', 'correct horse battery'); await p.fill('#birth', '2000-01-01');
-    await p.click('#auth button'); await p.waitForSelector('.hero');
+    await p.click('#auth button.btn'); await p.waitForSelector('.hero');
     const slot = '.slot.pricechart';
     await p.goto(B + '#market/BYTE.TQ'); await p.waitForSelector(`${slot} .pchart`);
     assert.ok(await p.locator(`${slot}.draw`).count() === 1, 'first open draws');

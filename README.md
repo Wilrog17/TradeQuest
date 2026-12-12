@@ -105,13 +105,25 @@ Portfolio performance does not award XP or determine learning rank.
 
 Only written content counts. Units whose lessons are not written yet award no XP, have no unit exam, and add nothing toward rank, achievements or the daily goal. The skip test can move a learner past lessons that are not written yet, but never past a written lesson.
 
+**Skipping a lesson.** The next lesson has a Skip lesson button. It asks for confirmation and explains what is missed. A skipped lesson is stored in `lskip`, separate from passed lessons (`done`). It earns no XP and counts toward no lesson total, mission, achievement or streak. It unlocks the following lesson, stays open to revisit, and leaves `lskip` once its knowledge check is passed, which earns the usual 20 XP. A unit exam opens only when all 10 lessons in that unit are passed. Skipping stays within one unit at a time: while lessons skipped in an earlier unit are not passed, lessons in later units must be passed, not skipped. Skips are saved on the server, so they carry across sessions and devices.
+
 Additional engagement features, including expanded missions, streaks, and a larger learning journey experience, remain under development.
+
+Interface details
+
+* **Accessibility:** a Skip to content link (first Tab stop), Show/Hide on every password field, and a Back to top button on long pages. Every animation is turned off when the device asks for reduced motion.
+* **Find a lesson:** search on Learn matches all 800 lesson titles and unit names. Locked lessons stay locked in the results.
+* **Questions and answers:** a short FAQ on Profile (simulated money and prices, capital rewards, XP, skipping, Premium, data).
+* **Feedback:** success notes draw a check, error notes give a short shake, changed numbers pop in, and the watch star and claimed missions animate. Confetti marks learning milestones only (a unit exam passed or a new level), never trades or gains.
+* **Printing a lesson** prints every screen of it as clean study notes, without navigation or buttons.
 
 Simulated Markets and Portfolio
 
 TradeQuest is designed to provide a safe educational environment for practicing investing concepts.
 
-The default market is a built-in simulator (`sim.js`) for six fictional practice companies. Their tickers end in `.TQ` (for example `BYTE.TQ`) so they cannot be confused with real listed symbols. Simulated prices change every minute, are the same on every server for the same moment, and come with more than a year of simulated history. Every price is labelled SIMULATED.
+The default market is a built-in simulator (`sim.js`) that prices every company in Markets: six fictional practice companies and 90 real Nasdaq-listed companies (below). The practice companies' tickers end in `.TQ` (for example `BYTE.TQ`) so they cannot be confused with real listed symbols. Simulated prices change every minute, are the same on every server for the same moment, and come with more than a year of simulated history. Every price is labelled SIMULATED.
+
+**Nasdaq-listed companies with simulated prices.** Markets also lists 90 real companies listed on Nasdaq (`catalog.js`), grouped into nine TradeQuest sectors, with an AI theme filter. Each ticker and legal name was checked against Nasdaq Trader's symbol directory (`nasdaqlisted.txt`, file created 2026-12-11); the matching directory lines are kept in `fixtures/nasdaq-listed.txt` and `catalog.test.js` checks every entry against them. Tickers and names are real; **prices are not**. They come from the same simulator, start from a synthetic level that is not based on the company's real share price, and are labelled SIMULATED PRICE on every page. TradeQuest shows no financial figures and invents no news for real companies: company news is generated only for the fictional practice companies. Prices are not live, delayed or historical market data. Markets offers search by name or ticker, a sector filter, the watchlist, charts and simulated trading for every company. Adding companies does not change the fictional companies' prices (`fixtures/sim-snapshot.json`). To refresh the list, download the directory again and re-run `node tools/catalog-starts.js` after editing `catalog.js`.
 
 Practice trading supports:
 
@@ -119,9 +131,10 @@ Practice trading supports:
 * Company pages with 1D, 1W, 1M, 3M, 6M and 1Y price charts and key numbers.
 * Cost basis and average cost per holding (average-cost method), unrealized and realized gains and losses.
 * A trade history log and a portfolio performance chart.
-* Resetting the portfolio to $10,000 without losing learning progress, XP or earlier trade history.
+* Resetting the portfolio to the simulated capital already unlocked, without losing learning progress, XP or earlier trade history. A reset never unlocks capital again.
+* **Simulated capital rewards.** A new account starts with $1,000 of simulated cash. Level milestones add more, each credited once and automatically: Level 3 +$1,000 ($2,000 in total), Level 5 +$2,000 ($4,000), Level 10 +$3,000 ($7,000), Level 15 +$3,000 ($10,000), Level 25 +$5,000 ($15,000), Level 40 +$10,000 ($25,000) and Level 60 +$25,000 ($50,000). Each grant is recorded in `capital.grants` with its level, time and round. Portfolio shows the schedule, progress to the next reward and the history. Gains are measured against the capital put in, so a reward never counts as a gain, and the performance replay adds each grant at its time. Accounts created before capital rewards keep the $10,000 they started with, and milestones credit only the amount above it.
 
-`MARKET_PROVIDER=demo` switches back to the fixed sample prices. The licensed provider cannot be enabled while the practice companies are fictional.
+`MARKET_PROVIDER=demo` switches back to the fixed sample prices. The licensed provider cannot be enabled while the practice companies are fictional, and it has not been enabled for the Nasdaq companies either; enabling it needs a paid data licence and the owner's approval.
 
 The optional MarketData.app integration has been tested against simulated provider responses, not a live provider account. A suitable commercial license must be confirmed before displaying licensed market data to users.
 
@@ -142,6 +155,7 @@ styles.css	Application styling
 core.js	Core learning and platform rules
 server.js	Accounts, sessions, and database operations
 market.js	Market data providers
+catalog.js	Nasdaq-listed companies shown with simulated prices
 sim.js	Simulated market (prices, history, chart ranges)
 charts.js	Chart helpers
 curriculum/	Structured curriculum content

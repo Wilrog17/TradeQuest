@@ -20,7 +20,7 @@ const num = s => Number(String(s).replace(/[^0-9.\-]/g, ''));
     p.on('pageerror', e => problems.push(e.message)); p.on('console', m => m.type() === 'error' && !/401/.test(m.text()) && problems.push(m.text()));
     const calls = []; p.on('request', r => { if (r.url().includes('/api/')) calls.push([Date.now(), r.url().split('/api/')[1]]); });
     await p.goto(B); await p.fill('#email', 'live@example.test'); await p.fill('#pw', 'correct horse battery'); await p.fill('#birth', '2000-01-01');
-    await p.click('#auth button'); await p.waitForSelector('.hero');
+    await p.click('#auth button.btn'); await p.waitForSelector('.hero');
     const buy = await p.evaluate(() => fetch('/api/buy', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({k: 'BYTE.TQ', qty: 3, oid: 'o-live-1'})}).then(r => r.json()));
     assert.ok(buy.result.trade, 'bought 3 shares');
 

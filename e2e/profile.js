@@ -18,7 +18,7 @@ const SHOTS = process.env.SHOTS;
   try {
     const p = await (await b.newContext({viewport: {width: 390, height: 844}, hasTouch: true})).newPage(); watch(p);
     await p.goto(B); await p.fill('#email', 'prof@example.test'); await p.fill('#pw', 'correct horse battery'); await p.fill('#birth', '2000-01-01');
-    await p.click('#auth button'); await p.waitForSelector('.hero');
+    await p.click('#auth button.btn'); await p.waitForSelector('.hero');
     await p.evaluate(() => fetch('/api/buy', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({k: 'BYTE.TQ', qty: 1, oid: 'o-prof-00001'})}));
     await p.goto(B + '#profile'); await p.reload(); await p.waitForSelector('#achSec');
     assert.equal(await p.locator('#achSec').evaluate(d => d.open), false);
@@ -39,7 +39,7 @@ const SHOTS = process.env.SHOTS;
     assert.equal(await p.locator('#achSec').evaluate(d => d.open), true);
     const q = await (await b.newContext({viewport: {width: 1280, height: 900}})).newPage(); watch(q);
     await q.goto(B); await q.click('[data-a="switch"]'); await q.fill('#email', 'prof@example.test'); await q.fill('#pw', 'correct horse battery');
-    await q.click('#auth button'); await q.waitForSelector('nav a'); await q.goto(B + '#profile'); await q.waitForSelector('#achSec');
+    await q.click('#auth button.btn'); await q.waitForSelector('nav a'); await q.goto(B + '#profile'); await q.waitForSelector('#achSec');
     assert.equal(await q.locator('#achSec').evaluate(d => d.open), true);
     await q.click('#achSec summary'); await q.waitForTimeout(300); await q.reload(); await q.waitForSelector('#achSec');
     assert.equal(await q.locator('#achSec').evaluate(d => d.open), false);

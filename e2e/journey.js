@@ -27,12 +27,12 @@ const money = x => '$' + x.toLocaleString('en-US', {minimumFractionDigits: 2, ma
     p.on('pageerror', e => problems.push(e.message));
     p.on('console', m => m.type() === 'error' && !/401/.test(m.text()) && problems.push(m.text()));
     const state = () => p.evaluate(() => fetch('/api/state', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}'}).then(r => r.json()).then(r => r.view));
-    const trades = () => p.evaluate(() => fetch('/api/trades', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{"k":"BYTE.TQ"}'}).then(r => r.json()).then(r => r.result.trades));
+    const trades = () => p.evaluate(() => fetch('/api/trades', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{"k":"FARM.TQ"}'}).then(r => r.json()).then(r => r.result.trades));
 
     /* 1. Sign up. */
     await p.goto(B); await p.fill('#email', 'journey@example.test'); await p.fill('#pw', 'correct horse battery'); await p.fill('#birth', '2000-01-01');
-    await p.click('#auth button'); await p.waitForSelector('.hero');
-    let v = await state(); assert.equal(v.xp, 0); assert.equal(v.cash, 10000); step(1, 'signed up with $10,000.00 virtual cash and 0 XP');
+    await p.click('#auth button.btn'); await p.waitForSelector('.hero');
+    let v = await state(); assert.equal(v.xp, 0); assert.equal(v.cash, TQ.START_CASH); step(1, 'signed up with $1,000.00 of simulated cash and 0 XP');
 
     /* 2-3. Complete lesson 1 and earn XP. */
     await p.click('[data-a=continue] >> nth=0'); await L.readLesson(p); await L.takeCheck(p, 0);
@@ -45,21 +45,22 @@ const money = x => '$' + x.toLocaleString('en-US', {minimumFractionDigits: 2, ma
     step(2, 'completed lesson 1 (quiz passed)'); step(3, `earned ${learned.xp} XP; next lesson is lesson 2`);
 
     /* 4. Markets. */
-    await p.goto(B + '#market'); await p.waitForSelector('.card.stock');
-    assert.equal(await p.locator('.card.stock').count(), TQ.COMPANIES.length); assert.match(await p.locator('main').innerText(), /SIMULATED/);
-    step(4, `opened Markets: ${TQ.COMPANIES.length} fictional companies, labelled simulated`);
+    await p.goto(B + '#market'); await p.waitForSelector('.mrow');
+    assert.equal(await p.locator('.mrow').count(), TQ.COMPANIES.length); assert.match(await p.locator('main').innerText(), /SIMULATED/);
+    const nReal = TQ.COMPANIES.filter(c => c.real).length;
+    step(4, `opened Markets: ${nReal} Nasdaq-listed and ${TQ.COMPANIES.length - nReal} fictional companies, all with simulated prices`);
 
     /* 5. Chart. */
-    await p.click('a.btn[href="#market/BYTE.TQ"]'); await p.waitForSelector('.pchart');
+    await p.click('a.mr-main[href="#market/FARM.TQ"]'); await p.waitForSelector('.pchart');
     await p.click('[data-a=range][data-v="1D"]'); await p.waitForSelector('.pchart .pc-focus[aria-label*=", 1D."]');
-    step(5, 'opened the BYTE.TQ chart (1D candles with volume)');
+    step(5, 'opened the FARM.TQ chart (1D candles with volume)');
 
     /* 6. Buy several shares. */
     await p.fill('#qty', '7'); await p.click('[data-a=reviewOrder]'); await p.waitForSelector('[data-a=confirmOrder]');
     await p.click('[data-a=confirmOrder]'); await p.waitForSelector('.note.ok');
     let t = await trades(); assert.equal(t.length, 1); const buy = t[0];
     assert.equal(buy.side, 'buy'); assert.equal(buy.qty, 7); assert.equal(buy.total, cents(buy.price * 7));
-    v = await state(); assert.equal(v.hold['BYTE.TQ'], 7); assert.equal(v.cash, cents(10000 - buy.total));
+    v = await state(); assert.equal(v.hold['FARM.TQ'], 7); assert.equal(v.cash, cents(TQ.START_CASH - buy.total));
     step(6, `bought 7 shares at ${money(buy.price)} = ${money(buy.total)}; cash ${money(v.cash)}`);
 
     /* 7. Chart marker. */
@@ -69,13 +70,13 @@ const money = x => '$' + x.toLocaleString('en-US', {minimumFractionDigits: 2, ma
     /* 8. Portfolio. */
     await p.goto(B + '#portfolio'); await p.waitForSelector('a.hrow');
     let row = await p.locator('a.hrow').first().innerText();
-    assert.match(row, /BYTE\.TQ/); assert.match(row, /Shares\s*7/); assert.ok(row.includes(money(cents(buy.total / 7))), 'average cost = total ÷ 7');
-    assert.ok((await p.locator('.stats4').innerText()).includes(money(cents(10000 - buy.total))), 'virtual cash on the page');
+    assert.match(row, /FARM\.TQ/); assert.match(row, /Shares\s*7/); assert.ok(row.includes(money(cents(buy.total / 7))), 'average cost = total ÷ 7');
+    assert.ok((await p.locator('.stats4').innerText()).includes(money(cents(TQ.START_CASH - buy.total))), 'virtual cash on the page');
     step(8, `portfolio shows 7 shares at an average cost of ${money(cents(buy.total / 7))}`);
 
     /* 9. Sell some, three simulated hours later. */
     ahead = 3 * 3600e3;
-    await p.goto(B + '#market/BYTE.TQ'); await p.waitForSelector('.pchart');
+    await p.goto(B + '#market/FARM.TQ'); await p.waitForSelector('.pchart');
     await p.click('[data-a=side][data-v=sell]'); await p.fill('#qty', '3'); await p.click('[data-a=reviewOrder]'); await p.click('[data-a=confirmOrder]');
     await p.waitForFunction(() => /Sold 3 shares/.test(document.querySelector('.note.ok')?.textContent || ''));
     t = await trades(); const sell = t[0]; assert.equal(sell.side, 'sell'); assert.equal(sell.qty, 3);
@@ -83,9 +84,9 @@ const money = x => '$' + x.toLocaleString('en-US', {minimumFractionDigits: 2, ma
     step(9, `sold 3 shares at ${money(sell.price)} = ${money(sell.total)}`);
 
     /* 10. Exact checks: cash, holdings, cost basis, realized gain. */
-    const soldCost = cents(buy.total * 3 / 7), basis = cents(buy.total - soldCost), realized = cents(sell.total - soldCost), cash = cents(10000 - buy.total + sell.total);
+    const soldCost = cents(buy.total * 3 / 7), basis = cents(buy.total - soldCost), realized = cents(sell.total - soldCost), cash = cents(TQ.START_CASH - buy.total + sell.total);
     v = await state();
-    assert.equal(v.hold['BYTE.TQ'], 4); assert.equal(v.basis['BYTE.TQ'], basis); assert.equal(v.realized, realized); assert.equal(v.cash, cash);
+    assert.equal(v.hold['FARM.TQ'], 4); assert.equal(v.basis['FARM.TQ'], basis); assert.equal(v.realized, realized); assert.equal(v.cash, cash);
     assert.equal(sell.realized, realized);
     await p.goto(B + '#portfolio'); await p.waitForSelector('a.hrow');
     row = await p.locator('a.hrow').first().innerText(); assert.match(row, /Shares\s*4/); assert.ok(row.includes(money(cents(basis / 4))));
@@ -94,9 +95,9 @@ const money = x => '$' + x.toLocaleString('en-US', {minimumFractionDigits: 2, ma
 
     /* 11. Reload: everything persists, including markers. */
     await p.reload(); await p.waitForSelector('a.hrow'); assert.match(await p.locator('a.hrow').first().innerText(), /Shares\s*4/);
-    v = await state(); assert.deepEqual([v.cash, v.hold['BYTE.TQ'], v.basis['BYTE.TQ'], v.realized], [cash, 4, basis, realized]);
+    v = await state(); assert.deepEqual([v.cash, v.hold['FARM.TQ'], v.basis['FARM.TQ'], v.realized], [cash, 4, basis, realized]);
     /* 1W, because the clock moved forward and may have crossed into a new simulated day. */
-    await p.goto(B + '#market/BYTE.TQ'); await p.waitForSelector('.pchart'); await p.click('[data-a=range][data-v="1W"]');
+    await p.goto(B + '#market/FARM.TQ'); await p.waitForSelector('.pchart'); await p.click('[data-a=range][data-v="1W"]');
     await p.waitForFunction(() => document.querySelectorAll('.pc-mk.buy').length === 1 && document.querySelectorAll('.pc-mk.sell').length === 1);
     step(11, 'after a reload: same cash, holdings, basis and realized gain; both markers persist');
 

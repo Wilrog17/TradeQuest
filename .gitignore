@@ -9,3 +9,6 @@ tradequest.html
 *.zip
 reports/
 backups/
+# Screenshots written by the browser tests on every run
+shots/*.png
+!shots/model-portfolio.png

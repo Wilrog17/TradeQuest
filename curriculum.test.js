@@ -280,3 +280,16 @@ test('generated practice: ordered steps only for chained worked examples; work-i
   assert.equal(w.k, 1); assert.equal(w.m[4], '10'); assert.equal(w.m[5].trim(), '%');
   assert.equal(LessonView.workable({title: 't', given: [], steps: ['No arithmetic here.']}), null);
 });
+
+test('Unit 70 cites IRS.gov pages with a last-checked date and labels tax years', () => {
+  const u = require('./curriculum/unit70.js');
+  const irs = Object.values(u.sources).filter(s => s[2].startsWith('https://www.irs.gov/'));
+  assert.ok(irs.length >= 15, 'at least 15 IRS pages');
+  for (const s of irs) assert.match(s[3] || '', /^\d{4}-\d{2}-\d{2}$/, s[1] + ' has a last-checked date');
+  const text = JSON.stringify(u.lessons);
+  for (const fact of ['tax year 2026', 'tax year 2025', '30 days before or after', '$3,000', '$16,100', '0%, 15% or 20%']) assert.ok(text.includes(fact), fact);
+  assert.ok(!/not covered here|short window around the sale/.test(text), 'old placeholder wording removed');
+  const html = LessonView.render(u.lessons[2], {step: [6, 6]});
+  assert.match(html, /last checked Dec 12, 2026/);
+  assert.match(html, /href="https:\/\/www\.irs\.gov\/taxtopics\/tc409"/);
+});

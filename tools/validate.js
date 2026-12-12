@@ -61,7 +61,7 @@ function validateUnit(rec, ctx = {}) {
   if (u.unit !== map.index) e(`module says unit ${u.unit} but the map says ${map.index}`);
   if (u.title !== map.title) e(`title "${u.title}" does not match the map title "${map.title}"`);
   const srcs = u.sources || {}, srcVals = Object.values(srcs);
-  for (const s of srcVals) { if (!Array.isArray(s) || s.length !== 3 || !/^https:\/\//.test(s[2])) e('every source is [publisher, title, https URL]'); }
+  for (const s of srcVals) { if (!Array.isArray(s) || ![3, 4].includes(s.length) || !/^https:\/\//.test(s[2]) || (s.length === 4 && !/^\d{4}-\d{2}-\d{2}$/.test(s[3]))) e('every source is [publisher, title, https URL] or [publisher, title, https URL, YYYY-MM-DD last checked]'); }
   const T = u.tier === 'compact' ? S.COMPACT : S.FULL; st.tier = u.tier || 'full';
   const plain = {strict: u.unit >= S.PLAIN.FROM_UNIT || u.plain === true, count: 0};
   if (u.tier !== undefined && u.tier !== 'compact') e('tier must be "compact" or left out');
