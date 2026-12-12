@@ -13,10 +13,16 @@ on:
 permissions:
   contents: read
 
+# bash runs every step with -eo pipefail, so a failing command inside a pipe still fails the step.
+defaults:
+  run:
+    shell: bash
+
 jobs:
   test-and-validate:
+    name: Unit tests and curriculum
     runs-on: ubuntu-latest
-
+    timeout-minutes: 15
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -24,7 +30,13 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "22.13"
+          node-version-file: .node-version
+          cache: npm
+
+      - name: Install exact dependencies
+        run: npm ci
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
 
       - name: Run automated tests
         run: npm test
@@ -34,3 +46,38 @@ jobs:
 
       - name: Generate curriculum report
         run: npm run curriculum:report
+
+  browser:
+    name: Browser tests (Playwright, axe)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+
+      - name: Install exact dependencies
+        run: npm ci
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+
+      - name: Install Chromium for the pinned Playwright
+        run: npx playwright install --with-deps chromium
+
+      # Each suite exits non-zero on any failed assertion or browser console error; there are no retries,
+      # so a flaky test fails the job instead of passing silently.
+      - name: Run browser tests
+        run: npm run e2e
+
+      - name: Upload screenshots on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-screenshots
+          path: shots/
+          retention-days: 7
