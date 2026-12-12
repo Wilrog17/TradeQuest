@@ -344,7 +344,7 @@ function appearance() {
 }
 /* Missions: claim the XP once a mission is done. A Start button takes you to the place to do it. */
 const missionGo = m => m.drill ? `data-a="drill" data-v="${m.drill}"` : m.id==='drills3' ? `data-a="drill" data-v="pe"` : m.id==='trade' ? 'data-a="go" data-v="#market"'
-  : m.id==='motd' ? 'data-a="go" data-v="#motd"' : m.id==='challenge' ? 'data-a="go" data-v="#challenges"' : 'data-a="continueOrReview"';
+  : m.id==='motd' ? 'data-a="go" data-v="#motd"' : 'data-a="continueOrReview"';
 const missionLine = m => `<div class="line"><span>${m.claimed?'<b class="up" aria-label="Claimed">✓</b>':m.done?'<b class="up" aria-label="Done">●</b>':'<span aria-label="Not done">○</span>'} ${esc(m.text)}${m.need>1?` <span class="mut">(${m.progress[0]}/${m.need})</span>`:''}</span>
   ${m.claimed?`<span class="mut">+${m.xp} XP claimed</span>`:m.done?`<button class="btn sm" data-a="claim" data-v="${m.id}">Claim ${m.xp} XP</button>`:`<button class="btn alt sm" ${missionGo(m)}>Start</button>`}</div>`;
 const weeklyLine = () => { const w=V.weekly; if (!w) return '';
@@ -356,16 +356,22 @@ function simMover() { const qs=(V.quotes||[]).filter(q=>Number.isFinite(q.price)
   if (!qs.length) return '<p class="mut">Simulated prices are loading.</p>';
   const m=qs.map(q=>({q, p:(q.price-q.prevClose)/q.prevClose*100})).sort((a,b)=>Math.abs(b.p)-Math.abs(a.p))[0];
   return `<p><span class="tag">SIMULATED</span> Biggest move today among TradeQuest’s fictional companies: <a href="#market/${esc(m.q.symbol)}">${esc(m.q.symbol)}</a> <span class="${m.p>=0?'up':'down'}">${m.p>=0?'+':''}${m.p.toFixed(2)}%</span>. Fictional prices, not real market data.</p>`; }
+/* Market of the Day lives on Markets. The concept (from a sourced lesson) and the simulated mover are kept apart and
+   labelled, so educational content is never mistaken for market data. */
 function motdCard() { const m=V.motd; if (!m) return '';
-  const a=m.answer, unit=V.units[m.unit];
-  return `<section class="card wide motd" id="motd"><h3>Market of the Day</h3>
-  <p><span class="tag">CONCEPT</span> From <a href="#" data-a="open" data-v="${m.lesson}">${esc(unit)}: ${esc(m.title)}</a></p>
-  ${m.term?`<p><b>${esc(m.term.name)}:</b> ${esc(m.term.meaning)}</p>`:''}<p class="mut">Takeaway: ${esc(m.takeaway)}</p>
-  <details${a?' open':''}><summary>Today’s question (optional)</summary><p><b>${esc(m.question)}</b></p>
+  const a=m.answer, unit=V.units[m.unit], ext=`target="_blank" rel="noopener noreferrer"`;
+  return `<section class="card motd" id="motd" aria-labelledby="motdHd"><div class="row sp"><h2 id="motdHd">Market of the Day</h2><span class="tag">EDUCATIONAL</span></div>
+  <p class="motd-topic"><b>${esc(m.title)}</b> <span class="mut">· Unit ${m.unit+1}: ${esc(unit)}</span></p>
+  <h3 class="motd-h">Why it matters</h3><p>${esc(m.why)}</p>
+  ${m.term?`<p><b>Key idea, ${esc(m.term.name)}:</b> ${esc(m.term.meaning)}</p>`:''}
+  <p class="mut">Takeaway: ${esc(m.takeaway)}</p>
+  ${cleared(m.lesson)||skippedL(m.lesson)||m.lesson===V.frontier?`<div class="row wrap"><button class="btn sm" data-a="open" data-v="${m.lesson}">Open the related lesson</button></div>`:`<p class="mut sm-note">Related lesson: Unit ${m.unit+1}, lesson ${m.lesson%10+1}. It unlocks as you work through Learn.</p>`}
+  <details${a?' open':''}><summary>Today’s question (optional, no XP)</summary><p><b>${esc(m.question)}</b></p>
   ${a?m.options.map(o=>`<div class="q ${o===a.correct?'right':o===a.chosen?'wrong':'plain'}">${o===a.correct?'✓ ':o===a.chosen?'✗ ':''}${esc(o)}</div>`).join('')+`<p class="fb ${a.ok?'up':'down'}"><b>${a.ok?'Correct.':'Not correct.'}</b> ${esc(a.why)}</p>`
     :`<div class="row wrap">${m.options.map(o=>`<button class="btn alt sm" data-a="motd" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`}</details>
-  ${live('mover','div')}
-  ${m.source?`<p class="mut sm-note">Source for this lesson: <a href="${esc(m.source.url)}" target="_blank" rel="noopener">${esc(m.source.by)}, ${esc(m.source.title)}</a>. Educational only, not advice.</p>`:''}</section>`; }
+  ${m.sources?.length?`<h3 class="motd-h">Explore further</h3><ul class="motd-src">${m.sources.map(x=>`<li><a href="${esc(x.url)}" ${ext}>${esc(x.title)}<span class="sr-only"> (opens in a new tab)</span></a> <span class="mut">· ${esc(x.by)}</span></li>`).join('')}</ul>`:''}
+  <p class="mut sm-note">Educational content from TradeQuest lessons and the official sources they cite. Not financial advice.</p>
+  <div class="motd-sim">${live('mover','div')}</div></section>`; }
 const views = {
 home() {
   const g=V.goal, c=V.career, f=V.frontier, u=Math.floor(Math.min(f,799)/10), units=80, examsDone=V.exams.length;
@@ -373,13 +379,12 @@ home() {
   return `${note()}<section class="hero"><div><p class="eyebrow">${c.ranks[c.level]}</p><h1>${isNew()?'Welcome to TradeQuest':'Welcome back'}</h1>${xpBar(V.xp)}${streakLine()}
     ${nextLesson()?`<button class="btn" data-a="continue">Continue learning</button><p class="mut">Next: ${nextLesson()}${V.written.includes(f)?'':' (not written yet)'}</p>`:`<p class="milestone">All 800 lessons passed. Course complete.</p><p class="mut">${examsDone<units?`Next: the unit exams you have not passed yet (${examsDone} of ${units}).`:'Keep your skills sharp with missions, simulated challenges and reviews.'}</p><a class="btn" href="#learn">${examsDone<units?'Open unit exams':'Review any unit'}</a>`}</div>
     <div class="ring" style="--p:${Math.min(1,g.count/g.target)}" role="img" aria-label="Daily goal ${g.count} of ${g.target}"><b>${Math.min(g.count,g.target)}/${g.target}</b><span>daily goal</span></div></section>
-  ${isNew()?`<section class="card welcome"><h3>How TradeQuest works</h3><ol><li><b>Learn</b> short lessons, then pass a quiz to unlock the next one.</li><li><b>Practice</b> with $1,000 of simulated cash, and unlock more as you level up. No real money is ever used. No real money is ever used.</li><li><b>Build a streak</b> by learning a little most days. Rest days do not break it.</li></ol></section>`:''}
+  ${isNew()?`<section class="card welcome"><h3>How TradeQuest works</h3><ol><li><b>Learn</b> short lessons, then pass a quiz to unlock the next one.</li><li><b>Practice</b> with $1,000 of simulated cash, and unlock more as you level up. No real money is ever used.</li><li><b>Build a streak</b> by learning a little most days. Rest days do not break it.</li></ol></section>`:''}
   <div class="dash home-dash">
     <section class="card"><h3>Your progress</h3><p><b>${lessonsDone}</b> of ${total} lessons · <b>${examsDone}</b> of ${units} unit exams</p>${bar(lessonsDone,total)}
       ${V.lessonTitles[u]?`<p class="mut" style="margin-top:10px">Current unit</p>${unitLine(u)}`:''}<a class="up" href="#learn">See all units</a></section>
-    <section class="card"><h3>Practice trading</h3>${live('homepf','div')}<div class="row"><a class="btn alt sm" href="#market">Open markets</a><a class="btn alt sm" href="#portfolio">View portfolio</a></div></section>
+    <section class="card"><h3>Practice trading</h3>${live('homepf','div')}<div class="row"><a class="btn alt sm" href="#market">Open markets</a><a class="btn alt sm" href="#portfolio">View portfolio</a></div>${V.motd?`<p class="mut sm-note">Market of the Day: <a href="#market" data-a="go" data-v="#motd">${esc(V.motd.title)}</a> is on Markets.</p>`:''}</section>
     <section class="card wide missions"><h3>Today’s missions</h3>${V.missions.map(missionLine).join('')}${weeklyLine()}</section>
-    ${motdCard()}
   </div>`;
 },
 learn() {
@@ -449,7 +454,7 @@ learn() {
 },
 market() {
   const sel=stockArg(); if (sel) return views.stock(sel);
-  return `<div class="row sp"><h1>Markets</h1><span class="badge sim">SIMULATED</span></div><p class="mut">Practice with fictional companies. Prices are simulated, move every few seconds, and are not real market data.</p>${note()}${tip('market-sim')}
+  return `<div class="row sp"><h1>Markets</h1><span class="badge sim">SIMULATED</span></div><p class="mut">Practice with fictional companies. Prices are simulated, move every few seconds, and are not real market data.</p>${note()}${motdCard()}${tip('market-sim')}
   <div class="seg" role="group" aria-label="Show companies"><button data-a="marketFilter" data-v="all" aria-pressed="${marketFilter==='all'}">All companies</button><button data-a="marketFilter" data-v="watch" aria-pressed="${marketFilter==='watch'}">Watchlist (${V.watch.length})</button></div>
   ${marketFilter==='watch'&&!V.watch.length?'<div class="card empty"><p>Your watchlist is empty. Tap ☆ Watch on any company to follow it here and on Home.</p><button class="btn alt sm" data-a="marketFilter" data-v="all">Show all companies</button></div>':''}
   <div class="grid stocks">${V.companies.filter(c=>marketFilter==='all'||V.watch.includes(c.k)).map(c=>{const q=quote(c.k);return `<div class="card stock"><div class="row sp"><a class="tick" href="#market/${esc(c.k)}"><b>${esc(c.k)}</b><span class="mut">${esc(c.n)} · ${esc(c.sec)}</span></a>${watchBtn(c.k)}</div>
@@ -665,7 +670,7 @@ document.addEventListener('click', async e => {
   else if (a==='claim') await call('claimMission',{id:v});
   else if (a==='claimWeekly') await call('claimWeekly');
   else if (a==='motd') await call('motdAnswer',{answer:v});
-  else if (a==='go') { if (v==='#motd') { if (route()!=='home') location.hash='#home'; setTimeout(()=>{ const el=$id('motd'); if (el) { el.querySelector('details')?.setAttribute('open',''); el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}); } },80); } else location.hash=v; }
+  else if (a==='go') { if (v==='#motd') { if (route()!=='market' || stockArg()) location.hash='#market'; setTimeout(()=>{ const el=$id('motd'); if (el) { el.querySelector('details')?.setAttribute('open',''); el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}); } },80); } else location.hash=v; }
   else if (a==='check') await openLesson(V.done[0] ?? 0);
   else if (a==='drill') { const r=await call('drillStart',{kind:v}); if (r) { page={type:'drill',r}; toLearn(); } }
   else if (a==='passOver') { const {i}=page; if (await call('passOver',{i})) { page=null; if (i<799) await openLesson(i+1); } }

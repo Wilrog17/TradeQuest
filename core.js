@@ -343,12 +343,13 @@ function bumpExtra(s, day, key) { const x = extras(s,day); s.dayx = {...x, [key]
 const drillTotal = d => Object.values(d.drills||{}).reduce((a,b)=>a+b,0);
 const missionKinds = day => { const k=FREE_DRILLS, n=Math.floor(Date.parse(day)/DAY); return [k[n%k.length], k[(n+1)%k.length]]; };
 /* Rotating missions: each is [id, text, need, have(today, extras)]. All are free and stay possible after the last lesson. */
-const MISSION_POOL = day => { const [k] = missionKinds(day); return [
+/* Only features that exist are offered: simulated investing challenges are planned, not built, so they are not missions. */
+const MISSION_POOL = day => { const [k, k2] = missionKinds(day); return [
   ['drill:'+k, `Solve ${/^[aeiou]/i.test(DRILLS[k].title)?"an":"a"} ${DRILLS[k].title.toLowerCase()} drill`, 1, d=>(d.drills||{})[k]||0, k],
   ['drills3', 'Solve 3 calculation drills', 3, d=>drillTotal(d)],
   ['trade', 'Place a practice trade in the simulated market', 1, (d,x)=>x.trades],
   ['motd', 'Answer the Market of the Day question', 1, (d,x)=>x.motd],
-  ['challenge', 'Work through a simulated investing challenge', 1, (d,x)=>x.challenges]]; };
+  ['drill:'+k2, `Solve ${/^[aeiou]/i.test(DRILLS[k2].title)?"an":"a"} ${DRILLS[k2].title.toLowerCase()} drill`, 1, d=>(d.drills||{})[k2]||0, k2]]; };
 function missions(s, day) {
   const d = today(s,day), x = extras(s,day), n = dayNum(day), pool = MISSION_POOL(day);
   const picked = [['learn', 'Pass a lesson quiz or unit exam (reviews count)', 1, d=>d.lessons+d.exams], pool[n%5], pool[(n+2)%5]];
@@ -369,7 +370,7 @@ const WEEKLY = [
   ['days4', 'Learn on 4 different days', 4, w=>w.days],
   ['drills10', 'Solve 10 calculation drills', 10, w=>w.drills],
   ['motd3', 'Answer 3 Market of the Day questions', 3, w=>w.motd],
-  ['challenge2', 'Complete 2 simulated investing challenges', 2, w=>w.challenges]];
+  ['trades3', 'Place 3 practice trades in the simulated market', 3, w=>w.trades]];
 function weekly(s, day) {
   const wk = weekKey(day), w = {...emptyWeek(), ...(s.weeks||{})[wk]}, [id, text, need, have] = WEEKLY[Math.floor(dayNum(wk)/7) % WEEKLY.length];
   const h = Math.min(have(w), need), ends = new Date((dayNum(wk)+6)*DAY).toISOString().slice(0,10);
@@ -392,8 +393,10 @@ function motd(s, day) {
   const src = (l.sources||[])[0], answered = s.motdLog && s.motdLog.day===day ? s.motdLog : null;
   const unit = Math.floor(i/10), term = (l.terms||[])[0];
   return {day, label:'Concept', lesson:i, unit, title:l.title, term:term ? {name:term[0], meaning:term[1]} : null,
-    takeaway:(l.recap||[]).join(' '), question:x.q, options,
+    takeaway:(l.recap||[]).join(' '), why:l.intro, objectives:(l.objectives||[]).slice(0,3), question:x.q, options,
     source:Array.isArray(src) ? {by:src[0], title:src[1], url:src[2]} : null,
+    /* Further reading: every source the lesson cites (official agencies and regulators first, as the unit standard requires). */
+    sources:(l.sources||[]).filter(Array.isArray).map(([by,title,url,checked])=>({by,title,url,checked:checked||null})),
     answer: answered ? {chosen:answered.chosen, ok:answered.chosen===x.o[0], correct:x.o[0], why:x.why} : null};
 }
 const motdCorrect = day => { const ids = motdIds(), n = dayNum(day), l = LESSONS[ids[(n*37) % ids.length]];
