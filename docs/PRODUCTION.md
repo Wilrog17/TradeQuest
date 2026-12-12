@@ -5,7 +5,11 @@ account exists, and nothing has been purchased.** Choosing a host, a domain, an 
 storage, and paying for any of them, are the owner's decisions. Status: *implemented and tested locally*; **not
 production-configured**.
 
-## Hosting recommendation: Render (evaluated 2026-12-12, not deployed)
+## Owner's choice for the closed beta: Oracle Cloud Always Free
+
+On 2026-12-12 the owner chose a free host: an Oracle Cloud Always Free VM, with Caddy for HTTPS, systemd, a daily backup timer and off-machine copies in Object Storage. **Exact steps: `docs/DEPLOY_ORACLE.md`. Scripts: `deploy/oracle/`.** It's written and checked on Ubuntu 24.04, but not yet run on a real Oracle VM. The backup, restore, monitoring and security notes below apply there too. Render, below, remains the documented paid alternative.
+
+## Alternative: Render (evaluated 2026-12-12, not deployed)
 
 **Recommendation:** one Render web service on a paid **Starter** instance, plus a 1 GB persistent disk, on the free Hobby workspace plan. This fits the code as it is today:
 - one Node process
@@ -71,6 +75,7 @@ Rows marked *(not confirmed)* weren't found in Render's docs during this review.
 | `BACKUP_DIR` | `/var/data/backups` | No | Used by `npm run backup`. On the same disk: it protects against bad updates, not against losing the disk. |
 | `MARKET_PROVIDER` | `sim` (or leave unset) | No | Must stay `sim`. The licensed provider is blocked in code while practice companies are fictional, and needs a paid data licence. |
 | `PORT` | **Do not set** | No | Render provides it. |
+| `HOST` | **Do not set** | No | Render needs the app on all interfaces. `HOST=127.0.0.1` is for a reverse proxy on the same machine (the Oracle setup). |
 | `MARKETDATA_TOKEN`, `MARKET_LICENSE_CONFIRMED`, `MARKET_DATA_MODE` | **Do not set** | `MARKETDATA_TOKEN` would be | Only for a future licensed data provider, which needs owner approval and a licence. |
 
 Never put secrets in git or in a committed `render.yaml`. Enter them in the service's Environment settings in the dashboard.

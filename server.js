@@ -354,7 +354,10 @@ if (require.main===module) {
   /* In production the database must live on storage that survives deploys, so its path has to be given explicitly. */
   if (process.env.NODE_ENV==='production' && !process.env.DB_FILE) { logLine('error', 'DB_FILE must be set in production to a file on a persistent volume. Refusing to start.'); process.exit(1); }
   const port = process.env.PORT||3000, dbFile = process.env.DB_FILE || path.join(__dirname,'tradequest.db');
-  const server = createServer(dbFile).listen(port, ()=>logLine('info', 'TradeQuest started', {url:'http://localhost:'+port, db:dbFile, market:process.env.MARKET_PROVIDER||'sim', production:process.env.NODE_ENV==='production'}));
+  /* HOST=127.0.0.1 keeps the app reachable only through a reverse proxy on the same machine (needed with TRUST_PROXY=1,
+     or anyone reaching the port directly could forge X-Forwarded-For). Unset: every interface, as before. */
+  const host = process.env.HOST || undefined;
+  const server = createServer(dbFile).listen(port, host, ()=>logLine('info', 'TradeQuest started', {url:'http://'+(host||'localhost')+':'+port, host:host||'all interfaces', db:dbFile, market:process.env.MARKET_PROVIDER||'sim', production:process.env.NODE_ENV==='production'}));
   /* Graceful shutdown: stop taking new connections, let requests in flight finish, close the database, then exit. */
   const stop = sig => { logLine('info', 'shutting down', {signal:sig}); server.close(() => { try { server.db.close(); } catch {} process.exit(0); }); server.closeIdleConnections?.(); setTimeout(() => process.exit(1), 10000).unref(); };
   /* Last line of defence: a stray rejected promise is logged instead of taking every learner's session down. */

@@ -1,0 +1,17 @@
+# Daily database backup (and optional off-machine upload). Started by tradequest-backup.timer and by update.sh.
+[Unit]
+Description=TradeQuest database backup
+After=tradequest.service
+
+[Service]
+Type=oneshot
+User=tradequest
+Group=tradequest
+WorkingDirectory=/opt/tradequest
+EnvironmentFile=/etc/tradequest/env
+ExecStart=/opt/tradequest/deploy/oracle/backup.sh
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/tradequest

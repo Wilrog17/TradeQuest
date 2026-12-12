@@ -1,0 +1,28 @@
+# TradeQuest web app. Installed by setup.sh to /etc/systemd/system/tradequest.service.
+[Unit]
+Description=TradeQuest (educational paper trading, simulated money only)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=tradequest
+Group=tradequest
+WorkingDirectory=/opt/tradequest
+# Settings and the ADMIN_TOKEN secret; root-only file (mode 600), read by systemd before dropping to the tradequest user.
+EnvironmentFile=/etc/tradequest/env
+ExecStart=/usr/local/bin/node server.js
+Restart=on-failure
+RestartSec=3
+# The server finishes requests in flight and closes the database within 10 s of SIGTERM.
+KillSignal=SIGTERM
+TimeoutStopSec=20
+# Hardening: the code is read-only to the app; it may write only its data folder.
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/tradequest
+
+[Install]
+WantedBy=multi-user.target

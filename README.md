@@ -204,6 +204,7 @@ See .env.example for the available environment variables.
 
 Variable	Purpose
 PORT	Server listening port
+HOST	Listen address; 127.0.0.1 behind a reverse proxy (unset = all interfaces)
 DB_FILE	Database file location
 NODE_ENV	Application environment
 MARKET_PROVIDER	Market data provider: sim (default), demo or marketdata
@@ -224,7 +225,7 @@ Closed beta and owner tools
 * Analytics record only "this account used this feature on this day". No IP address, device or page address. Accounts marked as test accounts are left out.
 * Admin dashboard: set ADMIN_TOKEN, open /admin and enter the token. It shows totals, errors and feedback (by account number, never email).
 * Owner commands, run on the server: npm run admin -- reset-link <email> | mark-test <email> | unmark-test <email> | stats
-* Production setup, backups and restore: docs/PRODUCTION.md. Beta: docs/BETA_RELEASE_CHECKLIST.md, docs/BETA_TEST_PLAN.md, docs/BETA_FEEDBACK_TRACKING.md. Everything left before launch: docs/LAUNCH_CHECKLIST.md.
+* Closed beta hosting (owner's choice, Oracle Cloud Always Free): docs/DEPLOY_ORACLE.md and deploy/oracle/. Production setup, backups and restore: docs/PRODUCTION.md. Beta: docs/BETA_RELEASE_CHECKLIST.md, docs/BETA_TEST_PLAN.md, docs/BETA_FEEDBACK_TRACKING.md. Everything left before launch: docs/LAUNCH_CHECKLIST.md.
 
 Tests
 

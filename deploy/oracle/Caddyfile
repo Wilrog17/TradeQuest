@@ -1,0 +1,5 @@
+# Caddy gets and renews the HTTPS certificate for this hostname automatically (port 80 and 443 must be open).
+# setup.sh replaces TQ_HOSTNAME with your hostname and installs this file as /etc/caddy/Caddyfile.
+TQ_HOSTNAME {
+	reverse_proxy 127.0.0.1:3000
+}

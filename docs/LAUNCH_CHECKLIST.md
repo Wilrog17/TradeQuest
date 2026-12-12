@@ -98,8 +98,8 @@ Nothing is in progress: every item started in this round is either in section 1 
 | Item | Pri | Status | Remaining | Depends on |
 |---|---|---|---|---|
 | Review and merge this branch (**not merged into `main`**) | P0 | Waiting | Review the commits listed in the final report | — |
-| Hosting: Render Starter + 1 GB disk recommended (about $7.25/month on 2026-12-12; verify before purchase). **Nothing bought or deployed** | P0 | Waiting | Approve; follow the exact steps in `docs/PRODUCTION.md` | Budget |
-| Off-site backup storage account (Render cron jobs can't read the disk) | P1 | Waiting | Choose a provider, or accept manual downloads | Budget |
+| Hosting: **owner chose Oracle Cloud Always Free** for the closed beta (2026-12-12). $0 within the Always Free limits (verify); a card is needed at signup; idle-reclamation risk is open (off-machine backups required). Scripts and guide written, **not yet run on a real VM**. Render remains the paid alternative | P0 | Owner to carry out | Follow `docs/DEPLOY_ORACLE.md` | Owner's Oracle account |
+| Off-machine backups: Oracle Object Storage bucket + write-only pre-authenticated URL (`docs/DEPLOY_ORACLE.md` step 8) | P0 | Owner to carry out | Create the bucket and URL; test with `tq.sh backup` | Hosting |
 | Uptime monitor on `/health` | P2 | Waiting | Choose a service | — |
 | `ADMIN_TOKEN` on the server | P0 | Waiting | `openssl rand -hex 32`; enter only in the host dashboard; store in a password manager | Hosting |
 | Support email address (Support page, Privacy notice, contact link) | P0 | Waiting | Create; add to `docs/legal/SUPPORT.md` | — |

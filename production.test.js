@@ -97,6 +97,19 @@ test('abuse-limit rows (addresses, emails) older than 10 minutes are cleared whe
   assert.ok(!keys.includes('fail:old@example.com'), 'the hour-old row is gone'); assert.ok(keys.includes('ip:203.0.113.9'), 'a recent row is kept');
 });
 
+test('HOST=127.0.0.1 makes the server listen on loopback only (for use behind a reverse proxy)', async t => {
+  const {spawn} = require('node:child_process'), net = require('node:net');
+  const port = await new Promise(r => { const x = net.createServer().listen(0, '127.0.0.1', () => { const p = x.address().port; x.close(() => r(p)); }); });
+  const dir = tmp(t);
+  const child = spawn(process.execPath, [path.join(__dirname, 'server.js')], {env: {...process.env, HOST: '127.0.0.1', PORT: String(port), DB_FILE: path.join(dir, 'h.db'), NODE_ENV: ''}, stdio: ['ignore', 'pipe', 'pipe']});
+  t.after(() => child.kill());
+  await new Promise((res, rej) => { child.stdout.on('data', d => /TradeQuest started/.test(d) && res()); child.on('exit', c => rej(new Error('server exited ' + c))); });
+  assert.equal((await fetch(`http://127.0.0.1:${port}/health`)).status, 200, 'answers on loopback');
+  const ext = Object.values(os.networkInterfaces()).flat().find(i => i && i.family === 'IPv4' && !i.internal);
+  if (ext) await assert.rejects(fetch(`http://${ext.address}:${port}/health`, {signal: AbortSignal.timeout(3000)}), 'refuses the external address ' + ext.address);
+  else t.diagnostic('no external IPv4 interface on this machine; loopback check only');
+});
+
 test('JSON and text files are gzipped when the browser accepts it; fonts are not; Vary is set', async t => {
   const s = await boot(t); await signup(s, 'z@example.com');
   const r = await s.post('state', {}, {'Accept-Encoding': 'gzip'});
