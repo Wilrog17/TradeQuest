@@ -7,6 +7,9 @@ axe-core 4 was run against WCAG 2.0 A and AA and WCAG 2.1 AA, in Chromium at 128
 - **Result:** no violations on any page checked.
 - **How to repeat it:** the script is not committed, because it needs an extra package. Load axe-core into each page and call `axe.run` with `runOnly: ['wcag2a','wcag2aa','wcag21aa']`. The page's CSP blocks injected scripts, so open the page with CSP bypass turned on.
 
+## Re-check for the beta pages (2026-12-12)
+The same axe-core 4 rules were run, in Chromium at 1280px with Dark and Light appearance, on: the landing page, Terms, Privacy, Disclaimers and About the beta (signed out), Home with the onboarding card, the feedback form, About the beta (signed in), and the admin sign-in and dashboard. **Result: no violations on any of them.** axe was installed in a scratch folder only, not added to the project; the run used Playwright's `bypassCSP` option to load it.
+
 ## Already in place
 - The page language is set (`lang="en"`).
 - Every page has one `h1`, and headings follow in order.

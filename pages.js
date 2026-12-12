@@ -23,7 +23,7 @@
         <li><b>No payments.</b> Premium can be previewed free for 7 days; it cannot be bought.</li>
         <li><b>Premium challenges and advanced scenarios</b> are planned, not built.</li>
         <li><b>Some quiz options</b> in later units are being reviewed and may read oddly. Please report any that do.</li>
-        <li><b>Accessibility:</b> automated checks pass, but a full screen-reader review is still to come.</li>
+        <li><b>Accessibility:</b> automated accessibility checks found no problems, but a full review with a screen reader is still to come.</li>
         <li><b>Rare resets:</b> during the beta we may need to reset data, though we work hard to avoid it.</li></ul>`},
   };
 
