@@ -99,6 +99,7 @@ Nothing is in progress: every item started in this round is either in section 1 
 |---|---|---|---|---|
 | Review and merge this branch (**not merged into `main`**) | P0 | Waiting | Review the commits listed in the final report | — |
 | Hosting: **owner chose Oracle Cloud Always Free** for the closed beta (2026-12-12). $0 within the Always Free limits (verify); a card is needed at signup; idle-reclamation risk is open (off-machine backups required). Scripts and guide written, **not yet run on a real VM**. Render remains the paid alternative | P0 | Owner to carry out | Follow `docs/DEPLOY_ORACLE.md` | Owner's Oracle account |
+| Hosting, no-card alternative: own computer + Tailscale Funnel (`docs/DEPLOY_HOME_TAILSCALE.md`, `tools/home-setup.js`). $0, no card (verify Tailscale's plan); up only while the computer is on and awake; data stays on that computer. Helper tested on Linux; **Funnel not yet run with TradeQuest** | P0 (if chosen instead of Oracle) | Owner to choose and carry out | Follow the guide; back up off the computer before inviting | Owner's computer and Tailscale account |
 | Off-machine backups: Oracle Object Storage bucket + write-only pre-authenticated URL (`docs/DEPLOY_ORACLE.md` step 8) | P0 | Owner to carry out | Create the bucket and URL; test with `tq.sh backup` | Hosting |
 | Uptime monitor on `/health` | P2 | Waiting | Choose a service | — |
 | `ADMIN_TOKEN` on the server | P0 | Waiting | `openssl rand -hex 32`; enter only in the host dashboard; store in a password manager | Hosting |

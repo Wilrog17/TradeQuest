@@ -9,6 +9,8 @@ production-configured**.
 
 On 2026-12-12 the owner chose a free host: an Oracle Cloud Always Free VM, with Caddy for HTTPS, systemd, a daily backup timer and off-machine copies in Object Storage. **Exact steps: `docs/DEPLOY_ORACLE.md`. Scripts: `deploy/oracle/`.** It's written and checked on Ubuntu 24.04, but not yet run on a real Oracle VM. The backup, restore, monitoring and security notes below apply there too. Render, below, remains the documented paid alternative.
 
+**No-card alternative: your own computer + Tailscale Funnel.** For a small closed beta with no card at all, TradeQuest can run on the owner's own computer, with a public HTTPS link from Tailscale Funnel. The site is up only while that computer is on and awake. **Exact steps: `docs/DEPLOY_HOME_TAILSCALE.md`. Setup helper: `tools/home-setup.js`** (tested on Linux; Funnel not yet run with TradeQuest).
+
 ## Alternative: Render (evaluated 2026-12-12, not deployed)
 
 **Recommendation:** one Render web service on a paid **Starter** instance, plus a 1 GB persistent disk, on the free Hobby workspace plan. This fits the code as it is today:
