@@ -428,7 +428,7 @@ A design-system refinement. It changes no market engine code, no financial calcu
 1. Unit 70 (Taxes and Investing) now takes every figure from IRS.gov pages (tax years 2025 and 2026 stated in the
    lesson), with source links and a "last checked" date shown under each lesson. 17 IRS.gov links returned HTTP 200.
 2. Skip lesson is back: confirm first, no XP, no completion or mastery credit, saved in `lskip`, shown as Skipped,
-   reopenable. Unit exams still need every lesson passed.
+   reopenable. Unit exams still need every lesson passed, and skipping stays within one unit at a time.
 3. Learn shows curriculum progress as passed / in progress / skipped / not started / not yet available, and groups the
    80 units into 8 stages with per-stage progress. The "more units are being written" placeholder is gone.
 4. Progressive simulated capital: $1,000 to start, level rewards to $50,000, credited once each, history kept. Older
@@ -439,7 +439,8 @@ A design-system refinement. It changes no market engine code, no financial calcu
    The offline model (`npm run build:model`) bundles the catalog too.
 
 **Verified**
-- `npm test`: 182 pass, 0 fail. `npm run curriculum:validate`: 0 errors, 12 warnings (exam question-type mix).
+- `npm test`: 183 pass, 0 fail. `npm run curriculum:validate`: 0 errors, 12 warnings (exam question-type mix).
 - `npm run e2e`: smoke (7 pages × 4 widths, no sideways scroll, touch targets), journey (12 steps), stepper, check,
   live, premium, chartdraw, theme, profile, engage, skip, markets (390, 820 and 1366px): all ok.
 - `npm start` serves `/` with HTTP 200.
+- Home's "Your progress" card counts lessons passed and notes lessons in progress or skipped, matching Learn.

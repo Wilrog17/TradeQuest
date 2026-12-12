@@ -218,6 +218,9 @@ const realExams = s => s.exams.filter(u => EXAMS[u]);
    passed, and its unit exam stays closed until it is passed. It stays open so the learner can come back to it. */
 const skippedLesson = (s,i) => (s.lskip||[]).includes(i) && !cleared(s,i);
 const reached = (s,i) => cleared(s,i) || skippedLesson(s,i);
+/* Skipping stays within one unit at a time: while lessons skipped in an earlier unit are not yet passed, lessons in a
+   later unit must be passed, not skipped. Returns that earlier unit's index, or null when skipping i is allowed. */
+const skipBlock = (s,i) => { const u = Math.floor(i/10), owed = (s.lskip||[]).filter(j => skippedLesson(s,j) && Math.floor(j/10) < u); return owed.length ? Math.floor(Math.min(...owed)/10) : null; };
 const frontier = s => { let i=0; while (i<800 && reached(s,i)) i++; return i; };
 const unlocked = (s,i) => Number.isInteger(i) && i>=0 && i<800 && (reached(s,i) || i===frontier(s));
 
@@ -468,7 +471,7 @@ let COMPANY_VIEW = null;
 function view(s, now, tz) {
   COMPANY_VIEW = COMPANY_VIEW || companyView();
   const day = dayKey(now,tz), d = today(s,day), {drill, pending, days, orders, lsteps, lacts, qhold, dayx, claims, motdLog, weeks, ...rest} = s;
-  return {...rest, frontier:frontier(s), ent:{...entitlement(s.sub, now, s.preview), previewUsed:!!s.preview, previewDays:PREVIEW_DAYS},
+  return {...rest, frontier:frontier(s), skipOwed:skipBlock(s, frontier(s)), ent:{...entitlement(s.sub, now, s.preview), previewUsed:!!s.preview, previewDays:PREVIEW_DAYS},
     features:FEATURES.map(([id,name,free,premium,built])=>({id,name,free,premium,built})),
     goal:{target:GOAL, count:d.lessons+d.exams+Object.values(d.drills).reduce((a,b)=>a+b,0)},
     missions:missions(s,day), weekly:weekly(s,day), motd:motd(s,day), career:career(s), streak:streakView(s.streak||{count:0}, day),
@@ -629,6 +632,7 @@ function change(s, name, a, ctx, day) {
     if (cleared(s,i)) return err('You have already passed this lesson.');
     if (skippedLesson(s,i)) return err('You have already skipped this lesson. You can still open it and pass its check.');
     if (i!==frontier(s)) return err('You can only skip your next lesson.');
+    const owed = skipBlock(s,i); if (owed!==null) return err(`Pass the lessons you skipped in Unit ${owed+1} before skipping in a new unit.`);
     if (a.confirm!==true) return err('Confirm that you want to skip this lesson.');
     s.lskip.push(i); s.pending = s.pending && s.pending.i===i ? null : s.pending;
     return {skipped:i, next:frontier(s)};

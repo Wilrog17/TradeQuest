@@ -40,7 +40,7 @@ Status key:
 | Premium price shown as $4.99/month (Plans, locked cards), from one constant `PREMIUM_PRICE` in `core.js` | ✅ | `e2e/premium.js`, `test.js`. Display only: nothing can be charged |
 | Extra practice drills (Premium): dividend yield, position sizing, portfolio weight; refused on Free by the server | ✅ | `test.js`, `e2e/premium.js` |
 | Unit 70 (Taxes and Investing) uses IRS.gov figures, tax year stated, source links with a last-checked date | ✅ | 17 IRS.gov links returned HTTP 200 on 2026-12-12; `curriculum.test.js`. Tax figures change each year: re-check every January |
-| Skip lesson: confirm first, no XP, completion or mastery credit, shown as Skipped, reopenable, saved with the account | ✅ | `skip.test.js`, `e2e/skip.js`. The unit exam still needs every lesson passed |
+| Skip lesson: confirm first, no XP, completion or mastery credit, shown as Skipped, reopenable, saved with the account | ✅ | `skip.test.js`, `e2e/skip.js`. The unit exam still needs every lesson passed, and skipping stays within one unit at a time |
 | Learn: curriculum progress as passed, in progress, skipped, not started, not yet available; units grouped into 8 stages with per-stage progress | ✅ | `progress.test.js`, smoke at 4 widths. The “more units are being written” placeholder is gone |
 | Progressive simulated capital: $1,000 start, level rewards up to $50,000, each credited once, history kept, reset cannot farm it | ✅ | `capital.test.js` (7 tests). Older accounts keep $10,000. Drill XP is not capped, so drills also move learners toward capital rewards: 👤 decide whether to cap |
 | Market of the Day lives on Markets, with why it matters, a related lesson, an optional question and source links | ✅ | `engage.test.js`, `e2e/engage.js`. Home links to it |

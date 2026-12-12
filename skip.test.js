@@ -49,3 +49,15 @@ test('skips survive a save and reload, and older records get an empty skipped li
   const old = TQ.migrate({done:[], passed:[]}); assert.deepEqual(old.lskip, []);
   assert.deepEqual(TQ.view(back, Date.now(), 'UTC').lskip, [0]);
 });
+
+test('skipping stays within one unit: lessons skipped in an earlier unit must be passed before skipping in the next', () => {
+  const s = TQ.fresh();
+  for (let i=0;i<10;i++) assert.ok(!TQ.act(s,'lessonSkip',{i, confirm:true}).error);
+  assert.equal(TQ.frontier(s), 10);
+  assert.equal(TQ.view(s, Date.now(), 'UTC').skipOwed, 0);
+  assert.match(TQ.act(s,'lessonSkip',{i:10, confirm:true}).error, /skipped in Unit 1/);
+  assert.ok(!pass(s,10).error, 'the first lesson of the next unit can still be passed');
+  for (let i=0;i<10;i++) assert.ok(!pass(s,i).error);
+  assert.equal(TQ.view(s, Date.now(), 'UTC').skipOwed, null);
+  assert.ok(!TQ.act(s,'lessonSkip',{i:11, confirm:true}).error, 'skipping is allowed again once Unit 1 is passed');
+});
