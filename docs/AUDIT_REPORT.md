@@ -60,7 +60,7 @@ No critical security hole was found: no account takeover, injection or cross-use
 | M6 | There is no restore procedure or restore test for backups. | Database | Fixed: restore steps in `docs/PRODUCTION.md`. The restore is tested in `production.test.js`. |
 | M7 | Teenagers aged 13–17 can create accounts with no parental notice. Premium describes a monthly price with no guardian step. Possibly in scope: state teen-privacy laws, the UK Age Appropriate Design Code, app-store rules. | Legal, minors | Documented in `docs/legal/MINORS_REVIEW.md` for counsel. In the app: signup notes that under-18s should ask a parent or guardian, and Premium cannot be bought. Decisions on guardian consent remain: 👤⚖️. |
 | M8 | Wrong-answer options in Units 1–24, 39–56 and 66–74 were lengthened to pass an answer-length check and may now read as obviously wrong. Units 49–56 contain some joke options. | Curriculum quality | Outstanding: a content review task. Not a functional fault. |
-| M9 | No automated accessibility scan runs in the test suite (axe-core is not installed). Earlier passes were manual. | Accessibility | Outstanding: needs axe-core as a dev dependency (👤), plus a manual screen-reader pass. |
+| M9 | No automated accessibility scan runs in the test suite (axe-core is not installed). Earlier passes were manual. | Accessibility | Partly fixed: axe-core run by hand on 2026-12-10 and 2026-12-12, no WCAG A/AA violations (`docs/ACCESSIBILITY_REVIEW.md`). Not in CI: needs Playwright and axe-core as dev dependencies 👤. |
 
 ### Low
 

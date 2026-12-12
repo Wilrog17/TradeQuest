@@ -61,7 +61,7 @@ Mark the owner's and any staff accounts as test accounts so they are left out of
 |---|---|---|---|
 | T1 | Understand the landing page | Tester can say in one sentence what TradeQuest is and that trading is simulated | Exit questions |
 | T2 | Sign up | Account created without help | `signup` count vs testers invited |
-| T3 | Onboarding | Welcome card finished or skipped | `onboarding_done` / `onboarding_skip` |
+| T3 | Onboarding | Welcome card used: "Start lesson 1" or "Got it" | `onboarding_done` (started lesson 1) / `onboarding_skip` (chose Got it) |
 | T4 | First lesson and knowledge check | Passed on the first or second try | `lesson_pass`; Learning → "Passed a lesson" |
 | T5 | Simulated trade | At least one trade | `trade`; "Traders" |
 | T6 | Portfolio and history | Tester finds both | Exit questions |

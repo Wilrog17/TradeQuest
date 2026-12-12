@@ -12,6 +12,8 @@ Nothing in this folder has been posted anywhere. The owner approves every piece 
 | Prices | **Simulated** by TradeQuest's own simulator. Not live, not delayed, not historical |
 | Starting money | $1,000 of simulated cash, with more unlocked as you level up |
 | Premium | $4.99/month, planned. Adds extra practice drills, chart overlays and portfolio insights. **Not on sale during the beta**; a free 7-day preview needs no payment details |
+| XP | Mostly from lessons, checks and exams; daily missions and weekly challenges add some (one mission is "place a practice trade"). Trading gains or losses never earn XP |
+| Sources | All 800 lessons list official sources (for example Investor.gov, IRS.gov) |
 | Who it is for | Ages 13 and up; under-18s need a parent or guardian's agreement |
 | Status | Closed beta, invitation only |
 
@@ -52,7 +54,7 @@ Nothing in this folder has been posted anywhere. The owner approves every piece 
 >
 > **Practise without risk.** Start with $1,000 of simulated cash and unlock more as you level up. Buy and sell 90 Nasdaq-listed names and 6 fictional practice companies at prices from TradeQuest's own simulator. They are not real market prices, and nothing you do can gain or lose real money.
 >
-> **Keep going.** XP, levels, streaks and daily missions reward learning, not trading.
+> **Keep going.** XP, levels, streaks and daily missions encourage steady learning. Gains or losses in the practice market never earn XP.
 >
 > **Free.** Every unit, lesson, check and exam is free. A Premium plan with extra practice tools is planned for later.
 >

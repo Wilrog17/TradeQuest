@@ -71,10 +71,7 @@ Related documents: `docs/AUDIT_REPORT.md` (findings), `docs/SECURITY_PRIVACY_REL
 
 ## 3. In progress
 
-| Item | Pri | Status | Evidence | Remaining | Depends on |
-|---|---|---|---|---|---|
-| Personal learning statistics with charts (earlier plan, Phase 6) | P3 | Not started in code | — | Build after the beta | Owner priority |
-| Simulated investing challenges (earlier plan, Phase 7) | P3 | Not started; listed as planned on Plans | — | Build after the beta | Owner priority |
+Nothing is in progress: every item started in this round is either in section 1 or 2, or listed below as outstanding.
 
 ## 4. Outstanding
 
@@ -83,8 +80,11 @@ Related documents: `docs/AUDIT_REPORT.md` (findings), `docs/SECURITY_PRIVACY_REL
 | Review distractors lengthened to pass the answer-length check (Units 1–24, 39–48) (audit M8) | P1 | Not done | 12 validator warnings | A careful read; beta feedback will help | — |
 | Unit 2 and 3 yearly figures (tax brackets, FICA base, FDIC/NCUA limits, SHED); Unit 2 lesson 9 add FTC identity-theft source | P1 | Not done | — | Check against sources | — |
 | Re-check the Nasdaq company list (delistings, ticker changes) | P1 | Not done since 2026-12-11 | — | Download `nasdaqlisted.txt`, re-run `catalog.test.js` | — |
-| Browser tests and axe in CI | P2 | Not done | — | Add Playwright and axe-core as dev dependencies (owner OK: section 5) | Owner |
+| Browser tests and axe in CI; `npm run e2e` currently relies on a machine with Playwright already installed (it is not in `package.json`) | P2 | Not done | — | Add Playwright and axe-core as dev dependencies (owner OK: section 5) | Owner |
 | scrypt cost review (audit L1) | P3 | Not done | — | Benchmark on the host | Hosting |
+| Personal learning statistics with charts (earlier plan, Phase 6) | P3 | Not started | — | Build after the beta | Owner priority |
+| Simulated investing challenges and advanced scenarios (earlier plan, Phase 7; listed as planned on Plans) | P3 | Not started | — | Build after the beta | Owner priority |
+| Earlier plan Phases 8–10 (Premium review, polish, final QA): largely covered by this round, not tracked separately | P3 | Partly covered | This checklist | Close out or re-plan | Owner |
 | Remove old zip files from git history | P3 | Not done | — | Needs a history rewrite: owner approval | Owner |
 
 ## 5. Requires your approval or decision 👤

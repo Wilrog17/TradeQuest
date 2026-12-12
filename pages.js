@@ -34,7 +34,7 @@
     <header class="lp-top"><div class="brand">TradeQuest</div><span class="tag">BETA</span></header>
     <section class="lp-hero"><div class="lp-copy"><h1>Learn investing. Practise with simulated money.</h1>
       <p class="lp-lead">Short lessons, quick checks and a practice market, for teens and adults who are new to investing. Free.</p>
-      <ul class="lp-points"><li>80 units, from saving basics to reading a company’s numbers</li><li>A practice portfolio with simulated prices: no real money, ever</li><li>XP, levels and streaks that reward learning, not trading</li></ul></div>
+      <ul class="lp-points"><li>80 units, from saving basics to reading a company’s numbers</li><li>A practice portfolio with simulated prices: no real money, ever</li><li>XP, levels and streaks for steady learning. Gains or losses in the practice market never earn XP</li></ul></div>
       <div class="lp-form">${form}</div></section>
     <section class="lp-grid">
       <div class="card"><h2>How learning works</h2><ol><li><b>Read</b> a short lesson, one idea per screen.</li><li><b>Check</b> yourself with a 5-question knowledge check.</li><li><b>Unlock</b> the next lesson, and a unit exam after ten lessons.</li></ol><p class="mut">Each lesson links to official sources such as Investor.gov and IRS.gov.</p></div>

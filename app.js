@@ -766,7 +766,7 @@ document.addEventListener('click', async e => {
     if (r) { await openLesson(r.next<800 && V.written.includes(r.next) ? r.next : i); say(`Lesson skipped: no XP was given. It is marked Skipped on the Learn page, and you can come back to it any time.`, 'info'); render(); } }
   else if (a==='continue') { if (V.frontier<800) await openLesson(V.frontier); }
   else if (a==='continueOrReview') { await openLesson(V.frontier<800 ? V.frontier : (V.done[(new Date().getDate()*7)%Math.max(1,V.done.length)] ?? 0)); }
-  else if (a==='onboardStart' || a==='onboardDone') { V.prefs={...(V.prefs||{}), onboarded:true}; track('onboarding_done'); await call('prefs',{onboarded:true}); if (a==='onboardStart') { await openLesson(0, false); } }
+  else if (a==='onboardStart' || a==='onboardDone') { V.prefs={...(V.prefs||{}), onboarded:true}; track(a==='onboardStart'?'onboarding_done':'onboarding_skip'); await call('prefs',{onboarded:true}); if (a==='onboardStart') { await openLesson(0, false); } }
   else if (a==='report') { fbRef=/^[0-9a-f]{12}$/.test(v)?v:''; fbScreen=route(); fbSent=false; location.hash='#feedback'; return; }
   else if (a==='claim') { justClaimed=v; setTimeout(()=>{ justClaimed=null; }, 900); await call('claimMission',{id:v}); }
   else if (a==='claimWeekly') await call('claimWeekly');

@@ -229,7 +229,7 @@ Closed beta and owner tools
 Tests
 
 * npm test: unit, API, security, persistence and beta tests (no browser needed).
-* npm run e2e: 14 browser suites with Playwright and Chromium, including e2e/launch.js (15 beta scenarios at 390, 820 and 1440 px).
+* npm run e2e: 14 browser suites, including e2e/launch.js (15 beta scenarios at 390, 820 and 1440 px). Needs Playwright, which is not in package.json yet: install it once with `npm i --no-save playwright && npx playwright install chromium` (adding it as a dev dependency is waiting for approval; see docs/LAUNCH_CHECKLIST.md).
 * npm run curriculum:validate: checks all 80 units.
 
 Security and Privacy
