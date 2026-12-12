@@ -290,7 +290,7 @@ const lessons = [
     c('A', 'A share with simulated beta 1.3 on a −2% whole-market day. Roughly how much might it fall?', 'product', [1.3, 2], 'num1', [2, 3.3, 1.5], ok => `Multiply beta by the market move: 1.3 × 2 = about ${ok}%.`),
     c('A', 'Holdings: 30% beta 1.4, 50% beta 0.8, 20% cash. What is the portfolio beta?', 'weighted', [[[30, 1.4], [50, 0.8], [20, 0]]], 'num1', [2.2, 1.1, 0.7], ok => `Weight each beta: 0.3 × 1.4 + 0.5 × 0.8 + 0.2 × 0 = ${ok}.`),
     q('A', 'scenario', 'Your estimate said −2.4%, but your portfolio fell 4%. What explains the gap?', 'Company-specific moves', ['Beta must be useless for every purpose', 'Cash fell', 'The market rose'], 'Company news adds moves that beta doesn’t capture.'),
-    q('A', 'scenario', 'Two practice shares fell on the same day after Whole market news. What fits?', 'Market risk hit both', ['Each had its own bad news', 'A display error', 'Nothing happened'], 'Whole-market news moves all companies together.'),
+    q('A', 'scenario', 'Two practice shares fell on the same day after whole-market news. What fits?', 'Market risk hit both', ['Each had its own bad news', 'A display error', 'Nothing happened'], 'Whole-market news moves all companies together.'),
     q('N', 'reasoning', 'Why compare your estimate with what actually happened?', 'To learn what beta misses', ['To change the prices', 'To earn fees', 'It is required'], 'The gap shows the role of company-specific moves.'),
     q('N', 'reasoning', 'What can your TradeQuest beta exercise show you?', 'Intuition, not proof about real markets', ['Exact real-world betas for listed firms', 'Future prices', 'Your tax bill'], 'The market is simulated, so it builds intuition, not real-world evidence.')
   ]

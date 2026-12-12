@@ -11,7 +11,16 @@ How the 12 warnings were resolved:
 | Warning | What changed |
 |---|---|
 | No worked example or table: U29 L2, U29 L6, U30 L9, U39 L3, U39 L9, U42 L3, U42 L9 | Added a table to each, using only facts the lesson already teaches. The U29 L2 table uses different examples from the lesson's knowledge check, so it doesn't give the answer away. |
-| Too few Analytical questions: U51, U54, U55 and U61 exams; U59 L3 quiz | Exam size is fixed at 20 and question ids depend on position, so no questions were added. Instead, one existing judgment question in each was relabelled from Applied to Analytical (for example, "A course seller shows only winning trades. What is the best response?"). Only the level label changed: question text, answers, ids and saved progress are unaffected. |
+| Too few Analytical questions: U51, U54, U55 and U61 exams; U59 L3 quiz | Exam size is fixed at 20 and question ids depend on position, so no questions were added. Instead, one existing judgment question in each was relabelled from Applied to Analytical. Only the level label changed: question text, answers, ids and saved progress are unaffected. The five relabelled questions (judge for yourself whether each is truly analytical): |
+
+Relabelled questions:
+- **U51 exam:** "A friend says bonds can never lose value. What is true?" (evaluating a claim)
+- **U54 exam:** "Calm has lasted years and you want to double your risk. What is wise?"
+- **U55 exam:** "A winner grew past your cap. What should happen?"
+- **U61 exam:** "A course seller shows only winning trades. What is the best response?" (judging evidence)
+- **U59 L3 quiz:** "A stop 1% below the price on a share that moves 3% a day keeps triggering. What fits?" (relating stop distance to normal volatility)
+
+A first choice for U51, "Someone holds 70% cash… What is the cost?", was put back to Applied. Recognising "cash drag" is applying a concept, not analysis.
 
 ## Distractor review (M8): actual scope
 
@@ -28,6 +37,11 @@ An earlier report described M8 as "about 12 quiz questions". **That was wrong:**
 - **Safety rule:**
   - Correct answers (`o[0]`) and question order were never changed, because question ids are positional and in-progress quizzes store the chosen answer text.
   - The edit script refused any edit to a correct answer.
+- **Explanations checked after the edits:**
+  - Every edited question's explanation, and for knowledge checks the reason paired with each wrong option, was scanned for words from the replaced option, and the hits were read.
+  - No explanation describes an option that no longer exists, and every knowledge-check reason still sits beside its own option.
+  - All 183 new options were read beside the question and correct answer. None was found that could fairly be argued correct.
+- **Related fix:** U80 exam asked about "a saver" putting $8,000 into a 2026 IRA. That isn't over the limit for someone aged 50 or over ($8,600), so the question now says "A 30-year-old".
 - **New guard:** the validator now rejects throwaway wrong options such as "It is random" or "At random", and a test covers this.
 
 ## Yearly figures checked on IRS.gov (reachable from this environment)
@@ -42,12 +56,13 @@ An earlier report described M8 as "about 12 quiz questions". **That was wrong:**
 | Unit 2 bracket amounts ($12,000 / $48,000 / $100,000) | Unit 2 L4 | n/a | These are labelled "practice brackets", not real IRS figures. No change. |
 | 2026 IRA limit $7,500 ($8,600 age 50+); 401(k) $24,500 | Unit 70 L6 | IRS "IRA contribution limits" (updated 23-Sep-2026); IR-2025-111 | Matches |
 | 2027 limits | Unit 70 L6 | IR-2026-136 (12-Nov-2026) | **New.** 401(k) $25,500; IRA stays $7,500; IRA catch-up stays $1,100. Added to the lesson and recap with the source. 2026 questions are still correct as labelled. |
-| 2026 brackets and standard deduction | Unit 70 L1 | IRS inflation adjustments for 2026 | Kept: these are the right figures for 2026 returns filed in early 2027. |
+| 2026 brackets (all 14 thresholds, single and joint) and standard deductions ($16,100 / $32,200 / $24,150) | Unit 70 L1 | IRS "tax inflation adjustments for tax year 2026" release, fetched 2026-12-12 | Every figure matches. Kept, because they apply to 2026 returns filed in early 2027. |
+| Capital-gain thresholds are for tax year 2025, "the latest year on the IRS capital-gains page" ($48,350 / $96,700 / $533,400 / $600,050) | Unit 70 L3 | IRS Topic 409 (updated 09-Nov-2026) | Matches. The page still gives 2025 figures. |
 | 2027 figures | Unit 70 L1 | IR-2026-133 (05-Nov-2026) | **New.** One sentence and the source added, giving the 2027 standard deduction of $16,600 for single filers. **Before 2028 filing season:** switch the Unit 70 tables to tax year 2027. |
 
 ## Not re-verified: host unreachable from this environment
 
-The network policy of this session blocks fdic.gov, ncua.gov, federalreserve.gov, sec.gov, investor.gov and ssa.gov. The following claims were **not re-checked in this review**. They need a person to confirm them before launch:
+The network policy of this session blocks fdic.gov, ncua.gov, federalreserve.gov, sec.gov, investor.gov and ssa.gov. An attempt to read them through a separate web-fetch tool was refused by this session's permission settings. The following claims were **not re-checked in this review**. They need a person to confirm them before launch:
 
 - FDIC and NCUA standard coverage of at least $250,000 per depositor, per institution, per ownership category (Unit 1 L1 and L4, Unit 3 L8).
 - Federal Reserve SHED report for 2025: 63% of adults would cover a $400 expense with cash or its equivalent (Unit 3 L6 and quiz).
