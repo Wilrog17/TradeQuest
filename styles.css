@@ -600,3 +600,18 @@ label.q:has(input:checked){background:var(--em-wash);box-shadow:inset 0 0 0 1px 
 .skip-confirm li{margin:4px 0}
 .lesson-btn.skipped .ln{color:var(--amb)}
 .skip-tag{color:var(--amb)}
+/* Curriculum progress (Learn). Segment colours validated for colour-blind separation on both themes. */
+:root{--cv-pass:#22b97c;--cv-prog:#4f9fef;--cv-skip:#c99232}
+:root[data-theme="light"]{--cv-pass:#087a50;--cv-prog:#1f6fbf;--cv-skip:#b07400}
+.cstat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px;margin:12px 0}
+.cstat{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border:1px solid var(--stroke);border-left:4px solid var(--line);border-radius:10px;background:var(--well)}
+.cstat.cs-pass{border-left-color:var(--cv-pass)}.cstat.cs-prog{border-left-color:var(--cv-prog)}.cstat.cs-skip{border-left-color:var(--cv-skip)}
+.cs-n{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--fg)}
+.cs-l{font-weight:600;color:var(--fg)}.cs-s{font-size:12px}
+.cbar{display:flex;gap:2px;height:10px;border-radius:999px;background:var(--well);overflow:hidden;margin:4px 0 6px}
+.cbar span{display:block;height:100%;min-width:4px}.cbar span:last-child{border-radius:0 4px 4px 0}
+.cb-pass{background:var(--cv-pass)}.cb-prog{background:var(--cv-prog)}.cb-skip{background:var(--cv-skip)}
+.tag.st-complete{color:var(--em)}.tag.st-inProgress{color:var(--cv-prog)}.tag.st-upcoming{color:var(--mut)}.tag.st-notStarted{color:var(--mut)}
+.ph-bar{grid-column:1/-1;display:block}.ph-bar .bar{margin:2px 0 0}.ph-c{white-space:nowrap}
+@media(max-width:600px){.cstat-grid{grid-template-columns:1fr 1fr;gap:6px}.cstat{padding:8px 10px}.cs-n{font-size:18px}.cs-s{font-size:11.5px}
+  .cstat.cs-na{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:4px 8px}}

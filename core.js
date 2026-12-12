@@ -375,6 +375,23 @@ function motd(s, day) {
 const motdCorrect = day => { const ids = motdIds(), n = dayNum(day), l = LESSONS[ids[(n*37) % ids.length]];
   const rand = seeded(n), qs = l.quiz.filter(x=>x.level==='F'), x = (qs.length ? qs : l.quiz)[Math.floor(rand()*(qs.length||l.quiz.length))]; return x; };
 
+/* Curriculum progress, counted from the curriculum itself: 80 units in 8 stages, 10 lessons per unit. "Available"
+   means published (written) lessons; "not yet available" is the rest. Passed, in progress and skipped never overlap. */
+function curriculum(s) {
+  const U = UNITS.length, per = KINDS.length, total = U*per, stagesOf = NAMES.length, perStage = U/stagesOf;
+  const started = i => !cleared(s,i) && !skippedLesson(s,i) && (((s.lsteps||{})[i]||[0,0])[1]>0 || !!(s.qhold||{})[i] || (s.pending && s.pending.kind==='quiz' && s.pending.i===i));
+  const count = ids => { const pub = ids.filter(i=>LESSONS[i]);
+    return {total:ids.length, published:pub.length, notAvailable:ids.length-pub.length, passed:pub.filter(i=>s.done.includes(i)).length,
+      inProgress:pub.filter(started).length, skipped:pub.filter(i=>skippedLesson(s,i)).length}; };
+  const range = (a,n) => Array.from({length:n},(_,k)=>a+k), done = unitsDone(s);
+  const stages = NAMES.map((name,k) => { const units = range(k*perStage, perStage), c = count(units.flatMap(u=>range(u*per, per)));
+    const status = !c.published ? 'upcoming' : c.passed===c.total ? 'complete' : (c.passed||c.inProgress||c.skipped) ? 'inProgress' : 'notStarted';
+    return {name, first:units[0], last:units[units.length-1], units:units.length, unitsPublished:units.filter(u=>LESSONS[u*per]).length,
+      unitsComplete:units.filter(u=>done.includes(u)).length, ...c, status}; });
+  return {units:U, lessonsPerUnit:per, ...count(range(0,total)), unitsPublished:range(0,U).filter(u=>LESSONS[u*per]).length,
+    unitsComplete:done.length, examsPassed:realExams(s).length, started:range(0,total).filter(i=>LESSONS[i]&&started(i)), stages};
+}
+
 /* Lessons passed in each written unit, and the units with all ten passed. */
 const unitCounts = s => { const c = {}; for (const i of s.done) if (LESSONS[i]) c[Math.floor(i/10)] = (c[Math.floor(i/10)]||0)+1; return c; };
 const unitsDone = s => Object.entries(unitCounts(s)).filter(([,n])=>n===10).map(([u])=>+u);
@@ -415,7 +432,7 @@ function view(s, now, tz) {
     checksOpen:Object.fromEntries([...Object.entries(qhold||{}).map(([i,q])=>[i, Object.keys(q.given).length]), ...(pending && pending.kind==='quiz' ? [[pending.i, Object.keys(pending.given||{}).length]] : [])].filter(x=>x[1]>0)),
     checksOf:Object.fromEntries([...Object.entries(qhold||{}).map(([i,q])=>[i, q.ids.length]), ...(pending && pending.kind==='quiz' ? [[pending.i, pending.ids.length]] : [])]),
     quizRule:{size:QUIZ_N, pass:QUIZ_PASS, attemptsPerQuestion:1}, examRule:{size:EXAM_N, pass:EXAM_PASS, attemptsPerSitting:1},
-    courses:NAMES, units:UNITS, kinds:KINDS, companies:COMPANIES, passMark:PASS};
+    curriculum:curriculum(s), courses:NAMES, units:UNITS, kinds:KINDS, companies:COMPANIES, passMark:PASS};
 }
 
 /* Every change to a learner's record goes through here. Mutates s. */
@@ -687,6 +704,6 @@ function perfTimes(range, now, startT) {
   if (times[0]>from) times.unshift(from);
   return times;
 }
-const TQ = {missions, weekly, weekKey, motd, MISSION_XP, WEEKLY_XP, FEATURES, PREVIEW_DAYS, PREMIUM_PRICE, lessonSteps, level, unitsDone, ACHIEVEMENTS, MAP, fresh, migrate, CV, PUBLISHED_IN, TIPS, extendStreak, streakView, REST, canon, performance, perfTimes, PERF_RANGES, START_CASH, MAX_QTY, view, act, age, entitlement, frontier, career, Q, COMPANIES, DRILLS, DAY, LESSONS, EXAMS, QUIZ_N, QUIZ_PASS, EXAM_N, EXAM_PASS};
+const TQ = {curriculum, missions, weekly, weekKey, motd, MISSION_XP, WEEKLY_XP, FEATURES, PREVIEW_DAYS, PREMIUM_PRICE, lessonSteps, level, unitsDone, ACHIEVEMENTS, MAP, fresh, migrate, CV, PUBLISHED_IN, TIPS, extendStreak, streakView, REST, canon, performance, perfTimes, PERF_RANGES, START_CASH, MAX_QTY, view, act, age, entitlement, frontier, career, Q, COMPANIES, DRILLS, DAY, LESSONS, EXAMS, QUIZ_N, QUIZ_PASS, EXAM_N, EXAM_PASS};
 if (typeof module!=='undefined') module.exports = TQ; else root.TQ = TQ;
 })(this);

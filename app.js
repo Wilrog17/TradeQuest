@@ -26,6 +26,12 @@ const tone = n => n<0?'down':'up';
 const plural = (n,w) => `${n.toLocaleString('en-US')} ${w}${n===1?'':'s'}`;
 const say = (text, kind='ok') => { msg=text; msgKind=kind; };
 const cleared = i => V.done.includes(i) || V.passed.includes(i) || (V.skipped.includes(Math.floor(i/100)) && !V.written.includes(i));
+const STAGE_LABEL = {complete:'Complete', inProgress:'In progress', notStarted:'Not started', upcoming:'Not yet available'};
+const share = (n, of) => `${of ? Math.round(100*n/of) : 0}%`;
+const cstat = (label, n, sub, k) => `<div class="cstat cs-${k}" role="listitem"><span class="cs-n">${n.toLocaleString('en-US')}</span><span class="cs-l">${label}</span><span class="mut cs-s">${sub}</span></div>`;
+const unitTag = (u, ids) => { if (!V.lessonTitles[u]) return '<span class="tag st-upcoming">Not yet available</span>';
+  const p=ids.filter(i=>V.done.includes(i)).length; if (p===10) return `<span class="tag st-complete">${V.exams.includes(u)?'Complete · exam passed':'Lessons complete'}</span>`;
+  return p || ids.some(i=>skippedL(i) || V.curriculum.started.includes(i)) ? '<span class="tag st-inProgress">In progress</span>' : ''; };
 const skippedL = i => (V.lskip||[]).includes(i) && !cleared(i);
 const note = () => msg ? `<div class="note ${msgKind}" role="${msgKind==='err'?'alert':'status'}">${esc(msg)}</div>` : '';
 const quote = k => V.quotes.find(q=>q.symbol===k) || {symbol:k, error:'No quote'};
@@ -396,26 +402,35 @@ learn() {
     ${r.review.map((x,j)=>`<div class="card ${x.ok?'right':'wrong'}"><div class="row sp"><b>${j+1}. ${x.ok?'✓ Correct':'✗ Incorrect'}</b><span class="tag">${LEVEL[x.level]}</span></div><p>${x.q}</p><p class="mut">Your answer: ${x.chosen===null?'none':x.chosen}</p>${x.ok?'':`<p>Correct answer: <b>${x.correct}</b></p><p class="why">${x.why}</p>`}</div>`).join('')}`; }
   if (page?.type==='skip') return `${back}<h1 style="margin-top:14px">Skip test: ${V.courses[page.r.course]}</h1><p>Get ${V.passMark} of 10 right to skip this course. You can still open its lessons later.</p>${note()}${page.r.questions.map((q,j)=>`<div class="card"><h3>${j+1}. ${q.q}</h3>${radios('s'+j,q.options)}</div>`).join('')}<button class="btn" data-a="skipSubmit">Submit test</button>`;
   const f=V.frontier, cur=Math.min(Math.floor(f/100),7), pub=V.written, passedPub=pub.filter(i=>V.done.includes(i)).length;
-  const pubUnits=Object.keys(V.lessonTitles).map(Number), st=V.streak||{count:0};
+  const st=V.streak||{count:0}, C=V.curriculum;
   /* One unit with its lessons. Units without written content stay compact unless the learner is in one. */
   const unitCard = u => { const ids=V.kinds.map((_,l)=>u*10+l), d=ids.filter(cleared).length, written=!!V.lessonTitles[u];
-    return `<details class="card unit" data-u="${u}" ${ids.includes(f)?'open':''}><summary><span>Unit ${u+1}: ${esc(V.units[u])}</span><span class="mut">${written?`${ids.filter(i=>V.done.includes(i)).length}/10 passed`:'not written yet'}</span></summary>
+    return `<details class="card unit" data-u="${u}" ${ids.includes(f)?'open':''}><summary><span>Unit ${u+1}: ${esc(V.units[u])} ${unitTag(u, ids)}</span><span class="mut">${written?`${ids.filter(i=>V.done.includes(i)).length}/10 passed`:'not yet available'}</span></summary>
     <ol class="lessons">${ids.map((i,l)=>{ const sk=skippedL(i), open=cleared(i)||sk||i===f; return `<li><button class="lesson-btn ${V.done.includes(i)?'done':''}${sk?' skipped':''}" data-a="open" data-v="${i}" ${open?'':'disabled'}><span class="ln">${V.done.includes(i)?'✓':sk?'↷':l+1}</span>${esc((V.lessonTitles[u]||V.kinds)[l])}${i===f?' <span class="tag">NEXT</span>':''}${sk?' <span class="tag skip-tag">SKIPPED</span>':''}${V.checksOpen?.[i]?` <span class="tag kc-tag">CHECK ${V.checksOpen[i]}/${V.checksOf?.[i]||V.quizRule.size}</span>`:''}${open?'':' <span class="mut">locked</span>'}</button></li>`; }).join('')}</ol>
     <div class="row">${V.examUnits.includes(u)?`<button class="btn" data-a="exam" data-v="${u}" ${d===10?'':'disabled'}>${V.exams.includes(u)?'✓ Exam passed':'Unit exam'}</button>${d===10?'':'<span class="mut">Opens when all 10 lessons are passed.</span>'}`:'<span class="mut">This unit’s lessons and exam are still being written. Moving past it earns nothing.</span>'}</div></details>`; };
   return `<h1>Learn</h1>${note()}
-  <div class="card journey"><div class="row sp"><h3>Your progress</h3><span class="mut">${V.xp} XP${st.count?` · ${st.count}-day streak`:''}</span></div>
-    <p><b>${passedPub} of ${pub.length}</b> published lessons passed${V.exams.length?`, ${plural(V.exams.length,'unit exam')} passed`:''}.</p>${bar(passedPub, Math.max(1,pub.length))}
-    <p class="mut">${pubUnits.length===1?'Unit 1 is available now.':`Units ${pubUnits.map(u=>u+1).join(', ')} are available now.`} More units are being written and will appear here when they are ready.</p>
+  <div class="card journey"><div class="row sp"><h3>Your curriculum</h3><span class="mut">${V.xp} XP${st.count?` · ${st.count}-day streak`:''}</span></div>
+    <p class="mut">${C.units} units with ${C.lessonsPerUnit} lessons each: ${C.total.toLocaleString('en-US')} lessons in all${C.notAvailable?`. ${C.published.toLocaleString('en-US')} are available now`:', and all of them are available now'}.</p>
+    <div class="cstat-grid" role="list">
+      ${cstat('Passed', C.passed, `of ${C.published.toLocaleString('en-US')} available`, 'pass')}
+      ${cstat('In progress', C.inProgress, 'started, not passed', 'prog')}
+      ${cstat('Skipped', C.skipped, 'to come back to', 'skip')}
+      ${cstat('Not started', C.published-C.passed-C.inProgress-C.skipped, 'available to start', 'todo')}
+      ${cstat('Not yet available', C.notAvailable, C.notAvailable?'still being written':'every unit is published', 'na')}
+    </div>
+    <div class="cbar" role="img" aria-label="${C.passed} passed, ${C.inProgress} in progress, ${C.skipped} skipped, out of ${C.published} available lessons">${['pass','prog','skip'].map((k,n)=>{ const v=[C.passed,C.inProgress,C.skipped][n]; return v?`<span class="cb-${k}" style="width:${(100*v/Math.max(1,C.total)).toFixed(2)}%"></span>`:''; }).join('')}</div>
+    <p class="mut sm-note">${share(C.passed, C.published)} of available lessons passed · ${plural(C.unitsComplete,'unit')} of ${C.units} complete · ${plural(C.examsPassed,'unit exam')} passed</p>
     ${f<800?`<div class="row"><button class="btn" data-a="open" data-v="${f}">Continue: ${esc(nextLesson())}</button>${V.written.includes(f)?'':'<button class="btn alt" data-a="skip">Take a test to skip ahead</button>'}</div>`:'<p>You have reached the end of the lessons.</p>'}</div>
   <div class="card"><h3>Calculation drills</h3><p class="mut">Quick practice with made-up numbers. Each correct answer earns 5 XP.</p><div class="row">${V.drillKinds.filter(d=>!d[2]).map(([k,t])=>`<button class="btn alt sm" data-a="drill" data-v="${k}">${esc(t)}</button>`).join('')}</div>
     <div class="row sp" style="margin-top:12px"><b>Extra practice</b>${premTag}</div>${prem()?`<div class="row">${V.drillKinds.filter(d=>d[2]).map(([k,t])=>`<button class="btn alt sm" data-a="drill" data-v="${k}">${esc(t)}</button>`).join('')}</div>`:lockedCard('exercises')}</div>
-  <h2>Course map</h2>
+  <h2>Learning stages</h2><p class="mut">The ${C.units} units are grouped into ${C.stages.length} stages of ${C.stages[0].units} units, from foundations to advanced practice.</p>
   ${V.courses.map((c,ci)=>{ const units=[...Array(10)].map((_,j)=>ci*10+j), written=units.filter(u=>V.lessonTitles[u]), here=units.find(u=>Math.floor(f/10)===u);
     const show=[...new Set([...written, ...(here!==undefined&&!V.lessonTitles[here]?[here]:[])])].sort((a,b)=>a-b), soon=units.filter(u=>!show.includes(u));
     const wl=written.flatMap(u=>V.kinds.map((_,l)=>u*10+l)), wd=wl.filter(i=>V.done.includes(i)).length;
-    return `<details class="phase" data-u="p${ci}" ${ci===cur?'open':''}><summary><span class="ph-n">Phase ${ci+1}</span><span class="ph-t">${esc(c)}${V.skipped.includes(ci)?' <span class="tag">SKIPPED BY TEST</span>':''}</span><span class="mut">${written.length?`${wd}/${wl.length} lessons`:'Coming soon'}</span></summary>
+    const S=C.stages[ci];
+    return `<details class="phase" data-u="p${ci}" ${ci===cur?'open':''}><summary><span class="ph-n">Stage ${ci+1}</span><span class="ph-t">${esc(c)}${V.skipped.includes(ci)?' <span class="tag">SKIPPED BY TEST</span>':''} <span class="tag st-${S.status}">${STAGE_LABEL[S.status]}</span></span><span class="mut ph-c">${S.published?`${S.passed}/${S.published} lessons · ${S.unitsComplete}/${S.units} units`:'Not yet available'}</span><span class="ph-bar" aria-hidden="true">${bar(S.passed, Math.max(1,S.total))}</span></summary>
       ${show.map(unitCard).join('')}
-      ${soon.length?`<div class="soon"><p class="mut">${written.length?'Coming soon in this phase:':'Units in this phase, coming soon:'}</p><ul>${soon.map(u=>`<li>Unit ${u+1}: ${esc(V.units[u])}${[...Array(10)].every((_,l)=>cleared(u*10+l))?' <span class="mut">✓ moved past</span>':''}</li>`).join('')}</ul></div>`:''}
+      ${soon.length?`<div class="soon"><p class="mut">${written.length?'Not yet available in this stage:':'Units in this stage, not yet available:'}</p><ul>${soon.map(u=>`<li>Unit ${u+1}: ${esc(V.units[u])}${[...Array(10)].every((_,l)=>cleared(u*10+l))?' <span class="mut">✓ moved past</span>':''}</li>`).join('')}</ul></div>`:''}
     </details>`; }).join('')}`;
 },
 market() {

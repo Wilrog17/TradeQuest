@@ -31,6 +31,8 @@ const {createMailer} = require('../mailer');
     assert.ok(!xp, 'skipping gave no XP');
     await p.reload(); await p.waitForSelector('.eyebrow'); await p.evaluate(() => { location.hash = '#learn'; }); await p.waitForSelector('.lesson-btn.skipped');
     assert.match(await p.locator('.lesson-btn.skipped').first().innerText(), /SKIPPED/);
+    assert.equal((await p.locator('.cs-skip .cs-n').innerText()).trim(), '1', 'the Skipped count on Learn is 1');
+    assert.equal((await p.locator('.cs-pass .cs-n').innerText()).trim(), '0', 'a skip is not counted as passed');
     await p.click('.lesson-btn.skipped'); await p.waitForSelector('.eyebrow >> nth=0');
     assert.match(await p.locator('.eyebrow').first().innerText(), /lesson 1.*SKIPPED/si);
     assert.equal(await p.locator('[data-a=skipLesson]').count(), 0, 'a skipped lesson is not offered for skipping again');
