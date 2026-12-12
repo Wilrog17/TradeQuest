@@ -68,7 +68,7 @@ const lessons = [
     c('A', 'EPS is $4.00 and the dividend is $3.20 a share. What is the payout ratio?', 'pctOf', [3.2, 4], 'pct1', [125, 0.8, 20], ok => `Divide the dividend by EPS: $3.20 ÷ $4.00 = ${ok} of profit paid out.`),
     c('A', 'Net income is $500 million and dividends total $150 million. What is the payout ratio?', 'pctOf', [150, 500], 'pct1', [333.3, 70, 15], ok => `Divide dividends by net income: 150 ÷ 500 = ${ok} of profit paid out.`),
     q('A', 'scenario', 'A firm pays out 95% of profit and its profits swing widely. What is the risk?', 'A dividend cut', ['A share split', 'Lower taxes for owners', 'No risk'], 'A high payout leaves no cushion when profit falls.'),
-    q('A', 'scenario', 'A board raises the dividend only when sure it can keep it. What policy is this?', 'Stable, rising dividend', ['No dividend at all', 'Random payouts each year', 'Monthly buybacks'], 'Cautious, steady increases are a common dividend policy.'),
+    q('A', 'scenario', 'A board raises the dividend only when sure it can keep it. What policy is this?', 'Stable, rising dividend', ['No dividend at all', 'A fixed payout ratio', 'Monthly buybacks'], 'Cautious, steady increases are a common dividend policy.'),
     q('N', 'reasoning', 'Why do boards avoid cutting dividends?', 'Cuts signal trouble', ['Cuts are not allowed by law', 'Cuts raise taxes', 'Cuts add shares'], 'Investors often read a cut as a sign of weaker prospects.'),
     q('N', 'reasoning', 'Why isn’t a dividend guaranteed?', 'The board can change it', ['It is set by law each year', 'Banks guarantee it', 'It never changes'], 'Dividends depend on the board’s decisions and the firm’s results.')
   ]

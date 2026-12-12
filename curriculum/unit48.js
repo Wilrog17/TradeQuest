@@ -116,13 +116,13 @@ const lessons = [
   sources: [SRC.stocks, SRC.risk],
   quiz: [
     q('F', 'concept', 'What is lag in a moving average?', 'The delay before it reflects a turn', ['The fee for drawing it on a chart', 'The gap between bid and ask prices', 'The time a trade takes to settle'], 'Averages always trail the price because they use past closes.'),
-    q('F', 'concept', 'Which average is usually the smoothest?', 'A 200-day average', ['A 5-day average', 'A 10-day average', 'A 2-day average of closing prices'], 'More closes give a smoother line with less day-to-day noise.'),
+    q('F', 'concept', 'Which average is usually the smoothest?', 'A 200-day average', ['A 5-day average', 'A 10-day average', 'A 20-day average'], 'More closes give a smoother line with less day-to-day noise.'),
     c('A', 'One new close is what share of a 50-day average?', 'pctOf', [1, 50], 'pct1', [50, 0.5, 20], ok => `Divide one close by the 50 closes in the window: 1 ÷ 50 = ${ok}.`),
     q('A', 'scenario', 'A long-term investor checks a 5-day average daily. What is the problem?', 'It mostly tracks short-term noise', ['It is too slow to react to anything', 'It ignores all recent prices', 'It shows only volume, not price'], 'Short averages suit short horizons, not plans measured in decades.'),
     q('A', 'scenario', 'Why are 50- and 200-day averages so widely quoted?', 'Many people watch those lengths', ['They are required by regulators', 'They are mathematically perfect', 'They always predict turns'], 'Popularity, not special maths, makes them common.'),
     c('A', 'One new close is what share of a 10-day average?', 'pctOf', [1, 10], 'pct1', [1, 100, 0.1], ok => `Divide one close by the 10 closes in the window: 1 ÷ 10 = ${ok}.`),
     q('N', 'reasoning', 'Why is there no single best average length?', 'Each length suits a different horizon', ['All lengths give identical lines', 'Only one length is legal', 'Lengths change the share price'], 'The trade-off between speed and noise depends on your goal.'),
-    q('N', 'reasoning', 'Why do short averages give more false alarms?', 'They react to brief swings', ['They ignore recent prices', 'They use future prices', 'They are drawn by hand and so contain more errors'], 'Quick reactions catch noise as well as real turns.')
+    q('N', 'reasoning', 'Why do short averages give more false alarms?', 'They react to brief swings', ['They ignore recent prices', 'They use future prices', 'They use more data'], 'Quick reactions catch noise as well as real turns.')
   ]
 },
 {
@@ -204,7 +204,7 @@ const lessons = [
     c('A', 'Closes $20, $22 and $26 with weights 1, 2 and 3. What is the weighted average?', 'weighted', [[[1, 20], [2, 22], [3, 26]]], 'usd2', [22.67, 26, 142], ok => `Weight, add and divide by 6: (20 + 44 + 78) ÷ 6 = ${ok}.`),
     c('A', 'Closes $20, $22 and $26 with equal weights. What is the simple average?', 'weighted', [[[1, 20], [1, 22], [1, 26]]], 'usd2', [23.67, 26, 68], ok => `Add the three closes and divide by 3: $68 ÷ 3 = ${ok}.`),
     q('A', 'scenario', 'A trader wants an average that reacts faster to turns. Which might they choose?', 'An EMA', ['A longer SMA', 'A 200-day SMA', 'No average at all'], 'EMAs reduce lag compared with SMAs of the same length.'),
-    q('A', 'scenario', 'An EMA gives more false signals than an SMA in a choppy market. Why?', 'It reacts more to noise', ['It uses older prices', 'It is calculated only once a week on Fridays', 'It ignores closes'], 'Faster reaction means more response to brief swings.'),
+    q('A', 'scenario', 'An EMA gives more false signals than an SMA in a choppy market. Why?', 'It reacts more to noise', ['It uses older prices', 'It weights all prices equally', 'It ignores closes'], 'Faster reaction means more response to brief swings.'),
     q('N', 'reasoning', 'Why is neither an EMA nor an SMA best overall?', 'Each trades speed for noise differently', ['They always give identical lines', 'One of them is banned', 'Both predict prices exactly'], 'The right choice depends on your purpose.'),
     q('N', 'reasoning', 'Why does a weighted average sit closer to the latest price?', 'Recent prices count more', ['Old prices are deleted from the window entirely', 'It adds future prices', 'It uses only the highest prices in the window'], 'Extra weight pulls the average toward recent closes.')
   ]
@@ -299,7 +299,7 @@ const exam = [
   x(1, 'F', 'concept', 'Which pattern defines an uptrend?', 'Higher highs and higher lows', ['Lower highs and lower lows', 'Highs and lows in one band', 'One large up day'], 'Both peaks and dips step higher in an uptrend.'),
   xc(1, 'A', 'A share fell from $60 to $48 in a downtrend. What was the fall in percent?', 'pctChange', [60, 48], 'pct1', [12, 25, -12], ok => `Change divided by the start: (48 − 60) ÷ 60 = ${ok}.`),
   x(2, 'F', 'concept', 'What does an uptrend line connect?', 'Swing lows', ['Swing highs', 'Daily opens', 'Volume peaks'], 'Rising swing lows form the uptrend line.'),
-  x(2, 'N', 'reasoning', 'A trader says a trendline “must” hold. What is wrong with that view?', 'Prices can ignore any line', ['Lines set prices', 'Lines are official forecasts published by exchanges', 'Prices must touch lines'], 'Lines summarise the past path only; new prices can ignore them.'),
+  x(2, 'N', 'reasoning', 'A trader says a trendline “must” hold. What is wrong with that view?', 'Prices can ignore any line', ['Lines set prices', 'Lines are official forecasts', 'Prices must touch lines'], 'Lines summarise the past path only; new prices can ignore them.'),
   xc(3, 'A', 'Closes were $12, $13, $12.50, $14 and $13.50. What is the 5-day SMA?', 'weighted', [[[1, 12], [1, 13], [1, 12.5], [1, 14], [1, 13.5]]], 'usd2', [65, 14, 13.5], ok => `Add the five closes and divide by 5: $65 ÷ 5 = ${ok}.`),
   x(3, 'F', 'concept', 'Why does a moving average “move”?', 'New closes replace old ones each period', ['It changes exchanges', 'It moves prices', 'It follows trading volume rather than prices'], 'The window slides forward each period, dropping the oldest close.'),
   x(4, 'F', 'concept', 'What is the main cost of a long moving average?', 'More lag', ['More noise', 'Higher fees', 'Fewer closes'], 'Long averages are smooth but slow to turn.'),

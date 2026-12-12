@@ -120,7 +120,7 @@ const lessons = [
   sources: [SRC.finStatements, SRC.finraStatements],
   quiz: [
     q('F', 'concept', 'What does a DCF forecast first?', 'Free cash flow', ['The share price', 'The logo', 'Names of the staff'], 'A DCF begins with projected free cash flow.'),
-    q('F', 'concept', 'Why start from an average of recent years?', 'To smooth out swings', ['To raise the growth rate', 'To lower taxes', 'It is random'], 'One unusual year can distort the starting point.'),
+    q('F', 'concept', 'Why start from an average of recent years?', 'To smooth out swings', ['To raise the growth rate', 'To lower taxes', 'Recent years are always exact'], 'One unusual year can distort the starting point.'),
     c('A', 'Free cash flow is $80 million and grows 10% a year. What is it after 5 years, in millions?', 'fv', [80, 0.1, 5], 'num1', [120, 88, 400], ok => `Compound for five years: 80 × 1.10⁵ = ${ok} million.`),
     c('A', 'Free cash flow is $50 million and grows 6% a year. What is it after 3 years, in millions?', 'fv', [50, 0.06, 3], 'num1', [59, 53, 150], ok => `Compound for three years: 50 × 1.06³ = ${ok} million.`),
     q('A', 'scenario', 'Sales are forecast to grow 4% but cash flow 20% a year. What should you check?', 'Whether margins can rise that much', ['Nothing at all', 'The CEO’s age', 'Only the logo'], 'Cash growing far faster than sales needs a margin explanation.'),

@@ -182,7 +182,7 @@ const lessons = [
     c('A', 'The index rose 0.1% and a share rose 6.5%. How many points did it beat the index?', 'diff', [6.5, 0.1], 'num1', [6.6, 65, 0.1], ok => `Subtract the index move: 6.5 − 0.1 = ${ok} points, mostly company-driven.`),
     c('A', 'A share with beta 1.5 and a market fall of 2%. What move would beta suggest?', 'product', [-2, 1.5], 'pct1', [-0.5, -1.3, 3], ok => `Multiply the market move by beta: −2% × 1.5 = ${ok}, as a rough guide.`),
     q('A', 'scenario', 'The index rose 1.5% but one share fell 3%. What is likely?', 'Company-specific news', ['A market-wide fall', 'A data error', 'A rule change'], 'Moving against the market points to company factors.'),
-    q('A', 'scenario', 'Every share in your portfolio fell on a rate announcement. What drove it?', 'A market-wide force', ['Each company’s own news', 'Random chance only', 'Your broker’s error'], 'Rate news affects nearly all shares, so it is a market-wide force.'),
+    q('A', 'scenario', 'Every share in your portfolio fell on a rate announcement. What drove it?', 'A market-wide force', ['Each company’s own news', 'A sector-only problem', 'Your broker’s error'], 'Rate news affects nearly all shares, so it is a market-wide force.'),
     q('N', 'reasoning', 'Why compare a share’s move with an index?', 'To separate market and company effects', ['Indexes set share prices', 'It removes all risk', 'It guarantees gains'], 'The index shows what the market part was.'),
     q('N', 'reasoning', 'Why do shares tend to move together on big news?', 'Rates and the economy affect almost all firms', ['All firms have the same owners', 'Exchanges link their prices', 'Shares can’t move alone'], 'Broad forces change many companies’ values at once.')
   ]
@@ -298,7 +298,7 @@ const lessons = [
     c('A', 'A share fell 9% while the index fell 0.5%. How many points worse was the share?', 'diff', [9, 0.5], 'num1', [9.5, 18, 0.5], ok => `Subtract the index fall: 9 − 0.5 = ${ok} points, mostly company-specific.`),
     c('A', 'Volume was 3,600,000 shares against a normal 1,200,000. How many times normal?', 'ratio', [3600000, 1200000], 'num1', [0.3, 2400000, 4.8], ok => `Divide today’s volume by normal: 3,600,000 ÷ 1,200,000 = ${ok} times.`),
     q('A', 'scenario', 'A share fell 4% when the index fell 4% and there was no news. What is likely?', 'A market move; thesis unchanged', ['A broken thesis', 'Company fraud', 'A halt'], 'Moving with the market and no news suggests no business change.'),
-    q('A', 'scenario', 'After a real business change, what should you revisit?', 'Your value estimate and break points', ['Your favorite color', 'The exchange’s opening hours', 'Nothing at all'], 'Real business changes can change value, so the thesis needs a fresh look.'),
+    q('A', 'scenario', 'After a real business change, what should you revisit?', 'Your value estimate and break points', ['Only the latest share price', 'Your broker’s fee schedule', 'Nothing at all'], 'Real business changes can change value, so the thesis needs a fresh look.'),
     q('N', 'reasoning', 'Why check volume when reading a move?', 'Heavy volume shows broad participation', ['Volume sets the price', 'Volume is always constant', 'It removes risk'], 'A move on heavy volume reflects many traders acting.'),
     q('N', 'reasoning', 'Why not act on the size of a move alone?', 'Big moves can be noise or market-wide', ['Big moves are always signals', 'Size predicts tomorrow’s price', 'Small moves never matter'], 'Only business changes justify changing the plan.')
   ]
@@ -324,7 +324,7 @@ const exam = [
   x(8, 'F', 'concept', 'What is a trading halt?', 'A pause in trading in one share', ['A cancelled company', 'A broker’s holiday when its own clients can’t trade', 'A rule fixing prices'], 'Halts pause trading, often around major news.'),
   x(9, 'A', 'scenario', 'A share dips 1% on a quiet day with no news. What is it most likely?', 'Noise', ['A strong signal', 'A thesis break', 'A halt'], 'Small moves on quiet days with no news rarely mean much about value.'),
   x(9, 'N', 'reasoning', 'Why do long-run prices tend to follow earnings?', 'Owners are paid from what the business earns', ['Prices are set by profits by law', 'Earnings never change', 'Mood never matters'], 'Over time, value comes from cash the business produces.'),
-  x(10, 'A', 'scenario', 'A share falls with the market on no news. What does the checklist suggest?', 'The thesis may be unchanged', ['The thesis is broken', 'Sell every share at once before losses grow further', 'Company fraud'], 'A market-wide move with no company news rarely changes the business.'),
+  x(10, 'A', 'scenario', 'A share falls with the market on no news. What does the checklist suggest?', 'The thesis may be unchanged', ['The thesis is broken', 'Sell every share at once', 'Company fraud'], 'A market-wide move with no company news rarely changes the business.'),
   x(10, 'N', 'reasoning', 'Why decide on business changes, not move size?', 'Large moves can be market or noise', ['Large moves are always signals', 'Move size predicts value', 'Small moves are always ignored by serious investors'], 'Only real business changes justify changing the plan.')
 ];
 

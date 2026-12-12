@@ -179,8 +179,8 @@ const lessons = [
     c('A', 'Bands run from $95 to $105. How wide are they in dollars?', 'diff', [105, 95], 'usd2', [200, 1.11, 5], ok => `Subtract the lower band from the upper: $105 − $95 = ${ok}.`),
     q('A', 'scenario', 'Bands have narrowed to their tightest in a year. What is a fair reading?', 'A calm spell; a bigger move may follow', ['A rise is now certain, as squeezes always break upward', 'A fall is now certain', 'Trading has stopped'], 'Squeezes hint at a move but not its direction.'),
     q('A', 'scenario', 'A share hugs its upper band for weeks in a strong rally. What fits?', 'A powerful trend, not a sell rule', ['A guaranteed reversal', 'A broken indicator', 'Falling volatility'], 'Strong trends can ride a band for a long time.'),
-    q('N', 'reasoning', 'Why can’t bands tell you which way prices will break?', 'They measure swings, not direction', ['They are drawn randomly', 'They ignore prices', 'They are fixed by law'], 'Band width reflects volatility only, not direction.'),
-    q('N', 'reasoning', 'Why do some traders sell upper-band touches and others buy them?', 'Both reversals and trends happen', ['Only one view is legal', 'Bands give opposite readings', 'Touches are random'], 'Different markets reward different readings.')
+    q('N', 'reasoning', 'Why can’t bands tell you which way prices will break?', 'They measure swings, not direction', ['They use only volume', 'They ignore prices', 'They are fixed by law'], 'Band width reflects volatility only, not direction.'),
+    q('N', 'reasoning', 'Why do some traders sell upper-band touches and others buy them?', 'Both reversals and trends happen', ['Only one view is legal', 'Bands give opposite readings', 'Bands are calculated differently'], 'Different markets reward different readings.')
   ]
 },
 {
@@ -261,7 +261,7 @@ const lessons = [
     q('F', 'concept', 'Which set is the least redundant?', 'A moving average, RSI and volume', ['RSI, ROC and MACD', 'Three moving averages', 'Two RSIs with different lengths'], 'It mixes trend, momentum and volume, so each adds something.'),
     c('A', 'You use 6 indicators and 5 come from closing prices. What share is that?', 'pctOf', [5, 6], 'pct1', [1.2, 30, 16.7], ok => `Divide close-based tools by the total: 5 ÷ 6 = ${ok}.`),
     q('A', 'scenario', 'With 10 indicators, you always find one that supports your idea. What is happening?', 'Confirmation bias', ['Strong evidence', 'A broken chart', 'Perfect analysis'], 'Many tools make it easy to pick a supporter.'),
-    q('A', 'scenario', 'You can’t decide because indicators disagree. What helps most?', 'A short written plan for a few tools', ['Adding five more indicators', 'Trading on a coin flip', 'Waiting until every indicator agrees at once'], 'Clear rules for a few tools restore consistency.'),
+    q('A', 'scenario', 'You can’t decide because indicators disagree. What helps most?', 'A short written plan for a few tools', ['Adding five more indicators', 'Following the latest signal', 'Waiting until every indicator agrees at once'], 'Clear rules for a few tools restore consistency.'),
     c('A', 'You cut your indicators from 9 to 3. By what percent did you reduce them?', 'pctChange', [9, 3], 'pct1', [-6, 200, -33.3], ok => `Change divided by the start: (3 − 9) ÷ 9 = ${ok}.`),
     q('N', 'reasoning', 'Why can three agreeing momentum tools mislead?', 'They count the same evidence', ['Momentum is always wrong', 'Agreement is impossible', 'They use future data'], 'Shared inputs make agreement expected, not informative.'),
     q('N', 'reasoning', 'Why does the business matter more for long-term investors?', 'Value comes from profits over years', ['Indicators are banned', 'Businesses never change', 'Charts are always wrong'], 'Long horizons depend on what the company earns.')
@@ -309,7 +309,7 @@ const exam = [
   xc(5, 'A', 'Short average $41.30, long average $40.80. What is the MACD value?', 'diff', [41.3, 40.8], 'usd2', [82.1, -0.5, 5], ok => `Subtract the long average from the short: 41.30 − 40.80 = ${ok}.`),
   x(5, 'A', 'scenario', 'The MACD gap narrows while prices still rise. What fits?', 'Momentum is fading', ['Momentum is surging', 'Prices are falling', 'MACD is broken'], 'A narrowing gap means the short average is slowing.'),
   xc(6, 'A', 'A 20-day average is $50 with a ±8% envelope. Where is the upper line?', 'product', [50, 1.08], 'usd2', [58, 50.08, 46], ok => `Add 8% to the average: $50 × 1.08 = ${ok}.`),
-  x(6, 'N', 'reasoning', 'Why can’t bands predict the direction of a breakout?', 'They measure swings only', ['They are random', 'They use future prices', 'They are fixed by law'], 'Band width reflects volatility, not direction.'),
+  x(6, 'N', 'reasoning', 'Why can’t bands predict the direction of a breakout?', 'They measure swings only', ['They track volume, not price', 'They use future prices', 'They are fixed by law'], 'Band width reflects volatility, not direction.'),
   xc(7, 'A', 'OBV is 1,200,000. The next day closes higher on 300,000 shares. What is the new OBV?', 'sum', [1200000, 300000], 'int', [900000, 300000, 1200000], ok => `Up days add volume: 1,200,000 + 300,000 = ${ok}.`),
   x(7, 'N', 'reasoning', 'Why is OBV only a rough guide?', 'It labels all volume by the close', ['It ignores volume', 'It counts only buyers', 'It uses tomorrow’s close to label today'], 'Every trade had both a buyer and a seller.'),
   x(8, 'F', 'concept', 'Which describes bullish divergence?', 'Lower price low, higher indicator low', ['Higher price high, lower indicator high', 'Both rising together', 'A gap up'], 'Price fell lower, but the latest fall came with less force.'),

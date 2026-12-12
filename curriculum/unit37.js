@@ -38,7 +38,7 @@ const lessons = [
     c('A', 'A share costs $36 and EPS is $4. What is the P/E?', 'pe', [36, 4], 'num1', [144, 40, 0.1], ok => `Divide price by EPS: $36 ÷ $4 = ${ok}, typical of a value stock.`),
     q('A', 'scenario', 'A great company falls to a low P/E during a scare. Which label might it get?', 'Value', ['Growth', 'Bankrupt', 'No label'], 'Labels follow the price, so a cheap price brings a value label.'),
     q('A', 'scenario', 'A share is “growth” on one site and “blend” on another. Why?', 'Providers use different rules', ['One of the two sites is not allowed', 'The share split', 'Prices differ by law'], 'Each provider sets its own style definitions.'),
-    q('N', 'reasoning', 'Why don’t style labels show business quality?', 'They describe pricing', ['They measure profit only', 'They are random', 'They set taxes'], 'A label reflects how the market prices the share.'),
+    q('N', 'reasoning', 'Why don’t style labels show business quality?', 'They describe pricing', ['They measure profit only', 'They are set by the company', 'They set taxes'], 'A label reflects how the market prices the share.'),
     q('N', 'reasoning', 'Why do your own analysis after seeing a label?', 'Labels are rough summaries', ['Labels are always wrong about shares', 'It is required', 'It removes risk'], 'Growth, value and risk still need checking directly.')
   ]
 },

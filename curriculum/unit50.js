@@ -34,8 +34,8 @@ const lessons = [
   recap: ['Fundamentals study the business.', 'Technicals study price and volume.', 'Each has blind spots; neither predicts prices.'],
   sources: [SRC.finStatements, SRC.stocks],
   quiz: [
-    q('F', 'concept', 'Which data does fundamental analysis mainly use?', 'Financial statements', ['Candlestick patterns on daily charts', 'Volume bars', 'Moving averages'], 'Fundamentals come from a company’s sales, profits, debts and cash.'),
-    q('F', 'concept', 'What is a blind spot of technical analysis?', 'The business itself', ['Recent price trends and turning points', 'Trading volume', 'Price momentum'], 'Charts show how a share trades, not how the business is doing.'),
+    q('F', 'concept', 'Which data does fundamental analysis mainly use?', 'Financial statements', ['Candlestick patterns', 'Volume bars', 'Moving averages'], 'Fundamentals come from a company’s sales, profits, debts and cash.'),
+    q('F', 'concept', 'What is a blind spot of technical analysis?', 'The business itself', ['Recent price trends', 'Trading volume', 'Price momentum'], 'Charts show how a share trades, not how the business is doing.'),
     q('A', 'scenario', 'A share has a strong chart but the firm loses more money each year. What fits?', 'Check if excitement is driving it', ['Trust the chart, since losses never matter', 'Assume the losses will end', 'Ignore both views'], 'A strong chart can come from excitement about a weak business.'),
     c('A', 'A fictional firm earned $30 million with 10 million shares. What is its EPS?', 'eps', [30000000, 10000000], 'usd2', [0.3, 30, 300], ok => `Earnings divided by shares: $30m ÷ 10m = ${ok} per share.`),
     q('A', 'scenario', 'A great business has fallen 40% in a long slide. What does combining views suggest?', 'Check why before buying', ['Buy at once, because the business is great', 'Sell, as charts beat business', 'Wait for the share to double'], 'A good business can still slide for a reason worth knowing.'),
@@ -111,7 +111,7 @@ const lessons = [
     ]},
     {h: 'Match the tool to the plan', blocks: [
       {p: 'Problems start when the tool and the plan don’t match. A long-term investor who sells after a scary week of chart action is acting like a trader. A trader who holds a losing position “because the company is good” is acting like an investor without having done the research. Write down your horizon before you buy, and use the method that fits it. If your horizon changes, update your reasons too. TradeQuest’s practice portfolio lets you try both horizons without real money at risk.'},
-      chk('You plan to hold a share for 10 years. Which should matter most to you?', 'The business fundamentals', ['Yesterday’s candlestick pattern and its exact shape', 'This week’s RSI', 'Today’s volume'], ['A single candle says little about a decade.', 'Short-term momentum says little about ten years.', 'One day’s volume says little about long-run value.'], 'Over long horizons, how the business performs tends to dominate returns.')
+      chk('You plan to hold a share for 10 years. Which should matter most to you?', 'The business fundamentals', ['Yesterday’s candlestick pattern', 'This week’s RSI', 'Today’s volume'], ['A single candle says little about a decade.', 'Short-term momentum says little about ten years.', 'One day’s volume says little about long-run value.'], 'Over long horizons, how the business performs tends to dominate returns.')
     ]}
   ],
   terms: [['Time horizon', 'How long you plan to hold an investment.'], ['Plan drift', 'Changing horizon without changing your reasons.'], ['Context', 'Background that helps interpret the main evidence.']],
@@ -286,7 +286,7 @@ const lessons = [
   recap: ['Answer six lines before deciding.', 'Review every checklist, not just winners.', 'Practice results build judgment, not proof.'],
   sources: [SRC.finStatements, SRC.stocks, SRC.risk],
   quiz: [
-    q('F', 'concept', 'Which checklist line is a chart fact?', 'The 6M trend', ['Sales growth over several years', 'Profit margin', 'Your exit condition'], 'Trend comes from price history on the chart.'),
+    q('F', 'concept', 'Which checklist line is a chart fact?', 'The 6M trend', ['Sales growth', 'Profit margin', 'Your exit condition'], 'Trend comes from price history on the chart.'),
     q('F', 'concept', 'Why review every checklist, not just winners?', 'To judge the method fairly', ['Winners are less accurate', 'Losers are deleted anyway', 'It earns bonus XP'], 'Only reviewing winners hides what didn’t work.'),
     c('A', 'A fictional firm’s sales grew from $40 million to $56 million in 3 years. What yearly rate is that?', 'cagr', [40, 56, 3], 'pct1', [40, 13.3, 5.3], ok => `Compound annual growth from 40 to 56 over 3 years = ${ok} a year.`),
     c('A', 'Its profit is $7.84 million on sales of $56 million. What is the margin?', 'margin', [7.84, 56], 'pct1', [7.8, 0.1, 48.2], ok => `Profit divided by sales: 7.84 ÷ 56 = ${ok}.`),
@@ -305,7 +305,7 @@ const exam = [
   x(2, 'N', 'reasoning', 'Why can one year’s profit mislead?', 'One-off items can distort it', ['Profit is never reported yearly', 'Filings are always wrong', 'Profit can’t change'], 'Unusual gains or costs can make one year look unusual.'),
   x(3, 'F', 'concept', 'What can a chart show that statements can’t?', 'How investors reacted', ['What the firm owes', 'The firm’s sales', 'Its audit opinion'], 'Price and volume show the market’s response.'),
   x(3, 'A', 'scenario', 'A share you like slid for months on heavy volume. What should you do first?', 'Find out what others may know', ['Buy more, since lower is always better', 'Sell all shares', 'Ignore it'], 'A long, heavy slide is a prompt to investigate.'),
-  x(4, 'F', 'concept', 'For a 10-year holder, what usually matters most?', 'The business', ['This week’s candle shapes and colours', 'Today’s volume', 'The RSI'], 'Over long horizons, business results tend to dominate.'),
+  x(4, 'F', 'concept', 'For a 10-year holder, what usually matters most?', 'The business', ['This week’s candles', 'Today’s volume', 'The RSI'], 'Over long horizons, business results tend to dominate.'),
   x(4, 'N', 'reasoning', 'Why is selling a 10-year holding after one bad week a mismatch?', 'It uses a trader’s tool', ['It lowers risk', 'It follows the plan', 'It is required'], 'Short-term moves don’t fit a long-horizon plan.'),
   x(5, 'F', 'concept', 'In the two-step routine, what is the chart used for?', 'Checking mood and timing', ['Choosing the business', 'Proving value', 'Setting the dividend'], 'Fundamentals choose; the chart checks for strong reactions.'),
   xc(5, 'A', 'You bought 20 shares at $25 and 20 at $31. What is your average cost?', 'weighted', [[[20, 25], [20, 31]]], 'usd2', [56, 25, 31], ok => `Average the two equal purchases: (25 + 31) ÷ 2 = ${ok}.`),
@@ -318,7 +318,7 @@ const exam = [
   x(9, 'A', 'scenario', 'You credit momentum when up and fundamentals when down. What is this?', 'Story-fitting', ['Diversifying', 'Rebalancing', 'Hedging'], 'Choosing whichever method supports you is confirmation bias.'),
   x(9, 'N', 'reasoning', 'What does writing an exit condition in advance let evidence do?', 'Test your view', ['Guarantee a profit', 'Change the price', 'Satisfy your broker'], 'Exit conditions let evidence challenge you.'),
   x(10, 'F', 'concept', 'Which checklist line comes from the business side?', 'Profit margin', ['6M trend', 'Volume days', 'News markers'], 'Margins come from the income statement, the business side.'),
-  x(10, 'N', 'reasoning', 'Why don’t TradeQuest results prove anything about real markets?', 'Prices are simulated', ['Real markets are random', 'Checklists are wrong', 'Real shares never move'], 'Simulated prices build skill, not real-world evidence.')
+  x(10, 'N', 'reasoning', 'Why don’t TradeQuest results prove anything about real markets?', 'Prices are simulated', ['Real markets move more slowly', 'Checklists are wrong', 'Real shares never move'], 'Simulated prices build skill, not real-world evidence.')
 ];
 
 module.exports = {unit: 49, tier: 'compact', status: 'complete', title: 'Combining Technical and Fundamental Analysis', lessons, exam, sources: SRC};

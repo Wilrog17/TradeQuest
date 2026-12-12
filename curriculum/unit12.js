@@ -25,7 +25,7 @@ const lessons = [
     {h: 'Why use an exchange', blocks: [
       {p: 'Exchanges bring many buyers and sellers together, which improves liquidity and narrows spreads. They set rules for fair trading, monitor for manipulation and are overseen by the SEC. Companies listed on an exchange must meet standards and report regularly, which gives investors more information. In return, exchanges earn fees from trading, listing and selling market data.'},
       {table: {head: ['Exchange feature', 'Benefit to investors'], rows: [['Central order matching', 'Buyers and sellers find each other quickly'], ['Public price reporting', 'Everyone sees the same prices'], ['Trading rules and surveillance', 'Fairer, more orderly markets'], ['Listing standards', 'Minimum requirements for listed companies']]}},
-      chk('Two buy orders at the same price arrive at different times. Which usually fills first on an exchange?', 'The earlier order', ['The larger order', 'The later order', 'A random one'], ['Size does not usually beat time at the same price.', 'Later orders wait behind earlier ones at the same price.', 'Matching follows set rules, not chance.'], 'Exchanges usually rank orders by price, then by time, so the earlier order goes first.')
+      chk('Two buy orders at the same price arrive at different times. Which usually fills first on an exchange?', 'The earlier order', ['The larger order', 'The later order', 'The one from the bigger broker'], ['Size does not usually beat time at the same price.', 'Later orders wait behind earlier ones at the same price.', 'The broker’s size does not change the queue; time does.'], 'Exchanges usually rank orders by price, then by time, so the earlier order goes first.')
     ]}
   ],
   terms: [['Stock exchange', 'A regulated marketplace for trading listed shares.'], ['Matching engine', 'The system that pairs buy and sell orders.'], ['Transparency', 'Public reporting of prices and quotes.']],
@@ -210,7 +210,7 @@ const lessons = [
     c('A', 'The S&P 500 closed at 4,800. What level marks a 7% decline?', 'product', [4800, 0.93], 'num1', [336, 4500, 4740], ok => `Multiply the close by 1 − 0.07: 4,800 × 0.93 = ${ok}.`),
     q('A', 'scenario', 'A stock is halted just before a merger announcement. What should investors expect?', 'A price move on reopening', ['No change ever', 'The company to close', 'Automatic refunds'], 'Merger news usually changes the price once trading resumes.'),
     q('N', 'reasoning', 'Why might circuit breakers help in a panic?', 'They give time to assess', ['They guarantee recovery', 'They raise prices', 'They cancel losses'], 'Pausing lets investors absorb information instead of reacting in a rush.'),
-    q('N', 'reasoning', 'Why doesn’t a halt alone mean a company is in trouble?', 'Good news can trigger one', ['Halts are random', 'Halts are always good', 'Halts end the company'], 'Halts often precede big news, which can be positive or negative.')
+    q('N', 'reasoning', 'Why doesn’t a halt alone mean a company is in trouble?', 'Good news can trigger one', ['Only bad news triggers halts', 'Halts are always good', 'Halts end the company'], 'Halts often precede big news, which can be positive or negative.')
   ]
 },
 {
@@ -289,7 +289,7 @@ const lessons = [
   sources: [SRC.orders, SRC.stocks],
   quiz: [
     q('F', 'concept', 'In TradeQuest’s market, what kind of money is used?', 'Virtual money', ['Your bank balance', 'A credit card', 'A real brokerage account'], 'The market is a simulation that uses virtual cash only.'),
-    q('F', 'concept', 'Which belongs in a trade plan?', 'A reason to sell', ['A rumor source', 'A lucky number', 'A friend’s guess'], 'Deciding in advance what would make you sell keeps choices disciplined.'),
+    q('F', 'concept', 'Which belongs in a trade plan?', 'A reason to sell', ['A rumor source', 'A promise it can’t lose', 'A friend’s guess'], 'Deciding in advance what would make you sell keeps choices disciplined.'),
     c('A', 'A $20,000 simulated portfolio caps one stock at 5%. How much can go into it?', 'share', [20000, 5], 'usd', [100, 4000, 5000], ok => `Multiply the portfolio by the cap: 5% × 20,000 = ${ok}.`),
     c('A', 'You plan $1,500 for a stock priced at $60. How many shares is that?', 'ratio', [1500, 60], 'int', [90, 15, 60], ok => `Divide the amount by the price: 1,500 ÷ 60 = ${ok} shares.`),
     q('A', 'scenario', 'Tom bought a stock on a tip and has no idea why it fell. What habit would help?', 'Writing a trade plan', ['Trading more often', 'Ignoring results', 'Using bigger positions'], 'A written reason makes it possible to review whether the idea held up.'),
@@ -301,7 +301,7 @@ const lessons = [
 ];
 
 const exam = [
-  x(1, 'F', 'concept', 'How do exchanges usually rank orders at the same price?', 'By time received', ['By order size', 'At random', 'By broker name'], 'At the same price, the earliest order usually fills first.'),
+  x(1, 'F', 'concept', 'How do exchanges usually rank orders at the same price?', 'By time received', ['By order size', 'By lowest fees paid', 'By broker name'], 'At the same price, the earliest order usually fills first.'),
   x(1, 'N', 'reasoning', 'Why does public price reporting help investors?', 'Everyone sees one market', ['It hides trades', 'It sets profits', 'It removes risk'], 'Transparency lets all investors trade on the same price information.'),
   x(2, 'F', 'concept', 'Which is a well-known U.S. stock exchange?', 'The NYSE', ['The FDIC', 'The IRS', 'The CFPB'], 'The New York Stock Exchange is one of the major U.S. exchanges.'),
   x(2, 'A', 'scenario', 'A heavily promoted OTC stock has few public reports. What is the safest view?', 'Treat it as high risk', ['It is a sure gain', 'It is FDIC insured', 'It is SEC endorsed'], 'Thin information and hype are warning signs.'),

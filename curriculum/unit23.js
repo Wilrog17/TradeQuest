@@ -225,7 +225,7 @@ const lessons = [
   sources: [SRC.finraStatements],
   quiz: [
     q('F', 'concept', 'Which industry usually has thin margins and high volume?', 'Supermarkets', ['Software firms', 'Patent-holding drug makers', 'Luxury brands'], 'Groceries compete heavily on price and sell huge volumes.'),
-    q('F', 'concept', 'Who should a company’s margins mainly be compared with?', 'Its direct peers', ['Any random firm', 'Only the largest firm', 'Government agencies'], 'Peers share similar models and cost structures.'),
+    q('F', 'concept', 'Who should a company’s margins mainly be compared with?', 'Its direct peers', ['Same-size firms in any industry', 'Only the largest firm', 'Government agencies'], 'Peers share similar models and cost structures.'),
     c('A', 'A firm has a 4% net margin on $25 billion revenue. What is its net income?', 'share', [25, 4], 'num1', [100, 6.3, 4], ok => `Multiply revenue by the margin: 4% × 25 = ${ok} billion.`),
     c('A', 'A firm has a 22% net margin on $3 billion revenue. What is its net income?', 'share', [3, 22], 'num1', [66, 13.6, 2.2], ok => `Multiply revenue by the margin: 22% × 3 = ${ok} billion.`),
     q('A', 'scenario', 'A restaurant’s 6% margin is compared with a software firm’s 25%. What is the flaw?', 'Different industries', ['Different tickers', 'Different years only', 'Nothing at all'], 'Industry norms differ, so cross-industry comparisons mislead.'),
@@ -259,7 +259,7 @@ const lessons = [
     c('A', 'Price is $50 and cost rises from $35 to $38. What is the new margin?', 'margin', [12, 50], 'pct1', [30, 12, 31.6], ok => `Divide the $12 profit by the $50 price to get the margin: 12 ÷ 50 = ${ok}.`),
     q('A', 'scenario', 'Fuel costs spike for one quarter, then return to normal. What kind of margin change is this?', 'Temporary', ['Lasting', 'Permanent', 'Structural'], 'A short-lived cost spike is likely to reverse.'),
     q('A', 'scenario', 'A strong new rival forces lasting price cuts. What kind of margin change is this?', 'Lasting', ['Temporary', 'One-time', 'Seasonal'], 'Permanent competition keeps pressure on prices.'),
-    q('N', 'reasoning', 'Why can margins change when the product does not?', 'Costs and mix shift', ['Products change by themselves', 'Margins are random', 'Laws set margins'], 'Input costs and the mix of products sold move margins.'),
+    q('N', 'reasoning', 'Why can margins change when the product does not?', 'Costs and mix shift', ['Products change by themselves', 'Margins only change with prices', 'Laws set margins'], 'Input costs and the mix of products sold move margins.'),
     q('N', 'reasoning', 'Why ask whether a margin change is temporary?', 'It affects future profits', ['It sets the stock price', 'It changes taxes', 'It is required by law'], 'Lasting shifts change long-term earnings; blips do not.')
   ]
 },

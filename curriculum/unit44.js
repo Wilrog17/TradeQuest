@@ -35,7 +35,7 @@ const lessons = [
     c('A', 'A quote reads $42.10 × $42.18. What is the spread?', 'diff', [42.18, 42.1], 'usd2', [84.28, 0.8, 42.14], ok => `Subtract the bid from the ask: 42.18 − 42.10 = ${ok}.`),
     c('A', 'A quote reads $9.90 × $9.96. What is the midpoint?', 'weighted', [[[0.5, 9.9], [0.5, 9.96]]], 'usd2', [0.06, 9.96, 19.86], ok => `Add bid and ask and halve: (9.90 + 9.96) ÷ 2 = ${ok}.`),
     q('A', 'scenario', 'The screen shows a last price of $30.05, with a quote of $30.00 × $30.08. You buy now. What do you pay?', 'About $30.08', ['About $30.00', 'Exactly $30.05', 'About $30.04'], 'A market buy takes the ask, not the last trade.'),
-    q('A', 'scenario', 'Mia buys at the ask and sells at the bid a minute later with no price change. What happens?', 'She loses the spread', ['She breaks even', 'She gains the spread', 'Nothing can be known until the next day’s close'], 'Buying high and selling low within the quote costs the spread.'),
+    q('A', 'scenario', 'Mia buys at the ask and sells at the bid a minute later with no price change. What happens?', 'She loses the spread', ['She breaks even', 'She gains the spread', 'She gains a small fee'], 'Buying high and selling low within the quote costs the spread.'),
     q('N', 'reasoning', 'Why can’t you usually trade at the midpoint with a market order?', 'Orders wait at the bid and ask', ['The midpoint is illegal', 'Brokers hide the midpoint', 'Midpoints are only set once each year by the exchange'], 'Market orders take waiting prices, which sit either side.'),
     q('N', 'reasoning', 'Why is the last trade price not always what you can trade at?', 'The quote may have moved since', ['Last prices are estimates', 'Last trades are cancelled', 'Exchanges delay every trade report by an hour'], 'Bid and ask show what is available now, which may differ from the last trade.')
   ]
@@ -206,7 +206,7 @@ const lessons = [
     c('A', 'The spread is $0.04 at midday and $1.20 in the evening. How many times wider is the evening spread?', 'ratio', [1.2, 0.04], 'num1', [1.16, 3, 0.03], ok => `Divide evening by midday: 1.20 ÷ 0.04 = ${ok} times.`),
     q('A', 'scenario', 'A long-term investor sees good news after hours. What is usually cheapest?', 'Waiting for regular hours', ['Buying at the evening ask', 'Using a large market order', 'Trading twice to average'], 'Regular hours usually bring tighter spreads.'),
     q('A', 'scenario', 'Your limit order was placed after hours. What should you check?', 'Whether it carries into the next day', ['Whether it lowers fees', 'Whether it changes the NAV', 'Whether it sets the official opening price tomorrow'], 'Some extended-hours orders expire with the session.'),
-    q('N', 'reasoning', 'Why may evening quotes mislead about the next day?', 'Thin trading may not reflect the regular session', ['Evening prices are always exact', 'The next day never opens', 'Quotes are random by law'], 'Few trades can leave prices far from where they settle.'),
+    q('N', 'reasoning', 'Why may evening quotes mislead about the next day?', 'Thin trading may not reflect the regular session', ['Evening prices are always exact', 'The next day never opens', 'Evening trades are not reported'], 'Few trades can leave prices far from where they settle.'),
     q('N', 'reasoning', 'Why does a few hours’ wait rarely hurt a long-term plan?', 'The plan spans years, not hours', ['Prices never move overnight', 'Waiting removes all risk', 'Spreads vanish completely during the night'], 'Small timing gains matter little over long horizons.')
   ]
 },
@@ -304,7 +304,7 @@ const exam = [
   x(3, 'F', 'concept', 'Who quotes both a bid and an ask, ready to trade?', 'A market maker', ['A company’s auditor', 'A listing committee', 'A fund’s board'], 'Market makers stand ready on both sides.'),
   x(3, 'N', 'reasoning', 'Why do spreads pay market makers?', 'Holding shares exposes them to price risk', ['Regulators require a fee', 'Spreads are a tax', 'They never hold shares'], 'Prices can move against the shares they hold.'),
   x(4, 'A', 'scenario', 'A lightly traded, jumpy share. What spread is likely?', 'Wide', ['Tight', 'Zero', 'Fixed'], 'Light trading and volatility both widen spreads.'),
-  x(4, 'F', 'concept', 'When are spreads usually tightest?', 'Midday in busy shares', ['Right at the open', 'After the close', 'Just before major company news comes out'], 'Calm, busy markets bring competitive quotes.'),
+  x(4, 'F', 'concept', 'When are spreads usually tightest?', 'Midday in busy shares', ['Right at the open', 'After the close', 'Late on Friday afternoon'], 'Calm, busy markets bring competitive quotes.'),
   xc(5, 'A', 'You buy 300 at $15.02 and 200 at $15.05. What is the average price?', 'weighted', [[[0.6, 15.02], [0.4, 15.05]]], 'usd2', [15.05, 15.02, 30.07], ok => `Weight each price by shares: 0.6 × 15.02 + 0.4 × 15.05 = ${ok}.`),
   x(5, 'N', 'reasoning', 'Why does depth matter for a large order?', 'It decides how far the price walks', ['Depth sets fees', 'Small orders use depth', 'Depth hides the bid'], 'Large orders use several levels, each costing more.'),
   x(6, 'F', 'concept', 'What is an ETF’s net asset value?', 'Its holdings’ value per share', ['Its last trade price', 'Its spread', 'Its yearly fee'], 'NAV measures what the fund owns per share.'),

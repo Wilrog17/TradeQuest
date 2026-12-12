@@ -239,7 +239,7 @@ const lessons = [
     c('A', 'A bank’s market cap is $14B and equity $20B. What is its P/B?', 'ratio', [14, 20], 'num1', [1.4, 34, 6], ok => `Divide market cap by equity: 14 ÷ 20 = ${ok} times book.`),
     q('A', 'scenario', 'Rosa uses P/B to value a software firm. What is the problem?', 'Key assets aren’t on the books', ['P/B is illegal', 'Software has no shares', 'Nothing at all'], 'Code and customer loyalty usually aren’t recorded as assets.'),
     q('A', 'scenario', 'A steel maker is at a cycle peak. Which approach fits better?', 'P/E on average EPS', ['P/E on peak EPS', 'P/S only', 'Dividend yield only'], 'Averaging earnings across the cycle avoids a flattering P/E.'),
-    q('N', 'reasoning', 'Why do industries favor different ratios?', 'Value drivers differ', ['Ratios are picked at random', 'Rules require it', 'All firms are alike'], 'Each ratio fits a different way of making money.'),
+    q('N', 'reasoning', 'Why do industries favor different ratios?', 'Value drivers differ', ['Some ratios are newer', 'Rules require it', 'All firms are alike'], 'Each ratio fits a different way of making money.'),
     q('N', 'reasoning', 'Why use the same ratio for every peer?', 'It keeps comparisons fair', ['It raises your returns over time', 'It sets prices', 'It removes risk'], 'Mixing ratios makes firms look different for no real reason.')
   ]
 },

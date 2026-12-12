@@ -294,7 +294,7 @@ const lessons = [
     q('A', 'scenario', 'Fewer cuts are projected. Which holding is likely most pressured?', 'Long-term fixed-rate bonds', ['Money market funds', 'Short-term savings', 'Treasury bills maturing soon'], 'Higher expected rates weigh most on long bond prices.'),
     q('A', 'scenario', 'After the review, your allocation is within its ranges. What fits?', 'Record the review and take no action', ['Rebalance fully anyway', 'Move to all cash until the next meeting', 'Buy the most rate-sensitive share'], 'If ranges hold, the plan calls for no change.'),
     q('N', 'reasoning', 'Why compare notes with later outcomes after several meetings?', 'It shows how often first reactions faded', ['Notes accurately predict the next decision of the committee', 'The Fed reviews investor notes', 'Outcomes are always the same'], 'Looking back builds calm judgement about Fed news.'),
-    q('N', 'reasoning', 'Why treat the median projection as a guide, not a promise?', 'Projections change as the data changes', ['The median is chosen at random from the projections', 'Projections are legally binding', 'Only one participant projects rates'], 'The Fed adjusts its path as the economy evolves.')
+    q('N', 'reasoning', 'Why treat the median projection as a guide, not a promise?', 'Projections change as the data changes', ['The median is set by the Fed chair', 'Projections are legally binding', 'Only one participant projects rates'], 'The Fed adjusts its path as the economy evolves.')
   ]
 }
 ];

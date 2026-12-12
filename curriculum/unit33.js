@@ -182,7 +182,7 @@ const lessons = [
     c('A', 'A firm’s P/E rose from 12 to 18 with no change in EPS. By what percent did the price rise?', 'pctChange', [12, 18], 'pct1', [6, 33.3, 150], ok => `With EPS fixed, price moves with P/E: (18 − 12) ÷ 12 = ${ok}.`),
     q('A', 'scenario', 'A utility grows slowly but has a middling P/E. What may support it?', 'Very steady profits', ['Huge debt on its books', 'Wild swings', 'No customers'], 'Reliability can justify a higher P/E than growth alone suggests.'),
     q('A', 'scenario', 'A strong, fast-growing firm has a low P/E. What should you look for?', 'A risk the market fears', ['Nothing at all, just buy', 'A guaranteed gain', 'Only a data error'], 'A surprisingly low P/E often reflects a worry worth finding.'),
-    q('N', 'reasoning', 'Why treat a P/E as a question, not an answer?', 'It needs explaining', ['A P/E is always wrong', 'It sets the price', 'It is random'], 'You need to see whether growth, risk and quality justify it.'),
+    q('N', 'reasoning', 'Why treat a P/E as a question, not an answer?', 'It needs explaining', ['A P/E is always wrong', 'It sets the price', 'A P/E ignores the price'], 'You need to see whether growth, risk and quality justify it.'),
     q('N', 'reasoning', 'Why does debt tend to lower a fair P/E?', 'It adds risk to profits', ['It raises sales for the firm', 'It lowers taxes', 'It removes risk'], 'Heavy debt makes earnings more fragile in bad times.')
   ]
 },
@@ -212,7 +212,7 @@ const lessons = [
     q('A', 'scenario', 'A firm earned just $0.10 a share, giving a P/E of 300. What is fair?', 'P/E isn’t meaningful here', ['It is wildly overpriced', 'It is a bargain', 'It has no shares'], 'Tiny earnings make P/E huge and uninformative.'),
     q('A', 'scenario', 'A steel maker looks cheap at a P/E of 5 in a boom year. What should you do?', 'Use average EPS instead', ['Buy at once while it is cheap', 'Ignore the cycle', 'Use next week’s EPS'], 'Peak earnings make the P/E look lower than it really is.'),
     q('N', 'reasoning', 'Why check what the “E” contains?', 'One-offs can distort it', ['The E is always clean and core', 'It sets the price', 'It is the share count'], 'Unusual items or accounting choices can inflate or shrink EPS.'),
-    q('N', 'reasoning', 'Why might two firms with equal P/Es differ in value?', 'Earnings quality differs', ['A P/E is always exact', 'Prices are fixed by law', 'It is random'], 'The same P/E can hide very different earnings quality.')
+    q('N', 'reasoning', 'Why might two firms with equal P/Es differ in value?', 'Earnings quality differs', ['A P/E is always exact', 'Prices are fixed by law', 'Equal P/Es mean equal debt'], 'The same P/E can hide very different earnings quality.')
   ]
 },
 {
@@ -267,7 +267,7 @@ const lessons = [
     q('F', 'concept', 'Which firms are most sensitive to rates?', 'Fast growers', ['Firms with no growth', 'Firms with no shares', 'Firms with no sales'], 'More of their value comes from profits far in the future.'),
     c('A', 'Investors want an 8% earnings yield. What P/E does that imply?', 'ratio', [100, 8], 'num1', [8, 0.1, 92], ok => `P/E = 100 ÷ yield: 100 ÷ 8 = ${ok}, the implied P/E.`),
     c('A', 'Investors want a 4% earnings yield. What P/E does that imply?', 'ratio', [100, 4], 'num1', [4, 0.04, 96], ok => `P/E = 100 ÷ yield: 100 ÷ 4 = ${ok}, the implied P/E.`),
-    q('A', 'scenario', 'Rates rise sharply; a fast-growing firm’s P/E falls more than a utility’s. Why?', 'Its value lies further ahead', ['It has no profit', 'Utilities have no debt', 'It is random'], 'Distant profits lose more value when rates rise.'),
+    q('A', 'scenario', 'Rates rise sharply; a fast-growing firm’s P/E falls more than a utility’s. Why?', 'Its value lies further ahead', ['It has no profit', 'Utilities have no debt', 'Utilities have more shares'], 'Distant profits lose more value when rates rise.'),
     q('A', 'scenario', 'Someone says “a market P/E above 20 is always too high.” What is fair?', 'Levels depend on conditions', ['It’s a strict law', 'P/Es never change', 'Rates don’t matter'], 'Rates, growth and inflation all change what is reasonable.'),
     q('N', 'reasoning', 'Why might a P/E that looked fair become high?', 'Interest rates rose', ['EPS doubled in a year', 'Shares split in two', 'Taxes fell for the firm'], 'Higher rates raise the return investors require from shares.'),
     q('N', 'reasoning', 'Why is the rate–P/E link only a rough guide?', 'Many factors also matter', ['It always holds exactly', 'Rates never change at all', 'P/E is fixed'], 'Growth expectations, inflation and moods also move P/Es.')
@@ -320,7 +320,7 @@ const exam = [
   x(7, 'F', 'concept', 'When does P/E become meaningless?', 'When earnings are negative', ['When sales rise', 'When debt falls', 'When shares split'], 'You can’t divide price by a loss meaningfully.'),
   xc(7, 'A', 'Price is $60 and average EPS over a cycle is $4. What is the cyclically adjusted P/E?', 'pe', [60, 4], 'num1', [240, 64, 0.07], ok => `Divide price by average EPS: $60 ÷ $4 = ${ok}.`),
   x(8, 'A', 'scenario', 'A stable firm’s P/E sits well below its 10-year range. What might it be?', 'A possible opportunity', ['A sure loss for buyers', 'Proof of fraud', 'Meaningless data'], 'For an unchanged business, a low P/E versus history can signal value.'),
-  x(8, 'N', 'reasoning', 'Why can a firm’s past P/E range stop applying?', 'The business has changed', ['History never matters at all', 'P/E is fixed', 'Prices are random'], 'New growth, risk or quality levels reset the fair P/E.'),
+  x(8, 'N', 'reasoning', 'Why can a firm’s past P/E range stop applying?', 'The business has changed', ['History never matters at all', 'P/E is fixed', 'Past P/Es are always wrong'], 'New growth, risk or quality levels reset the fair P/E.'),
   x(9, 'F', 'concept', 'What tends to happen to P/Es when rates rise?', 'They tend to fall', ['They tend to rise', 'They never change', 'They double'], 'Higher bond yields raise the return investors want from shares.'),
   xc(9, 'A', 'Investors want a 5% earnings yield. What P/E does that imply?', 'ratio', [100, 5], 'num1', [5, 0.05, 95], ok => `P/E = 100 ÷ yield: 100 ÷ 5 = ${ok}, the implied P/E.`),
   x(10, 'A', 'scenario', 'A P/E is below peers and history, with clean earnings. How might you describe it?', 'Modestly priced', ['Demanding', 'Meaningless', 'Guaranteed to rise'], 'Below peers and history, with clean EPS, suggests a modest price.'),

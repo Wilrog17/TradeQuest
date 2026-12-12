@@ -40,7 +40,7 @@ const lessons = [
     c('A', 'You buy 300 shares and the fill is $0.04 above the quote you saw. How much extra?', 'product', [300, 0.04], 'usd2', [0.12, 300.04, 120], ok => `Multiply shares by the extra per share: 300 × $0.04 = ${ok}.`),
     q('A', 'scenario', 'A long-term investor buys a busy fund with a market order. What is the main cost?', 'A small, unknown price difference', ['A large guaranteed loss each time', 'The order is usually refused', 'Shares are delivered a year later'], 'In busy funds, market order prices sit close to the quote.'),
     c('A', 'You set a limit at $25.40 and buy 120 shares at that price. What is the cost?', 'product', [120, 25.4], 'usd2', [145.4, 3048.4, 304.8], ok => `Multiply shares by price: 120 × $25.40 = ${ok}.`),
-    q('N', 'reasoning', 'Why isn’t a limit order always the safer choice?', 'It may never be filled', ['It always costs more', 'It can’t be cancelled', 'It ignores the price you set and fills anywhere'], 'Missing a trade you wanted is a cost too.'),
+    q('N', 'reasoning', 'Why isn’t a limit order always the safer choice?', 'It may never be filled', ['It always costs more', 'It can’t be cancelled', 'It fills at a worse price'], 'Missing a trade you wanted is a cost too.'),
     q('N', 'reasoning', 'Why does a share’s busyness matter for order choice?', 'Busy shares trade near the quote', ['Busy shares can’t be limited', 'Quiet shares fill faster', 'Exchanges ban market orders in very busy shares'], 'Many waiting orders keep market fills close to the quote.')
   ]
 },
@@ -154,7 +154,7 @@ const lessons = [
     c('A', 'Your order is 6,000 shares and the share trades 30,000 a day. What share of daily volume is that?', 'pctOf', [6000, 30000], 'pct1', [5, 2000, 0.2], ok => `Divide your order by daily volume: 6,000 ÷ 30,000 = ${ok}.`),
     q('A', 'scenario', 'News breaks before the open and you want to buy right at 9:30. What is a common caution?', 'Wait or use a limit', ['Use a large market order', 'Place it after hours instead', 'Buy twice as many shares'], 'Opening swings can give poor market fills.'),
     c('A', 'You split 3,000 shares into equal orders of 500. How many orders?', 'ratio', [3000, 500], 'int', [1500000, 3500, 2500], ok => `Divide the total by each order: 3,000 ÷ 500 = ${ok} orders.`),
-    q('N', 'reasoning', 'Why do opening prices often swing?', 'Overnight orders meet at once', ['Exchanges set random prices', 'Fees are higher at the open', 'Companies update prices at 9:30'], 'A burst of orders at the open can move prices.'),
+    q('N', 'reasoning', 'Why do opening prices often swing?', 'Overnight orders meet at once', ['Only big funds trade at the open', 'Fees are higher at the open', 'Companies update prices at 9:30'], 'A burst of orders at the open can move prices.'),
     q('N', 'reasoning', 'Why can splitting a big order backfire?', 'The price may move before you finish', ['Small orders are banned', 'Splitting raises the share count', 'It always costs more'], 'Spreading out reduces impact but adds timing risk.')
   ]
 },
@@ -204,7 +204,7 @@ const lessons = [
   recap: ['Trailing stops rise with the price, never fall.', 'Once triggered they sell like a market order.', 'Tight stops can trigger on normal swings.'],
   sources: [SRC.finraOrders, SRC.orders],
   quiz: [
-    q('F', 'concept', 'How does a trailing stop move?', 'It rises with the price but never falls', ['It falls with the price but never rises', 'It stays fixed at the purchase price', 'It moves randomly each trading day'], 'The stop follows the highest price reached.'),
+    q('F', 'concept', 'How does a trailing stop move?', 'It rises with the price but never falls', ['It falls with the price but never rises', 'It stays fixed at the purchase price', 'It moves by a set amount each day'], 'The stop follows the highest price reached.'),
     q('F', 'concept', 'What happens once a trailing stop is triggered?', 'It becomes an order to sell at market', ['It is cancelled for the rest of the day', 'It turns into an order to buy more', 'It locks the price until tomorrow'], 'After the trigger, it sells like a market order.'),
     c('A', 'A share peaks at $80 and you use a 10% trailing stop. Where is the stop?', 'product', [80, 0.9], 'usd2', [70, 88, 8], ok => `Take 90% of the high: $80 × 0.90 = ${ok}.`),
     c('A', 'A $5 trailing stop follows a share that peaks at $63. Where is the stop?', 'diff', [63, 5], 'usd2', [68, 57.5, 12.6], ok => `Subtract the distance from the high: $63 − $5 = ${ok}.`),
@@ -321,7 +321,7 @@ const exam = [
   xc(9, 'A', '400 shares at $15.50 plus $0.06 fees. What is the total?', 'sum', [6200, 0.06], 'usd2', [6200, 15.56, 6260], ok => `Add fees to shares times price: $6,200.00 + $0.06 = ${ok}.`),
   x(9, 'N', 'reasoning', 'Why keep your own trade record with reasons?', 'To learn which decisions worked', ['Brokers delete confirmations after a week', 'It lowers taxes', 'It changes prices'], 'Reasons and results together show what to improve.'),
   x(10, 'F', 'concept', 'What real cost is missing from TradeQuest practice fills?', 'Slippage', ['Share prices', 'Your reasons', 'Position size'], 'Practice trades fill at the simulated price, without order-book slippage.'),
-  x(10, 'N', 'reasoning', 'Why judge a practice trade by its reason, not only its result?', 'Results include luck', ['Results never matter at all in trading', 'Reasons set prices', 'Luck is a skill'], 'Separating luck from reasoning builds better habits.')
+  x(10, 'N', 'reasoning', 'Why judge a practice trade by its reason, not only its result?', 'Results include luck', ['Reasons don’t affect results', 'Reasons set prices', 'Luck is a skill'], 'Separating luck from reasoning builds better habits.')
 ];
 
 module.exports = {unit: 42, tier: 'compact', status: 'complete', title: 'Market Orders and Limit Orders', lessons, exam, sources: SRC};

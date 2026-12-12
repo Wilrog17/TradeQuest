@@ -24,7 +24,7 @@ const lessons = [
     {h: 'Compare with the right thing', blocks: [
       {p: 'A ratio on its own says little. Compare it with the same company in earlier years, and with similar companies in the same industry. A grocery chain and a software firm have very different normal margins, so comparing them directly would mislead you.'},
       {p: 'Also remember that ratios are built from accounting figures, which involve estimates. Use them to ask good questions, not as final answers.'},
-      chk('Which is the fairest benchmark for a grocery chain’s margin?', 'Other grocery chains', ['A software firm', 'A bank', 'A random stock'], ['Software firms have very different costs.', 'Banks earn money in a different way.', 'A random company tells you nothing.'], 'Similar businesses face similar costs, so their ratios are comparable.')
+      chk('Which is the fairest benchmark for a grocery chain’s margin?', 'Other grocery chains', ['A software firm', 'A bank', 'The whole stock market average'], ['Software firms have very different costs.', 'Banks earn money in a different way.', 'A market-wide average mixes industries with very different margins.'], 'Similar businesses face similar costs, so their ratios are comparable.')
     ]}
   ],
   terms: [['Financial ratio', 'One financial figure divided by another.'], ['Benchmark', 'What you compare a ratio with, such as past years or peers.'], ['Peer group', 'Similar companies in the same industry.']],
@@ -35,7 +35,7 @@ const lessons = [
     q('F', 'concept', 'Which family asks if a firm can pay near-term bills?', 'Liquidity', ['Profitability', 'Efficiency', 'Valuation'], 'Liquidity ratios compare short-term assets with short-term bills.'),
     c('A', 'Profit is $10 million on sales of $200 million. What is profit as a share of sales?', 'pctOf', [10, 200], 'pct1', [20, 0.5, 50], ok => `Divide profit by sales: 10 ÷ 200 = ${ok}.`),
     c('A', 'A shop earns $50,000 on sales of $250,000. What is profit as a share of sales?', 'pctOf', [50000, 250000], 'pct1', [50, 2, 25], ok => `Divide profit by sales: 50,000 ÷ 250,000 = ${ok}.`),
-    q('A', 'scenario', 'Jay compares a software firm’s margin with a supermarket’s. What is the problem?', 'Different industries', ['They have different logos and colors', 'Same industry', 'No problem at all'], 'Normal margins differ a lot between industries.'),
+    q('A', 'scenario', 'Jay compares a software firm’s margin with a supermarket’s. What is the problem?', 'Different industries', ['Different share prices', 'Same industry', 'No problem at all'], 'Normal margins differ a lot between industries.'),
     q('A', 'scenario', 'A firm’s ratio improved every year for five years. What does that show?', 'A positive trend', ['Likely fraud in the books', 'No information', 'A share split'], 'Steady improvement against its own past is a useful sign.'),
     q('N', 'reasoning', 'Why use ratios to ask questions, not give answers?', 'They rest on estimates', ['Ratios are always wrong or misleading', 'They are illegal', 'They never change'], 'Accounting figures involve judgment, so ratios point where to look.'),
     q('N', 'reasoning', 'Why compare with past years as well as peers?', 'It shows direction', ['Peers never report', 'Past years are fake', 'It lowers taxes'], 'A company’s own history shows whether it is improving or slipping.')

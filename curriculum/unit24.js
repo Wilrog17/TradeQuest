@@ -261,7 +261,7 @@ const lessons = [
   sources: [SRC.finStatements, SRC.read10k],
   quiz: [
     q('F', 'concept', 'What is a fiscal year?', 'A company’s reporting year', ['Always January to December', 'A tax refund period', 'A stock split date'], 'Companies choose a 12-month reporting period that may not match the calendar.'),
-    q('F', 'concept', 'What does TTM add together?', 'The last four quarters', ['The last four years', 'The next four quarters', 'Four random months'], 'Trailing twelve months sums the most recent four quarters.'),
+    q('F', 'concept', 'What does TTM add together?', 'The last four quarters', ['The last four years', 'The next four quarters', 'The last four months'], 'Trailing twelve months sums the most recent four quarters.'),
     c('A', 'Quarterly revenue is $410M, $430M, $520M and $440M. What is TTM revenue?', 'sum', [410, 430, 520, 440], 'num1', [1360, 450, 2200], ok => `Add the four quarters: 410 + 430 + 520 + 440 = ${ok} million.`),
     c('A', 'A quarter’s revenue is $660 million versus $600 million a year earlier. What is year-over-year growth?', 'pctChange', [600, 660], 'pct1', [60, 9.1, 110], ok => `Divide the $60 million rise by $600 million: 60 ÷ 600 = ${ok}.`),
     q('A', 'scenario', 'A ski resort’s winter quarter is far above its summer quarter. What explains it?', 'Seasonality', ['Fraud', 'A stock split', 'New taxes'], 'Seasonal demand creates predictable quarterly swings.'),
@@ -313,7 +313,7 @@ const exam = [
   xc(5, 'A', 'Operating +$80 million, investing −$50 million, financing −$40 million. What is the net change in cash?', 'sum', [80, -50, -40], 'num1', [170, 10, -90], ok => `Add the three sections: 80 − 50 − 40 = ${ok} million.`),
   x(5, 'F', 'concept', 'Which section shows buying back shares?', 'Financing', ['Operating', 'Investing', 'Revenue'], 'Buybacks are cash paid to owners, a financing activity.'),
   xc(6, 'A', 'Retained earnings start at $90M; net income is $25M; dividends are $10M. What is the ending balance?', 'sum', [90, 25, -10], 'num1', [125, 75, 115], ok => `Add net income and subtract dividends: 90 + 25 − 10 = ${ok} million.`),
-  x(6, 'N', 'reasoning', 'Why should the net change in cash match the balance sheet?', 'The statements are linked', ['It is a coincidence', 'Auditors guess it', 'Cash is optional'], 'The cash flow statement explains the change in the balance sheet’s cash.'),
+  x(6, 'N', 'reasoning', 'Why should the net change in cash match the balance sheet?', 'The statements are linked', ['It is a coincidence', 'Cash flow ignores the balance sheet', 'Cash is optional'], 'The cash flow statement explains the change in the balance sheet’s cash.'),
   x(7, 'F', 'concept', 'What does the auditor’s report give?', 'An opinion on fair presentation', ['A buy or sell rating on the stock', 'A copy of the company’s tax return', 'A forecast of next year’s sales'], 'Auditors state whether statements fairly follow GAAP.'),
   x(7, 'A', 'scenario', 'A 10-K mentions going-concern doubt. How should Max react?', 'Treat it as a red flag', ['Ignore it', 'Buy more', 'Assume it is routine'], 'Going-concern doubt signals the company may not survive.'),
   xc(8, 'A', 'GAAP income is $50 million and adjusted income $85 million. How much was added back?', 'diff', [85, 50], 'num1', [135, 50, 1.7], ok => `Subtract GAAP from adjusted income: 85 − 50 = ${ok} million.`),

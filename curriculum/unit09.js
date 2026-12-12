@@ -207,7 +207,7 @@ const lessons = [
   quiz: [
     q('F', 'concept', 'Who opens an individual retirement account?', 'The saver', ['The employer', 'The IRS', 'A credit bureau'], 'An IRA is opened by the individual at a financial firm, not through an employer.'),
     q('F', 'concept', 'What is the 2026 IRA contribution limit for someone under 50?', '$7,500', ['$24,500', '$1,100', '$15,000'], 'The IRS set the 2026 IRA limit at $7,500, shared across traditional and Roth IRAs.'),
-    q('F', 'concept', 'What kind of income allows IRA contributions?', 'Taxable compensation', ['Lottery prizes only', 'Gifts from family', 'Loan proceeds'], 'You need earned income such as wages, and you cannot contribute more than that amount.'),
+    q('F', 'concept', 'What kind of income allows IRA contributions?', 'Taxable compensation', ['Investment dividends only', 'Gifts from family', 'Loan proceeds'], 'You need earned income such as wages, and you cannot contribute more than that amount.'),
     q('A', 'scenario', 'Ray, 55, wants the most he can put into IRAs in 2026. What is his limit?', '$8,600', ['$7,500', '$24,500', '$11,250'], 'At 50 or older he adds the $1,100 catch-up: 7,500 + 1,100 = $8,600.'),
     q('A', 'scenario', 'Mo earned $3,000 from a summer job in 2026. What is the most he can put in an IRA?', '$3,000', ['$7,500', '$0', '$8,600'], 'Contributions cannot exceed taxable compensation, so his $3,000 of earnings caps him.'),
     q('A', 'scenario', 'Ana’s income is above the Roth IRA phase-out range. What does that mean?', 'No direct contributions', ['She must open a 401(k)', 'She owes a penalty', 'She can add double'], 'Above the phase-out range, direct Roth IRA contributions are not allowed that year.'),

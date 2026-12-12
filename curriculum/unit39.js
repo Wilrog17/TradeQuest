@@ -79,6 +79,7 @@ const lessons = [
     {h: 'Two kinds of demand', blocks: [
       {p: 'A **cyclical** industry sells things people can delay, such as cars, holidays, new homes or factory machines. When jobs are plentiful, sales rise; in a recession, buyers wait, and sales and profits can drop sharply.'},
       {p: 'A **defensive** industry sells necessities, such as basic food, household goods, electricity or medicines. Demand changes little with the economy, so profits are steadier, though they rarely grow fast in booms.'},
+      {table: {head: ['Feature', 'Cyclical', 'Defensive'], rows: [['Sells', 'Things people can delay', 'Necessities'], ['Examples', 'Cars, holidays, new homes', 'Food, electricity, medicines'], ['In a boom', 'Sales and profits rise', 'Steady, slower growth'], ['In a recession', 'Sales and profits can drop sharply', 'Demand changes little']]}},
       {classify: {prompt: 'Cyclical or defensive?', labels: ['Cyclical', 'Defensive'], items: [['A maker of luxury cruises', 0, 'Holidays are easy to delay when money is tight.'], ['A toothpaste maker', 1, 'People keep buying toothpaste in a recession.'], ['A home builder', 0, 'New homes depend on jobs, confidence and loan rates.'], ['An electricity supplier', 1, 'Households need power whatever the economy does.']]}}
     ]},
     {h: 'What it means for investors', blocks: [
@@ -182,7 +183,7 @@ const lessons = [
     c('A', 'A firm sells $330M in a $1,040M market. What is its share?', 'pctOf', [330, 1040], 'pct1', [3.2, 315, 30], ok => `Divide the firm’s sales by the market total: 330 ÷ 1,040 = ${ok}.`),
     c('A', 'A market grew from $1,000M to $1,040M. What was its growth?', 'pctChange', [1000, 1040], 'pct1', [40, 104, 3.8], ok => `Growth is the change divided by the start: 40 ÷ 1,000 = ${ok}.`),
     q('A', 'scenario', 'A firm’s sales rose 2% while its market grew 6%. What is true?', 'It lost market share', ['It gained market share', 'Its share did not move', 'Its profits must have doubled'], 'Growing slower than the market means a smaller slice.'),
-    q('F', 'concept', 'A presentation claims a “$500 billion market.” What should you check?', 'How the market is defined', ['The color and design of the presentation slides', 'The CEO’s age', 'The stock’s ticker'], 'Broad definitions can overstate what a firm can reach.'),
+    q('F', 'concept', 'A presentation claims a “$500 billion market.” What should you check?', 'How the market is defined', ['The company’s share price', 'The CEO’s age', 'The stock’s ticker'], 'Broad definitions can overstate what a firm can reach.'),
     c('A', 'Rival B’s sales fell from $200M to $190M. What was the change?', 'pctChange', [200, 190], 'pct1', [-10, 5, -5.3], ok => `The change divided by the start: −10 ÷ 200 = ${ok}, a fall.`),
     q('N', 'reasoning', 'Why is share gain a useful sign?', 'It shows customers choosing the firm', ['It guarantees higher profits for every future year', 'It means the market is shrinking', 'It removes all competition'], 'Winning share suggests an edge over rivals, though profit still matters.'),
     q('N', 'reasoning', 'Why can sales growth hide a weakening firm?', 'The market may be growing faster', ['Sales are never reported by public companies', 'Growth always means strength', 'Share cannot be measured'], 'Rising sales can still mean losing ground to rivals.')
@@ -254,6 +255,7 @@ const lessons = [
     {h: 'Rules and technology', blocks: [
       {p: 'Some industries, such as utilities, banks and drug makers, are heavily **regulated**. Rules can protect existing firms by making entry hard, but they can also cap prices or add costs. A 10-K’s risk factors often describe the rules a firm depends on.'},
       {p: '**Disruption** happens when a new technology or business model meets customers’ needs in a cheaper or easier way. Streaming changed video rental; digital cameras changed film. The old leaders often saw the change but found it hard to move away from their profitable business.'},
+      {table: {head: ['Force', 'What changes', 'Effect on existing firms'], rows: [['Regulation', 'Rules on entry, prices or costs', 'Can protect them, or cap prices and add costs'], ['Disruption', 'A cheaper or easier way to meet needs', 'Old leaders often struggle to move away']]}},
       {classify: {prompt: 'Regulation or technology?', labels: ['Regulation', 'Technology'], items: [['A new law caps what utilities can charge', 0, 'A rule set by government limits prices.'], ['Online banking cuts the need for branches', 1, 'A new way of serving customers changes the business.'], ['A license is required to sell a medicine', 0, 'Approval rules control who may enter the market.'], ['Electric cars need fewer engine parts', 1, 'A new product changes what suppliers sell.']]}}
     ]},
     {h: 'Signs of change', blocks: [

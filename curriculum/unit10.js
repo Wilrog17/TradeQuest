@@ -19,7 +19,7 @@ const lessons = [
     ]},
     {h: 'Why write it down', blocks: [
       {p: 'Writing a plan turns vague hopes into specific actions with dates and amounts. It also makes trade-offs visible: a dollar sent to a vacation fund is a dollar not sent to debt. A plan is personal; two people with the same income can have very different, equally sensible plans because their goals and situations differ.'},
-      chk('Which item belongs in the “snapshot” part of a plan?', 'A list of assets and debts', ['A ten-year stock forecast', 'A lottery strategy', 'A list of favorite stores'], ['No plan can forecast stock prices; the snapshot records facts.', 'A lottery is not a plan for reaching goals.', 'Store preferences do not describe your finances.'], 'The snapshot records what you own and owe today, the starting point for every other step.')
+      chk('Which item belongs in the “snapshot” part of a plan?', 'A list of assets and debts', ['A ten-year stock forecast', 'Next year’s savings goals', 'A list of investments to buy'], ['No plan can forecast stock prices; the snapshot records facts.', 'Goals come in a later step; the snapshot shows where you are now.', 'Choosing investments comes after the snapshot and the goals.'], 'The snapshot records what you own and owe today, the starting point for every other step.')
     ]}
   ],
   terms: [['Financial plan', 'A written summary of goals and the steps to reach them.'], ['Snapshot', 'A record of current assets, debts and cash flow.'], ['Trade-off', 'Giving up one use of money to fund another.']],
@@ -28,7 +28,7 @@ const lessons = [
   quiz: [
     q('F', 'concept', 'What is a personal financial plan?', 'A map of goals and steps', ['A bank statement', 'A credit report', 'A stock tip from a friend'], 'A plan sets out your goals and the specific steps and amounts to reach them.'),
     q('F', 'concept', 'Which part of a plan prepares for job loss or big surprise bills?', 'The safety layer', ['The snapshot', 'The investing part', 'The review'], 'The safety layer, such as an emergency fund and insurance, protects against shocks.'),
-    q('F', 'concept', 'Why can two people with the same income have different plans?', 'Their goals differ', ['Plans are random', 'Only income matters', 'Banks assign plans'], 'Goals, families, debts and timelines differ, so sensible plans differ too.'),
+    q('F', 'concept', 'Why can two people with the same income have different plans?', 'Their goals differ', ['Their tax rates must differ', 'Only income matters', 'Banks assign plans'], 'Goals, families, debts and timelines differ, so sensible plans differ too.'),
     q('A', 'scenario', 'Noor wants to “be better with money” but has no numbers. What is her best next step?', 'Write specific goals', ['Buy a stock today', 'Open five new cards', 'Wait for a raise first'], 'A plan starts with clear goals and a snapshot, which turns a wish into steps.'),
     q('A', 'scenario', 'Theo sends $200 a month to travel. What does his plan help him see?', 'What else it could fund', ['That travel is free', 'That debt disappears', 'That saving is pointless'], 'Every dollar has one job; the plan shows what else that $200 could fund.'),
     q('A', 'scenario', 'Which of these is the most plan-like statement?', 'Save $3,000 by June', ['Spend less someday', 'Be rich eventually', 'Try to invest more'], 'A specific amount and date can be tracked; vague wishes cannot.'),
@@ -230,7 +230,7 @@ const lessons = [
     q('A', 'scenario', 'Ava’s income is very steady and she has two incomes at home. How might she adapt?', 'A smaller cushion may do', ['Skip all saving', 'Borrow to invest', 'Drop insurance'], 'Stable, multiple incomes lower the chance of a long income gap, so needs may be smaller.'),
     c('A', 'A match pays 50% on $3,000 of contributions. What is the instant return in dollars?', 'share', [3000, 50], 'usd', [300, 6000, 50], ok => `50% × 3,000 = ${ok} added by the employer at once.`),
     q('N', 'reasoning', 'Why does high-rate debt come before extra investing?', 'Its cost beats likely returns', ['Investing is illegal', 'Debt has no interest', 'Returns are guaranteed'], 'Paying off 20%+ debt is a sure saving that few investments can reliably beat.'),
-    q('N', 'reasoning', 'Why learn the reasons behind the order, not just the list?', 'So it can be adapted', ['Lists change daily', 'Reasons are required by law', 'The order is random'], 'Understanding why each step comes first lets you fit the sequence to your situation.')
+    q('N', 'reasoning', 'Why learn the reasons behind the order, not just the list?', 'So it can be adapted', ['Lists change daily', 'Reasons are required by law', 'The order never needs changing'], 'Understanding why each step comes first lets you fit the sequence to your situation.')
   ]
 },
 {
@@ -307,7 +307,7 @@ const exam = [
   x(7, 'F', 'concept', 'When reviewing taxes in a plan, how is the average tax rate found?', 'Total tax ÷ income', ['The top bracket rate', 'The sales tax', 'The rate on the last dollar'], 'The average rate spreads total tax over all income and is below the marginal rate.'),
   xc(7, 'A', 'Fictional brackets: 10% up to $20,000 and 25% above. What is the tax on $50,000?', 'tax', [50000, [[20000, 10], [1e12, 25]]], 'usd', [12500, 5000, 7500], ok => `10% × 20,000 + 25% × 30,000 = 2,000 + 7,500 = ${ok}.`),
   x(8, 'A', 'scenario', 'Sam has positive cash flow and a starter fund but skips his match. What is the next step?', 'Take the full match', ['Buy a boat', 'Close savings', 'Day trade'], 'The match is an immediate return, so it usually comes right after the starter fund.'),
-  x(8, 'N', 'reasoning', 'Why is the priority order a guide rather than a law?', 'Situations differ', ['It changes daily', 'Laws forbid it', 'It is random'], 'Income stability, debt rates and goals differ, so the sequence can be adapted.'),
+  x(8, 'N', 'reasoning', 'Why is the priority order a guide rather than a law?', 'Situations differ', ['It changes daily', 'Laws forbid it', 'It only applies to high earners'], 'Income stability, debt rates and goals differ, so the sequence can be adapted.'),
   xc(9, 'A', 'A fund holds $5,400 and essentials are $1,800 a month. How many months does it cover?', 'ratio', [5400, 1800], 'num1', [5.4, 6, 2], ok => `Divide the fund by monthly essentials: 5,400 ÷ 1,800 = ${ok} months.`),
   x(9, 'A', 'data', 'Savings rate rose and DTI fell over a year. What does this show?', 'Progress', ['Trouble', 'No change', 'Nothing useful'], 'Saving more and committing less income to debt both signal a plan on track.'),
   x(10, 'F', 'concept', 'Which event most calls for a plan review?', 'A new child', ['A rainy day', 'A new phone case', 'A weekend trip'], 'A child changes costs, insurance needs and beneficiaries.'),

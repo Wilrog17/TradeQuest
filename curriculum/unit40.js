@@ -64,8 +64,8 @@ const lessons = [
     q('F', 'concept', 'Where is the best place to start describing a business?', 'The 10-K business section', ['A social media post about the stock', 'The latest share price chart', 'An advert for the company’s product'], 'The filing describes products, customers and segments.'),
     q('F', 'concept', 'What is a revenue mix?', 'How sales split across products or regions', ['The order in which the company pays its bills each month', 'The mix of shareholders by age', 'How the stock price changes daily'], 'It shows where the money comes from, and which parts matter most.'),
     c('A', 'Salty snacks bring $600M of Pellan’s $1,000M sales. What share is that?', 'pctOf', [600, 1000], 'pct1', [6, 40, 166.7], ok => `Divide segment sales by total sales: 600 ÷ 1,000 = ${ok}.`),
-    q('A', 'scenario', 'You can’t explain how a firm makes money after reading its 10-K. What should you do?', 'Be more cautious or pass', ['Buy more shares so you learn about it faster', 'Assume it’s simple', 'Ignore the 10-K'], 'If you can’t explain it, you can’t judge it well.'),
-    q('A', 'scenario', 'One customer brings 40% of a firm’s sales. Why note it in the thesis?', 'Losing it would hurt badly', ['It guarantees growth for as long as they stay a customer', 'It lowers taxes', 'It doesn’t matter'], 'Relying on one customer is a key risk: losing it would cut sales sharply.'),
+    q('A', 'scenario', 'You can’t explain how a firm makes money after reading its 10-K. What should you do?', 'Be more cautious or pass', ['Buy a small amount anyway', 'Assume it’s simple', 'Ignore the 10-K'], 'If you can’t explain it, you can’t judge it well.'),
+    q('A', 'scenario', 'One customer brings 40% of a firm’s sales. Why note it in the thesis?', 'Losing it would hurt badly', ['Big customers always pay on time', 'It lowers taxes', 'It doesn’t matter'], 'Relying on one customer is a key risk: losing it would cut sales sharply.'),
     c('A', 'Drinks sales rose from $100M to $120M. What was the growth?', 'pctChange', [100, 120], 'pct1', [2, 120, 16.7], ok => `Growth is the change divided by the start: 20 ÷ 100 = ${ok}.`),
     q('N', 'reasoning', 'Why attach the industry backdrop to the business?', 'It shows what normal looks like', ['It replaces the financial statements', 'It sets the share price', 'It removes competition'], 'You can then see if the firm is better or worse than normal.'),
     q('N', 'reasoning', 'Why is complexity a reason for caution?', 'Results are harder to predict', ['Complex firms never earn profits', 'Complex firms pay no tax', 'Complexity is illegal'], 'More moving parts mean more ways to be wrong.')
@@ -97,7 +97,7 @@ const lessons = [
     q('A', 'scenario', 'A firm’s margins fell in a recession but stayed above peers. What does this suggest?', 'Its edge held up under stress', ['It has no edge', 'Its edge is widening faster than any rival’s', 'Peers have a wider moat'], 'Holding above peers in bad years supports a real edge.'),
     q('A', 'scenario', 'Store brands are copying a snack maker’s best sellers. Where does this go in the thesis?', 'As a threat to the edge', ['As a growth driver', 'As a reason to raise value', 'Nowhere'], 'Copying is a direct threat to a brand edge.'),
     c('A', 'Margins are 14% at the firm and 10% at peers. How much higher, in percent?', 'pctChange', [10, 14], 'pct1', [4, 140, 28.6], ok => `Compare with peers: (14 − 10) ÷ 10 = ${ok} higher.`),
-    q('N', 'reasoning', 'Why state an early warning sign for each threat?', 'So you notice the edge eroding', ['So the thesis looks longer and more detailed to readers', 'Because signs are always wrong', 'To avoid reading results'], 'A named sign makes erosion easier to spot in time.'),
+    q('N', 'reasoning', 'Why state an early warning sign for each threat?', 'So you notice the edge eroding', ['So you can sell at the first dip', 'Because signs are always wrong', 'To avoid reading results'], 'A named sign makes erosion easier to spot in time.'),
     q('N', 'reasoning', 'Why does a weak edge call for a lower price?', 'More risk needs more margin for error', ['Weak edges raise profits because rivals ignore the firm', 'Price never matters', 'It lowers taxes'], 'A bigger discount helps make up for uncertainty.')
   ]
 },
@@ -154,7 +154,7 @@ const lessons = [
     c('A', 'Market growth 3%, share gain 2% and price 1%. What is the rough total?', 'sum', [3, 2, 1], 'pct1', [5, 2, 3], ok => `Add the three drivers: 3 + 2 + 1 = ${ok} a year, roughly.`),
     c('A', 'Sales of $500M grow 6% for a year. What are next year’s sales in millions?', 'product', [500, 1.06], 'int', [506, 560, 470], ok => `Multiply by one plus growth: 500 × 1.06 = ${ok} million.`),
     q('A', 'scenario', 'A firm raised prices 5% and sold 8% fewer units. What does this suggest?', 'Weak pricing power', ['Strong pricing power', 'No change in demand', 'A widening moat'], 'Losing many customers after a price rise shows limited power.'),
-    q('A', 'scenario', 'Growth will need $200M of new plants earning less than the cost of capital. What follows?', 'The growth may destroy value', ['The growth surely adds value because sales will rise', 'Plants never matter', 'The cost of capital falls'], 'Growth below the cost of capital lowers value.'),
+    q('A', 'scenario', 'Growth will need $200M of new plants earning less than the cost of capital. What follows?', 'The growth may destroy value', ['Any sales growth adds value', 'Plants never matter', 'The cost of capital falls'], 'Growth below the cost of capital lowers value.'),
     q('N', 'reasoning', 'Why split growth into separate drivers?', 'Each can be checked against evidence', ['It makes the company’s growth higher than it would be', 'Regulators require it', 'Drivers never change'], 'Separate claims are easier to test than one big number.'),
     q('N', 'reasoning', 'Why is 20% growth in a mature market a red flag?', 'It needs very large share gains', ['Mature markets grow 20%', 'Growth is always easy for a well-known company', 'Share can’t change'], 'The market alone won’t provide it, so most must come from rivals.')
   ]
@@ -244,7 +244,7 @@ const lessons = [
     c('A', 'Value grows 7% a year from $75. What is it after one year?', 'product', [75, 1.07], 'usd2', [82, 7, 70], ok => `Multiply by one plus growth: $75 × 1.07 = ${ok}.`),
     q('A', 'scenario', 'After four years nothing in the thesis has happened. What is sensible?', 'Rethink the thesis in depth', ['Hold forever without checking', 'Buy much more at once', 'Ignore the results'], 'The end of the horizon is a review point.'),
     q('A', 'scenario', 'Why does a longer horizon reduce reliance on market mood?', 'Business results have time to show', ['Prices stop moving', 'Mood is fixed by law over long periods of time', 'Taxes fall to zero'], 'Over years, results tend to matter more than sentiment.'),
-    q('N', 'reasoning', 'Why shouldn’t a thesis depend on one catalyst?', 'Single events are uncertain', ['Catalysts always happen on the date that was planned', 'Value never changes', 'It lowers fees'], 'Relying on one event makes the thesis fragile.'),
+    q('N', 'reasoning', 'Why shouldn’t a thesis depend on one catalyst?', 'Single events are uncertain', ['Catalysts are always priced in', 'Value never changes', 'It lowers fees'], 'Relying on one event makes the thesis fragile.'),
     q('N', 'reasoning', 'Why can a value gap last a long time?', 'Other investors may not see it yet', ['Prices are fixed', 'Value is always known exactly by every investor', 'Gaps close instantly'], 'Markets can take time to recognize value.')
   ]
 },
@@ -301,9 +301,9 @@ const lessons = [
     c('A', 'Value is $75 and the price $72. What is the margin of safety?', 'pctOf', [3, 75], 'pct1', [96, 3, 4.2], ok => `Divide the gap by value: (75 − 72) ÷ 75 = ${ok}, a thin margin.`),
     c('A', 'You want a 20% margin on a $75 value. What is the highest price to pay?', 'product', [75, 0.8], 'usd2', [15, 55, 90], ok => `A 20% margin means paying at most 80% of value: $75 × 0.8 = ${ok}.`),
     q('A', 'scenario', 'Your page has no risks section. What should you do before deciding?', 'Add the main risks', ['Decide anyway', 'Add more praise', 'Raise the value'], 'A thesis without risks isn’t complete, so add them before deciding.'),
-    q('A', 'scenario', 'A practice trade on a simulated stock goes well. What does it show?', 'Your process, not real results', ['Guaranteed returns when you trade with real money later', 'The real market’s future', 'That risks don’t matter'], 'Simulated results build habits but don’t predict real ones.'),
+    q('A', 'scenario', 'A practice trade on a simulated stock goes well. What does it show?', 'Your process, not real results', ['What real trading will earn', 'The real market’s future', 'That risks don’t matter'], 'Simulated results build habits but don’t predict real ones.'),
     q('N', 'reasoning', 'Why write the price at which you would buy?', 'It turns “not now” into a clear plan', ['It guarantees the price falls to your chosen level', 'It sets the market price', 'It removes risk'], 'A target price makes the decision concrete.'),
-    q('N', 'reasoning', 'Why should the decision follow from the page?', 'So reasons, not mood, drive it', ['Mood is more reliable than analysis for most investors', 'Pages are always right', 'It lowers fees'], 'Linking the decision to analysis avoids impulse.')
+    q('N', 'reasoning', 'Why should the decision follow from the page?', 'So reasons, not mood, drive it', ['So the page looks complete', 'Pages are always right', 'It lowers fees'], 'Linking the decision to analysis avoids impulse.')
   ]
 }
 ];

@@ -205,7 +205,7 @@ const lessons = [
   sources: [SRC.smartBeta, SRC.fundFees],
   quiz: [
     q('F', 'concept', 'What does a value factor fund tilt toward?', 'Shares that look cheap', ['Shares that rose the most last month', 'Only the largest companies by size', 'Bonds with the highest interest rates'], 'Value funds favour shares cheap on measures like price-to-earnings.'),
-    q('F', 'concept', 'How do smart-beta funds choose their holdings?', 'By set rules beyond market value', ['By a manager’s daily guesses alone', 'By random draw each quarter', 'By the names of the companies'], 'Smart-beta indexes follow published rules such as value or equal weight.'),
+    q('F', 'concept', 'How do smart-beta funds choose their holdings?', 'By set rules beyond market value', ['By a manager’s daily guesses alone', 'By the newest companies first', 'By the names of the companies'], 'Smart-beta indexes follow published rules such as value or equal weight.'),
     c('A', 'A factor fund charges 0.4% on $25,000. What is the yearly fee?', 'share', [25000, 0.4], 'usd', [10, 1000, 40], ok => `Take 0.4% of the balance: 25,000 × 0.004 = ${ok} a year.`),
     c('A', 'A factor fund returned 6% while the market returned 9%. By how many points did it lag?', 'diff', [9, 6], 'pct1', [15, 6, 1.5], ok => `Subtract the fund’s return from the market’s: 9 − 6 = ${ok}.`),
     q('A', 'scenario', 'Your value fund has lagged the market for four years. What fits?', 'Recheck your reasons, not just recent returns', ['Sell at once because factors never recover', 'Buy a momentum fund that did best last year', 'Assume the fund is broken and complain'], 'Factors can lag for years; decide based on your original reasoning.'),
@@ -261,7 +261,7 @@ const lessons = [
   sources: [SRC.fundFees, SRC.nonTradedReits],
   quiz: [
     q('F', 'concept', 'What is a fund of funds?', 'A fund that invests in other funds', ['A fund owned by the government', 'A bank account for fund managers', 'A fund that holds only gold'], 'Investing through other funds adds another layer of fees.'),
-    q('F', 'concept', 'What should you ask for when comparing alternative products?', 'Total yearly cost in dollars', ['Only the most recent year’s return', 'The number of celebrity investors', 'How exciting the brochure looks'], 'A dollar figure for all fees makes products comparable.'),
+    q('F', 'concept', 'What should you ask for when comparing alternative products?', 'Total yearly cost in dollars', ['Only the most recent year’s return', 'How popular the fund is', 'The manager’s best year'], 'A dollar figure for all fees makes products comparable.'),
     c('A', '$20,000 has a 4% up-front charge. How much is actually invested?', 'share', [20000, 96], 'usd', [800, 19920, 20800], ok => `Keep 96% after the charge: 20,000 × 0.96 = ${ok} invested.`),
     c('A', 'Fees total 2.5% a year on $30,000. How much is that in dollars?', 'share', [30000, 2.5], 'usd', [75, 7500, 2500], ok => `Take 2.5% of the balance: 30,000 × 0.025 = ${ok} a year.`),
     q('A', 'scenario', 'An ad says a fund is “what the big institutions are buying.” What fits?', 'That alone says nothing about fit for you', ['Buy it because institutions are always right', 'It must have lower fees than index funds', 'Institutions guarantee retail investors’ returns'], 'Institutional interest does not mean a product suits your goals.'),

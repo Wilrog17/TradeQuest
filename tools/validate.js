@@ -29,6 +29,8 @@ function checkQuestion(x, where, out, opts = {}) {
   if (!S.TYPES.includes(x.type)) e('type must be one of ' + S.TYPES.join(', '));
   if (!Array.isArray(x.o) || x.o.length !== 4 || x.o.some(o => typeof o !== 'string' || !o.trim())) return e('needs exactly four non-empty options (correct answer first)');
   if (new Set(x.o.map(norm)).size !== 4) e('duplicate options');
+  /* Throwaway wrong options ("It is random", "At random") give the answer away; audit M8 replaced 183 of them and padded ones. */
+  if (x.o.slice(1).some(o => /^(at random|randomly|random( \w+)?|(it|they|\w+( \w+)?) (is|are) random)$/i.test(String(o).trim()))) e('throwaway wrong option (for example “It is random”): write a believable mistake instead');
   if (typeof x.why !== 'string' || x.why.length < S.MIN_EXPLANATION) e(`explanation shorter than ${S.MIN_EXPLANATION} characters`);
   if (opts.exam && !(Number.isInteger(x.l) && x.l >= 0 && x.l <= 10)) e('exam question needs l (lesson 1-10, or 0 for integrative)');
   if (x.calc) { try { if (compute(x.calc) !== x.o[0]) e(`answer key ${x.o[0]} does not match recomputed ${compute(x.calc)}`); } catch (err) { e('calc check failed: ' + err.message); } }

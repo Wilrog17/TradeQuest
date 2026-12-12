@@ -109,6 +109,14 @@ test('validator rejects: unregistered activity, check without wrong-answer reaso
   const errs = V.validateUnit(mk(u)).errors.join('\n');
   assert.match(errs, /not registered/); assert.match(errs, /wrong\[\]/); assert.match(errs, /at least 2 source/); assert.match(errs, /words of teaching content/);
 });
+test('validator rejects throwaway wrong options such as "It is random"', () => {
+  for (const bad of ['It is random', 'Prices are random', 'At random', 'Randomly', 'Random weighting']) {
+    const u = clone(records[0].unit); const x = u.lessons[0].quiz.find(y => !y.calc); x.o = [x.o[0], x.o[1], x.o[2], bad];
+    assert.match(V.validateUnit(mk(u)).errors.join('\n'), /throwaway wrong option/, bad);
+  }
+  const u = clone(records[0].unit); const x = u.lessons[0].quiz.find(y => !y.calc); x.o = [x.o[0], x.o[1], x.o[2], 'A random walk theory'];
+  assert.doesNotMatch(V.validateUnit(mk(u)).errors.join('\n'), /throwaway wrong option/, 'a real concept that mentions random is allowed');
+});
 test('validator flags an answer-length giveaway', () => {
   const u = clone(records[0].unit);
   for (const l of u.lessons) for (const x of l.quiz) if (x.o.every(o => o.length > 28)) x.o = [x.o[0] + ' and also a long extra clause that makes it stand out', ...x.o.slice(1).map(o => o.slice(0, 29))];

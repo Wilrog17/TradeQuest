@@ -55,7 +55,7 @@ const lessons = [
     ]},
     {h: 'When tolerance and capacity differ', blocks: [
       {p: 'Someone may feel brave about risk but need the money soon, so their capacity is low. Someone else may have decades to invest but panic at every fall. A sensible portfolio respects the lower of the two. If you would sell in a panic after a big fall, a riskier mix may hurt you more than it helps, because selling at the bottom locks in losses. Write your goal, horizon and comfort level down before you choose holdings.'},
-      chk('Money for a home deposit is needed in two years. Which mix fits best?', 'Mostly lower-risk holdings', ['Almost all growth shares for the highest return', 'One exciting new share', 'Whatever rose most last year'], ['A big fall could leave too little time to recover.', 'One share concentrates risk on a short horizon.', 'Past winners are not a plan.'], 'Short horizons leave little time to recover from falls.')
+      chk('Money for a home deposit is needed in two years. Which mix fits best?', 'Mostly lower-risk holdings', ['Almost all growth shares', 'One exciting new share', 'Whatever rose most last year'], ['A big fall could leave too little time to recover.', 'One share concentrates risk on a short horizon.', 'Past winners are not a plan.'], 'Short horizons leave little time to recover from falls.')
     ]}
   ],
   terms: [['Risk tolerance', 'How comfortable you are with falls in value.'], ['Risk capacity', 'How much loss you can afford without harming your plans.'], ['Goal', 'What the money is for.']],
@@ -311,7 +311,7 @@ const exam = [
   xc(5, 'A', 'Your picks returned 11%; the index returned 8%. By how much did you beat it?', 'diff', [11, 8], 'num1', [19, 1.4, -3], ok => `Subtract the index return: 11 − 8 = ${ok} points.`),
   xc(6, 'A', 'A fund charges 0.75% a year. What is the yearly cost on $16,000?', 'feeCost', [16000, 0.75], 'usd', [1200, 12, 213], ok => `Multiply the balance by the rate: 16,000 × 0.0075 = ${ok}.`),
   x(6, 'N', 'reasoning', 'Why does a 1% yearly fee cost more than 1% over 20 years?', 'It shrinks the base that compounds', ['It doubles each year', 'It is charged twice each year after year ten', 'It is a tax'], 'Fees remove money that would otherwise keep growing.'),
-  x(7, 'A', 'scenario', 'Someone holds 70% cash for years, waiting for a crash. What is the cost?', 'Cash drag on growth', ['No cost at all', 'Higher fees', 'More diversification'], 'Idle cash usually earns less than invested money.'),
+  x(7, 'N', 'scenario', 'Someone holds 70% cash for years, waiting for a crash. What is the cost?', 'Cash drag on growth', ['No cost at all', 'Higher fees', 'More diversification'], 'Idle cash usually earns less than invested money.'),
   xc(7, 'A', 'A $30,000 portfolio holds $4,500 in cash. What is the cash weight?', 'pctOf', [4500, 30000], 'pct1', [45, 6.7, 85], ok => `Divide cash by the total: 4,500 ÷ 30,000 = ${ok}.`),
   x(8, 'F', 'concept', 'Which is a real reason for an early review?', 'Your goals changed', ['A 1% daily dip', 'A friend’s trade', 'A busy news day'], 'Changes in your own plan justify a review.'),
   x(8, 'N', 'reasoning', 'Why do frequent reactive trades often hurt?', 'They add costs and regret', ['They always earn more', 'They cut risk to zero', 'They are free'], 'Trading on noise rarely improves long-run results.'),

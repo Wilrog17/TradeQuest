@@ -241,7 +241,7 @@ const lessons = [
     c('A', 'Stressed operating profit is $30 million and interest $20 million. How many times is interest covered?', 'ratio', [30, 20], 'num1', [0.7, 10, 50], ok => `Divide profit by interest: 30 ÷ 20 = ${ok} times.`),
     q('A', 'scenario', 'A 10% sales drop pushes a firm’s profit below its interest bill. How robust is it?', 'Fragile', ['Very robust', 'Debt-free', 'Unaffected'], 'A small shock leaves it unable to cover interest from profit.'),
     q('A', 'scenario', 'Two firms face a 25% sales drop. One still covers interest 3×, the other 0.8×. Which is safer?', 'The one at 3×', ['The one at 0.8×', 'They are equal', 'Neither has debt'], 'Covering interest three times leaves room to spare.'),
-    q('N', 'reasoning', 'Why are simple stress tests only rough?', 'Real firms can cut some costs', ['Sales never fall in real life', 'Interest is optional', 'Costs are random'], 'Managers can trim spending, so reality may be less severe.'),
+    q('N', 'reasoning', 'Why are simple stress tests only rough?', 'Real firms can cut some costs', ['Sales never fall in real life', 'Interest is optional', 'They use too much data'], 'Managers can trim spending, so reality may be less severe.'),
     q('N', 'reasoning', 'Why is the break point useful?', 'It shows where danger starts', ['It sets the share price', 'It lists products', 'It ends all risk'], 'Knowing how far sales can fall shows the margin of safety.')
   ]
 },
@@ -252,7 +252,8 @@ const lessons = [
   sections: [
     {h: 'Warning signs in the numbers', blocks: [
       {p: 'Common signs include: cash falling year after year, operating cash flow turning negative, debt rising while profit falls, interest barely covered, large debts due soon with little cash, and the dividend being cut or suspended.'},
-      {p: 'Watch also for repeated losses that shrink shareholders’ equity, and for frequent sales of new shares just to keep going. One sign alone may have an innocent reason; several at once point to real strain.'}
+      {p: 'Watch also for repeated losses that shrink shareholders’ equity, and for frequent sales of new shares just to keep going. One sign alone may have an innocent reason; several at once point to real strain.'},
+      {table: {head: ['Warning sign', 'Where to look'], rows: [['Cash falling year after year', 'Balance sheet'], ['Operating cash flow turning negative', 'Cash flow statement'], ['Debt rising while profit falls', 'Balance sheet and income statement'], ['Covenant or liquidity risks', 'Yearly report discussion'], ['Going-concern doubt', 'Auditor’s report']]}}
     ]},
     {h: 'Warning signs in the words', blocks: [
       {p: 'Loan agreements often include **covenants**: promises such as keeping debt below a set multiple of profit. Breaking one can let lenders demand early repayment. Companies discuss covenant risks and their liquidity in the yearly report.'},
@@ -270,7 +271,7 @@ const lessons = [
     c('A', 'A covenant caps debt at 3× profit. Profit is $50M. What is the debt limit in millions?', 'product', [50, 3], 'int', [53, 17, 300], ok => `Multiply profit by the cap: 50 × 3 = ${ok} million.`),
     q('A', 'scenario', 'A firm suspends its dividend and its cash keeps falling. What does it suggest?', 'Possible financial strain', ['Record profits for the year ahead', 'Lower taxes', 'Debt-free status'], 'Cutting the dividend to save cash can signal strain.'),
     q('A', 'scenario', 'A firm may break a covenant next quarter. What might lenders be able to do?', 'Demand early repayment', ['Buy more of its products', 'Lower all of its taxes', 'Pay its staff'], 'A breach can let lenders call in the loan early.'),
-    q('N', 'reasoning', 'Why do several warning signs together matter more than one?', 'They suggest real strain', ['One sign alone is against the law', 'Signs are random', 'They raise sales'], 'Single signs may be innocent; clusters point to genuine trouble.'),
+    q('N', 'reasoning', 'Why do several warning signs together matter more than one?', 'They suggest real strain', ['One sign alone is against the law', 'Each sign proves fraud', 'They raise sales'], 'Single signs may be innocent; clusters point to genuine trouble.'),
     q('N', 'reasoning', 'Why read the full going-concern explanation?', 'It explains the doubt and plans', ['It sets the price', 'It is always short', 'It lists products'], 'The details show why doubt exists and what managers plan to do.')
   ]
 },

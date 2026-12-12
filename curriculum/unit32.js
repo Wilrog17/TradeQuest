@@ -61,7 +61,7 @@ const lessons = [
   sources: [SRC.finStatements, SRC.read10k],
   quiz: [
     q('F', 'concept', 'What does year-over-year growth compare?', 'This year with last year', ['Two different companies’ results', 'Price and value', 'Sales and debt'], 'It is the percent change from one year to the next.'),
-    q('F', 'concept', 'Why compare a quarter with the same quarter a year ago?', 'To avoid seasonal swings', ['To make the growth look higher', 'To lower taxes', 'It is random'], 'Comparing like seasons removes regular swings such as holidays.'),
+    q('F', 'concept', 'Why compare a quarter with the same quarter a year ago?', 'To avoid seasonal swings', ['To make the growth look higher', 'To lower taxes', 'Last quarter is not reported yet'], 'Comparing like seasons removes regular swings such as holidays.'),
     c('A', 'EPS rose from $2.20 to $2.42. What is the year-over-year growth?', 'pctChange', [2.2, 2.42], 'pct1', [22, 9.1, 0.2], ok => `Change ÷ last year: (2.42 − 2.20) ÷ 2.20 = ${ok}.`),
     c('A', 'EPS fell from $1.60 to $1.20. What is the year-over-year change?', 'pctChange', [1.6, 1.2], 'pct1', [-40, 33.3, -33.3], ok => `Change ÷ last year: (1.20 − 1.60) ÷ 1.60 = ${ok}.`),
     q('A', 'scenario', 'A firm reports 150% EPS growth after a terrible prior year. What should you check?', 'EPS over several years', ['Nothing else, it is great news', 'Only the logo', 'Only this quarter'], 'Huge growth from a low base may just be a recovery.'),

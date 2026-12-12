@@ -32,7 +32,7 @@ const lessons = [
   sources: [SRC.guide, SRC.alloc],
   quiz: [
     q('F', 'concept', 'A 60/40 portfolio becomes 66/34 without any trades. Why?', 'Stocks grew faster than bonds', ['The broker moved money between the two parts', 'Fees changed the mix', 'Bonds were sold automatically'], 'Different growth rates shift the weights even when you make no trades.'),
-    q('F', 'concept', 'In a long rising stock market, which way does a mixed portfolio usually drift?', 'Toward more stock', ['Toward more bonds, since bonds catch up', 'Toward more cash', 'It never drifts'], 'Stocks usually grow faster in rising markets, so their weight increases.'),
+    q('F', 'concept', 'In a long rising stock market, which way does a mixed portfolio usually drift?', 'Toward more stock', ['Toward more bonds', 'Toward more cash', 'It never drifts'], 'Stocks usually grow faster in rising markets, so their weight increases.'),
     c('A', 'Stocks are $9,000 and bonds $4,500. What is the stock weight?', 'pctOf', [9000, 13500], 'pct1', [9, 50, 200], ok => `Divide stocks by the total of $13,500: 9,000 ÷ 13,500 = ${ok}.`),
     c('A', 'You started with $5,000 in stocks, which rose 30%. What are they worth now?', 'product', [5000, 1.3], 'usd', [1500, 5030, 3500], ok => `A 30% rise multiplies the value by 1.30: 5,000 × 1.30 = ${ok}.`),
     q('A', 'scenario', 'Your 60/40 plan drifted to 75/25 after a long rally. What changed most?', 'Your portfolio now carries more risk', ['Your goals changed on their own', 'Your bonds became riskier than stocks', 'Nothing important changed'], 'More stock weight means bigger falls in the next downturn.'),
@@ -92,7 +92,7 @@ const lessons = [
     c('A', 'Each rebalance costs about $15 in trading costs. What does monthly rebalancing cost in a year?', 'product', [15, 12], 'usd', [27, 15, 1.25], ok => `Multiply the cost by 12 months: $15 × 12 = ${ok}.`),
     c('A', 'Yearly rebalancing costs $15 a time. How much do you save versus monthly?', 'diff', [180, 15], 'usd', [195, 12, 180], ok => `Subtract the yearly cost from the monthly total: $180 − $15 = ${ok}.`),
     q('A', 'scenario', 'A headline makes you want to rebalance mid-year, off schedule. What fits?', 'Stick to the set date unless your plan says otherwise', ['Rebalance now, since headlines show timing', 'Switch to daily rebalancing', 'Delete the plan'], 'A schedule exists to keep headlines from driving trades.'),
-    q('A', 'scenario', 'On your January date, the mix is within half a point of target. What fits?', 'Leave it as it is', ['Rebalance anyway to the exact decimal', 'Sell all bonds', 'Double the schedule'], 'Tiny drifts barely change risk and aren’t worth the cost.'),
+    q('A', 'scenario', 'On your January date, the mix is within half a point of target. What fits?', 'Leave it as it is', ['Rebalance anyway', 'Sell all bonds', 'Double the schedule'], 'Tiny drifts barely change risk and aren’t worth the cost.'),
     q('N', 'reasoning', 'Why does a set date help avoid market timing?', 'It removes the “is now a good time?” question', ['It guarantees the best prices', 'It predicts market moves', 'It lowers taxes to zero'], 'The date decides, not a guess about the market.'),
     q('N', 'reasoning', 'Why is there no single right schedule?', 'It trades off costs against drift', ['Regulators set a different one each year', 'All schedules give equal results', 'Drift never matters'], 'More frequent means closer to target but more cost.')
   ]

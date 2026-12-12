@@ -51,7 +51,8 @@ const lessons = [
   sections: [
     {h: 'Independent and inside directors', blocks: [
       {p: 'An **inside director** works for the company, such as the CEO. An **independent director** has no job at the company and no close business or family ties to it. Independent directors are better placed to challenge managers, because their own pay and position do not depend on keeping them happy.'},
-      {p: 'Major U.S. stock exchanges generally require most directors of listed companies to be independent. Some boards also split the jobs of **chair** (who leads the board) and CEO, so the person running the company is not also leading the group that oversees them.'}
+      {p: 'Major U.S. stock exchanges generally require most directors of listed companies to be independent. Some boards also split the jobs of **chair** (who leads the board) and CEO, so the person running the company is not also leading the group that oversees them.'},
+      {table: {head: ['Director', 'Works at the firm?', 'Close ties to it?', 'Independent?'], rows: [['The chief financial officer', 'Yes', 'Yes', 'No'], ['The chair’s daughter', 'No', 'Family tie', 'No'], ['A partner at the firm’s law office', 'No', 'Business tie', 'No'], ['A former professor with no links', 'No', 'No', 'Yes']]}}
     ]},
     {h: 'What a strong board looks like', blocks: [
       {p: 'Signs of a strong board include a clear majority of independent directors, a range of relevant skills such as finance and the company’s industry, regular attendance, and a willingness to replace leaders who fail.'},
@@ -172,6 +173,7 @@ const lessons = [
     {h: 'Reading the signals', blocks: [
       {p: 'Insider **buying** can be a meaningful sign. People usually buy with their own money only when they expect the shares to do well. Several insiders buying at once is a stronger signal than one.'},
       {p: 'Insider **selling** is harder to read. Managers sell for many ordinary reasons: paying taxes on stock awards, buying a house, or spreading their savings. Many sell on a pre-set schedule. Heavy selling by many insiders at once, especially just before bad news, deserves more attention.'},
+      {table: {head: ['Insider trade', 'How to read it'], rows: [['Several insiders buy with their own money', 'A stronger positive sign'], ['One insider buys', 'A weaker positive sign'], ['A sale to pay tax on a stock award', 'Routine; usually not worrying'], ['Sales on a pre-set schedule', 'Planned in advance; less telling'], ['Heavy selling by many just before bad news', 'Deserves more attention']]}},
       chk('A CEO sells 5% of her shares to pay tax on a stock award. How worrying is this?', 'Not very', ['Extremely', 'It proves fraud', 'It means bankruptcy'], ['Selling to pay tax on awards is routine.', 'A small, explained sale is not evidence of fraud.', 'One sale says nothing about bankruptcy.'], 'Insiders sell for ordinary reasons; a small, explained sale is common.')
     ]}
   ],
@@ -185,7 +187,7 @@ const lessons = [
     c('A', 'A director buys 10,000 shares at $25 each. How much did she spend?', 'product', [10000, 25], 'usd', [2500, 400, 25000], ok => `Multiply shares by price: 10,000 × $25 = ${ok}.`),
     q('A', 'scenario', 'Four directors buy shares with their own money in one month. What might it suggest?', 'They expect the shares to rise', ['They are required to by law', 'They expect a crash', 'Nothing at all'], 'Several insiders buying is a stronger sign of confidence.'),
     q('A', 'scenario', 'A manager trades on secret news of a coming takeover. What is that?', 'Illegal insider trading', ['A normal and legal trade', 'A stock award', 'A dividend'], 'Trading on important non-public information breaks the law.'),
-    q('N', 'reasoning', 'Why is insider selling harder to read than buying?', 'People sell for many reasons', ['Selling by insiders is not allowed', 'Selling is never reported', 'Buying is random'], 'Taxes, homes and diversification all lead to ordinary sales.'),
+    q('N', 'reasoning', 'Why is insider selling harder to read than buying?', 'People sell for many reasons', ['Selling by insiders is not allowed', 'Selling is never reported', 'Selling is always bad news'], 'Taxes, homes and diversification all lead to ordinary sales.'),
     q('N', 'reasoning', 'Why is heavy selling by many insiders more notable?', 'It may reflect shared doubts', ['It is always routine and meaningless', 'It raises dividends', 'It lowers taxes'], 'Many insiders cutting holdings at once can signal concern.')
   ]
 },
@@ -243,7 +245,7 @@ const lessons = [
     c('A', 'Managers promised $50 million of cost cuts and achieved $48 million. What share was met?', 'pctOf', [48, 50], 'pct1', [104.2, 2, 98], ok => `Divide the cuts achieved by the goal: 48 ÷ 50 = ${ok}.`),
     q('A', 'scenario', 'A CEO changes the main performance measure every year. What might that suggest?', 'Picking flattering numbers', ['Excellent honesty with owners', 'Lower taxes', 'Higher dividends'], 'Switching measures can hide weak results.'),
     q('A', 'scenario', 'Managers say plainly a product failed and explain what they’ll change. What does that show?', 'Honest communication', ['Hidden fraud in the accounts', 'Weak governance', 'Nothing useful'], 'Admitting mistakes clearly is a sign of trustworthy leadership.'),
-    q('N', 'reasoning', 'Why is one missed goal less worrying than a pattern?', 'Patterns show habits', ['One miss is against the rules', 'Goals never matter', 'Patterns are random'], 'Repeated misses with new excuses reveal how managers operate.'),
+    q('N', 'reasoning', 'Why is one missed goal less worrying than a pattern?', 'Patterns show habits', ['One miss is against the rules', 'Goals never matter', 'Misses are never disclosed'], 'Repeated misses with new excuses reveal how managers operate.'),
     q('N', 'reasoning', 'Why can heavy use of adjusted figures be a warning?', 'Real costs may be left out', ['They are always required', 'They raise sales', 'They cut debt'], 'Adjusted figures can paint a rosier picture than the full accounts.')
   ]
 },

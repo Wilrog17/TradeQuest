@@ -23,17 +23,17 @@ const lessons = [
     ]},
     {h: 'Testing offers', blocks: [
       {p: 'The trade-off gives you a quick test. An offer that promises high returns with little or no risk breaks the pattern, which is a classic warning sign of fraud. Higher risk also doesn’t guarantee higher returns; it only means the range of outcomes is wider, including bigger losses. Taking more risk makes sense only when you have the time and capacity to handle the bad outcomes, and when you are paid for it.'},
-      chk('Someone offers “guaranteed 20% a year, no risk.” What does the trade-off suggest?', 'It is a major warning sign', ['It is a rare chance that you should take at once', 'It is normal for bonds', 'It matches stocks’ risk'], ['High returns with no risk break the basic trade-off.', 'Bonds don’t promise that.', 'Stocks have large risks, not none.'], 'Promises of high returns with no risk are a common sign of fraud.')
+      chk('Someone offers “guaranteed 20% a year, no risk.” What does the trade-off suggest?', 'It is a major warning sign', ['A rare chance to take at once', 'It is normal for bonds', 'It matches stocks’ risk'], ['High returns with no risk break the basic trade-off.', 'Bonds don’t promise that.', 'Stocks have large risks, not none.'], 'Promises of high returns with no risk are a common sign of fraud.')
     ]}
   ],
   terms: [['Risk–return trade-off', 'Higher potential returns come with higher risk.'], ['Expected return', 'The average return you might anticipate, not a promise.'], ['Warning sign', 'A clue that an offer may be a scam.']],
   recap: ['Higher potential return usually means higher risk.', 'High return with no risk is a red flag.', 'More risk widens outcomes, both ways.'],
   sources: [SRC.risk, SRC.alloc],
   quiz: [
-    q('F', 'concept', 'Which asset usually has both the lowest risk and lowest return?', 'Cash', ['Stocks of small, fast-growing companies', 'Bonds', 'Single shares'], 'Cash is steady but tends to earn little.'),
+    q('F', 'concept', 'Which asset usually has both the lowest risk and lowest return?', 'Cash', ['Small-company stocks', 'Bonds', 'Single shares'], 'Cash is steady but tends to earn little.'),
     q('F', 'concept', 'Does higher risk guarantee higher returns?', 'No; outcomes just vary more', ['Yes, over any period longer than a year', 'Only for bonds', 'Only for funds'], 'More risk widens the range of results, including losses.'),
     c('A', 'Cash earned 2% and stocks 9%. How many points more did stocks earn?', 'diff', [9, 2], 'num1', [11, 4.5, 3.5], ok => `Subtract the cash return: 9 − 2 = ${ok} points.`),
-    q('A', 'scenario', 'An adviser promises high returns and says you can’t lose. What fits?', 'Treat it as a red flag', ['Invest quickly before others take the chance', 'Assume it is a bond', 'Ignore risk'], 'No real investment offers high returns without risk.'),
+    q('A', 'scenario', 'An adviser promises high returns and says you can’t lose. What fits?', 'Treat it as a red flag', ['Invest quickly', 'Assume it is a bond', 'Ignore risk'], 'No real investment offers high returns without risk.'),
     c('A', 'A stock fund ranged from −30% to +40% in a year; a bond fund from −5% to +9%. What is the stock fund’s range?', 'diff', [40, -30], 'num1', [10, 14, 1.3], ok => `Subtract the low from the high: 40 − (−30) = ${ok} points.`),
     q('A', 'scenario', 'You need money in six months. Should you take more risk for more return?', 'No; there is no time to recover', ['Yes, more risk always pays within a year', 'Only in single shares', 'Only with borrowed money'], 'Short horizons can’t absorb the bad outcomes of more risk.'),
     q('N', 'reasoning', 'Why do investors demand more return for more risk?', 'They need paying to accept losses', ['Risk is illegal without it', 'Exchanges set it', 'Returns are fixed'], 'People take uncertain bets only if the expected reward is higher.'),
@@ -58,7 +58,7 @@ const lessons = [
   recap: ['Total return = price change + income.', 'Compare over the same period, after costs.', 'Price-only figures can understate returns.'],
   sources: [SRC.risk, SRC.guide],
   quiz: [
-    q('F', 'concept', 'What does total return include?', 'Price change and income', ['Only the change in share price over the period', 'Only dividends', 'Only fees'], 'Total return counts both price moves and payouts.'),
+    q('F', 'concept', 'What does total return include?', 'Price change and income', ['Only the price change', 'Only dividends', 'Only fees'], 'Total return counts both price moves and payouts.'),
     q('F', 'concept', 'Why compare returns after costs?', 'Costs reduce what you keep', ['Costs raise returns over time', 'Costs are refunded', 'Costs are the same everywhere'], 'Fees and trading costs come out of your return.'),
     c('A', 'A $60 share rose to $63 and paid $1.20 in dividends. What is the total return?', 'pctOf', [4.2, 60], 'pct1', [5, 2, 4.2], ok => `Add gain and dividend, then divide: (3 + 1.20) ÷ 60 = ${ok}.`),
     c('A', 'A fund returned 8% before a 0.9% fee. What is the return after the fee?', 'diff', [8, 0.9], 'num1', [8.9, 7.2, 0.9], ok => `Subtract the yearly fee from the return: 8 − 0.9 = ${ok}%.`),
@@ -107,14 +107,14 @@ const lessons = [
     ]},
     {h: 'Risk depends on you', blocks: [
       {p: 'For someone investing for 30 years, a temporary 20% fall may matter much less than shortfall risk. For someone retiring next year, the same fall could force them to sell at a bad time. That is why the right amount of risk depends on your goals and horizon. Investor guides make the same point: there is no single risk level that suits everyone. Ask which kind of risk would really hurt your plan.'},
-      chk('Savings in cash earn 1% while prices rise 3% a year. Which risk is this?', 'Inflation risk', ['Volatility risk from big price swings', 'Permanent loss', 'Company risk'], ['Cash barely swings in dollar terms.', 'No money is lost in dollars here.', 'No single company is involved.'], 'Earning less than inflation shrinks buying power.')
+      chk('Savings in cash earn 1% while prices rise 3% a year. Which risk is this?', 'Inflation risk', ['Volatility risk', 'Permanent loss', 'Company risk'], ['Cash barely swings in dollar terms.', 'No money is lost in dollars here.', 'No single company is involved.'], 'Earning less than inflation shrinks buying power.')
     ]}
   ],
   terms: [['Volatility', 'How much prices swing up and down.'], ['Permanent loss', 'Money that never comes back.'], ['Shortfall risk', 'The chance of not reaching your goal.']],
   recap: ['Risk has several meanings.', 'Swings differ from permanent loss.', 'The risk that matters depends on your plan.'],
   sources: [SRC.risk, SRC.guide, SRC.cpi],
   quiz: [
-    q('F', 'concept', 'What is shortfall risk?', 'Not reaching your goal', ['Prices swinging up and down in the short term', 'A firm going bankrupt', 'Paying a fee'], 'It is the chance your savings fall short.'),
+    q('F', 'concept', 'What is shortfall risk?', 'Not reaching your goal', ['Short-term price swings', 'A firm going bankrupt', 'Paying a fee'], 'It is the chance your savings fall short.'),
     q('F', 'concept', 'Which is permanent loss?', 'A company you own goes bankrupt', ['A fund dips 10% and recovers within the year', 'Prices rise', 'A fee falls'], 'Bankruptcy can wipe out shareholders for good.'),
     c('A', 'Cash earns 1.5% while inflation is 3.5%. Roughly how much buying power is lost each year?', 'diff', [3.5, 1.5], 'num1', [5, 2.3, 0.4], ok => `Subtract the earnings from inflation: 3.5 − 1.5 = about ${ok} points.`),
     q('A', 'scenario', 'A 25-year-old’s fund falls 20% in a year. Which risk matters most to them?', 'Shortfall over decades', ['This year’s fall above everything else', 'A daily fee', 'Company risk only'], 'Long horizons give time to recover from temporary falls.'),
@@ -143,10 +143,10 @@ const lessons = [
   sources: [SRC.risk, SRC.guide],
   quiz: [
     q('F', 'concept', 'A higher standard deviation means what?', 'Returns are more spread out', ['Returns are always higher every single year', 'Fees are lower', 'The fund is safer'], 'Standard deviation measures how widely returns vary around the average.'),
-    q('F', 'concept', 'What is the range of a set of returns?', 'Best minus worst', ['The average of all of the yearly returns', 'The latest return', 'The fee'], 'The range is the best result minus the worst; wider means bigger swings.'),
+    q('F', 'concept', 'What is the range of a set of returns?', 'Best minus worst', ['The average return', 'The latest return', 'The fee'], 'The range is the best result minus the worst; wider means bigger swings.'),
     c('A', 'Returns were +12%, −8%, +3% and +9%. What is the range?', 'diff', [12, -8], 'num1', [4, 20.5, 16], ok => `Subtract the worst from the best: 12 − (−8) = ${ok} points.`),
     c('A', 'Returns were +25%, −15%, +20% and −10%. What is the simple average?', 'weighted', [[[1, 25], [1, -15], [1, 20], [1, -10]]], 'pct1', [17.5, 10, 70], ok => `Add them and divide by four: (25 − 15 + 20 − 10) ÷ 4 = ${ok}.`),
-    q('A', 'scenario', 'Fund X has a standard deviation of 18%; Fund Y has 6%. Same average. Which is easier to hold?', 'Fund Y', ['Fund X, as it has more chances to rise', 'Both are the same', 'Neither'], 'Lower spread means smaller swings to sit through.'),
+    q('A', 'scenario', 'Fund X has a standard deviation of 18%; Fund Y has 6%. Same average. Which is easier to hold?', 'Fund Y', ['Fund X', 'Both are the same', 'Neither'], 'Lower spread means smaller swings to sit through.'),
     q('A', 'scenario', 'A fund was calm for five years, then fell 30% in a month. What does this show?', 'Past volatility may not repeat', ['The standard deviation was miscalculated', 'Calm funds can’t fall', 'Volatility is fixed'], 'History describes the past, not guaranteed future swings.'),
     q('N', 'reasoning', 'Why do volatility measures miss what many investors fear?', 'They treat ups and downs alike', ['They only count gains', 'They ignore all data', 'They include fees'], 'Most investors care far more about falls than rises.'),
     q('N', 'reasoning', 'Why is a bumpy fund often harder to hold?', 'Big falls test your nerve', ['It has higher fees', 'It never rises', 'It is illegal'], 'Large drops tempt people to sell at bad times.')
@@ -198,7 +198,7 @@ const lessons = [
   recap: ['Compare return per unit of risk.', 'The Sharpe ratio uses extra return ÷ volatility.', 'Past ratios can mislead; ask if you could hold it.'],
   sources: [SRC.risk, SRC.guide],
   quiz: [
-    q('F', 'concept', 'What does risk-adjusted return compare?', 'Return with the risk taken', ['Return with the fee charged each year by a fund', 'Price with volume', 'Two tax rates'], 'It asks how much return each unit of risk earned.'),
+    q('F', 'concept', 'What does risk-adjusted return compare?', 'Return with the risk taken', ['Return with the fee charged', 'Price with volume', 'Two tax rates'], 'It asks how much return each unit of risk earned.'),
     q('F', 'concept', 'In the Sharpe ratio, what is divided by volatility?', 'Return above a safe rate', ['The fund’s total fee over all its years', 'The share price', 'The dividend'], 'It uses the extra return earned for taking risk.'),
     c('A', 'A fund returned 11% while the safe rate was 4%. What is the extra return?', 'diff', [11, 4], 'num1', [15, 2.8, 4], ok => `Subtract the safe rate: 11 − 4 = ${ok} points.`),
     c('A', 'Extra return is 7 points and the standard deviation 14%. What is the ratio?', 'ratio', [7, 14], 'num1', [2, 0.7, 7], ok => `Divide the extra return by the volatility: 7 ÷ 14 = ${ok}.`),
@@ -226,8 +226,8 @@ const lessons = [
   recap: ['Expected return = outcomes weighted by probability.', 'Inputs are guesses, not forecasts.', 'Check the worst case as well as the average.'],
   sources: [SRC.risk, SRC.guide],
   quiz: [
-    q('F', 'concept', 'What must scenario probabilities add up to?', '100%', ['50%', 'Any number at all, as long as it is positive', 'The expected return'], 'The scenarios together must cover all the outcomes considered.'),
-    q('F', 'concept', 'Is an expected return a forecast?', 'No; it weights guesses', ['Yes, it is a reliable forecast of next year', 'Only for bonds', 'Only for cash'], 'It organises uncertain guesses into one number.'),
+    q('F', 'concept', 'What must scenario probabilities add up to?', '100%', ['50%', 'Any positive number', 'The expected return'], 'The scenarios together must cover all the outcomes considered.'),
+    q('F', 'concept', 'Is an expected return a forecast?', 'No; it weights guesses', ['Yes, a reliable forecast', 'Only for bonds', 'Only for cash'], 'It organises uncertain guesses into one number.'),
     c('A', '30% chance of −5%, 70% chance of +10%. What is the expected return?', 'expected', [[[0.3, -5], [0.7, 10]]], 'pct1', [5, 2.5, 8.5], ok => `Weight each: 0.3 × (−5) + 0.7 × 10 = ${ok}.`),
     c('A', '20% chance of −20%, 60% of +5%, 20% of +25%. What is the expected return?', 'expected', [[[0.2, -20], [0.6, 5], [0.2, 25]]], 'pct1', [3.3, 10, 2], ok => `Weight each: 0.2 × (−20) + 0.6 × 5 + 0.2 × 25 = ${ok}.`),
     q('A', 'scenario', 'Two funds both expect 6%, but one’s bad case is −40% and the other’s is −10%. What fits?', 'Compare the bad cases', ['They are identical, since both expect 6%', 'Pick the −40% one for excitement', 'Expected return is all that matters'], 'Equal averages can hide very different worst cases.'),
@@ -247,7 +247,7 @@ const lessons = [
     ]},
     {h: 'Adding them to your review', blocks: [
       {p: 'At each portfolio review, run through these quiet risks as a checklist. Ask: has anything grown too large? Could I sell everything I own within a few days if I had to? Are my fees reasonable? Did I make any trades in a panic or a rush? Writing down the answers makes patterns visible over time. TradeQuest’s practice trades fill instantly, so liquidity risk is something to remember rather than experience there.'},
-      chk('You can only sell an investment once a year, and only partly. Which risk is this?', 'Liquidity risk', ['Inflation risk from rising prices', 'Concentration risk', 'Behaviour risk'], ['Inflation is about buying power, not selling.', 'Concentration is about size, not selling.', 'Behaviour is about your choices.'], 'Limits on selling quickly at a fair price are liquidity risk.')
+      chk('You can only sell an investment once a year, and only partly. Which risk is this?', 'Liquidity risk', ['Inflation risk', 'Concentration risk', 'Behaviour risk'], ['Inflation is about buying power, not selling.', 'Concentration is about size, not selling.', 'Behaviour is about your choices.'], 'Limits on selling quickly at a fair price are liquidity risk.')
     ]}
   ],
   terms: [['Liquidity risk', 'Not being able to sell quickly at a fair price.'], ['Behaviour risk', 'Your own reactions causing poor decisions.'], ['Concentration risk', 'Too much in one holding.']],
@@ -258,7 +258,7 @@ const lessons = [
     q('F', 'concept', 'Which is a liquidity risk warning sign?', 'Limits on when you can sell', ['A low fee compared with similar funds', 'Many trades a day', 'A large dividend'], 'Restrictions on selling make it hard to get your money.'),
     c('A', 'One holding is $14,000 of a $35,000 portfolio. What is its weight?', 'pctOf', [14000, 35000], 'pct1', [14, 60, 2.5], ok => `Divide the holding by the total: 14,000 ÷ 35,000 = ${ok}.`),
     c('A', 'A fund charges 1.5% versus 0.2% for a similar one. On $20,000, how much more per year?', 'feeCost', [20000, 1.3], 'usd', [300, 40, 2600], ok => `The fee gap is 1.3%: 20,000 × 0.013 = ${ok}.`),
-    q('A', 'scenario', 'You sold everything during a fall, then bought back higher. Which risk struck?', 'Behaviour risk', ['Liquidity risk from limits on selling', 'Inflation risk', 'Company risk'], 'Reacting to fear led to selling low and buying high.'),
+    q('A', 'scenario', 'You sold everything during a fall, then bought back higher. Which risk struck?', 'Behaviour risk', ['Liquidity risk', 'Inflation risk', 'Company risk'], 'Reacting to fear led to selling low and buying high.'),
     q('A', 'scenario', 'A share trades only a few hundred times a day. What might happen when you sell?', 'You may get a worse price', ['You will always get the best price', 'Fees vanish', 'Nothing at all'], 'Thin trading can mean wider spreads and slower sales.'),
     q('N', 'reasoning', 'Why are quiet risks easy to miss?', 'They don’t show on daily charts', ['They never cause losses', 'They are illegal', 'They only affect funds'], 'Charts show prices, not fees, liquidity or behaviour.'),
     q('N', 'reasoning', 'Why can’t TradeQuest show liquidity risk directly?', 'Practice trades fill instantly', ['It hides all prices', 'It charges fees', 'Its shares are real'], 'Simulated fills skip the delays real thin markets can have.')
@@ -283,7 +283,7 @@ const lessons = [
   sources: [SRC.risk, SRC.guide],
   quiz: [
     q('F', 'concept', 'Why are four weeks of practice results “noisy”?', 'Short periods vary a lot by chance', ['The prices shown on the chart are wrong', 'Fees are hidden', 'Results are fixed'], 'Short periods are dominated by random swings.'),
-    q('F', 'concept', 'Which number shows how bad a fall got?', 'Largest drawdown', ['Total return for the whole period', 'Number of trades', 'Account age'], 'Drawdown measures the fall from a high to a low.'),
+    q('F', 'concept', 'Which number shows how bad a fall got?', 'Largest drawdown', ['Total return', 'Number of trades', 'Account age'], 'Drawdown measures the fall from a high to a low.'),
     c('A', 'Your practice account went from $100,000 to $104,797. What is the total return?', 'pctChange', [100000, 104797], 'pct1', [3, 104.8, 48], ok => `Change divided by the start: (104,797 − 100,000) ÷ 100,000 = ${ok}.`),
     c('A', 'Your account peaked at $108,000 and fell to $99,360. What is the drawdown?', 'pctChange', [108000, 99360], 'pct1', [-8.6, 8.7, -92], ok => `Change from peak to low: (99,360 − 108,000) ÷ 108,000 = ${ok}.`),
     c('A', 'Your best week was +4.5% and worst −6%. What is the range?', 'diff', [4.5, -6], 'num1', [1.5, -1.5, 0.8], ok => `Subtract the worst from the best: 4.5 − (−6) = ${ok} points.`),
@@ -296,12 +296,12 @@ const lessons = [
 
 const exam = [
   x(1, 'F', 'concept', 'What does the risk–return trade-off say?', 'Higher potential return means higher risk', ['Low risk always gives high return', 'Risk and return are unrelated', 'Cash beats stocks'], 'Potential reward and risk tend to rise together.'),
-  x(1, 'A', 'scenario', 'An offer promises 25% a year with no risk. What fits?', 'Treat it as a red flag', ['Take it before the chance is gone for good', 'It is a normal bond', 'It is typical of funds'], 'High return with no risk breaks the trade-off.'),
+  x(1, 'A', 'scenario', 'An offer promises 25% a year with no risk. What fits?', 'Treat it as a red flag', ['Take it quickly', 'It is a normal bond', 'It is typical of funds'], 'High return with no risk breaks the trade-off.'),
   xc(2, 'A', 'A $25 share rose to $27 and paid $0.50 in dividends. What is the total return?', 'pctOf', [2.5, 25], 'pct1', [8, 2, 2.5], ok => `Add gain and dividend, then divide: (2 + 0.50) ÷ 25 = ${ok}.`),
   x(2, 'N', 'reasoning', 'Why can a price-only return understate results?', 'It leaves out income', ['It counts fees twice', 'It ignores price', 'It adds taxes'], 'Dividends and interest are part of the return.'),
   xc(3, 'A', '$100 rises 40%, then falls 40%. What is it worth?', 'product', [100, 1.4, 0.6], 'usd2', [100, 116, 60], ok => `Apply both moves: $100 × 1.40 × 0.60 = ${ok}.`),
   xc(3, 'A', '$5,000 grew to $6,655 over 3 years. What is the CAGR?', 'cagr', [5000, 6655, 3], 'pct1', [11, 33.1, 9], ok => `The steady rate that turns 5,000 into 6,655 in 3 years is ${ok} a year.`),
-  x(4, 'F', 'concept', 'Cash earning less than inflation shows which risk?', 'Inflation risk', ['Volatility risk from big price swings', 'Company risk', 'Liquidity risk'], 'Buying power shrinks when prices rise faster than savings grow.'),
+  x(4, 'F', 'concept', 'Cash earning less than inflation shows which risk?', 'Inflation risk', ['Volatility risk', 'Company risk', 'Liquidity risk'], 'Buying power shrinks when prices rise faster than savings grow.'),
   x(4, 'N', 'reasoning', 'Why can a portfolio that never swings still be risky?', 'It may grow too slowly', ['It always crashes', 'It has no fees', 'It can’t be sold'], 'Slow growth can cause shortfall and inflation risk.'),
   xc(5, 'A', 'Returns were +18%, −12%, +7%. What is the range?', 'diff', [18, -12], 'num1', [6, 1.5, 25], ok => `Subtract the worst from the best: 18 − (−12) = ${ok} points.`),
   x(5, 'F', 'concept', 'What does standard deviation measure?', 'How spread out returns are', ['The single best return in the period', 'The fee', 'The share price'], 'Higher values mean returns spread more widely, with bigger swings.'),
@@ -311,7 +311,7 @@ const exam = [
   x(7, 'A', 'scenario', 'Fund X earned more than Fund Y but with triple the swings. What fits?', 'Y may be better per unit of risk', ['X must be better since it earned more', 'They are identical', 'Y lost money'], 'Return alone ignores the risk taken to earn it.'),
   xc(8, 'A', '40% chance of −5%, 60% chance of +15%. What is the expected return?', 'expected', [[[0.4, -5], [0.6, 15]]], 'pct1', [10, 5, 9], ok => `Weight each: 0.4 × (−5) + 0.6 × 15 = ${ok}.`),
   x(8, 'F', 'concept', 'What should you always check besides the expected return?', 'The worst case', ['The fund’s logo', 'Yesterday’s price', 'The best case only'], 'Equal averages can hide very different bad outcomes.'),
-  x(9, 'A', 'scenario', 'One share grew to 45% of your portfolio. Which risk is building?', 'Concentration risk', ['Liquidity risk from limits on selling', 'Inflation risk', 'Fee risk'], 'One holding now dominates your results and your risk.'),
+  x(9, 'A', 'scenario', 'One share grew to 45% of your portfolio. Which risk is building?', 'Concentration risk', ['Liquidity risk', 'Inflation risk', 'Fee risk'], 'One holding now dominates your results and your risk.'),
   x(9, 'N', 'reasoning', 'Why is behaviour risk hard to spot?', 'It is about your own reactions', ['It only affects funds', 'It shows on charts', 'It never matters'], 'Fear and excitement shape decisions quietly.'),
   xc(10, 'A', 'Your practice account fell from $110,000 to $101,200. What is the drawdown?', 'pctChange', [110000, 101200], 'pct1', [-8.8, 8.7, -92], ok => `Change from peak to low: (101,200 − 110,000) ÷ 110,000 = ${ok}.`),
   x(10, 'N', 'reasoning', 'Why don’t a few weeks of practice results prove anything?', 'Short simulated periods are noisy', ['Practice prices are always wrong', 'Results are fixed', 'Fees hide them'], 'Short periods are dominated by chance, not skill or strategy.')
