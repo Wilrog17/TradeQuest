@@ -45,12 +45,13 @@ const money = x => '$' + x.toLocaleString('en-US', {minimumFractionDigits: 2, ma
     step(2, 'completed lesson 1 (quiz passed)'); step(3, `earned ${learned.xp} XP; next lesson is lesson 2`);
 
     /* 4. Markets. */
-    await p.goto(B + '#market'); await p.waitForSelector('.card.stock');
-    assert.equal(await p.locator('.card.stock').count(), TQ.COMPANIES.length); assert.match(await p.locator('main').innerText(), /SIMULATED/);
-    step(4, `opened Markets: ${TQ.COMPANIES.length} fictional companies, labelled simulated`);
+    await p.goto(B + '#market'); await p.waitForSelector('.mrow');
+    assert.equal(await p.locator('.mrow').count(), TQ.COMPANIES.length); assert.match(await p.locator('main').innerText(), /SIMULATED/);
+    const nReal = TQ.COMPANIES.filter(c => c.real).length;
+    step(4, `opened Markets: ${nReal} Nasdaq-listed and ${TQ.COMPANIES.length - nReal} fictional companies, all with simulated prices`);
 
     /* 5. Chart. */
-    await p.click('a.btn[href="#market/FARM.TQ"]'); await p.waitForSelector('.pchart');
+    await p.click('a.mr-main[href="#market/FARM.TQ"]'); await p.waitForSelector('.pchart');
     await p.click('[data-a=range][data-v="1D"]'); await p.waitForSelector('.pchart .pc-focus[aria-label*=", 1D."]');
     step(5, 'opened the FARM.TQ chart (1D candles with volume)');
 

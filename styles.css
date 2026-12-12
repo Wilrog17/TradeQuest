@@ -629,3 +629,20 @@ label.q:has(input:checked){background:var(--em-wash);box-shadow:inset 0 0 0 1px 
 .motd-src{margin:4px 0 8px;padding-left:20px}.motd-src li{margin:6px 0;line-height:1.4}
 .motd-sim{margin-top:12px;padding:10px 12px;border:1px dashed var(--stroke-hi);border-radius:10px;background:var(--well)}.motd-sim p{margin:0}
 .sm-note a{color:var(--em)}
+/* Markets catalog */
+.mkt-tools{display:flex;flex-direction:column;gap:10px}
+.mkt-row{display:flex;gap:8px;flex-wrap:wrap}.mkt-search{flex:1 1 220px}.mkt-sec{flex:0 1 240px}
+.mkt-tools input[type=search],.mkt-tools select{width:100%;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--stroke-hi);background:var(--well);color:var(--fg);font:inherit}
+.mkt-count{margin:6px 2px}.mkt-g{margin:16px 2px 6px;font-size:15px}
+.mlist{display:flex;flex-direction:column;border:1px solid var(--stroke);border-radius:12px;overflow:hidden;background:var(--glass-1)}
+.mrow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 12px;border-top:1px solid var(--line)}
+.mrow:first-child{border-top:0}
+.mr-main{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;align-items:baseline;color:inherit;text-decoration:none;min-height:44px;align-content:center}
+.mr-main:hover .mr-n,.mr-main:focus-visible .mr-n{text-decoration:underline}
+.mr-k{font-variant-numeric:tabular-nums;min-width:52px}.mr-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mr-s{grid-column:2;font-size:12px}
+.mr-px{display:flex;flex-direction:column;align-items:flex-end;font-variant-numeric:tabular-nums;font-size:14px}
+.co-facts{display:grid;gap:6px;margin:10px 0}.co-facts dt{font-size:12px;color:var(--mut)}.co-facts dd{margin:0}
+.sim-warn{margin:10px 0}
+.btn.star{min-width:44px;min-height:44px;padding:0;font-size:18px;line-height:1}.btn.star[aria-pressed=true]{color:var(--em)}
+@media(max-width:600px){.mrow{gap:8px;padding:6px 10px}.mr-k{min-width:44px}.mr-main{grid-template-columns:auto minmax(0,1fr);column-gap:8px}.mr-px{font-size:13px}}

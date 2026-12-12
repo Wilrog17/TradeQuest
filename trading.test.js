@@ -61,7 +61,9 @@ test('the provider uses the injected clock', async () => {
 
 /* ---------- ticker safety ---------- */
 test('practice tickers cannot be mistaken for real symbols, and the licensed provider refuses them', () => {
-  assert.ok(TQ.COMPANIES.every(c => c.fictional && /^[A-Z]{4}\.TQ$/.test(c.k)));
+  const practice = TQ.COMPANIES.filter(c => c.fictional), real = TQ.COMPANIES.filter(c => !c.fictional);
+  assert.equal(practice.length, 6); assert.ok(practice.every(c => /^[A-Z]{4}\.TQ$/.test(c.k)));
+  assert.ok(real.length >= 50 && real.every(c => c.real && /^[A-Z]{1,5}$/.test(c.k)), 'real companies use their Nasdaq tickers, never .TQ');
   const env = {MARKET_PROVIDER:'marketdata', MARKETDATA_TOKEN:'t', MARKET_LICENSE_CONFIRMED:'yes'};
   assert.throws(() => createMarket(env), /fictional/);
   assert.throws(() => createMarket({MARKET_PROVIDER:'nasdaq'}), /Unknown/);

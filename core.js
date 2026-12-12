@@ -117,8 +117,18 @@ const COMPANIES = [
   ['RAIL.TQ','Northline Freight','Industrial',54.2,'Operates freight trains and warehouses that move goods between ports and cities.'],
   ['PLAY.TQ','Tinker Games','Technology',31.7,'Develops video games for phones and consoles, earning from sales and in-game purchases.']]
 .map(([k,n,sec,p,about], i) => { const h=[p]; for (let d=1; d<30; d++) h.unshift(+(h[0]/(1+Math.sin(d*(i+2)*1.7)*.021+Math.cos(d*.4+i)*.006)).toFixed(2)); return {k,n,sec,p,h,about,fictional:true,facts:FACTS[k]}; });
-/* Tickers used before the .TQ suffix. Old records and old browser tabs still work. */
+/* What the browser needs about each company; the simulator's settings and sample history stay on the server. */
+const companyView = () => COMPANIES.map(({h, sim, p, ...c}) => c);
+/* Tickers used before the .TQ suffix. Old records and old browser tabs still work. Only the practice companies. */
 const OLD_TICKERS = Object.fromEntries(COMPANIES.map(c=>[c.k.replace('.TQ',''), c.k]));
+/* Real Nasdaq-listed companies (catalog.js): real names and tickers, SIMULATED prices. A synthetic starting level from
+   the ticker, between $12 and $240, keeps every price clearly the simulator's own (never a remembered real price) and
+   keeps shares affordable with the starting capital. Node only: the browser gets the list from the server. */
+const anchorLevel = k => { let h = 2166136261; for (let i=0;i<k.length;i++) { h ^= k.charCodeAt(i); h = Math.imul(h, 16777619); } return 12 + ((h>>>0) % 22800)/100; };
+if (typeof require==='function') { const CAT = require('./catalog');
+  CAT.REAL.forEach(([k,n,legal,sec,themes,about], j) => { const level = +anchorLevel(k).toFixed(2), p = CAT.START[k] || level, i = COMPANIES.length, h=[level];
+    for (let d=1; d<30; d++) h.unshift(+(h[0]/(1+Math.sin(d*(i+2)*1.7)*.021+Math.cos(d*.4+i)*.006)).toFixed(2));
+    COMPANIES.push({k, n, sec, p, h, about, fictional:false, real:true, legal, themes, listing:'Nasdaq', listedAsOf:CAT.LISTED, sim:CAT.SIM_SECTOR[sec]}); }); }
 const canon = k => typeof k==='string' && Object.hasOwn(OLD_TICKERS,k) ? OLD_TICKERS[k] : k;
 
 const DAY = 864e5, PASS = 8, GOAL = 3;
@@ -453,7 +463,9 @@ function career(s) {
   return {ranks:RANKS, level, next: level===0 ? `Pass 10 lesson quizzes (${Math.min(lessons,10)}/10) and 2 unit exams (${Math.min(exams,2)}/2).` : 'Higher ranks need Analyst Desk research, which is not built yet.'};
 }
 
+let COMPANY_VIEW = null;
 function view(s, now, tz) {
+  COMPANY_VIEW = COMPANY_VIEW || companyView();
   const day = dayKey(now,tz), d = today(s,day), {drill, pending, days, orders, lsteps, lacts, qhold, dayx, claims, motdLog, weeks, ...rest} = s;
   return {...rest, frontier:frontier(s), ent:{...entitlement(s.sub, now, s.preview), previewUsed:!!s.preview, previewDays:PREVIEW_DAYS},
     features:FEATURES.map(([id,name,free,premium,built])=>({id,name,free,premium,built})),
@@ -468,7 +480,7 @@ function view(s, now, tz) {
     checksOpen:Object.fromEntries([...Object.entries(qhold||{}).map(([i,q])=>[i, Object.keys(q.given).length]), ...(pending && pending.kind==='quiz' ? [[pending.i, Object.keys(pending.given||{}).length]] : [])].filter(x=>x[1]>0)),
     checksOf:Object.fromEntries([...Object.entries(qhold||{}).map(([i,q])=>[i, q.ids.length]), ...(pending && pending.kind==='quiz' ? [[pending.i, pending.ids.length]] : [])]),
     quizRule:{size:QUIZ_N, pass:QUIZ_PASS, attemptsPerQuestion:1}, examRule:{size:EXAM_N, pass:EXAM_PASS, attemptsPerSitting:1},
-    curriculum:curriculum(s), capital:capitalView(s), courses:NAMES, units:UNITS, kinds:KINDS, companies:COMPANIES, passMark:PASS};
+    curriculum:curriculum(s), capital:capitalView(s), courses:NAMES, units:UNITS, kinds:KINDS, companies:COMPANY_VIEW, passMark:PASS};
 }
 
 /* Every change to a learner's record goes through here. Mutates s. */
@@ -748,6 +760,6 @@ function perfTimes(range, now, startT) {
   if (times[0]>from) times.unshift(from);
   return times;
 }
-const TQ = {curriculum, CAPITAL, LEGACY_CASH, capitalTiers, capitalTotal, grantCapital, roundCapital, missions, weekly, weekKey, motd, MISSION_XP, WEEKLY_XP, FEATURES, PREVIEW_DAYS, PREMIUM_PRICE, lessonSteps, level, unitsDone, ACHIEVEMENTS, MAP, fresh, migrate, CV, PUBLISHED_IN, TIPS, extendStreak, streakView, REST, canon, performance, perfTimes, PERF_RANGES, START_CASH, MAX_QTY, view, act, age, entitlement, frontier, career, Q, COMPANIES, DRILLS, DAY, LESSONS, EXAMS, QUIZ_N, QUIZ_PASS, EXAM_N, EXAM_PASS};
+const TQ = {anchorLevel, curriculum, CAPITAL, LEGACY_CASH, capitalTiers, capitalTotal, grantCapital, roundCapital, missions, weekly, weekKey, motd, MISSION_XP, WEEKLY_XP, FEATURES, PREVIEW_DAYS, PREMIUM_PRICE, lessonSteps, level, unitsDone, ACHIEVEMENTS, MAP, fresh, migrate, CV, PUBLISHED_IN, TIPS, extendStreak, streakView, REST, canon, performance, perfTimes, PERF_RANGES, START_CASH, MAX_QTY, view, act, age, entitlement, frontier, career, Q, COMPANIES, DRILLS, DAY, LESSONS, EXAMS, QUIZ_N, QUIZ_PASS, EXAM_N, EXAM_PASS};
 if (typeof module!=='undefined') module.exports = TQ; else root.TQ = TQ;
 })(this);

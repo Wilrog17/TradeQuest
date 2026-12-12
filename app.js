@@ -10,7 +10,7 @@ async function api(name, body={}) {
 }
 let V=null, msg='', msgKind='info', page=null, authMode='signup', drill=null;
 /* Markets and portfolio state that lives only in this tab. */
-let order=null, chartRange='1M', chartType='candle', showMA=false, marketFilter='all', perfRange='1M', tradeLimit=20, resetAsk=false;
+let mq='', msec='all', order=null, chartRange='1M', chartType='candle', showMA=false, marketFilter='all', perfRange='1M', tradeLimit=20, resetAsk=false;
 const RANGES=['1D','1W','1M','3M','6M','1Y','ALL'], PERF_RANGES=['1W','1M','3M','1Y'];
 const money = n => '$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const date = t => new Date(t).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
@@ -38,7 +38,7 @@ const quote = k => V.quotes.find(q=>q.symbol===k) || {symbol:k, error:'No quote'
 const priceText = q => q.error && !q.price ? 'Price unavailable' : money(q.price);
 const badge = q => q.status ? `<span class="badge ${esc(q.status.toLowerCase())}">${q.status==='SIM'?'SIMULATED':esc(q.status)}</span>` : '';
 const sourceLine = q => q.error && !q.price ? `<span class="down">${esc(q.error)}</span>` :
-  q.status==='SIM' ? `${badge(q)} Simulated price for a fictional company, updated ${new Date(q.asOf).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',second:'2-digit'})}. Moves every 5 seconds. Not real market data.` :
+  q.status==='SIM' ? `${badge(q)} Simulated price${company(q.symbol)?.real?`, not ${esc(company(q.symbol).n)}’s actual share price`:' for a fictional company'}, updated ${new Date(q.asOf).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',second:'2-digit'})}. Moves every 5 seconds. Not real market data.` :
   `${badge(q)} ${esc(q.currency)}, ${esc(q.provider)}, ${q.asOf?'updated '+new Date(q.asOf).toLocaleString('en-US'):'fixed sample that never updates'}${q.stale?' <span class="down">(cached: '+esc(q.error)+')</span>':''}`;
 /* Company profile: fixed fictional fundamentals, with ratios worked out from today's simulated price.
    Revenue and net income are yearly, in millions; shares are millions outstanding. */
@@ -127,7 +127,17 @@ function livePatch(old) {
     if (f==='px' && old?.get(k)?.price && quote(k).price) { const d=quote(k).price-old.get(k).price; if (d) { el.classList.remove('tick-up','tick-down'); void el.offsetWidth; el.classList.add(d>0?'tick-up':'tick-down'); } }
   });
 }
-const watchBtn = k => { const on=V.watch.includes(k); return `<button class="btn alt sm" data-a="watch" data-v="${esc(k)}" aria-pressed="${on}" aria-label="${on?'Stop watching':'Watch'} ${esc(k)}">${on?'★ Watching':'☆ Watch'}</button>`; };
+/* Markets list: search by name or ticker, sector or theme filter, watchlist. Redrawn alone while typing so focus stays. */
+const marketList = () => { const q=mq.trim().toLowerCase();
+  return V.companies.filter(c => (marketFilter==='all' || V.watch.includes(c.k))
+    && (msec==='all' || (msec==='practice' ? c.fictional : msec==='AI' ? (c.themes||[]).includes('AI') : c.sec===msec && c.real))
+    && (!q || c.k.toLowerCase().includes(q) || c.n.toLowerCase().includes(q) || (c.legal||'').toLowerCase().includes(q))); };
+function marketRows() { const list=marketList(), all=V.companies.length;
+  if (marketFilter==='watch' && !V.watch.length) return '<div class="card empty"><p>Your watchlist is empty. Tap ☆ Watch on any company to follow it here and on Home.</p><button class="btn alt sm" data-a="marketFilter" data-v="all">Show all companies</button></div>';
+  const groups=[]; for (const c of list) { const g=c.fictional?'Fictional practice companies':c.sec; let G=groups.find(x=>x[0]===g); if (!G) groups.push(G=[g,[]]); G[1].push(c); }
+  groups.sort((a,b)=>(a[0].startsWith('Fictional')?1:0)-(b[0].startsWith('Fictional')?1:0));
+  return `<p class="mut mkt-count" role="status">Showing ${list.length} of ${all} companies</p>${list.length?groups.map(([g,cs])=>`<h3 class="mkt-g">${esc(g)} <span class="mut">${cs.length}</span></h3><div class="mlist" role="list">${cs.map(c=>`<div class="mrow" role="listitem"><a class="mr-main" href="#market/${esc(c.k)}"><b class="mr-k">${esc(c.k)}</b><span class="mr-n">${esc(c.n)}</span><span class="mut mr-s">${c.fictional?'Fictional':esc(c.sec)}${(c.themes||[]).includes('AI')?' · AI':''}${V.hold[c.k]?` · You own ${V.hold[c.k]}`:''}</span></a><span class="mr-px">${live('px:'+c.k,'b','pmd')}${live('chg:'+c.k)}</span>${watchBtn(c.k, true)}</div>`).join('')}</div>`).join(''):`<div class="card empty"><p>No company matches “${esc(mq)}”${msec!=='all'?' in this filter':''}.</p><button class="btn alt sm" data-a="marketClear">Clear search and filter</button></div>`}`; }
+const watchBtn = (k, compact) => { const on=V.watch.includes(k); return `<button class="btn alt sm${compact?' star':''}" data-a="watch" data-v="${esc(k)}" aria-pressed="${on}" aria-label="${on?'Stop watching':'Watch'} ${esc(k)}"${compact?` title="${on?'Watching':'Add to watchlist'}"`:''}>${compact?(on?'★':'☆'):on?'★ Watching':'☆ Watch'}</button>`; };
 /* Positions with cost basis (average-cost method) and gains. */
 const holdings = () => V.companies.filter(c=>V.hold[c.k]).map(c=>{ const q=quote(c.k), n=V.hold[c.k], cost=(V.basis||{})[c.k] ?? null, val=q.price?n*q.price:null;
   return {...c, q, n, val, cost, avg:cost===null?null:cost/n, gain:val===null||cost===null?null:val-cost, day:q.change===undefined?null:n*q.change}; });
@@ -244,7 +254,7 @@ function orderCheck(k) {
 }
 function estimate(k) {
   const q=quote(k), c=orderCheck(k);
-  return `<dl class="est"><dt>Price now</dt><dd>${money(q.price)}</dd><dt>Estimated ${order.side==='buy'?'cost':'proceeds'}</dt><dd>${c.total===undefined?'—':money(c.total)}</dd>`
+  return `<dl class="est"><dt>Simulated price now</dt><dd>${money(q.price)}</dd><dt>Estimated ${order.side==='buy'?'cost':'proceeds'}</dt><dd>${c.total===undefined?'—':money(c.total)}</dd>`
     + (c.error ? '' : `<dt>Cash after</dt><dd>${money(c.cashAfter)}</dd><dt>Shares after</dt><dd>${c.heldAfter.toLocaleString('en-US')}</dd>`) + `</dl>`
     + (c.error && order.qty!=='' ? `<p class="down" role="alert">${esc(c.error)}</p>` : '');
 }
@@ -267,7 +277,7 @@ function orderPanel(k) {
 /* Contextual tips that link market screens to lessons. Each can be dismissed (stored on the account) and brought back
    from Profile. A link opens a lesson only when it is published and unlocked; a later unit is named as coming later. */
 const TIP = {
-  'market-sim': {t:'These markets are practice', b:'Every company and price here is made up by a simulator. Nothing you do can gain or lose real money, so it is a safe place to try ideas and learn from mistakes.', l:[3]},
+  'market-sim': {t:'These markets are practice', b:'The companies are real Nasdaq-listed businesses plus six fictional practice companies, but every price comes from TradeQuest’s simulator. Nothing you do can gain or lose real money, so it is a safe place to try ideas and learn from mistakes.', l:[3]},
   'chart-candles': {t:'Reading a candle', b:'Each candle is one stretch of time. The thick body runs from the opening price to the closing price: green when it closed higher, red when lower. The thin wicks show the highest and lowest prices in between.', l:[452], later:45},
   'order-review': {t:'Check the total, not only the price', b:'The estimate shows the whole cost and the cash you would have left. Real brokers can add fees, and the gap between buying and selling prices (the spread) is a cost too. TradeQuest charges neither.', l:[16], later:43},
   'portfolio-diversify': {t:'Spread your risk', b:'When most of your money sits in one company or one sector, a single piece of bad news can move your whole portfolio. Holding different kinds of businesses spreads that risk.', l:[2], later:51},
@@ -355,7 +365,7 @@ const weeklyLine = () => { const w=V.weekly; if (!w) return '';
 function simMover() { const qs=(V.quotes||[]).filter(q=>Number.isFinite(q.price)&&Number.isFinite(q.prevClose)&&q.prevClose);
   if (!qs.length) return '<p class="mut">Simulated prices are loading.</p>';
   const m=qs.map(q=>({q, p:(q.price-q.prevClose)/q.prevClose*100})).sort((a,b)=>Math.abs(b.p)-Math.abs(a.p))[0];
-  return `<p><span class="tag">SIMULATED</span> Biggest move today among TradeQuest’s fictional companies: <a href="#market/${esc(m.q.symbol)}">${esc(m.q.symbol)}</a> <span class="${m.p>=0?'up':'down'}">${m.p>=0?'+':''}${m.p.toFixed(2)}%</span>. Fictional prices, not real market data.</p>`; }
+  return `<p><span class="tag">SIMULATED</span> Biggest simulated move today in TradeQuest’s market: <a href="#market/${esc(m.q.symbol)}">${esc(m.q.symbol)}</a> <span class="${m.p>=0?'up':'down'}">${m.p>=0?'+':''}${m.p.toFixed(2)}%</span>. Simulated prices, not real market data.</p>`; }
 /* Market of the Day lives on Markets. The concept (from a sourced lesson) and the simulated mover are kept apart and
    labelled, so educational content is never mistaken for market data. */
 function motdCard() { const m=V.motd; if (!m) return '';
@@ -364,12 +374,13 @@ function motdCard() { const m=V.motd; if (!m) return '';
   <p class="motd-topic"><b>${esc(m.title)}</b> <span class="mut">· Unit ${m.unit+1}: ${esc(unit)}</span></p>
   <h3 class="motd-h">Why it matters</h3><p>${esc(m.why)}</p>
   ${m.term?`<p><b>Key idea, ${esc(m.term.name)}:</b> ${esc(m.term.meaning)}</p>`:''}
-  <p class="mut">Takeaway: ${esc(m.takeaway)}</p>
   ${cleared(m.lesson)||skippedL(m.lesson)||m.lesson===V.frontier?`<div class="row wrap"><button class="btn sm" data-a="open" data-v="${m.lesson}">Open the related lesson</button></div>`:`<p class="mut sm-note">Related lesson: Unit ${m.unit+1}, lesson ${m.lesson%10+1}. It unlocks as you work through Learn.</p>`}
   <details${a?' open':''}><summary>Today’s question (optional, no XP)</summary><p><b>${esc(m.question)}</b></p>
   ${a?m.options.map(o=>`<div class="q ${o===a.correct?'right':o===a.chosen?'wrong':'plain'}">${o===a.correct?'✓ ':o===a.chosen?'✗ ':''}${esc(o)}</div>`).join('')+`<p class="fb ${a.ok?'up':'down'}"><b>${a.ok?'Correct.':'Not correct.'}</b> ${esc(a.why)}</p>`
     :`<div class="row wrap">${m.options.map(o=>`<button class="btn alt sm" data-a="motd" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`}</details>
+  <details class="motd-more"><summary>Takeaway and further reading</summary><p class="mut">Takeaway: ${esc(m.takeaway)}</p>
   ${m.sources?.length?`<h3 class="motd-h">Explore further</h3><ul class="motd-src">${m.sources.map(x=>`<li><a href="${esc(x.url)}" ${ext}>${esc(x.title)}<span class="sr-only"> (opens in a new tab)</span></a> <span class="mut">· ${esc(x.by)}</span></li>`).join('')}</ul>`:''}
+  </details>
   <p class="mut sm-note">Educational content from TradeQuest lessons and the official sources they cite. Not financial advice.</p>
   <div class="motd-sim">${live('mover','div')}</div></section>`; }
 const views = {
@@ -454,18 +465,20 @@ learn() {
 },
 market() {
   const sel=stockArg(); if (sel) return views.stock(sel);
-  return `<div class="row sp"><h1>Markets</h1><span class="badge sim">SIMULATED</span></div><p class="mut">Practice with fictional companies. Prices are simulated, move every few seconds, and are not real market data.</p>${note()}${motdCard()}${tip('market-sim')}
-  <div class="seg" role="group" aria-label="Show companies"><button data-a="marketFilter" data-v="all" aria-pressed="${marketFilter==='all'}">All companies</button><button data-a="marketFilter" data-v="watch" aria-pressed="${marketFilter==='watch'}">Watchlist (${V.watch.length})</button></div>
-  ${marketFilter==='watch'&&!V.watch.length?'<div class="card empty"><p>Your watchlist is empty. Tap ☆ Watch on any company to follow it here and on Home.</p><button class="btn alt sm" data-a="marketFilter" data-v="all">Show all companies</button></div>':''}
-  <div class="grid stocks">${V.companies.filter(c=>marketFilter==='all'||V.watch.includes(c.k)).map(c=>{const q=quote(c.k);return `<div class="card stock"><div class="row sp"><a class="tick" href="#market/${esc(c.k)}"><b>${esc(c.k)}</b><span class="mut">${esc(c.n)} · ${esc(c.sec)}</span></a>${watchBtn(c.k)}</div>
-  <a class="sparkwrap" href="#market/${esc(c.k)}" tabindex="-1" aria-hidden="true">${Charts.spark(q.spark||c.h)}<span class="mut">30 days</span></a>
-  <div class="row sp">${live('px:'+c.k,'b','pmd')}${live('chg:'+c.k)}</div><div class="row sp"><span class="mut">${V.hold[c.k]?`You own ${plural(V.hold[c.k],'share')}`:''}</span><a class="btn sm" href="#market/${esc(c.k)}">View and trade</a></div></div>`}).join('')}</div>
-  <div class="card"><h3>Market news <span class="tag">FICTIONAL</span></h3><p class="mut">Made-up events from the simulator. Whole-market news moves every company a little; company news moves one a lot.</p>${tip('news-fictional')}${slot('n:all:14','news')}</div>`;
+  const real=V.companies.filter(c=>c.real), secs=[...new Set(real.map(c=>c.sec))].sort();
+  return `<div class="row sp"><h1>Markets</h1><span class="badge sim">SIMULATED PRICES</span></div>
+  <p class="mut">${real.length} real Nasdaq-listed companies and ${V.companies.length-real.length} fictional practice companies. Company names and tickers are real for the Nasdaq companies, but <b>every price here comes from the TradeQuest simulator</b>: it is not live, delayed or historical market data, and it is not any company’s actual share price.</p>${note()}${motdCard()}${tip('market-sim')}
+  <div class="card mkt-tools"><div class="mkt-row"><label class="mkt-search"><span class="sr-only">Search companies by name or ticker</span><input id="mq" type="search" placeholder="Search by company or ticker" autocomplete="off" value="${esc(mq)}"></label>
+    <label class="mkt-sec"><span class="sr-only">Filter by sector</span><select id="msec"><option value="all"${msec==='all'?' selected':''}>All sectors</option>${secs.map(x=>`<option value="${esc(x)}"${msec===x?' selected':''}>${esc(x)}</option>`).join('')}<option value="AI"${msec==='AI'?' selected':''}>Theme: AI</option><option value="practice"${msec==='practice'?' selected':''}>Fictional practice companies</option></select></label></div>
+    <div class="seg" role="group" aria-label="Show companies"><button data-a="marketFilter" data-v="all" aria-pressed="${marketFilter==='all'}">All companies</button><button data-a="marketFilter" data-v="watch" aria-pressed="${marketFilter==='watch'}">Watchlist (${V.watch.length})</button></div></div>
+  <div id="mlist">${marketRows()}</div>
+  <div class="card"><h3>Market news <span class="tag">FICTIONAL</span></h3><p class="mut">Made-up, market-wide events from the simulator, plus company news for the fictional practice companies only. Nothing here is real news, and no news is ever invented about a real company.</p>${tip('news-fictional')}${slot('n:all:14','news')}</div>`;
 },
 stock(k) {
   const c=company(k), q=quote(k), h=holdings().find(x=>x.k===k);
   return `<a class="backlink" href="#market">← All markets</a>
-  <div class="stock-head"><div><div class="row"><h1>${esc(k)}</h1><span class="tag">FICTIONAL</span></div><p class="mut">${esc(c.n)} · ${esc(c.sec)}</p></div>${watchBtn(k)}</div>${note()}
+  <div class="stock-head"><div><div class="row"><h1>${esc(k)}</h1><span class="tag">${c.real?'NASDAQ':'FICTIONAL'}</span><span class="badge sim">SIMULATED PRICE</span></div><p class="mut">${esc(c.n)} · ${esc(c.sec)}${(c.themes||[]).includes('AI')?' · AI theme':''}</p></div>${watchBtn(k)}</div>${note()}
+  ${c.real?`<div class="note info sim-warn" role="note"><b>Simulated price.</b> This is not ${esc(c.n)}’s actual share price. TradeQuest has no licensed market-data feed, so prices, charts and volume for every company come from its simulator. Use this page to practise, not to judge the real company.</div>`:''}
   <div class="stock-grid"><div class="s-chart">
     <div class="card"><div class="row sp end"><div>${live('px:'+k,'div','price')}${live('chg:'+k)} <span class="mut">today</span></div>
       <div class="chart-tools"><div class="ranges" role="group" aria-label="Chart type">${[['candle','Candles'],['line','Line']].map(([t,n])=>`<button data-a="chartType" data-v="${t}" aria-pressed="${t===chartType}">${n}</button>`).join('')}<button data-a="ma" aria-pressed="${showMA&&prem()}" title="20-bar moving average (Premium)">MA 20${prem()?'':' <span class="lock" aria-label="Premium">◆</span>'}</button></div>
@@ -477,9 +490,9 @@ stock(k) {
   </aside>
   <div class="s-rest">
     <div class="card"><h3>Key numbers</h3><div class="kv">${q.prevClose!==undefined?stat('Previous close',money(q.prevClose))+stat('Day range',`${money(q.low)} – ${money(q.high)}`)+stat('Volume (simulated)',q.volume.toLocaleString('en-US')):''}${slot(`c:${k}:1Y`,'hilo','role="presentation"')}</div></div>
-    <div class="card"><h3>About ${esc(c.n)}</h3><p>${esc(c.about)}</p><p class="mut">${esc(c.n)} is a fictional company created for practice. Its prices come from the TradeQuest market simulator.</p></div>
+    <div class="card"><h3>About ${esc(c.n)}</h3><p>${esc(c.about)}</p>${c.real?`<dl class="co-facts"><div><dt>Listed as</dt><dd>${esc(c.legal)}</dd></div><div><dt>Exchange</dt><dd>Nasdaq (ticker ${esc(c.k)}), checked against Nasdaq Trader’s symbol directory of ${new Date(c.listedAsOf+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'})}</dd></div><div><dt>Sector</dt><dd>${esc(c.sec)} (TradeQuest grouping)</dd></div></dl><p class="mut">A short description for learning, not investment research. TradeQuest shows no financial figures for real companies, because it has no verified source for them here.</p>`:`<p class="mut">${esc(c.n)} is a fictional company created for practice. Its prices come from the TradeQuest market simulator.</p>`}</div>
     ${profileCard(c, q)}
-    <div class="card"><h3>Fictional news</h3><p class="mut">Made-up events that move simulated prices, with what each one teaches. Never real news.</p>${tip('news-fictional')}${slot(`n:${k}:14`,'news')}</div>
+    <div class="card"><h3>Fictional news</h3><p class="mut">${c.real?`Made-up, market-wide events from the simulator. TradeQuest never invents news about ${esc(c.n)} or any other real company.`:'Made-up events that move simulated prices, with what each one teaches. Never real news.'}</p>${tip('news-fictional')}${slot(`n:${k}:14`,'news')}</div>
     <div class="card"><h3>Your trades in ${esc(k)}</h3>${slot(`t:${k}:${tradeLimit}`,'trades')}</div>
   </div></div>`;
 },
@@ -706,6 +719,7 @@ document.addEventListener('click', async e => {
   else if (a==='tipsReset') { if (await call('tipsReset')) say('Tips will show again on the market screens.'); }
   else if (a==='tipLesson') await openLesson(+v);
   else if (a==='marketFilter') marketFilter=v==='watch'?'watch':'all';
+  else if (a==='marketClear') { mq=''; msec='all'; marketFilter='all'; }
   else if (a==='chartType') { chartType=v==='line'?'line':'candle'; revealCharts=true; }
   else if (a==='ma') { if (prem()) { showMA=!showMA; revealCharts=true; } else say('Moving-average overlays are part of Premium. Open Plans to compare, or start the free 7-day preview.','info'); }
   else if (a==='previewStart') { if (await call(a)) say(`Premium preview started. It ends on ${new Date(V.ent.until).toLocaleDateString('en-US',{month:'long',day:'numeric'})}. Nothing was charged, and no payment details were asked for.`,'ok'); }
@@ -737,7 +751,8 @@ document.addEventListener('click', async e => {
 });
 addEventListener('hashchange', async () => { msg=''; page=null; resetAsk=false; tradeLimit=20; if (order) order.stage='edit'; if (V) await fromHash(); render(); scrollTo(0,0); });
 /* Typing a quantity updates the estimate without redrawing the page. */
-document.addEventListener('input', e => { if (e.target.id==='qty' && order) { order.qty=e.target.value; $id('est').innerHTML=estimate(order.k); } });
+document.addEventListener('input', e => { if (e.target.id==='mq') { mq=e.target.value; const el=$id('mlist'); if (el) { el.innerHTML=marketRows(); hydrate(el); } return; }
+  if (e.target.id==='qty' && order) { order.qty=e.target.value; $id('est').innerHTML=estimate(order.k); } });
 document.addEventListener('keydown', e => { if (e.target.id==='qty' && e.key==='Enter') { e.preventDefault(); document.querySelector('[data-a="reviewOrder"]')?.click(); } });
 /* Simulated prices tick every 5 seconds. On market screens a light request fetches prices only (no account data);
    prices, portfolio values and the newest candle are redrawn in place, so nothing flickers or jumps. Nothing is
@@ -784,7 +799,8 @@ setInterval(async () => {
 function examCount() { const n=page.r.questions.length, a=Object.keys(page.ans||{}).length; return `<p class="exam-count" id="examCount" aria-live="polite"><b>${a} of ${n}</b> answered${a<n?` · ${n-a} to go`:' · ready to submit'}</p>`; }
 /* Choosing an answer: the exam remembers it across redraws; the knowledge check's lock-in button becomes active. */
 document.addEventListener('change', e => {
-  const t=e.target; if (t.type!=='radio') return;
+  const t=e.target; if (t.id==='msec') { msec=t.value; const el=$id('mlist'); if (el) el.innerHTML=marketRows(); return; }
+  if (t.type!=='radio') return;
   if (page?.type==='exam' && /^q\d+$/.test(t.name)) { const j=+t.name.slice(1); (page.ans||(page.ans={}))[j]=t.value;
     const c=t.closest('.card'); c.classList.remove('missing'); c.querySelector('.miss-note')?.remove(); $id('examCount').outerHTML=examCount(); }
   if (page?.type==='quiz' && t.name==='q') document.querySelector('[data-a="quizAnswer"]')?.setAttribute('aria-disabled','false');
