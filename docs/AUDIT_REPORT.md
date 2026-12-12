@@ -79,6 +79,15 @@ No critical security hole was found: no account takeover, injection or cross-use
 - Personal learning statistics with charts (earlier request, never started).
 - Live or delayed market data (needs a paid licence).
 
+## Found and fixed during testing (2026-12-12)
+
+| ID | Finding | Severity | Status |
+|---|---|---|---|
+| T1 | Lesson passes and quiz completions from the app were never counted in analytics: the app submits a check one answer at a time (`quizAnswer`), and only `quizSubmit` was counted. Found by `e2e/launch.js`. | Medium | Fixed in `server.js`; covered by `e2e/launch.js` |
+| T2 | On phones, achievement toasts appeared at the bottom, on top of a check's "See your result" button, until dismissed. Caused a flaky `e2e/check.js` failure. | Medium | Fixed: phone toasts now sit at the top; full e2e chain passes |
+| T3 | `npm run admin -- stats` failed on a database from before the beta tables (`no such column: u.is_test`). | Low | Fixed: one additive `schema()` used by the server and the tool; `beta.test.js` covers it |
+| T4 | New landing page: squeezed into the 180px nav column on desktop, and its legal links picked up the fixed tab-bar style on phones. Caught in screenshots before commit. | — | Fixed before commit |
+
 ## Area-by-area verification
 
 | Area | What was checked | Result |

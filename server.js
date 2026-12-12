@@ -27,12 +27,8 @@ function createServer(dbFile = process.env.DB_FILE || path.join(__dirname,'trade
   const cols = db.prepare('PRAGMA table_info(users)').all().map(c=>c.name);
   if (!cols.includes('verified')) db.exec('ALTER TABLE users ADD COLUMN verified INTEGER NOT NULL DEFAULT 0');
   if (!cols.includes('created')) db.exec('ALTER TABLE users ADD COLUMN created INTEGER');
-  if (!cols.includes('is_test')) db.exec('ALTER TABLE users ADD COLUMN is_test INTEGER NOT NULL DEFAULT 0');
-  /* Beta analytics (see analytics.js): which accounts did what, per day. Feedback and bug reports. Both go with the account. */
-  db.exec(`CREATE TABLE IF NOT EXISTS seen(user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, day TEXT NOT NULL, name TEXT NOT NULL, PRIMARY KEY(user_id, day, name)) WITHOUT ROWID;
-    CREATE INDEX IF NOT EXISTS seen_name ON seen(name, day);
-    CREATE TABLE IF NOT EXISTS feedback(id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, t INTEGER NOT NULL,
-      kind TEXT NOT NULL, text TEXT NOT NULL, screen TEXT, ref TEXT, rating INTEGER, status TEXT NOT NULL DEFAULT 'new');`);
+  /* Beta analytics tables and the test-account flag (see analytics.js). Additive only: existing rows are kept. */
+  AN.schema(db);
   const markSeen = db.prepare('INSERT OR IGNORE INTO seen(user_id, day, name) VALUES(?,?,?)');
   const seen = (userId, name, t=Date.now()) => { try { markSeen.run(userId, AN.day(t), name); } catch {} };
   /* The admin dashboard is off unless ADMIN_TOKEN is set. The token is compared in constant time and only ever sent
@@ -93,7 +89,6 @@ function createServer(dbFile = process.env.DB_FILE || path.join(__dirname,'trade
     ...Object.fromEntries(fs.readdirSync(path.join(__dirname,'fonts')).filter(f=>f.endsWith('.woff2')).map(f=>['/fonts/'+f,['fonts/'+f,'font/woff2']]))};
 
   /* Server errors are kept for the admin view: time, route, request id and the error message. No request data. */
-  db.exec('CREATE TABLE IF NOT EXISTS errors(id INTEGER PRIMARY KEY, t INTEGER NOT NULL, route TEXT NOT NULL, rid TEXT NOT NULL, msg TEXT NOT NULL, source TEXT NOT NULL DEFAULT \'server\')');
   const logError = (route, rid, e, source='server') => { const msg = String(e?.message||e).slice(0,300);
     try { db.prepare('INSERT INTO errors(t,route,rid,msg,source) VALUES(?,?,?,?,?)').run(Date.now(), String(route).slice(0,60), rid, msg, source); db.prepare('DELETE FROM errors WHERE id <= (SELECT MAX(id) FROM errors) - 1000').run(); } catch {}
     logLine('error', source==='server' ? 'request failed' : 'client error', {rid, route, err:msg, ...(source==='server' && e?.stack ? {stack:String(e.stack).split('\n').slice(0,6).join(' | ')} : {})}); };

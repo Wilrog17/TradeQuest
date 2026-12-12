@@ -23,8 +23,7 @@ function resetLink(db, email, appUrl) {
 }
 function markTest(db, email, on) {
   const u = user(db, email);
-  const cols = db.prepare('PRAGMA table_info(users)').all().map(c => c.name);
-  if (!cols.includes('is_test')) db.exec('ALTER TABLE users ADD COLUMN is_test INTEGER NOT NULL DEFAULT 0');
+  require('../analytics').schema(db);
   db.prepare('UPDATE users SET is_test=? WHERE id=?').run(on ? 1 : 0, u.id);
   return u.email;
 }
@@ -35,7 +34,7 @@ if (require.main === module) {
     const db = open(file);
     if (cmd === 'reset-link') console.log(`Reset link for ${arg} (works once, for one hour). Send it to them privately:\n${resetLink(db, arg, process.env.APP_URL || 'http://localhost:' + (process.env.PORT || 3000))}`);
     else if (cmd === 'mark-test' || cmd === 'unmark-test') console.log(`${markTest(db, arg, cmd === 'mark-test')} is ${cmd === 'mark-test' ? 'now' : 'no longer'} a test account.`);
-    else if (cmd === 'stats') console.log(JSON.stringify(require('../analytics').summary(db, Date.now()), null, 2));
+    else if (cmd === 'stats') require('../analytics').schema(db), console.log(JSON.stringify(require('../analytics').summary(db, Date.now()), null, 2));
     else { console.log(fs.readFileSync(__filename, 'utf8').split('*/')[0]); process.exitCode = cmd ? 1 : 0; }
     db.close();
   } catch (e) { console.error(e.message); process.exit(1); }

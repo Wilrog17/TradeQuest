@@ -107,3 +107,15 @@ test('the summary works on an empty database and has every section the dashboard
   for (const k of ['users', 'activity', 'retention', 'onboarding', 'learning', 'trading', 'premiumInterest', 'features30d', 'feedback', 'errors']) assert.ok(k in s, k);
   assert.equal(s.retention.day7.rate, null, 'no cohort yet');
 });
+
+test('owner stats work on a database from before the beta tables existed, keeping every row', () => {
+  const db = new DatabaseSync(':memory:');
+  db.exec(`CREATE TABLE users(id INTEGER PRIMARY KEY, email TEXT UNIQUE, state TEXT, created INTEGER, verified INTEGER NOT NULL DEFAULT 0);
+    CREATE TABLE trades(id INTEGER PRIMARY KEY, user_id INTEGER, t INTEGER);
+    INSERT INTO users(email, state, created) VALUES ('old@example.test', '{}', ${Date.now()});`);
+  AN.schema(db); AN.schema(db);
+  const s = AN.summary(db, Date.now());
+  assert.equal(s.users.total, 1, 'the existing account is kept and counted');
+  assert.equal(markTest(db, 'old@example.test', true), 'old@example.test');
+  assert.equal(AN.summary(db, Date.now()).users.testAccounts, 1);
+});

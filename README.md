@@ -210,8 +210,27 @@ MARKET_PROVIDER	Market data provider: sim (default), demo or marketdata
 MARKETDATA_TOKEN	Private provider API token
 MARKET_LICENSE_CONFIRMED	Confirms the required market data display license
 MARKET_DATA_MODE	Market data mode, delayed by default
+APP_URL	Public address, used in emailed and owner-made links
+TRUST_PROXY	Set to 1 only behind a reverse proxy that sets X-Forwarded-For
+BACKUP_DIR	Where npm run backup writes copies
+ADMIN_TOKEN	Turns on the admin dashboard at /admin (at least 24 characters; unset = off)
 
 Never commit .env files, database files, API tokens, or other secrets to the repository.
+
+Closed beta and owner tools
+
+* Landing page, Terms, Privacy, Disclaimers and About the beta are readable without an account (#terms, #privacy, #disclaimer, #beta).
+* Learners send feedback and bug reports from Profile or the Home footer (#feedback). Errors show a reference they can report.
+* Analytics record only "this account used this feature on this day". No IP address, device or page address. Accounts marked as test accounts are left out.
+* Admin dashboard: set ADMIN_TOKEN, open /admin and enter the token. It shows totals, errors and feedback (by account number, never email).
+* Owner commands, run on the server: npm run admin -- reset-link <email> | mark-test <email> | unmark-test <email> | stats
+* Production setup, backups and restore: docs/PRODUCTION.md. Beta: docs/BETA_RELEASE_CHECKLIST.md, docs/BETA_TEST_PLAN.md, docs/BETA_FEEDBACK_TRACKING.md. Everything left before launch: docs/LAUNCH_CHECKLIST.md.
+
+Tests
+
+* npm test: unit, API, security, persistence and beta tests (no browser needed).
+* npm run e2e: 14 browser suites with Playwright and Chromium, including e2e/launch.js (15 beta scenarios at 390, 820 and 1440 px).
+* npm run curriculum:validate: checks all 80 units.
 
 Security and Privacy
 

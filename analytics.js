@@ -5,6 +5,19 @@
    Accounts flagged as test accounts (users.is_test) are left out of every number. */
 const TQ = require('./core');
 
+/* The tables this module reads, created if missing. Used by the server at start and by the owner tools, so an older
+   database works with both. Only adds: a column with a default, and tables that do not exist yet. */
+function schema(db) {
+  const cols = db.prepare('PRAGMA table_info(users)').all().map(c => c.name);
+  if (!cols.includes('is_test')) db.exec('ALTER TABLE users ADD COLUMN is_test INTEGER NOT NULL DEFAULT 0');
+  /* Which accounts did what, per day; feedback and bug reports. Both are deleted with the account. */
+  db.exec(`CREATE TABLE IF NOT EXISTS seen(user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, day TEXT NOT NULL, name TEXT NOT NULL, PRIMARY KEY(user_id, day, name)) WITHOUT ROWID;
+    CREATE INDEX IF NOT EXISTS seen_name ON seen(name, day);
+    CREATE TABLE IF NOT EXISTS feedback(id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, t INTEGER NOT NULL,
+      kind TEXT NOT NULL, text TEXT NOT NULL, screen TEXT, ref TEXT, rating INTEGER, status TEXT NOT NULL DEFAULT 'new');
+    CREATE TABLE IF NOT EXISTS errors(id INTEGER PRIMARY KEY, t INTEGER NOT NULL, route TEXT NOT NULL, rid TEXT NOT NULL, msg TEXT NOT NULL, source TEXT NOT NULL DEFAULT 'server');`);
+}
+
 /* Feature events. The server records most of them itself when the action happens; the browser may report only
    the ones listed in CLIENT_EVENTS (screens opened and the like), and anything else is refused. */
 const SERVER_EVENTS = {lesson:'lesson_open', quizSubmit:'quiz_submit', examSubmit:'exam_submit', lessonSkip:'lesson_skip', buy:'trade', sell:'trade',
@@ -57,4 +70,4 @@ function summary(db, now) {
       latest: all('SELECT t, route, msg, source, rid FROM errors ORDER BY id DESC LIMIT 20')},
   };
 }
-module.exports = {summary, SERVER_EVENTS, CLIENT_EVENTS, day};
+module.exports = {schema, summary, SERVER_EVENTS, CLIENT_EVENTS, day};
