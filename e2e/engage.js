@@ -28,7 +28,8 @@ const L = require('./lesson');
     assert.ok(links.length >= 1 && links.every(([h,t,r]) => /^https:\/\//.test(h) && t === '_blank' && /noopener/.test(r)), 'further-reading links open safely in a new tab');
     await p.waitForFunction(() => /SIMULATED/.test(document.querySelector('.motd-sim').innerText), null, {timeout: 10000});
     /* Answer the optional question: the right answer and explanation appear, and answering again is not offered. */
-    await p.click('.motd summary'); await p.click('.motd [data-a=motd] >> nth=0');
+    /* Following the Home link opens the question for you. */
+    await p.waitForSelector('.motd details[open]'); await p.click('.motd [data-a=motd] >> nth=0');
     await p.waitForSelector('.motd .fb'); assert.equal(await p.locator('.motd [data-a=motd]').count(), 0);
     /* Pass lesson 1, then claim the learning mission once. */
     await p.evaluate(() => { location.hash = '#home'; }); await p.waitForSelector('.hero');
