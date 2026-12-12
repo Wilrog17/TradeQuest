@@ -109,6 +109,14 @@ Only written content counts. Units whose lessons are not written yet award no XP
 
 Additional engagement features, including expanded missions, streaks, and a larger learning journey experience, remain under development.
 
+Interface details
+
+* **Accessibility:** a Skip to content link (first Tab stop), Show/Hide on every password field, and a Back to top button on long pages. Every animation is turned off when the device asks for reduced motion.
+* **Find a lesson:** search on Learn matches all 800 lesson titles and unit names. Locked lessons stay locked in the results.
+* **Questions and answers:** a short FAQ on Profile (simulated money and prices, capital rewards, XP, skipping, Premium, data).
+* **Feedback:** success notes draw a check, error notes give a short shake, changed numbers pop in, and the watch star and claimed missions animate. Confetti marks learning milestones only (a unit exam passed or a new level), never trades or gains.
+* **Printing a lesson** prints every screen of it as clean study notes, without navigation or buttons.
+
 Simulated Markets and Portfolio
 
 TradeQuest is designed to provide a safe educational environment for practicing investing concepts.

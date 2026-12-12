@@ -20,7 +20,7 @@ const SHOTS = process.env.SHOTS;
   try {
     const ctx = await b.newContext({viewport: {width: 1280, height: 900}, colorScheme: 'dark'}), p = await ctx.newPage(); watch(p);
     await p.goto(B); await p.fill('#email', 'theme@example.test'); await p.fill('#pw', 'correct horse battery'); await p.fill('#birth', '2000-01-01');
-    await p.click('#auth button'); await p.waitForSelector('.hero');
+    await p.click('#auth button.btn'); await p.waitForSelector('.hero');
     assert.equal(await theme(p), 'dark'); assert.equal(await bg(p), 'rgb(10, 18, 36)');
     ok('dark navy is the default');
 
@@ -48,7 +48,7 @@ const SHOTS = process.env.SHOTS;
     await q.goto(B); assert.equal(await theme(q), 'dark', 'a new browser starts dark before sign-in');
     await q.click('[data-a="switch"]');
     await q.waitForSelector('#email'); await q.fill('#email', 'theme@example.test'); await q.fill('#pw', 'correct horse battery');
-    await q.click('#auth button'); await q.waitForSelector('nav a');
+    await q.click('#auth button.btn'); await q.waitForSelector('nav a');
     await q.waitForFunction(() => document.documentElement.dataset.theme === 'light');
     assert.equal(await q.evaluate(() => localStorage.getItem('tq-theme')), 'light');
     ok('the choice follows the account to another browser and is kept there too');

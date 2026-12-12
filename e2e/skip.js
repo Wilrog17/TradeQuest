@@ -14,7 +14,7 @@ const {createMailer} = require('../mailer');
     const p = await (await b.newContext({viewport: {width: 390, height: 844}})).newPage();
     p.on('pageerror', e => problems.push(e.message)); p.on('console', m => m.type() === 'error' && !/401/.test(m.text()) && problems.push(m.text()));
     await p.goto(B); await p.fill('#email', 'skip@example.test'); await p.fill('#pw', 'correct horse battery'); await p.fill('#birth', '2000-01-01');
-    await p.click('#auth button'); await p.waitForSelector('.hero');
+    await p.click('#auth button.btn'); await p.waitForSelector('.hero');
     await p.goto(B + '#learn'); await p.click('.lesson-btn >> nth=0'); await p.waitForSelector('[data-a=skipLesson]');
     assert.ok(await p.locator('.lnav [data-lv=prev]').count() === 1 && await p.locator('.lnav [data-lv=next]').count() === 1, 'Back and Next navigation is still there');
     await p.click('[data-a=skipLesson]');

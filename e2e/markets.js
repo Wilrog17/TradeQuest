@@ -18,7 +18,7 @@ const TQ = require('../core');
     const ctx = await b.newContext({viewport: {width: 390, height: 844}}), p = await ctx.newPage();
     p.on('pageerror', e => problems.push(e.message)); p.on('console', m => m.type() === 'error' && !/401/.test(m.text()) && problems.push(m.text()));
     await p.goto(B); await p.fill('#email', 'markets@example.test'); await p.fill('#pw', 'correct horse battery'); await p.fill('#birth', '2000-01-01');
-    await p.click('#auth button'); await p.waitForSelector('.hero');
+    await p.click('#auth button.btn'); await p.waitForSelector('.hero');
     await p.evaluate(() => { location.hash = '#market'; }); await p.waitForSelector('#mq');
     assert.ok(real >= 90, `at least 90 real companies (${real})`);
     assert.equal(await count(p), all, 'every company is listed');

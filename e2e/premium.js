@@ -21,7 +21,7 @@ const num = s => Number(String(s).replace(/[^0-9.\-]/g, ''));
     p.on('pageerror', e => problems.push(e.message)); p.on('console', m => m.type() === 'error' && !/40[01]/.test(m.text()) && problems.push(m.text()));
     const api = (name, body = {}) => p.evaluate(([n, x]) => fetch('/api/' + n, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(x)}).then(r => r.json()), [name, body]);
     await p.goto(B); await p.fill('#email', 'prem@example.test'); await p.fill('#pw', 'correct horse battery'); await p.fill('#birth', '2000-01-01');
-    await p.click('#auth button'); await p.waitForSelector('.hero');
+    await p.click('#auth button.btn'); await p.waitForSelector('.hero');
     await api('buy', {k: 'BYTE.TQ', qty: 2, oid: 'o-premium-0001'}); await api('buy', {k: 'FARM.TQ', qty: 12, oid: 'o-premium-0002'}); // fits the $1,000 starting capital
 
     /* Plans: status, comparison, preview offer, no way to pay. */

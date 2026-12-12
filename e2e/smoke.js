@@ -23,7 +23,7 @@ const PAGES = ['home', 'learn', 'market', 'market/BYTE.TQ', 'portfolio', 'profil
   try {
     const ctx = await b.newContext({viewport: {width: 1440, height: 900}}); const p = await ctx.newPage(); watch(p, 'flow');
     await p.goto(B); await p.fill('#email', 'smoke@example.test'); await p.fill('#pw', 'correct horse battery'); await p.fill('#birth', '2000-01-01');
-    await p.click('#auth button'); await p.waitForSelector('.hero');
+    await p.click('#auth button.btn'); await p.waitForSelector('.hero');
     assert.match(await p.locator('h1').first().innerText(), /Welcome to TradeQuest/, 'first visit shows the welcome');
     assert.equal(await p.locator('nav svg.ico').count(), 5, 'nav uses SVG icons');
 
@@ -54,14 +54,14 @@ const PAGES = ['home', 'learn', 'market', 'market/BYTE.TQ', 'portfolio', 'profil
     /* Account: confirm email from the link, change password, download data. */
     await p.goto(B + link('verify')); await p.waitForSelector('.note.ok'); assert.match(await p.locator('.note').innerText(), /confirmed/);
     await p.click('[data-a=acct][data-v=password]'); await p.fill('#curPw', 'correct horse battery'); await p.fill('#newPw', 'an even better passphrase');
-    await p.click('#pwForm button'); await p.waitForSelector('.note.ok'); assert.match(await p.locator('.note').innerText(), /password is changed/);
+    await p.click('#pwForm button.btn'); await p.waitForSelector('.note.ok'); assert.match(await p.locator('.note').innerText(), /password is changed/);
     await p.click('[data-a=acct][data-v=data]');
     const [dl] = await Promise.all([p.waitForEvent('download'), p.click('[data-a=export]')]);
     const data = JSON.parse(fs.readFileSync(await dl.path(), 'utf8')); assert.equal(data.account.email, 'smoke@example.test'); assert.ok(data.trades.length >= 2);
     /* Forgot password from the login screen, then the reset link. */
     await p.click('[data-a=logout]'); await p.waitForSelector('#auth');
     await p.click('[data-a=authMode][data-v=forgot]'); await p.fill('#email', 'smoke@example.test'); await p.click('#forgotForm button'); await p.waitForSelector('.note.ok');
-    await p.goto(B + link('reset')); await p.fill('#newpw', 'correct horse battery'); await p.click('#resetForm button'); await p.waitForSelector('.hero');
+    await p.goto(B + link('reset')); await p.fill('#newpw', 'correct horse battery'); await p.click('#resetForm button.btn'); await p.waitForSelector('.hero');
 
     /* Every page at every width: no horizontal scroll, touch targets under 44px on touch widths. */
     const cookies = await ctx.cookies();

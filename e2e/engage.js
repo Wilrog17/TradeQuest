@@ -16,7 +16,7 @@ const L = require('./lesson');
     const ctx = await b.newContext({viewport: {width: 1440, height: 900}}), p = await ctx.newPage();
     p.on('pageerror', e => problems.push(e.message)); p.on('console', m => m.type() === 'error' && !/401/.test(m.text()) && problems.push(m.text()));
     await p.goto(B); await p.fill('#email', 'engage@example.test'); await p.fill('#pw', 'correct horse battery'); await p.fill('#birth', '2000-01-01');
-    await p.click('#auth button'); await p.waitForSelector('.hero');
+    await p.click('#auth button.btn'); await p.waitForSelector('.hero');
     assert.equal(await p.locator('.missions > .line').count(), 3, 'three daily missions');
     assert.equal(await p.locator('.missions .weekly').count(), 1, 'a weekly challenge row');
     /* Market of the Day is not on Home any more; Home links to it on Markets. */

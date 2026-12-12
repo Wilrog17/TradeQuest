@@ -31,7 +31,7 @@ const money = x => '$' + x.toLocaleString('en-US', {minimumFractionDigits: 2, ma
 
     /* 1. Sign up. */
     await p.goto(B); await p.fill('#email', 'journey@example.test'); await p.fill('#pw', 'correct horse battery'); await p.fill('#birth', '2000-01-01');
-    await p.click('#auth button'); await p.waitForSelector('.hero');
+    await p.click('#auth button.btn'); await p.waitForSelector('.hero');
     let v = await state(); assert.equal(v.xp, 0); assert.equal(v.cash, TQ.START_CASH); step(1, 'signed up with $1,000.00 of simulated cash and 0 XP');
 
     /* 2-3. Complete lesson 1 and earn XP. */

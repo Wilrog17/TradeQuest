@@ -31,7 +31,7 @@ const SHOTS = process.env.SHOTS;
       await p.click('[data-a=quizAnswer]'); await p.waitForSelector('[data-a=quizNext]'); await p.click('[data-a=quizNext]'); await p.waitForTimeout(80);
     };
     await p.goto(B); await p.fill('#email', 'check@example.test'); await p.fill('#pw', 'correct horse battery'); await p.fill('#birth', '2000-01-01');
-    await p.click('#auth button'); await p.waitForSelector('.hero');
+    await p.click('#auth button.btn'); await p.waitForSelector('.hero');
     await p.click('[data-a=continue] >> nth=0'); await L.readLesson(p);
     await p.click('[data-a=quiz]'); await p.waitForSelector('[data-a=quizAnswer]');
 

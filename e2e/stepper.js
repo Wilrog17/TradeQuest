@@ -24,7 +24,7 @@ const SHOTS = process.env.SHOTS;
     p.on('pageerror', e => problems.push(e.message));
     p.on('console', m => m.type() === 'error' && !/40[01]|ERR_FAILED/.test(m.text()) && problems.push(m.text()));
     await p.goto(B); await p.fill('#email', 'stepper@example.test'); await p.fill('#pw', 'correct horse battery'); await p.fill('#birth', '2000-01-01');
-    await p.click('#auth button'); await p.waitForSelector('.hero');
+    await p.click('#auth button.btn'); await p.waitForSelector('.hero');
 
     /* Opening a lesson puts it in the address and shows the first screen only. */
     await p.click('[data-a=continue] >> nth=0'); await p.waitForSelector('.lstepper');
@@ -67,7 +67,7 @@ const SHOTS = process.env.SHOTS;
         await p.waitForTimeout(400);
         const other = await b.newContext({viewport: {width: 1280, height: 900}}), q = await other.newPage();
         await q.goto(B); await q.click('[data-a="switch"]'); await q.waitForSelector('#email');
-        await q.fill('#email', 'stepper@example.test'); await q.fill('#pw', 'correct horse battery'); await q.click('#auth button'); await q.waitForSelector('nav a');
+        await q.fill('#email', 'stepper@example.test'); await q.fill('#pw', 'correct horse battery'); await q.click('#auth button.btn'); await q.waitForSelector('nav a');
         await q.goto(B + '#learn/lesson/0'); await q.waitForSelector('.lstepper');
         assert.equal(await q.locator(`.lstep[data-s="${k}"] [data-req][data-done]`).count(), req, 'activities remembered on another device');
         await other.close();

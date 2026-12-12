@@ -47,6 +47,8 @@ Status key:
 | Markets: 90 real Nasdaq-listed companies (tickers and names checked against Nasdaq Trader’s directory of 2026-12-11), search, sector and AI filters, watchlist, charts, simulated trading | ✅ | `catalog.test.js`, `e2e/markets.js` at 390, 820 and 1366px. Prices are simulated and labelled; no live, delayed or historical data |
 | Re-check the Nasdaq company list before launch (delistings, ticker changes) | 👤 | Download `nasdaqlisted.txt` again and re-run `catalog.test.js` against it |
 | Live or delayed market data for the Nasdaq companies | 👤 | Needs a paid data licence and your approval. The MarketData.app provider exists but is off |
+| Interface polish: skip link, password Show/Hide, back to top, lesson search, FAQ, print stylesheet, success/error feedback, milestone confetti (off with reduced motion) | ✅ | `e2e/polish.js`; full e2e |
+| Contact or support button | 👤 | Needs a real support address |
 | Whether to offer the 7-day preview at launch | 👤 | Your decision |
 | Payment provider and verified webhook for real subscriptions | 👤 | Needs your explicit approval; nothing is integrated |
 | Investment challenges (Premium) | ❌ | Listed as planned on the Plans page |
