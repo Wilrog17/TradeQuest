@@ -26,6 +26,7 @@ const tone = n => n<0?'down':'up';
 const plural = (n,w) => `${n.toLocaleString('en-US')} ${w}${n===1?'':'s'}`;
 const say = (text, kind='ok') => { msg=text; msgKind=kind; };
 const cleared = i => V.done.includes(i) || V.passed.includes(i) || (V.skipped.includes(Math.floor(i/100)) && !V.written.includes(i));
+const skippedL = i => (V.lskip||[]).includes(i) && !cleared(i);
 const note = () => msg ? `<div class="note ${msgKind}" role="${msgKind==='err'?'alert':'status'}">${esc(msg)}</div>` : '';
 const quote = k => V.quotes.find(q=>q.symbol===k) || {symbol:k, error:'No quote'};
 const priceText = q => q.error && !q.price ? 'Price unavailable' : money(q.price);
@@ -365,8 +366,13 @@ learn() {
   if (page?.type==='drill') return `${back}<h1 style="margin-top:14px">${page.r.title} drill</h1>${note()}<form class="card" id="drillForm"><p>${page.r.q}</p>${page.done?`<p class="${page.done.correct?'up':'down'}">${page.done.correct?`Correct. <span class="xp-pop sm">+${page.done.reward?.xp??5} XP</span>`:'Not quite.'}</p><p>${page.done.how}</p><button type="button" class="btn" data-a="drill" data-v="${page.r.kind}">Another one</button>`:'<div class="row"><input id="drillAnswer" inputmode="decimal" aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></div>'}</form><p class="mut">Drill numbers are made up for practice.</p>`;
   if (page?.type==='lesson') { const {i,r}=page;
     if (r.placeholder) return `${back}<h1 style="margin-top:14px">${V.units[Math.floor(i/10)]}: ${V.kinds[i%10]}</h1>${note()}<div class="card"><p>This lesson has not been written yet. Moving past it earns no XP and does not count as learning.</p><button class="btn alt" data-a="passOver">Move to the next lesson</button></div>`;
-    const l=r.lesson;
-    return `${back}<p class="eyebrow" style="margin-top:14px">Unit ${Math.floor(i/10)+1}, lesson ${i%10+1} · ${l.level} · about ${l.minutes} minutes${V.done.includes(i)?' · <span class="up">✓ Passed</span>':''}</p><h1>${l.title}</h1>${note()}${LessonView.render(l, {done:V.done.includes(i), step:r.step, quizRule:r.openRule||V.quizRule, best:r.best, quizOpen:r.quizOpen})}`; }
+    const l=r.lesson, canSkip=!cleared(i) && !skippedL(i) && i===V.frontier;
+    const skipUi = page.confirmSkip ? `<div class="card skip-confirm" role="region" aria-labelledby="skipHd"><h3 id="skipHd" tabindex="-1">Skip this lesson?</h3>
+      <ul><li>You will miss this lesson’s explanations and practice, and later lessons may build on it.</li><li>A skipped lesson earns <b>no XP</b> and does not count as passed or toward achievements.</li><li>It stays on the Learn page marked <b>Skipped</b>, so you can come back any time.</li><li>This unit’s exam opens only once every lesson in the unit is passed.</li></ul>
+      <div class="row"><button class="btn" data-a="skipLessonNo">Keep learning</button><button class="btn alt" data-a="skipLessonYes">Yes, skip this lesson</button></div></div>`
+      : skippedL(i) ? `<div class="note info" role="status">You skipped this lesson. Read it and pass the knowledge check to count it as passed.</div>`
+      : canSkip ? `<div class="row skip-row"><button class="btn alt sm" data-a="skipLesson" aria-describedby="skipHint">Skip lesson</button><span class="mut sm-note" id="skipHint">Skipped lessons earn no XP. You can come back later.</span></div>` : '';
+    return `${back}<p class="eyebrow" style="margin-top:14px">Unit ${Math.floor(i/10)+1}, lesson ${i%10+1} · ${l.level} · about ${l.minutes} minutes${V.done.includes(i)?' · <span class="up">✓ Passed</span>':skippedL(i)?' · <span class="tag">SKIPPED</span>':''}</p><h1>${l.title}</h1>${note()}${skipUi}${LessonView.render(l, {done:V.done.includes(i), step:r.step, quizRule:r.openRule||V.quizRule, best:r.best, quizOpen:r.quizOpen})}`; }
   if (page?.type==='quiz') { const r=page.r.rule, j=page.idx||0, q=page.r.questions[j], fb=page.fb;
     const title=V.lessonTitles[Math.floor(page.i/10)][page.i%10];
     return `<button class="btn alt" data-a="lessonAgain">Back to the lesson</button><p class="eyebrow" style="margin-top:14px"><span class="tag">KNOWLEDGE CHECK</span> The final step of the lesson</p><h1>${title}</h1>${checkTrack(page)}${note()}
@@ -394,7 +400,7 @@ learn() {
   /* One unit with its lessons. Units without written content stay compact unless the learner is in one. */
   const unitCard = u => { const ids=V.kinds.map((_,l)=>u*10+l), d=ids.filter(cleared).length, written=!!V.lessonTitles[u];
     return `<details class="card unit" data-u="${u}" ${ids.includes(f)?'open':''}><summary><span>Unit ${u+1}: ${esc(V.units[u])}</span><span class="mut">${written?`${ids.filter(i=>V.done.includes(i)).length}/10 passed`:'not written yet'}</span></summary>
-    <ol class="lessons">${ids.map((i,l)=>{ const open=cleared(i)||i===f; return `<li><button class="lesson-btn ${V.done.includes(i)?'done':''}" data-a="open" data-v="${i}" ${open?'':'disabled'}><span class="ln">${V.done.includes(i)?'✓':l+1}</span>${esc((V.lessonTitles[u]||V.kinds)[l])}${i===f?' <span class="tag">NEXT</span>':''}${V.checksOpen?.[i]?` <span class="tag kc-tag">CHECK ${V.checksOpen[i]}/${V.checksOf?.[i]||V.quizRule.size}</span>`:''}${open?'':' <span class="mut">locked</span>'}</button></li>`; }).join('')}</ol>
+    <ol class="lessons">${ids.map((i,l)=>{ const sk=skippedL(i), open=cleared(i)||sk||i===f; return `<li><button class="lesson-btn ${V.done.includes(i)?'done':''}${sk?' skipped':''}" data-a="open" data-v="${i}" ${open?'':'disabled'}><span class="ln">${V.done.includes(i)?'✓':sk?'↷':l+1}</span>${esc((V.lessonTitles[u]||V.kinds)[l])}${i===f?' <span class="tag">NEXT</span>':''}${sk?' <span class="tag skip-tag">SKIPPED</span>':''}${V.checksOpen?.[i]?` <span class="tag kc-tag">CHECK ${V.checksOpen[i]}/${V.checksOf?.[i]||V.quizRule.size}</span>`:''}${open?'':' <span class="mut">locked</span>'}</button></li>`; }).join('')}</ol>
     <div class="row">${V.examUnits.includes(u)?`<button class="btn" data-a="exam" data-v="${u}" ${d===10?'':'disabled'}>${V.exams.includes(u)?'✓ Exam passed':'Unit exam'}</button>${d===10?'':'<span class="mut">Opens when all 10 lessons are passed.</span>'}`:'<span class="mut">This unit’s lessons and exam are still being written. Moving past it earns nothing.</span>'}</div></details>`; };
   return `<h1>Learn</h1>${note()}
   <div class="card journey"><div class="row sp"><h3>Your progress</h3><span class="mut">${V.xp} XP${st.count?` · ${st.count}-day streak`:''}</span></div>
@@ -619,6 +625,10 @@ document.addEventListener('click', async e => {
   else if (a==='acct') acctOpen=acctOpen===v?null:v;
   else if (a==='back') { page=null; if (route()==='learn') setHash('#learn'); }
   else if (a==='open') await openLesson(+v);
+  else if (a==='skipLesson' && page?.type==='lesson') { page.confirmSkip=true; render(); $id('skipHd')?.focus(); }
+  else if (a==='skipLessonNo' && page?.type==='lesson') { page.confirmSkip=false; render(); }
+  else if (a==='skipLessonYes' && page?.type==='lesson') { const i=page.i, r=await call('lessonSkip',{i, confirm:true});
+    if (r) { await openLesson(r.next<800 && V.written.includes(r.next) ? r.next : i); say(`Lesson skipped: no XP was given. It is marked Skipped on the Learn page, and you can come back to it any time.`, 'info'); render(); } }
   else if (a==='continue') { if (V.frontier<800) await openLesson(V.frontier); }
   else if (a==='continueOrReview') { await openLesson(V.frontier<800 ? V.frontier : (V.done[(new Date().getDate()*7)%Math.max(1,V.done.length)] ?? 0)); }
   else if (a==='claim') await call('claimMission',{id:v});

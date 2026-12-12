@@ -105,6 +105,8 @@ Portfolio performance does not award XP or determine learning rank.
 
 Only written content counts. Units whose lessons are not written yet award no XP, have no unit exam, and add nothing toward rank, achievements or the daily goal. The skip test can move a learner past lessons that are not written yet, but never past a written lesson.
 
+**Skipping a lesson.** The next lesson has a Skip lesson button. It asks for confirmation and explains what is missed. A skipped lesson is stored in `lskip`, separate from passed lessons (`done`). It earns no XP and counts toward no lesson total, mission, achievement or streak. It unlocks the following lesson, stays open to revisit, and leaves `lskip` once its knowledge check is passed, which earns the usual 20 XP. A unit exam opens only when all 10 lessons in that unit are passed. Skips are saved on the server, so they carry across sessions and devices.
+
 Additional engagement features, including expanded missions, streaks, and a larger learning journey experience, remain under development.
 
 Simulated Markets and Portfolio

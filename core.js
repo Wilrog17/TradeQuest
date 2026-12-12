@@ -135,7 +135,7 @@ const START_CASH = 10000, MAX_QTY = 100000;
 const PUBLISHED_IN = {0:1, 1:2, 2:3, 3:4, 4:5, 5:6, 6:7, 7:8, 8:9, 9:10, 10:11, 11:12, 12:13, 13:14, 14:15, 15:16, 16:17, 17:18, 18:19, 19:20, 20:21, 21:22, 22:23, 23:24, 24:25, 25:26, 26:27, 27:28, 28:29, 29:30, 30:31, 31:32, 32:33, 33:34, 34:35, 35:36, 36:37, 37:38, 38:39, 39:40, 40:41, 41:42, 42:43, 43:44, 44:45, 45:46, 46:47, 47:48, 48:49, 49:50, 50:51, 51:52, 52:53, 53:54, 54:55, 55:56, 56:57, 57:58, 58:59, 59:60, 60:61, 61:62, 62:63, 63:64, 64:65, 65:66, 66:67, 67:68, 68:69, 69:70, 70:71, 71:72, 72:73, 73:74, 74:75, 75:76, 76:77, 77:78, 78:79, 79:80}, CV = Math.max(...Object.values(PUBLISHED_IN));
 /* Short tips shown in Markets and Portfolio. A learner can dismiss each one; only these ids are accepted. */
 const TIPS = ['market-sim','chart-candles','order-review','portfolio-diversify','portfolio-costs','news-fictional','profile-ratios','risk-volatility'];
-const fresh = (now=null) => ({cv:CV, tips:[], orders:[], xp:0, done:[], passed:[], skipped:[], exams:[], failed:{}, quiz:{}, cash:START_CASH, hold:{}, watch:[], prefs:{}, trades:0, sub:null, days:{}, activeDays:0, drills:0, drill:null, pending:null, earned:{}, lsteps:{}, lacts:{}, qhold:{},
+const fresh = (now=null) => ({cv:CV, tips:[], orders:[], xp:0, done:[], passed:[], skipped:[], lskip:[], exams:[], failed:{}, quiz:{}, cash:START_CASH, hold:{}, watch:[], prefs:{}, trades:0, sub:null, days:{}, activeDays:0, drills:0, drill:null, pending:null, earned:{}, lsteps:{}, lacts:{}, qhold:{},
   basis:{}, realized:0, round:0, start:{t:now, cash:START_CASH, hold:{}}});
 const cents = x => Math.round(x*100)/100;
 const renameKeys = o => Object.fromEntries(Object.entries(o||{}).map(([k,v])=>[canon(k),v]));
@@ -156,6 +156,7 @@ function migrate(old) {
   }
   s.cv = CV;
   if (!s.prefs || typeof s.prefs!=='object') s.prefs = {};
+  if (!Array.isArray(s.lskip)) s.lskip = [];
   const unwritten = s.done.filter(i => !LESSONS[i]);
   if (unwritten.length) { s.passed = [...new Set([...s.passed, ...unwritten])]; s.done = s.done.filter(i => LESSONS[i]); }
   /* Old tickers become .TQ tickers. Running this again changes nothing. */
@@ -178,8 +179,12 @@ function migrate(old) {
 const cleared = (s,i) => s.done.includes(i) || s.passed.includes(i) || (s.skipped.includes(Math.floor(i/100)) && !LESSONS[i]);
 /* Only exams with a real exam bank count toward rank, achievements and goals. */
 const realExams = s => s.exams.filter(u => EXAMS[u]);
-const frontier = s => { let i=0; while (i<800 && cleared(s,i)) i++; return i; };
-const unlocked = (s,i) => Number.isInteger(i) && i>=0 && i<800 && (cleared(s,i) || i===frontier(s));
+/* A skipped lesson (s.lskip) lets the learner move on, but it is not cleared: it earns no XP, counts as no lesson
+   passed, and its unit exam stays closed until it is passed. It stays open so the learner can come back to it. */
+const skippedLesson = (s,i) => (s.lskip||[]).includes(i) && !cleared(s,i);
+const reached = (s,i) => cleared(s,i) || skippedLesson(s,i);
+const frontier = s => { let i=0; while (i<800 && reached(s,i)) i++; return i; };
+const unlocked = (s,i) => Number.isInteger(i) && i>=0 && i<800 && (reached(s,i) || i===frontier(s));
 
 /* Plans. Free keeps everything essential: every lesson, quiz and exam, simulated trading, portfolio tracking,
    XP, streaks and achievements. Premium adds analysis tools on top. No payment provider exists: a paid
@@ -255,7 +260,7 @@ function finishQuiz(s, i, l, p, answers, day) {
   const q = s.quiz[i] = {best:better ? r.score : old.best, of:better ? r.total : (old.of||8), attempts:(old.attempts||0)+1};
   if (passed) {
     if (!s.done.includes(i)) { s.done.push(i); s.xp+=20; }
-    s.passed = s.passed.filter(x=>x!==i);
+    s.passed = s.passed.filter(x=>x!==i); s.lskip = (s.lskip||[]).filter(x=>x!==i);
     log(s,day,d=>d.lessons++,'lessons');
   }
   return {...r, passed, pass:rule.pass, attempts:q.attempts};
@@ -551,6 +556,15 @@ function change(s, name, a, ctx, day) {
     return {ok:a.answer===x.o[0], correct:x.o[0], why:x.why};
   }
   const count = s.done.length + s.passed.length;
+  if (name==='lessonSkip') {
+    if (!LESSONS[i]) return err('That lesson is not available.');
+    if (cleared(s,i)) return err('You have already passed this lesson.');
+    if (skippedLesson(s,i)) return err('You have already skipped this lesson. You can still open it and pass its check.');
+    if (i!==frontier(s)) return err('You can only skip your next lesson.');
+    if (a.confirm!==true) return err('Confirm that you want to skip this lesson.');
+    s.lskip.push(i); s.pending = s.pending && s.pending.i===i ? null : s.pending;
+    return {skipped:i, next:frontier(s)};
+  }
   if (name==='skipStart' || name==='skipSubmit') {
     const f = frontier(s), c = Math.floor(f/100);
     if (f>=800) return err('You have reached the end of the lessons.');
@@ -565,7 +579,7 @@ function change(s, name, a, ctx, day) {
   }
   if (name==='examStart' || name==='examSubmit') {
     const u = a.u;
-    if (!(Number.isInteger(u) && u>=0 && u<80) || !Array.from({length:10},(_,l)=>u*10+l).every(x=>cleared(s,x))) return err('Get through all 10 lessons in this unit first.');
+    if (!(Number.isInteger(u) && u>=0 && u<80) || !Array.from({length:10},(_,l)=>u*10+l).every(x=>cleared(s,x))) return err(Array.from({length:10},(_,l)=>u*10+l).some(x=>skippedLesson(s,x)) ? 'Pass the lessons you skipped in this unit first. The unit exam needs all 10 lessons passed.' : 'Get through all 10 lessons in this unit first.');
     if (EXAMS[u]) {
       if (name==='examStart') {
         const picked = examPick(EXAMS[u]);

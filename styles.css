@@ -593,3 +593,10 @@ label.q:has(input:checked){background:var(--em-wash);box-shadow:inset 0 0 0 1px 
 .sm-note{font-size:.85em}
 .missions .line>.mut,.missions .line>.btn{white-space:nowrap;flex:none}
 .motd a{color:var(--em)}
+/* Skip lesson */
+.skip-row{margin:6px 0 2px;align-items:center}
+.skip-confirm{border-color:var(--stroke-em)}
+.skip-confirm ul{margin:6px 0 12px;padding-left:20px}
+.skip-confirm li{margin:4px 0}
+.lesson-btn.skipped .ln{color:var(--amb)}
+.skip-tag{color:var(--amb)}
