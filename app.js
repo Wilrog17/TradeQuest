@@ -11,7 +11,7 @@ async function api(name, body={}) {
 let V=null, msg='', msgKind='info', page=null, authMode='signup', drill=null;
 /* Markets and portfolio state that lives only in this tab. */
 let order=null, chartRange='1M', chartType='candle', showMA=false, marketFilter='all', perfRange='1M', tradeLimit=20, resetAsk=false;
-const START=10000, RANGES=['1D','1W','1M','3M','6M','1Y','ALL'], PERF_RANGES=['1W','1M','3M','1Y'];
+const RANGES=['1D','1W','1M','3M','6M','1Y','ALL'], PERF_RANGES=['1W','1M','3M','1Y'];
 const money = n => '$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const date = t => new Date(t).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
 const $id = x => document.getElementById(x);
@@ -87,16 +87,30 @@ function insights(v) {
 /* Statistics from the performance series: return, worst fall from a peak, and the best and worst step. */
 function perfStats(v) {
   const p=v.points.filter(x=>x.value!==null); if (p.length<3) return '<p class="mut">Not enough history yet. Statistics appear as your portfolio builds a record.</p>';
-  let peak=p[0].value, dd=0; for (const x of p) { peak=Math.max(peak,x.value); dd=Math.min(dd,x.value/peak-1); }
-  const ch=p.slice(1).map((x,i)=>x.value/p[i].value-1), best=Math.max(...ch), worst=Math.min(...ch), up=ch.filter(x=>x>0).length;
+  /* Capital added between two points is taken out of that step, so a capital reward never reads as a gain. */
+  const ch=p.slice(1).map((x,i)=>(x.value-((x.capital??0)-(p[i].capital??0)))/p[i].value-1);
+  let idx=1, peak=1, dd=0; for (const c of ch) { idx*=1+c; peak=Math.max(peak,idx); dd=Math.min(dd,idx/peak-1); }
+  const best=Math.max(...ch), worst=Math.min(...ch), up=ch.filter(x=>x>0).length;
   const m=ch.reduce((a,b)=>a+b,0)/ch.length, sd=Math.sqrt(ch.reduce((a,b)=>a+(b-m)**2,0)/Math.max(1,ch.length-1));
-  return `<div class="kv">${stat('Return over the range',pct((p.at(-1).value/p[0].value-1)*100),tone(p.at(-1).value-p[0].value))}${stat('Largest fall from a peak',pctS(dd),dd<0?'down':'')}${stat('Best step',pct(best*100),tone(best))}${stat('Worst step',pct(worst*100),tone(worst))}${stat('Steps up',`${up} of ${ch.length}`)}${stat('Typical step swing','±'+pctS(sd))}</div>
+  return `<div class="kv">${stat('Return over the range',pct((idx-1)*100),tone(idx-1))}${stat('Largest fall from a peak',pctS(dd),dd<0?'down':'')}${stat('Best step',pct(best*100),tone(best))}${stat('Worst step',pct(worst*100),tone(worst))}${stat('Steps up',`${up} of ${ch.length}`)}${stat('Typical step swing','±'+pctS(sd))}</div>
   <p class="mut">Measured on the ${v.range} performance line (${plural(p.length,'point')}). A step is the change from one point to the next.</p>`;
 }
 /* Live parts of the market pages (see LIVE). */
-function homePortfolio() { const h=holdings(), t=totalValue(h); return `<div class="price">${t===null?'Unavailable':money(t)}</div>${t===null?'':`<div class="${tone(t-START)}">${signed(t-START)} (${pct((t-START)/START*100)}) since start</div>`}<p class="mut">Simulated. Cash ${money(V.cash)}, ${plural(h.length,'holding')}.</p>`; }
-function portfolioStats() { const h=holdings(), t=totalValue(h), g=t===null?null:t-START, open=h.reduce((a,x)=>a+(x.gain||0),0);
-  return `${stat('Total value',t===null?'Unavailable':money(t))}${stat('Gain or loss since start',g===null?'—':`${signed(g)} (${pct(g/START*100)})`,g===null?'':tone(g))}${stat('Unrealized gain or loss',signed(open),open?tone(open):'')}${stat('Virtual cash',money(V.cash))}`; }
+function homePortfolio() { const h=holdings(), t=totalValue(h), C=V.capital.roundIn; return `<div class="price">${t===null?'Unavailable':money(t)}</div>${t===null?'':`<div class="${tone(t-C)}">${signed(t-C)} (${pct((t-C)/C*100)}) on ${money(C)} of simulated capital</div>`}<p class="mut">Simulated. Cash ${money(V.cash)}, ${plural(h.length,'holding')}.</p>${capitalNext(true)}`; }
+/* Simulated capital rewards: the next milestone (Home, Portfolio) and the full schedule and history (Portfolio). */
+function capitalNext(short) { const c=V.capital, n=c.next;
+  if (!n) return `<p class="mut sm-note">All simulated capital rewards unlocked: ${money(c.total)}.</p>`;
+  return `<div class="cap-next"><div class="row sp"><span>Next: <b>+${money(n.amount)}</b> simulated capital at Level ${n.level}</span><span class="mut">${n.xpNeeded} XP to go</span></div>${bar(n.progress[0], Math.max(1,n.progress[1]))}${short?'':`<p class="mut sm-note">Earn XP by passing lessons, unit exams, drills and missions.</p>`}</div>`; }
+function capitalCard() { const c=V.capital;
+  return `<div class="card capital"><div class="row sp"><h3>Simulated capital</h3><span class="badge sim">SIMULATED</span></div>
+    <p>You have unlocked <b>${money(c.total)}</b> of simulated capital${c.legacy?`, including the ${money(c.legacy)} that accounts started with before capital rewards`:''}. Capital rewards are for learning, not trading results, so they are never counted as gains.</p>
+    ${capitalNext(false)}
+    <details><summary>All capital rewards</summary><table class="tbl cap-tbl"><thead><tr><th scope="col">Level</th><th scope="col">Adds</th><th scope="col">Capital in total</th><th scope="col">Status</th></tr></thead><tbody>
+      <tr><td>Start</td><td>${money(c.start)}</td><td>${money(c.start)}</td><td>${c.legacy?'Replaced by earlier start':'✓ Unlocked'}</td></tr>
+      ${c.tiers.map(t=>`<tr${t.reached?' class="got"':''}><td>Level ${t.level}</td><td>+${money(t.amount)}</td><td>${money(t.total)}</td><td>${t.grant?(t.grant.covered?'Covered by earlier start':'✓ Unlocked'):t.reached?'Unlocking…':'Locked'}</td></tr>`).join('')}</tbody></table></details>
+    ${c.history.some(g=>g.amount)?`<details><summary>Capital reward history</summary><ul class="cap-hist">${c.history.filter(g=>g.amount).map(g=>`<li>+${money(g.amount)} at Level ${g.level} <span class="mut">${new Date(g.t).toLocaleDateString()}${g.round!==V.round?' (an earlier round)':''}</span></li>`).join('')}</ul></details>`:''}</div>`; }
+function portfolioStats() { const h=holdings(), t=totalValue(h), C=V.capital.roundIn, g=t===null?null:t-C, open=h.reduce((a,x)=>a+(x.gain||0),0);
+  return `${stat('Total value',t===null?'Unavailable':money(t))}${stat('Gain or loss on capital',g===null?'—':`${signed(g)} (${pct(g/C*100)})`,g===null?'':tone(g))}${stat('Unrealized gain or loss',signed(open),open?tone(open):'')}${stat('Virtual cash',money(V.cash))}`; }
 function holdingsList() { const h=holdings(); return `${h.length?`<div class="hlist"><div class="hrow head" aria-hidden="true"><span>Stock</span><span>Shares</span><span>Average cost</span><span>Price</span><span>Value</span><span>Gain or loss</span></div>${h.map(x=>`<a class="hrow" href="#market/${esc(x.k)}"><span class="c-name"><b>${esc(x.k)}</b><small>${esc(company(x.k).n)}</small></span><span><small>Shares</small>${x.n.toLocaleString('en-US')}</span><span><small>Average cost</small>${x.avg===null?'—':money(x.avg)}</span><span><small>Price</small>${priceText(x.q)}</span><span><small>Value</small>${x.val===null?'—':money(x.val)}</span><span class="${x.gain===null?'':tone(x.gain)}"><small>Gain or loss</small>${x.gain===null?'—':`${signed(x.gain)} (${pct(x.gain/x.cost*100)})`}</span></a>`).join('')}</div>`:`<p class="mut">No holdings yet. <a class="up" href="#market">Browse the market</a> to make a practice trade.</p>`}`; }
 function positionCard(k) { const h=holdings().find(x=>x.k===k); return `${h?`<div class="kv">${stat('Shares',h.n.toLocaleString('en-US'))}${stat('Average cost',h.avg===null?'—':money(h.avg))}${stat('Market value',h.val===null?'—':money(h.val))}${stat('Gain or loss',h.gain===null?'—':`${signed(h.gain)} (${pct(h.gain/h.cost*100)})`,h.gain===null?'':tone(h.gain))}</div>`:`<p class="mut">You do not own ${esc(k)} in this portfolio.</p>`}`; }
 /* Live regions: parts of a page that follow simulated prices. Each is redrawn in place on every price tick, so the
@@ -359,7 +373,7 @@ home() {
   return `${note()}<section class="hero"><div><p class="eyebrow">${c.ranks[c.level]}</p><h1>${isNew()?'Welcome to TradeQuest':'Welcome back'}</h1>${xpBar(V.xp)}${streakLine()}
     ${nextLesson()?`<button class="btn" data-a="continue">Continue learning</button><p class="mut">Next: ${nextLesson()}${V.written.includes(f)?'':' (not written yet)'}</p>`:`<p class="milestone">All 800 lessons passed. Course complete.</p><p class="mut">${examsDone<units?`Next: the unit exams you have not passed yet (${examsDone} of ${units}).`:'Keep your skills sharp with missions, simulated challenges and reviews.'}</p><a class="btn" href="#learn">${examsDone<units?'Open unit exams':'Review any unit'}</a>`}</div>
     <div class="ring" style="--p:${Math.min(1,g.count/g.target)}" role="img" aria-label="Daily goal ${g.count} of ${g.target}"><b>${Math.min(g.count,g.target)}/${g.target}</b><span>daily goal</span></div></section>
-  ${isNew()?`<section class="card welcome"><h3>How TradeQuest works</h3><ol><li><b>Learn</b> short lessons, then pass a quiz to unlock the next one.</li><li><b>Practice</b> with $10,000 of virtual cash in a simulated market of fictional companies. No real money is ever used.</li><li><b>Build a streak</b> by learning a little most days. Rest days do not break it.</li></ol></section>`:''}
+  ${isNew()?`<section class="card welcome"><h3>How TradeQuest works</h3><ol><li><b>Learn</b> short lessons, then pass a quiz to unlock the next one.</li><li><b>Practice</b> with $1,000 of simulated cash, and unlock more as you level up. No real money is ever used. No real money is ever used.</li><li><b>Build a streak</b> by learning a little most days. Rest days do not break it.</li></ol></section>`:''}
   <div class="dash home-dash">
     <section class="card"><h3>Your progress</h3><p><b>${lessonsDone}</b> of ${total} lessons · <b>${examsDone}</b> of ${units} unit exams</p>${bar(lessonsDone,total)}
       ${V.lessonTitles[u]?`<p class="mut" style="margin-top:10px">Current unit</p>${unitLine(u)}`:''}<a class="up" href="#learn">See all units</a></section>
@@ -465,12 +479,13 @@ stock(k) {
   </div></div>`;
 },
 portfolio() {
-  const h=holdings(), t=totalValue(h), g=t===null?null:t-START, open=h.reduce((a,x)=>a+(x.gain||0),0), realized=V.realized||0;
+  const h=holdings(), t=totalValue(h), open=h.reduce((a,x)=>a+(x.gain||0),0), realized=V.realized||0;
   const sec={}; h.forEach(x=>sec[x.sec]=(sec[x.sec]||0)+(x.val||0));
   return `<div class="row sp"><h1>Portfolio</h1><span class="badge sim">SIMULATED</span></div><p class="mut">Virtual money only. Results here do not predict real investment results and never change your XP or rank.</p>${note()}
   ${live('pstats','div','kv stats4')}
   <div class="card"><div class="row sp"><h3>Performance</h3><div class="ranges" role="group" aria-label="Performance range">${PERF_RANGES.map(r=>`<button data-a="perfRange" data-v="${r}" aria-pressed="${r===perfRange}">${r}</button>`).join('')}</div></div>
-    ${slot('p:'+perfRange,'perf')}<p class="mut">Value of your simulated portfolio. The dashed line is the ${money(START)} you started with.</p></div>
+    ${slot('p:'+perfRange,'perf')}<p class="mut">Value of your simulated portfolio. The dashed line is the simulated capital you have put in this round: your start plus any capital rewards, which are never counted as gains.</p></div>
+  ${capitalCard()}
   <div class="grid prem-grid"><div class="card prem-card"><div class="row sp"><h3>Performance statistics</h3>${premTag}</div>${prem()?slot('p:'+perfRange,'pstats'):lockedCard('stats')}</div>
   <div class="card prem-card"><div class="row sp"><h3>Portfolio insights and scenarios</h3>${premTag}</div>${prem()?slot('pr:all','insights'):lockedCard('insights')}</div></div>
   <div class="card"><h3>Holdings</h3>${live('hlist','div')}
@@ -478,7 +493,7 @@ portfolio() {
   ${t===null||!h.length?'':`<div class="grid"><div class="card"><h3>Asset allocation</h3>${Charts.shares([['Cash',V.cash],...h.map(x=>[x.k,x.val])])}</div><div class="card"><h3>Sector exposure</h3>${Charts.shares(Object.entries(sec))}</div></div>${tip('portfolio-diversify')}`}
   <div class="card"><h3>Trade analytics</h3>${slot('ta:200','analytics')}</div>
   <div class="card"><h3>Trade history</h3>${slot('t:all:'+tradeLimit,'trades')}</div>
-  <div class="card"><h3>Start over</h3><p class="mut">Reset to ${money(START)} in virtual cash with no holdings. Your lessons, XP, achievements and earlier trade history are kept.${V.round?` You have started over ${plural(V.round,'time')}.`:''}</p>
+  <div class="card"><h3>Start over</h3><p class="mut">Reset to ${money(V.capital.total)}, all the simulated capital you have unlocked, with no holdings. Resetting does not unlock capital again. Your lessons, XP, achievements and earlier trade history are kept.${V.round?` You have started over ${plural(V.round,'time')}.`:''}</p>
     ${resetAsk?`<p><b>Reset your simulated portfolio now?</b></p><div class="row"><button class="btn danger" data-a="portfolioReset">Yes, reset portfolio</button><button class="btn alt" data-a="resetCancel">Keep my portfolio</button></div>`:'<button class="btn alt" data-a="resetAsk">Reset portfolio</button>'}</div>`;
 },
 profile() {
@@ -567,6 +582,7 @@ async function call(name, body) {
     if (before) { const fresh=r.view.achievements.filter(a=>now.has(a.id)&&!before.has(a.id)); if (fresh.length) celebrate(fresh); } }
   /* A level reached outside a lesson or exam (a drill) gets a toast; lesson and exam results show it on the page. */
   if (r.result?.reward?.levelUp && !['quizAnswer','quizSubmit','examSubmit'].includes(name)) celebrate([{name:`Level ${r.result.reward.level} reached`, label:'Milestone'}]);
+  const cap=r.result?.reward?.capital; if (cap) celebrate([{name:`+${money(cap.amount)} simulated capital unlocked`, label:`Level ${cap.levels.at(-1)} reward · not earnings`}]);
   if (r.status===401 && name!=='login') { V=null; page=null; }
   msg=r.error||''; if (r.error) msgKind='err';
   return r.error ? null : r.result||{};
@@ -709,7 +725,7 @@ document.addEventListener('click', async e => {
   }
   else if (a==='resetAsk') resetAsk=true;
   else if (a==='resetCancel') resetAsk=false;
-  else if (a==='portfolioReset') { resetAsk=false; if (await call(a)) { say(`Your simulated portfolio was reset to ${money(START)}.`); forget('t:'); forget('p:'); forget('pc:'); forget('ta:'); } }
+  else if (a==='portfolioReset') { resetAsk=false; if (await call(a)) { say(`Your simulated portfolio was reset to ${money(V.capital.total)}.`); forget('t:'); forget('p:'); forget('pc:'); forget('ta:'); } }
   else if (a==='logout') { if (await call(a)) { V=null; page=null; authMode='login'; } }
   else await call(a, {k:v});
   render();

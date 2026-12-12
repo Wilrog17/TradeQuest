@@ -22,7 +22,7 @@ const num = s => Number(String(s).replace(/[^0-9.\-]/g, ''));
     const api = (name, body = {}) => p.evaluate(([n, x]) => fetch('/api/' + n, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(x)}).then(r => r.json()), [name, body]);
     await p.goto(B); await p.fill('#email', 'prem@example.test'); await p.fill('#pw', 'correct horse battery'); await p.fill('#birth', '2000-01-01');
     await p.click('#auth button'); await p.waitForSelector('.hero');
-    await api('buy', {k: 'BYTE.TQ', qty: 20, oid: 'o-premium-0001'}); await api('buy', {k: 'FARM.TQ', qty: 50, oid: 'o-premium-0002'});
+    await api('buy', {k: 'BYTE.TQ', qty: 2, oid: 'o-premium-0001'}); await api('buy', {k: 'FARM.TQ', qty: 12, oid: 'o-premium-0002'}); // fits the $1,000 starting capital
 
     /* Plans: status, comparison, preview offer, no way to pay. */
     await p.goto(B + '#plans'); await p.reload(); await p.waitForSelector('table.compare');
@@ -77,7 +77,7 @@ const num = s => Number(String(s).replace(/[^0-9.\-]/g, ''));
     await p.goto(B + '#plans'); await p.click('[data-a=previewEnd]'); await p.waitForSelector('.plan-now:has-text("You are on Free")');
     assert.match(await p.locator('.prem-plan').innerText(), /preview has ended/);
     await p.goto(B + '#portfolio'); await p.waitForSelector('.prem-card'); assert.equal(await p.locator('.prem-card .locked-prem').count(), 2);
-    const v = (await api('state')).view; assert.deepEqual([v.hold['BYTE.TQ'], v.hold['FARM.TQ'], v.sub], [20, 50, null]);
+    const v = (await api('state')).view; assert.deepEqual([v.hold['BYTE.TQ'], v.hold['FARM.TQ'], v.sub], [2, 12, null]);
     ok('ending the preview locks the tools again; holdings untouched; no paid subscription written');
     assert.deepEqual(problems, [], 'no browser errors');
     console.log('premium ok');

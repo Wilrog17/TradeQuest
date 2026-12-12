@@ -121,7 +121,8 @@ Practice trading supports:
 * Company pages with 1D, 1W, 1M, 3M, 6M and 1Y price charts and key numbers.
 * Cost basis and average cost per holding (average-cost method), unrealized and realized gains and losses.
 * A trade history log and a portfolio performance chart.
-* Resetting the portfolio to $10,000 without losing learning progress, XP or earlier trade history.
+* Resetting the portfolio to the simulated capital already unlocked, without losing learning progress, XP or earlier trade history. A reset never unlocks capital again.
+* **Simulated capital rewards.** A new account starts with $1,000 of simulated cash. Level milestones add more, each credited once and automatically: Level 3 +$1,000 ($2,000 in total), Level 5 +$2,000 ($4,000), Level 10 +$3,000 ($7,000), Level 15 +$3,000 ($10,000), Level 25 +$5,000 ($15,000), Level 40 +$10,000 ($25,000) and Level 60 +$25,000 ($50,000). Each grant is recorded in `capital.grants` with its level, time and round. Portfolio shows the schedule, progress to the next reward and the history. Gains are measured against the capital put in, so a reward never counts as a gain, and the performance replay adds each grant at its time. Accounts created before capital rewards keep the $10,000 they started with, and milestones credit only the amount above it.
 
 `MARKET_PROVIDER=demo` switches back to the fixed sample prices. The licensed provider cannot be enabled while the practice companies are fictional.
 

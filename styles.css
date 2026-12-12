@@ -615,3 +615,10 @@ label.q:has(input:checked){background:var(--em-wash);box-shadow:inset 0 0 0 1px 
 .ph-bar{grid-column:1/-1;display:block}.ph-bar .bar{margin:2px 0 0}.ph-c{white-space:nowrap}
 @media(max-width:600px){.cstat-grid{grid-template-columns:1fr 1fr;gap:6px}.cstat{padding:8px 10px}.cs-n{font-size:18px}.cs-s{font-size:11.5px}
   .cstat.cs-na{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:4px 8px}}
+/* Simulated capital rewards */
+.cap-next{margin:8px 0 4px}.cap-next .bar{margin:6px 0 2px}
+.capital details{margin-top:10px}.capital summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+.cap-tbl{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.cap-tbl th,.cap-tbl td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}
+.cap-tbl th{color:var(--mut);font-weight:600}.cap-tbl tr.got td:last-child{color:var(--em)}
+.cap-hist{margin:6px 0 0;padding-left:20px}.cap-hist li{margin:4px 0}

@@ -125,7 +125,29 @@ const DAY = 864e5, PASS = 8, GOAL = 3;
 const QUIZ_N = 5, QUIZ_PASS = 4, EXAM_N = 20, EXAM_PASS = 15;
 /* A check drawn before the switch to 5 questions keeps its own size; its pass mark is the old 3 in 4 (8 → 6). */
 const quizRule = p => ({size:p.ids.length, pass:p.ids.length===QUIZ_N ? QUIZ_PASS : Math.ceil(p.ids.length*3/4)});
-const START_CASH = 10000, MAX_QTY = 100000;
+const START_CASH = 1000, MAX_QTY = 100000;
+/* Simulated capital. Every account starts with START_CASH of simulated money and unlocks more at level milestones:
+   [level, amount added]. Each milestone is credited once, automatically, and recorded in s.capital.grants with the
+   round it arrived in. Capital is a reward for learning, never trading earnings: gains are always measured against
+   the capital put in. Accounts saved before this existed started with LEGACY_CASH; they keep it (nothing is taken
+   away) and are credited only where a milestone's running total goes above it. */
+const LEGACY_CASH = 10000;
+const CAPITAL = [[3,1000],[5,2000],[10,3000],[15,3000],[25,5000],[40,10000],[60,25000]];
+const capitalTiers = () => { let total = START_CASH; return CAPITAL.map(([lv,amount]) => ({level:lv, amount, total:(total+=amount)})); };
+const capitalTotal = s => (s.capital.legacy||START_CASH) + s.capital.grants.reduce((a,g)=>a+g.amount,0);
+/* Credits every milestone reached and not yet recorded. Returns the new grants (amount 0 when an earlier start covered it). */
+function grantCapital(s, now) {
+  const lv = level(s.xp), out = [];
+  for (const t of capitalTiers()) {
+    if (t.level>lv || s.capital.grants.some(g=>g.level===t.level)) continue;
+    const amount = Math.max(0, t.total - capitalTotal(s)), g = {level:t.level, amount, t:now, round:s.round};
+    if (!amount) g.covered = true;
+    s.capital.grants.push(g); s.cash = cents(s.cash + amount); out.push(g);
+  }
+  return out;
+}
+/* Capital put into the current round: what it started with plus the milestones credited during it. */
+const roundCapital = s => cents(s.start.cash + s.capital.grants.filter(g=>g.round===s.round && g.amount).reduce((a,g)=>a+g.amount,0));
 /* Portfolio fields: hold = shares per symbol, basis = total cost of the shares held (average-cost method),
    realized = gains and losses locked in by selling in this round, round = how many times the learner has reset,
    start = the position the current round began with (performance history replays trades from it). */
@@ -136,7 +158,7 @@ const PUBLISHED_IN = {0:1, 1:2, 2:3, 3:4, 4:5, 5:6, 6:7, 7:8, 8:9, 9:10, 10:11, 
 /* Short tips shown in Markets and Portfolio. A learner can dismiss each one; only these ids are accepted. */
 const TIPS = ['market-sim','chart-candles','order-review','portfolio-diversify','portfolio-costs','news-fictional','profile-ratios','risk-volatility'];
 const fresh = (now=null) => ({cv:CV, tips:[], orders:[], xp:0, done:[], passed:[], skipped:[], lskip:[], exams:[], failed:{}, quiz:{}, cash:START_CASH, hold:{}, watch:[], prefs:{}, trades:0, sub:null, days:{}, activeDays:0, drills:0, drill:null, pending:null, earned:{}, lsteps:{}, lacts:{}, qhold:{},
-  basis:{}, realized:0, round:0, start:{t:now, cash:START_CASH, hold:{}}});
+  basis:{}, realized:0, round:0, start:{t:now, cash:START_CASH, hold:{}}, capital:{legacy:0, grants:[]}});
 const cents = x => Math.round(x*100)/100;
 const renameKeys = o => Object.fromEntries(Object.entries(o||{}).map(([k,v])=>[canon(k),v]));
 
@@ -145,6 +167,8 @@ const renameKeys = o => Object.fromEntries(Object.entries(o||{}).map(([k,v])=>[c
 function migrate(old) {
   const legacy = !old || !('start' in old);
   const s = Object.assign(fresh(), old), cv = (old && old.cv) || 1;
+  /* Saved before simulated capital rewards: that account started with LEGACY_CASH, and keeps it. */
+  if (old && !old.capital) s.capital = {legacy:LEGACY_CASH, grants:[]};
   /* Units published after this record was last saved: completions and exam passes from their placeholder days
      become "passed" and legacy exams, like any other unwritten completion. */
   const newer = Object.keys(PUBLISHED_IN).map(Number).filter(u => PUBLISHED_IN[u] > cv);
@@ -196,7 +220,7 @@ const PREMIUM_PRICE = {amount:4.99, currency:'USD', per:'month', label:'$4.99/mo
 const FEATURES = [
   // [id, name, free, premium, built]
   ['lessons','Every lesson, knowledge check and unit exam','Included','Included',true],
-  ['trading','Paper trading with $10,000 of virtual cash','Included','Included',true],
+  ['trading','Paper trading with $1,000 of simulated cash, plus more unlocked as you level up','Included','Included',true],
   ['tracking','Portfolio tracking: holdings, performance, trade history','Included','Included',true],
   ['rewards','XP, streaks, milestones and achievements','Included','Included',true],
   ['drills','Calculation drills and market tips','Included','Included',true],
@@ -375,6 +399,15 @@ function motd(s, day) {
 const motdCorrect = day => { const ids = motdIds(), n = dayNum(day), l = LESSONS[ids[(n*37) % ids.length]];
   const rand = seeded(n), qs = l.quiz.filter(x=>x.level==='F'), x = (qs.length ? qs : l.quiz)[Math.floor(rand()*(qs.length||l.quiz.length))]; return x; };
 
+function capitalView(s) {
+  const lv = level(s.xp), tiers = capitalTiers().map(t => ({...t, reached:lv>=t.level, grant:s.capital.grants.find(g=>g.level===t.level)||null}));
+  const next = tiers.find(t=>!t.reached) || null, prev = [...tiers].reverse().find(t=>t.reached);
+  const from = prev ? (prev.level-1)*100 : 0;
+  return {start:START_CASH, legacy:s.capital.legacy||0, total:capitalTotal(s), roundIn:roundCapital(s), level:lv, tiers,
+    next: next && {level:next.level, amount:next.amount, total:Math.max(next.total, capitalTotal(s)), xpNeeded:(next.level-1)*100 - s.xp, progress:[s.xp-from, (next.level-1)*100-from]},
+    history:[...s.capital.grants].reverse()};
+}
+
 /* Curriculum progress, counted from the curriculum itself: 80 units in 8 stages, 10 lessons per unit. "Available"
    means published (written) lessons; "not yet available" is the rest. Passed, in progress and skipped never overlap. */
 function curriculum(s) {
@@ -432,7 +465,7 @@ function view(s, now, tz) {
     checksOpen:Object.fromEntries([...Object.entries(qhold||{}).map(([i,q])=>[i, Object.keys(q.given).length]), ...(pending && pending.kind==='quiz' ? [[pending.i, Object.keys(pending.given||{}).length]] : [])].filter(x=>x[1]>0)),
     checksOf:Object.fromEntries([...Object.entries(qhold||{}).map(([i,q])=>[i, q.ids.length]), ...(pending && pending.kind==='quiz' ? [[pending.i, pending.ids.length]] : [])]),
     quizRule:{size:QUIZ_N, pass:QUIZ_PASS, attemptsPerQuestion:1}, examRule:{size:EXAM_N, pass:EXAM_PASS, attemptsPerSitting:1},
-    curriculum:curriculum(s), courses:NAMES, units:UNITS, kinds:KINDS, companies:COMPANIES, passMark:PASS};
+    curriculum:curriculum(s), capital:capitalView(s), courses:NAMES, units:UNITS, kinds:KINDS, companies:COMPANIES, passMark:PASS};
 }
 
 /* Every change to a learner's record goes through here. Mutates s. */
@@ -441,6 +474,7 @@ function act(s, name, a={}, ctx={}) {
   const had = ACHIEVEMENTS.filter(([,,t])=>t(s)).map(([id])=>id);
   const xp0 = s.xp, streak0 = (s.streak||{}).count||0, units0 = unitsDone(s);
   const result = change(s, name, a, ctx, day);
+  const granted = result.error ? [] : grantCapital(s, now).filter(g=>g.amount);
   /* What this action earned, for the celebration on screen. XP only ever changes the first time something is done,
      so a refresh or a repeat shows no reward. */
   if (!result.error && s.xp!==xp0) {
@@ -448,6 +482,7 @@ function act(s, name, a={}, ctx={}) {
     result.reward = {xp:s.xp-xp0, total:s.xp, level:level(s.xp), levelUp:level(s.xp)>level(xp0), toNext:100-s.xp%100,
       streak:st, streakUp:st>streak0, unitDone:unit===undefined ? null : unit};
   }
+  if (granted.length) (result.reward = result.reward || {}).capital = {amount:granted.reduce((a,g)=>a+g.amount,0), total:capitalTotal(s), levels:granted.map(g=>g.level)};
   if (!result.error) for (const [id,,t] of ACHIEVEMENTS) if (!(id in s.earned) && t(s)) s.earned[id] = had.includes(id) ? null : day;
   return result;
 }
@@ -633,8 +668,9 @@ function change(s, name, a, ctx, day) {
   }
   if (name==='portfolioReset') {
     /* Starts a new round with fresh virtual cash. Learning progress, XP, achievements and the trade log are kept. */
-    s.cash = START_CASH; s.hold = {}; s.basis = {}; s.realized = 0; s.round++;
-    s.start = {t:ctx.now || Date.now(), cash:START_CASH, hold:{}};
+    /* A reset returns to the capital already unlocked. It grants nothing, so resetting cannot collect rewards again. */
+    s.cash = capitalTotal(s); s.hold = {}; s.basis = {}; s.realized = 0; s.round++;
+    s.start = {t:ctx.now || Date.now(), cash:s.cash, hold:{}};
     return {round:s.round};
   }
   /* Market tips the learner has dismissed (shown again after tipsReset). */
@@ -684,14 +720,19 @@ function change(s, name, a, ctx, day) {
 }
 /* Portfolio value over time, replayed from the round's starting position and its trades (oldest first).
    priceAt(symbol, t) gives a price at a moment; times are the moments to value. */
-function performance(start, trades, times, priceAt) {
-  const sorted = [...trades].sort((a,b)=>a.t-b.t);
+/* Capital milestones credited during the round are cash added at their time: a trade's cash snapshot already
+   includes any earlier grant, so a grant only adds to cash after the last trade before it. Each point also carries
+   the capital put in by then, so gains never count added capital. */
+function performance(start, trades, times, priceAt, grants=[]) {
+  const events = [...trades.map(x=>({t:x.t, x})), ...grants.filter(g=>g.amount).map(g=>({t:g.t, g}))].sort((a,b)=>a.t-b.t || (a.x?-1:1));
   return times.map(t => {
-    let cash = start.cash; const hold = {...start.hold};
-    for (const x of sorted) { if (x.t>t) break; cash = x.cash; hold[x.k] = (hold[x.k]||0) + (x.side==='buy'?x.qty:-x.qty); }
+    let cash = start.cash, capital = start.cash; const hold = {...start.hold};
+    for (const e of events) { if (e.t>t) break;
+      if (e.x) { cash = e.x.cash; hold[e.x.k] = (hold[e.x.k]||0) + (e.x.side==='buy'?e.x.qty:-e.x.qty); }
+      else { cash += e.g.amount; capital += e.g.amount; } }
     let value = cash, ok = true;
     for (const [k,n] of Object.entries(hold)) if (n) { const p = priceAt(k,t); if (Number.isFinite(p)) value += n*p; else ok = false; }
-    return {t, value: ok ? cents(value) : null};
+    return {t, value: ok ? cents(value) : null, capital:cents(capital)};
   });
 }
 /* Moments at which to value the portfolio for a performance range, never before the round began. */
@@ -704,6 +745,6 @@ function perfTimes(range, now, startT) {
   if (times[0]>from) times.unshift(from);
   return times;
 }
-const TQ = {curriculum, missions, weekly, weekKey, motd, MISSION_XP, WEEKLY_XP, FEATURES, PREVIEW_DAYS, PREMIUM_PRICE, lessonSteps, level, unitsDone, ACHIEVEMENTS, MAP, fresh, migrate, CV, PUBLISHED_IN, TIPS, extendStreak, streakView, REST, canon, performance, perfTimes, PERF_RANGES, START_CASH, MAX_QTY, view, act, age, entitlement, frontier, career, Q, COMPANIES, DRILLS, DAY, LESSONS, EXAMS, QUIZ_N, QUIZ_PASS, EXAM_N, EXAM_PASS};
+const TQ = {curriculum, CAPITAL, LEGACY_CASH, capitalTiers, capitalTotal, grantCapital, roundCapital, missions, weekly, weekKey, motd, MISSION_XP, WEEKLY_XP, FEATURES, PREVIEW_DAYS, PREMIUM_PRICE, lessonSteps, level, unitsDone, ACHIEVEMENTS, MAP, fresh, migrate, CV, PUBLISHED_IN, TIPS, extendStreak, streakView, REST, canon, performance, perfTimes, PERF_RANGES, START_CASH, MAX_QTY, view, act, age, entitlement, frontier, career, Q, COMPANIES, DRILLS, DAY, LESSONS, EXAMS, QUIZ_N, QUIZ_PASS, EXAM_N, EXAM_PASS};
 if (typeof module!=='undefined') module.exports = TQ; else root.TQ = TQ;
 })(this);

@@ -294,9 +294,10 @@ test('trading never goes negative', () => {
   const s = TQ.fresh();
   assert.ok(TQ.act(s,'sell',{k:'SOLR'},{price:10}).error);
   for (const price of [null, NaN, -1, 0]) assert.ok(TQ.act(s,'buy',{k:'SOLR'},{price}).error);
-  TQ.act(s,'buy',{k:'SOLR'},{price:6000});
-  assert.ok(TQ.act(s,'buy',{k:'SOLR'},{price:6000}).error);
-  assert.equal(s.cash, 4000);
+  /* A new account starts with TQ.START_CASH ($1,000) of simulated cash. */
+  TQ.act(s,'buy',{k:'SOLR'},{price:600});
+  assert.ok(TQ.act(s,'buy',{k:'SOLR'},{price:600}).error);
+  assert.equal(s.cash, TQ.START_CASH - 600);
 });
 test('drills are checked on the server and shown without the answer', () => {
   const s = TQ.fresh();
@@ -380,7 +381,7 @@ test('no trade on a failed quote, simultaneous trades are all kept, and private 
   const post = async (name,body,cookie='') => { const r = await fetch(`${base}/api/${name}`,{method:'POST',headers:{'Content-Type':'application/json',cookie},body:JSON.stringify(body)}); return {status:r.status, cookie:(r.headers.get('set-cookie')||'').split(';')[0], ...await r.json()}; };
   const {cookie} = await post('signup',{email:'b@example.com',password:'long-enough-pw',birth:'2000-01-01'});
   await Promise.all(Array.from({length:5},()=>post('buy',{k:'SOLR'},cookie)));
-  assert.equal((await post('state',{},cookie)).view.cash, 9950);
+  assert.equal((await post('state',{},cookie)).view.cash, TQ.START_CASH - 50);
   fail = true;
   assert.equal((await post('buy',{k:'SOLR'},cookie)).status, 400);
   for (const f of ['/','/app.js','/charts.js','/lessons.js','/styles.css']) assert.equal((await fetch(base+f)).status, 200);

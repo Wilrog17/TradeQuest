@@ -241,7 +241,8 @@ function createServer(dbFile = process.env.DB_FILE || path.join(__dirname,'trade
         const times = TQ.perfTimes(range, now, st.start.t);
         const quotes = await market.quotes(symbols), current = k => (quotes.find(q=>q.symbol===k)||{}).price;
         const priceAt = market.priceAt ? (k,t) => market.priceAt(k,t) : (k) => current(k);
-        return send(200,{result:{range, start:TQ.START_CASH, points:TQ.performance(st.start, trades, times, priceAt), estimated:!market.priceAt}});
+        const grants = st.capital.grants.filter(g => g.round===st.round);
+        return send(200,{result:{range, start:TQ.roundCapital(st), points:TQ.performance(st.start, trades, times, priceAt, grants), estimated:!market.priceAt}});
       }
 
       // Wait for prices BEFORE reading the record: nothing may await between reading and saving it.
@@ -251,7 +252,8 @@ function createServer(dbFile = process.env.DB_FILE || path.join(__dirname,'trade
       const state = TQ.migrate(JSON.parse(user.state));
       const q = quotes.find(x=>x.symbol===body.k);
       const price = q && !q.error && !q.stale ? q.price : null;
-      const result = name==='state' ? {} : TQ.act(state,name,body,{now,price});
+      /* Loading the state also credits any capital milestone already reached (for example, after an update). */
+      const result = name==='state' ? (TQ.grantCapital(state, now), {}) : TQ.act(state,name,body,{now,price});
       if (result.error) return send(400,{...result, view:viewOf(state,quotes,user.id)});
       db.exec('BEGIN');
       try {

@@ -33,7 +33,7 @@ const PAGES = ['home', 'learn', 'market', 'market/BYTE.TQ', 'portfolio', 'profil
 
     /* Buy and sell on a company page. */
     await p.goto(B + '#market/BYTE.TQ'); await p.waitForSelector('.pchart');
-    await p.fill('#qty', '5'); await p.click('[data-a=reviewOrder]'); await p.click('[data-a=confirmOrder]'); await p.waitForSelector('.note.ok');
+    await p.fill('#qty', '3'); await p.click('[data-a=reviewOrder]'); await p.click('[data-a=confirmOrder]'); await p.waitForSelector('.note.ok');
     await p.click('[data-a=side][data-v=sell]'); await p.fill('#qty', '2'); await p.click('[data-a=reviewOrder]'); await p.click('[data-a=confirmOrder]');
     await p.waitForFunction(() => document.querySelectorAll('.trow').length >= 2, null, {timeout: 10000});
     /* Both trades show as chart markers, distinct for buy and sell, with details on tap; they survive a reload. */
