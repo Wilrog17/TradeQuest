@@ -356,8 +356,8 @@ main.enter h1.win::after{animation:pop-check .5s var(--ease-out) .35s both}
 @keyframes toast-out{to{opacity:0;transform:translateY(-8px) scale(.97)}}
 @keyframes medal-pop{0%{transform:scale(.2) rotate(-40deg);opacity:0}70%{transform:scale(1.12) rotate(6deg);opacity:1}100%{transform:none}}
 @keyframes spark{0%{opacity:1;transform:rotate(calc(var(--k)*60deg)) translateY(0) scale(1)}100%{opacity:0;transform:rotate(calc(var(--k)*60deg)) translateY(-34px) scale(.4)}}
-@media(max-width:760px){.toasts{top:auto;bottom:calc(84px + env(safe-area-inset-bottom,0px));left:50%;right:auto;transform:translateX(-50%)}
-  @keyframes toast-in{from{opacity:0;transform:translateY(14px) scale(.92)}}@keyframes toast-out{to{opacity:0;transform:translateY(8px) scale(.97)}}}
+/* On phones toasts sit at the top: at the bottom they covered the main button of a check or a trade, in the thumb zone. */
+@media(max-width:760px){.toasts{left:50%;right:auto;transform:translateX(-50%)}}
 @media(forced-colors:active){.ach-toast{border:2px solid CanvasText}.ach-medal i{display:none}}
 
 /* Accessibility: reduced motion, reduced transparency, higher contrast, forced colours. */
@@ -693,3 +693,27 @@ main:focus{outline:none}main h1[tabindex]:focus{outline:none}main h1[tabindex]:f
   *{animation:none!important;transition:none!important;backdrop-filter:none!important}
 }
 @media(max-width:760px){.to-top .tt-l{display:none}.to-top{padding:0;width:44px;font-size:18px}}
+/* Admin dashboard */
+.admin-main{max-width:1100px;margin:0 auto;padding:24px 16px 60px}.admin .cstat-grid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.tbl-wrap{overflow-x:auto}.tbl{width:100%;border-collapse:collapse;font-size:13px}.tbl th,.tbl td{text-align:left;padding:8px;border-bottom:1px solid var(--stroke);vertical-align:top}
+.fb-text{white-space:pre-wrap;word-break:break-word}
+/* Landing page, legal pages, app footer, feedback form */
+.app.out{grid-template-columns:minmax(0,1fr);max-width:1080px}
+.landing{max-width:1080px;margin:0 auto}
+.lp-top{display:flex;align-items:center;gap:10px;margin-bottom:18px}.lp-top .brand{margin:0}
+.lp-hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:start;margin-bottom:22px}
+.lp-hero h1{font-size:clamp(28px,4.4vw,44px);line-height:1.1;margin:0 0 12px}
+.lp-lead{font-size:17px;color:var(--fg);margin:0 0 14px}
+.lp-points{margin:0;padding-left:20px;display:grid;gap:6px;color:var(--mut)}
+.lp-form .form{max-width:none}.lp-form-h{margin:0 0 8px;font-size:19px}
+.lp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.lp-grid h2{font-size:17px;margin:0 0 8px}.lp-grid ol,.lp-grid ul{padding-left:20px;margin:0 0 8px}
+.lp-disclaimer{margin:18px 0 6px;font-size:13px}
+.legal-links{display:flex;flex-wrap:wrap;gap:6px 18px;margin:16px 0 8px;font-size:13px}.legal-links a{color:var(--mut);min-height:44px;display:inline-flex;align-items:center}
+.app-foot{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin:24px 0 8px;font-size:13px}.app-foot>a{color:var(--em);min-height:44px;display:inline-flex;align-items:center}.app-foot .legal-links{margin:0}
+.back-link{display:inline-flex;align-items:center;min-height:44px;color:var(--mut)}
+.fb-form textarea{width:100%;box-sizing:border-box;font:inherit;background:var(--well);color:var(--fg);border:1px solid var(--stroke-hi);border-radius:var(--r-sm);padding:10px}
+.fb-form textarea:focus{border-color:var(--stroke-em);outline:none;box-shadow:0 0 0 3px rgba(47,212,143,.15)}
+.fb-kind{border:0;padding:0;margin:0;display:grid;gap:6px}.fb-kind legend{font-weight:600;margin-bottom:4px}.fb-kind label{display:flex;gap:8px;align-items:center;min-height:44px}
+.fb-kind input{width:18px;height:18px;min-height:0;accent-color:var(--em)}
+@media(max-width:760px){.lp-hero,.lp-grid{grid-template-columns:minmax(0,1fr)}.lp-hero{gap:16px}}
+@media print{.app-foot,.legal-links{display:none!important}}

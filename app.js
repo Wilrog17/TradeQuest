@@ -17,7 +17,7 @@ const date = t => new Date(t).toLocaleDateString('en-US',{month:'short',day:'num
 const $id = x => document.getElementById(x);
 const esc = x => String(x ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hashParts = () => { try { return decodeURIComponent(location.hash.slice(1)).split('/'); } catch { return ['']; } };
-const route = () => ['home','learn','market','portfolio','profile','plans'].includes(hashParts()[0]) ? hashParts()[0] : 'home';
+const route = () => ['home','learn','market','portfolio','profile','plans','feedback',...(window.TQPages?.keys||[])].includes(hashParts()[0]) ? hashParts()[0] : 'home';
 const company = k => V.companies.find(c=>c.k===k);
 const stockArg = () => { const [h,k]=hashParts(); return h==='market' && k && company(k) ? k : null; };
 const signed = n => (n<0?'−':'+')+money(Math.abs(n));
@@ -36,8 +36,16 @@ const skippedL = i => (V.lskip||[]).includes(i) && !cleared(i);
 /* A success or error note animates (a check draws in, or the note shakes) only the first time it is shown. */
 let noteSeen='';
 const note = () => { if (!msg) return ''; const key=msgKind+'|'+msg, fresh=key!==noteSeen; noteSeen=key;
-  return `<div class="note ${msgKind}${fresh?' fresh':''}" role="${msgKind==='err'?'alert':'status'}">${msgKind==='ok'?'<span class="ok-check" aria-hidden="true"></span>':''}${esc(msg)}</div>`; };
+  const ref=msgKind==='err' && (msg.match(/Reference ([0-9a-f]{12})/)||[])[1];
+  return `<div class="note ${msgKind}${fresh?' fresh':''}" role="${msgKind==='err'?'alert':'status'}">${msgKind==='ok'?'<span class="ok-check" aria-hidden="true"></span>':''}${esc(msg)}${ref&&V?` <a href="#feedback" data-a="report" data-v="${ref}">Report this problem</a>`:''}</div>`; };
 const dollars = n => money(n).replace(/\.00$/,'');
+const appFooter = () => `<footer class="app-foot"><a href="#feedback">Send feedback</a>${TQPages.links()}</footer>`;
+/* Feedback form state: an error reference to include, the screen the learner came from, and whether it was sent. */
+let fbRef='', fbScreen='', fbSent=false, lastScreen='home';
+/* Beta analytics: tell the server which screens and features were used (once per visit each). Only names on the
+   server's list are kept; nothing about the page address or device is sent. */
+const tracked=new Set();
+const track = ev => { if (!V || local || tracked.has(ev)) return; tracked.add(ev); api('track',{event:ev}).catch(()=>{}); };
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* A password field with a Show/Hide button. The button only changes the input's type, so autofill keeps working. */
 const pwInput = (id, ac, extra='') => `<span class="pw-wrap"><input id="${id}" type="password" required autocomplete="${ac}" ${extra}><button type="button" class="pw-toggle" data-pw="${id}" aria-pressed="false" aria-label="Show password">Show</button></span>`;
@@ -354,7 +362,7 @@ const FAQ = () => [
   ['Is any of this real money?', 'No. Every balance, price, holding and trade in TradeQuest is simulated. TradeQuest does not connect to a brokerage, place real orders, or take deposits or withdrawals.'],
   ['Are the stock prices real?', 'No. The company names and tickers on Markets are real Nasdaq listings, checked against Nasdaq’s official symbol directory, plus six fictional practice companies. Every price, chart and volume figure comes from TradeQuest’s simulator. It is not live, delayed or historical market data.'],
   ['How do I unlock more simulated cash?', `New accounts start with $1,000 of simulated cash${V.capital.start!==1000?`; you started with ${dollars(V.capital.start)}`:''}. Reaching certain levels adds more, once per level: ${V.capital.tiers.map(t=>`Level ${t.level} brings the total to ${dollars(t.total)}`).join(', ')}. It is simulated money, not earnings, and resetting your portfolio never unlocks it again.`],
-  ['How do I earn XP?', 'Passing a lesson’s knowledge check earns 20 XP and a unit exam earns 50 XP, each once. Correct drill answers earn 5 XP, and missions and weekly challenges give XP when you claim them. Every 100 XP is a new level.'],
+  ['How do I earn XP?', 'Passing a lesson’s knowledge check earns 20 XP and a unit exam earns 50 XP, each once. Correct drill answers earn 5 XP each, for up to 10 a day, and missions and weekly challenges give XP when you claim them. Every 100 XP is a new level.'],
   ['What happens if I skip a lesson?', 'You move on to the next lesson, but the skipped one earns no XP and does not count as passed. It is marked Skipped on Learn, and you can open it any time and pass its check for the usual XP. A unit exam opens only when all ten of its lessons are passed, and you need to pass lessons skipped in one unit before skipping in the next.'],
   ['What does Premium add?', `Free includes every lesson, quiz and exam, simulated trading and portfolio tracking. Premium (${esc(V.price.label)}) adds analysis tools such as extra drills and chart overlays. You can try it free for ${V.ent.previewDays} days without payment details. No payments can be taken in TradeQuest today.`],
   ['Is TradeQuest financial or tax advice?', 'No. It is for learning. Lessons explain how things work and link to official sources such as the SEC and IRS. For decisions about your own money, use those sources or a qualified professional.'],
@@ -434,16 +442,18 @@ home() {
   return `${note()}<section class="hero"><div><p class="eyebrow">${c.ranks[c.level]}</p><h1>${isNew()?'Welcome to TradeQuest':'Welcome back'}</h1>${xpBar(V.xp)}${streakLine()}
     ${nextLesson()?`<button class="btn" data-a="continue">Continue learning</button><p class="mut">Next: ${nextLesson()}${V.written.includes(f)?'':' (not written yet)'}</p>`:`<p class="milestone">All 800 lessons passed. Course complete.</p><p class="mut">${examsDone<units?`Next: the unit exams you have not passed yet (${examsDone} of ${units}).`:'Keep your skills sharp with missions, simulated challenges and reviews.'}</p><a class="btn" href="#learn">${examsDone<units?'Open unit exams':'Review any unit'}</a>`}</div>
     <div class="ring" style="--p:${Math.min(1,g.count/g.target)}" role="img" aria-label="Daily goal ${g.count} of ${g.target}"><b>${Math.min(g.count,g.target)}/${g.target}</b><span>daily goal</span></div></section>
-  ${isNew()?`<section class="card welcome"><h3>How TradeQuest works</h3><ol><li><b>Learn</b> short lessons, then pass a quiz to unlock the next one.</li><li><b>Practice</b> with $1,000 of simulated cash, and unlock more as you level up. No real money is ever used.</li><li><b>Build a streak</b> by learning a little most days. Rest days do not break it.</li></ol></section>`:''}
+  ${!V.prefs?.onboarded && isNew()?`<section class="card welcome onboard" aria-labelledby="obh"><div class="row sp"><h3 id="obh">Welcome! Here is how TradeQuest works</h3><span class="tag">BETA</span></div><ol><li><b>Learn</b> short lessons, then pass a 5-question check to unlock the next one. Every lesson is free.</li><li><b>Practise</b> in the Markets with $1,000 of simulated cash, and unlock more as you level up. Prices are simulated and no real money is ever used.</li><li><b>Keep going</b> a little most days to build a streak. Rest days do not break it.</li></ol>
+    <p class="mut sm-note">TradeQuest is for learning, not advice. Found something broken or confusing? <a href="#feedback">Send feedback</a> any time.</p>
+    <div class="row"><button class="btn" data-a="onboardStart">Start lesson 1</button><button class="btn alt" data-a="onboardDone">Got it</button></div></section>`:''}
   <div class="dash home-dash">
     <section class="card"><h3>Your progress</h3><p><b>${V.curriculum.passed}</b> of ${V.curriculum.published} lessons passed · <b>${examsDone}</b> of ${units} unit exams</p>${bar(V.curriculum.passed,Math.max(1,V.curriculum.published))}${V.curriculum.inProgress||V.curriculum.skipped?`<p class="mut sm-note">${[V.curriculum.inProgress?`${V.curriculum.inProgress} in progress`:'',V.curriculum.skipped?`${V.curriculum.skipped} skipped, to come back to`:''].filter(Boolean).join(' · ')}</p>`:''}
       ${V.lessonTitles[u]?`<p class="mut" style="margin-top:10px">Current unit</p>${unitLine(u)}`:''}<a class="up" href="#learn">See all units</a></section>
     <section class="card"><h3>Practice trading</h3>${live('homepf','div')}<div class="row"><a class="btn alt sm" href="#market">Open markets</a><a class="btn alt sm" href="#portfolio">View portfolio</a></div>${V.motd?`<p class="mut sm-note">Market of the Day: <a href="#market" data-a="go" data-v="#motd">${esc(V.motd.title)}</a> is on Markets.</p>`:''}</section>
     <section class="card wide missions"><h3>Today’s missions</h3>${V.missions.map(missionLine).join('')}${weeklyLine()}</section>
-  </div>`;
+  </div>${appFooter()}`;
 },
 learn() {
-  if (page?.type==='drill') return `${back}<h1 style="margin-top:14px">${page.r.title} drill</h1>${note()}<form class="card" id="drillForm"><p>${page.r.q}</p>${page.done?`<p class="${page.done.correct?'up':'down'}">${page.done.correct?`Correct. <span class="xp-pop sm">+${page.done.reward?.xp??5} XP</span>`:'Not quite.'}</p><p>${page.done.how}</p><button type="button" class="btn" data-a="drill" data-v="${page.r.kind}">Another one</button>`:'<div class="row"><input id="drillAnswer" inputmode="decimal" aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></div>'}</form><p class="mut">Drill numbers are made up for practice.</p>`;
+  if (page?.type==='drill') return `${back}<h1 style="margin-top:14px">${page.r.title} drill</h1>${note()}<form class="card" id="drillForm"><p>${page.r.q}</p>${page.done?`<p class="${page.done.correct?'up':'down'}">${page.done.correct?`Correct. ${page.done.xpLimited?`<span class="mut">Today’s drill XP is used up (${V.drillXpDaily} answers), so this one is practice only.</span>`:`<span class="xp-pop sm">+${page.done.reward?.xp??5} XP</span>`}`:'Not quite.'}</p><p>${page.done.how}</p><button type="button" class="btn" data-a="drill" data-v="${page.r.kind}">Another one</button>`:'<div class="row"><input id="drillAnswer" inputmode="decimal" aria-label="Your answer" autocomplete="off"><button class="btn">Check</button></div>'}</form><p class="mut">Drill numbers are made up for practice.</p>`;
   if (page?.type==='lesson') { const {i,r}=page;
     if (r.placeholder) return `${back}<h1 style="margin-top:14px">${V.units[Math.floor(i/10)]}: ${V.kinds[i%10]}</h1>${note()}<div class="card"><p>This lesson has not been written yet. Moving past it earns no XP and does not count as learning.</p><button class="btn alt" data-a="passOver">Move to the next lesson</button></div>`;
     const l=r.lesson, canSkip=!cleared(i) && !skippedL(i) && i===V.frontier;
@@ -496,7 +506,7 @@ learn() {
     <div class="cbar" role="img" aria-label="${C.passed} passed, ${C.inProgress} in progress, ${C.skipped} skipped, out of ${C.published} available lessons">${['pass','prog','skip'].map((k,n)=>{ const v=[C.passed,C.inProgress,C.skipped][n]; return v?`<span class="cb-${k}" style="width:${(100*v/Math.max(1,C.total)).toFixed(2)}%"></span>`:''; }).join('')}</div>
     <p class="mut sm-note">${share(C.passed, C.published)} of available lessons passed · ${plural(C.unitsComplete,'unit')} of ${C.units} complete · ${plural(C.examsPassed,'unit exam')} passed</p>
     ${f<800?`<div class="row"><button class="btn" data-a="open" data-v="${f}">Continue: ${esc(nextLesson())}</button>${V.written.includes(f)?'':'<button class="btn alt" data-a="skip">Take a test to skip ahead</button>'}</div>`:'<p>You have reached the end of the lessons.</p>'}</div>
-  <div class="card"><h3>Calculation drills</h3><p class="mut">Quick practice with made-up numbers. Each correct answer earns 5 XP.</p><div class="row">${V.drillKinds.filter(d=>!d[2]).map(([k,t])=>`<button class="btn alt sm" data-a="drill" data-v="${k}">${esc(t)}</button>`).join('')}</div>
+  <div class="card"><h3>Calculation drills</h3><p class="mut">Quick practice with made-up numbers. Each correct answer earns 5 XP, for up to ${V.drillXpDaily} correct answers a day; after that, drills are practice only.</p><div class="row">${V.drillKinds.filter(d=>!d[2]).map(([k,t])=>`<button class="btn alt sm" data-a="drill" data-v="${k}">${esc(t)}</button>`).join('')}</div>
     <div class="row sp" style="margin-top:12px"><b>Extra practice</b>${premTag}</div>${prem()?`<div class="row">${V.drillKinds.filter(d=>d[2]).map(([k,t])=>`<button class="btn alt sm" data-a="drill" data-v="${k}">${esc(t)}</button>`).join('')}</div>`:lockedCard('exercises')}</div>
   <div class="card lsearch"><label for="lq"><b>Find a lesson</b></label><input id="lq" type="search" placeholder="Search 800 lesson titles, e.g. dividends" autocomplete="off" value="${esc(lq)}"><div id="lres">${lessonResults()}</div></div>
   <h2>Learning stages</h2><p class="mut">The ${C.units} units are grouped into ${C.stages.length} stages of ${C.stages[0].units} units, from foundations to advanced practice.</p>
@@ -565,8 +575,14 @@ profile() {
   <h2>Career path</h2><div class="card"><ol class="ladder">${V.career.ranks.map((r,i)=>`<li class="${i<V.career.level?'past':i===V.career.level?'now':''}">${r}</li>`).join('')}</ol><p class="mut">${V.career.next}</p></div>
   <h2>Appearance</h2>${appearance()}
   <h2 id="faq">Questions and answers</h2>${faq()}
+  <h2>Beta</h2><div class="card row sp"><span>Tell us what is broken, confusing or great.</span><a class="btn alt sm" href="#feedback">Send feedback</a></div>
   <h2>Account</h2>${local?'<div class="row"><button class="foot" data-a="reset">Reset the model</button><a class="foot" href="#plans">Plans</a></div>':accountView()}`;
 },
+privacy() { return TQPages.page('privacy', true); },
+terms() { return TQPages.page('terms', true); },
+disclaimer() { return TQPages.page('disclaimer', true); },
+beta() { return TQPages.page('beta', true); },
+feedback() { const ok=fbSent?'<div class="note ok fresh" role="status"><span class="ok-check" aria-hidden="true"></span>Thanks! Your message was sent.</div>':''; return ok+note()+TQPages.feedback(fbRef, fbScreen||lastScreen); },
 plans() {
   const e=V.ent, until=e.until?new Date(e.until).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}):'';
   const status = e.state==='preview' ? `<b>Premium preview</b>, until ${until}. Nothing is charged; it simply ends.` : e.premium ? '<b>Premium</b>' : '<b>Free</b>';
@@ -599,14 +615,16 @@ function render() {
   const [h0,tok]=hashParts();
   if (!V || (h0==='reset' && tok)) {
     const up=authMode==='signup';
-    nav.hidden=true;
+    nav.hidden=true; m.parentElement.classList.add('out');
     if (h0==='reset' && tok) { m.innerHTML=`<div class="brand">TradeQuest</div><h1>Choose a new password</h1>${note()}<form class="card form" id="resetForm"><label for="newpw">New password</label>${pwInput('newpw', 'new-password', 'minlength="10"')}<p class="mut">At least 10 characters. Signing in elsewhere ends when you save it.</p><button class="btn">Save new password</button></form>`; return; }
     if (authMode==='forgot') { m.innerHTML=`<div class="brand">TradeQuest</div><h1>Reset your password</h1>${note()}<form class="card form" id="forgotForm"><label>Email<br><input id="email" type="email" required autocomplete="email"></label><button class="btn">Send reset link</button></form><button class="foot" data-a="authMode" data-v="login">Back to log in</button>`; return; }
-    m.innerHTML=`<div class="brand">TradeQuest</div><h1>${up?'Create your account':'Log in'}</h1>${note()}<form class="card form" id="auth"><label>Email<br><input id="email" type="email" required autocomplete="email"></label><label for="pw">Password</label>${pwInput('pw', up?'new-password':'current-password')}${up?'<label>Date of birth<br><input id="birth" type="date" required></label>':''}<button class="btn">${up?'Sign up':'Log in'}</button></form><div class="row"><button class="foot" data-a="switch">${up?'I already have an account':'Create an account'}</button>${up||local?'':'<button class="foot" data-a="authMode" data-v="forgot">Forgot password?</button>'}</div>`;
+    if (window.TQPages?.keys.includes(h0)) { m.innerHTML=TQPages.page(h0, false); return; }
+    const form=`<h2 class="lp-form-h">${up?'Create your free account':'Log in'}</h2>${note()}<form class="card form" id="auth"><label>Email<br><input id="email" type="email" required autocomplete="email"></label><label for="pw">Password</label>${pwInput('pw', up?'new-password':'current-password')}${up?'<label>Date of birth<br><input id="birth" type="date" required></label>':''}${up?'<p class="mut sm-note">By signing up you agree to the <a href="#terms">terms</a> and <a href="#privacy">privacy notice</a>. Under 18? Ask a parent or guardian first.</p>':''}<button class="btn">${up?'Sign up':'Log in'}</button></form><div class="row"><button class="foot" data-a="switch">${up?'I already have an account':'Create an account'}</button>${up||local?'':'<button class="foot" data-a="authMode" data-v="forgot">Forgot password?</button>'}</div>`;
+    m.innerHTML=TQPages.landing(form);
     return;
   }
   const r=route();
-  nav.hidden=false;
+  nav.hidden=false; m.parentElement.classList.remove('out');
   /* The nav is built once and kept, so its active state can animate between pages instead of being redrawn. */
   if (!nav.querySelector('a')) nav.innerHTML='<div class="brand">TradeQuest</div><span class="nav-pill" aria-hidden="true"></span>'+[['home','Home'],['learn','Learn'],['market','Markets'],['portfolio','Portfolio'],['profile','Profile']].map(([k,t])=>`<a href="#${k}">${icon(k)}${t}</a>`).join('');
   nav.querySelectorAll('a').forEach(a => a.getAttribute('href')==='#'+r ? a.setAttribute('aria-current','page') : a.removeAttribute('aria-current'));
@@ -615,7 +633,9 @@ function render() {
   /* Entry motion plays when the learner moves to a new screen or question, not when a refresh or a click redraws the same one. */
   const vk=[location.hash, page?.type||'', page?.idx??'', page?.i??''].join('|');
   m.classList.toggle('enter', vk!==viewKey); viewKey=vk;
+  if (r!=='feedback') lastScreen=r;
   m.innerHTML=views[r]();
+  track({market:stockArg()?'view_stock':'view_markets', plans:'view_plans', privacy:'view_legal', terms:'view_legal', disclaimer:'view_legal'}[r] || 'view_'+r);
   if (revealCharts) { CHART_KINDS.forEach(k => m.querySelectorAll(`[data-kind="${k}"]`).forEach(e => e.classList.add('reveal'))); revealCharts=false; }
   was.forEach(u=>m.querySelector(`details[data-u="${u}"]`)?.setAttribute('open',''));
   if (page?.type==='lesson' && page.r.lesson) { const i=page.i; LessonView.init(m, V, {key:i, acts:page.r.acts, onStep: at => saveStep(i, at), onAct: id => { (page.r.acts||(page.r.acts=[])).push(id); stepChain=stepChain.then(() => api('lessonAct',{i,id})).catch(() => {}); }}); }
@@ -702,6 +722,11 @@ document.addEventListener('submit', async e => {
     render(); return;
   }
   const id=e.target.id, val=x=>$id(x)?.value;
+  if (id==='feedbackForm') {
+    const kind=document.querySelector('input[name=fbkind]:checked')?.value, rating=Number($id('fbrate').value)||undefined;
+    const r=await call('feedback',{kind, text:$id('fbtext').value, rating, ref:$id('fbref').value||undefined, screen:$id('fbscreen').value||undefined});
+    if (r) { fbSent=true; fbRef=''; } render(); if (fbSent) scrollTo(0,0); return;
+  }
   if (id==='forgotForm') { if (await call('resetRequest',{email:val('email')})) say('If that email has an account, a reset link is on its way. It works for one hour.','ok'); render(); return; }
   if (id==='resetForm') { const r=await call('resetConfirm',{token:hashParts()[1], password:val('newpw')}); if (r) { history.replaceState(null,'','#home'); say('Your password is changed. You are signed in.','ok'); } render(); return; }
   if (['pwForm','emailForm','deleteForm'].includes(id)) { await accountSubmit(id, val); return; }
@@ -741,6 +766,8 @@ document.addEventListener('click', async e => {
     if (r) { await openLesson(r.next<800 && V.written.includes(r.next) ? r.next : i); say(`Lesson skipped: no XP was given. It is marked Skipped on the Learn page, and you can come back to it any time.`, 'info'); render(); } }
   else if (a==='continue') { if (V.frontier<800) await openLesson(V.frontier); }
   else if (a==='continueOrReview') { await openLesson(V.frontier<800 ? V.frontier : (V.done[(new Date().getDate()*7)%Math.max(1,V.done.length)] ?? 0)); }
+  else if (a==='onboardStart' || a==='onboardDone') { V.prefs={...(V.prefs||{}), onboarded:true}; track(a==='onboardStart'?'onboarding_done':'onboarding_skip'); await call('prefs',{onboarded:true}); if (a==='onboardStart') { await openLesson(0, false); } }
+  else if (a==='report') { fbRef=/^[0-9a-f]{12}$/.test(v)?v:''; fbScreen=route(); fbSent=false; location.hash='#feedback'; return; }
   else if (a==='claim') { justClaimed=v; setTimeout(()=>{ justClaimed=null; }, 900); await call('claimMission',{id:v}); }
   else if (a==='claimWeekly') await call('claimWeekly');
   else if (a==='motd') await call('motdAnswer',{answer:v});
@@ -782,7 +809,7 @@ document.addEventListener('click', async e => {
   else if (a==='marketFilter') marketFilter=v==='watch'?'watch':'all';
   else if (a==='marketClear') { mq=''; msec='all'; marketFilter='all'; }
   else if (a==='chartType') { chartType=v==='line'?'line':'candle'; revealCharts=true; }
-  else if (a==='ma') { if (prem()) { showMA=!showMA; revealCharts=true; } else say('Moving-average overlays are part of Premium. Open Plans to compare, or start the free 7-day preview.','info'); }
+  else if (a==='ma') { if (prem()) { showMA=!showMA; revealCharts=true; } else track('premium_locked'), say('Moving-average overlays are part of Premium. Open Plans to compare, or start the free 7-day preview.','info'); }
   else if (a==='previewStart') { if (await call(a)) say(`Premium preview started. It ends on ${new Date(V.ent.until).toLocaleDateString('en-US',{month:'long',day:'numeric'})}. Nothing was charged, and no payment details were asked for.`,'ok'); }
   else if (a==='previewEnd') { if (await call(a)) say('Premium preview ended. You are on Free: every lesson, exam and practice trade is still yours.','ok'); }
   else if (a==='perfRange') { perfRange=v; revealCharts=true; }
@@ -810,9 +837,10 @@ document.addEventListener('click', async e => {
   else await call(a, {k:v});
   render();
 });
-addEventListener('hashchange', async () => { msg=''; page=null; resetAsk=false; tradeLimit=20; if (order) order.stage='edit'; if (V) await fromHash(); render(); scrollTo(0,0); });
+addEventListener('hashchange', async () => { msg=''; page=null; if (hashParts()[0]!=='feedback') { fbSent=false; fbRef=''; } resetAsk=false; tradeLimit=20; if (order) order.stage='edit'; if (V) await fromHash(); render(); scrollTo(0,0); });
 /* Typing a quantity updates the estimate without redrawing the page. */
-document.addEventListener('input', e => { if (e.target.id==='lq') { lq=e.target.value; const el=$id('lres'); if (el) el.innerHTML=lessonResults(); return; }
+document.addEventListener('input', e => { if (e.target.id==='lq' && e.target.value.length>=2) track('lesson_search'); if (e.target.id==='mq' && e.target.value.length>=2) track('market_search');
+  if (e.target.id==='lq') { lq=e.target.value; const el=$id('lres'); if (el) el.innerHTML=lessonResults(); return; }
   if (e.target.id==='mq') { mq=e.target.value; const el=$id('mlist'); if (el) { el.innerHTML=marketRows(); hydrate(el); } return; }
   if (e.target.id==='qty' && order) { order.qty=e.target.value; $id('est').innerHTML=estimate(order.k); } });
 document.addEventListener('keydown', e => { if (e.target.id==='qty' && e.key==='Enter') { e.preventDefault(); document.querySelector('[data-a="reviewOrder"]')?.click(); } });
@@ -876,3 +904,10 @@ async function verifyFromLink() {
 }
 addEventListener('hashchange', async () => { if (hashParts()[0]==='verify') { await verifyFromLink(); render(); } });
 (async () => { await verifyFromLink(); const r=await api('state'); if (r.view) { V=r.view; await fromHash(); } render(); })();
+
+/* Browser errors are reported (signed in only) with the message and the screen name, never the address, which can
+   hold a one-time reset link. At most 5 per visit. */
+let errorsSent=0;
+const reportError = m => { if (!V || local || errorsSent>=5) return; errorsSent++; api('clientError',{msg:String(m||'unknown').slice(0,300), screen:hashParts()[0]||'home'}).catch(()=>{}); };
+addEventListener('error', e => reportError(e.message));
+addEventListener('unhandledrejection', e => reportError(e.reason?.message || e.reason));

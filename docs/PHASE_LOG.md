@@ -444,3 +444,11 @@ A design-system refinement. It changes no market engine code, no financial calcu
   live, premium, chartdraw, theme, profile, engage, skip, markets (390, 820 and 1366px): all ok.
 - `npm start` serves `/` with HTTP 200.
 - Home's "Your progress" card counts lessons passed and notes lessons in progress or skipped, matching Learn.
+
+## Pre-launch readiness (2026-12-12)
+- Audit (`docs/AUDIT_REPORT.md`), fixes C1–C2, H1–H7, M1–M6, L4; findings T1–T3 from testing.
+- Added: landing page, in-app legal pages, onboarding, feedback and bug reports, client error reports, privacy-conscious analytics, admin dashboard, owner tools, production hardening (WAL, logs, gzip, shutdown, rate limits).
+- `npm test`: 205 pass, 0 fail (new: `security.test.js`, `beta.test.js`, `production.test.js`).
+- `npm run e2e`: 14 suites ok, including `e2e/launch.js` (15 scenarios at 390, 820, 1440).
+- axe-core: no WCAG A/AA violations on landing, legal, onboarding, feedback and admin pages, Dark and Light.
+- Docs: legal drafts, beta plan, feedback tracking, beta release checklist, marketing drafts (not published), master checklist restructured.

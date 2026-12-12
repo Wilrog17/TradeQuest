@@ -40,18 +40,32 @@ test('health check answers GET /health', async t => {
   const {base} = await boot(t);
   const r = await fetch(base + '/health'); assert.equal(r.status, 200); assert.deepEqual(await r.json(), {ok: true});
 });
-test('sign-in rate limit survives a restart, and X-Forwarded-For is ignored unless TRUST_PROXY=1', async t => {
+test('failed-login limit per email survives a restart, and X-Forwarded-For is ignored unless TRUST_PROXY=1', async t => {
   const file = path.join(tmp(t), 'rl.db'), bad = {email: 'x@example.com', password: 'wrong-password'};
   let s = await boot(t, file);
-  for (let i = 0; i < 20; i++) assert.equal((await s.post('login', bad, {'X-Forwarded-For': '10.0.0.' + i})).status, 401);
-  assert.equal((await s.post('login', bad, {'X-Forwarded-For': '10.9.9.9'})).status, 429, 'a spoofed header does not reset the limit');
+  for (let i = 0; i < 10; i++) assert.equal((await s.post('login', bad, {'X-Forwarded-For': '10.0.0.' + i})).status, 401);
+  assert.equal((await s.post('login', bad, {'X-Forwarded-For': '10.9.9.9'})).status, 429, 'an 11th wrong password for the same email is refused, whatever the header says');
+  assert.equal((await s.post('login', {...bad, email: 'other@example.com'})).status, 401, 'another email is not locked');
   await s.stop();
   s = await boot(t, file);
   assert.equal((await s.post('login', bad)).status, 429, 'still limited after a restart');
   await s.stop();
+});
+test('all logins from one address are capped at 100 per 10 minutes; behind a trusted proxy each client has its own count', async t => {
+  const file = path.join(tmp(t), 'ip.db');
+  let s = await boot(t, file);
+  for (let i = 0; i < 100; i++) assert.equal((await s.post('login', {email: `u${i}@example.com`, password: 'wrong-password'})).status, 401);
+  assert.equal((await s.post('login', {email: 'new@example.com', password: 'wrong-password'})).status, 429);
+  await s.stop();
   process.env.TRUST_PROXY = '1'; t.after(() => { delete process.env.TRUST_PROXY; });
   s = await boot(t, file);
-  assert.equal((await s.post('login', bad, {'X-Forwarded-For': '203.0.113.7'})).status, 401, 'behind a trusted proxy each client has its own limit');
+  assert.equal((await s.post('login', {email: 'new@example.com', password: 'wrong-password'}, {'X-Forwarded-For': '203.0.113.7'})).status, 401, 'a different client behind the proxy is not limited');
+});
+test('a class can sign up from one address: 30 accounts per 10 minutes, then a clear message', async t => {
+  const s = await boot(t);
+  for (let i = 0; i < 30; i++) assert.equal((await s.post('signup', {email: `kid${i}@example.com`, password: 'correct horse battery', birth: '2000-01-01'})).status, 200, 'signup ' + (i + 1));
+  const r = await s.post('signup', {email: 'kid31@example.com', password: 'correct horse battery', birth: '2000-01-01'});
+  assert.equal(r.status, 429); assert.match((await r.json()).error, /new accounts/);
 });
 test('Secure cookies and HSTS behind an HTTPS proxy when TRUST_PROXY=1', async t => {
   process.env.TRUST_PROXY = '1'; t.after(() => { delete process.env.TRUST_PROXY; });

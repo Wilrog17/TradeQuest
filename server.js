@@ -1,14 +1,19 @@
-const http = require('node:http'), fs = require('node:fs'), path = require('node:path'), crypto = require('node:crypto');
+const http = require('node:http'), fs = require('node:fs'), path = require('node:path'), crypto = require('node:crypto'), zlib = require('node:zlib');
 const {promisify} = require('node:util');
 const {DatabaseSync} = require('node:sqlite');
 const TQ = require('./core');
+const AN = require('./analytics');
 const {createMarket} = require('./market');
 const {createMailer} = require('./mailer');
 const scrypt = promisify(crypto.scrypt);
 const WEEK = 7*TQ.DAY;
+/* Structured logs: one JSON object per line on stdout or stderr. Never pass request bodies, emails, passwords or tokens. */
+const logLine = (level, msg, fields={}) => (level==='error' ? process.stderr : process.stdout).write(JSON.stringify({t:new Date().toISOString(), level, msg, ...fields})+'\n');
 
 function createServer(dbFile = process.env.DB_FILE || path.join(__dirname,'tradequest.db'), market = createMarket(), mailer = createMailer()) {
   const db = new DatabaseSync(dbFile);
+  /* WAL lets the backup tool and readers work while the server writes; the busy timeout waits instead of failing. */
+  db.exec('PRAGMA busy_timeout=5000;'); if (dbFile!==':memory:') db.exec('PRAGMA journal_mode=WAL;');
   db.exec(`PRAGMA foreign_keys=ON;
     CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY, email TEXT UNIQUE NOT NULL, salt BLOB NOT NULL, hash BLOB NOT NULL,
       adult_on TEXT NOT NULL, state TEXT NOT NULL);
@@ -22,6 +27,14 @@ function createServer(dbFile = process.env.DB_FILE || path.join(__dirname,'trade
   const cols = db.prepare('PRAGMA table_info(users)').all().map(c=>c.name);
   if (!cols.includes('verified')) db.exec('ALTER TABLE users ADD COLUMN verified INTEGER NOT NULL DEFAULT 0');
   if (!cols.includes('created')) db.exec('ALTER TABLE users ADD COLUMN created INTEGER');
+  /* Beta analytics tables and the test-account flag (see analytics.js). Additive only: existing rows are kept. */
+  AN.schema(db);
+  const markSeen = db.prepare('INSERT OR IGNORE INTO seen(user_id, day, name) VALUES(?,?,?)');
+  const seen = (userId, name, t=Date.now()) => { try { markSeen.run(userId, AN.day(t), name); } catch {} };
+  /* The admin dashboard is off unless ADMIN_TOKEN is set. The token is compared in constant time and only ever sent
+     in a request header, never in an address, so it does not end up in logs or browser history. */
+  const ADMIN = process.env.ADMIN_TOKEN && process.env.ADMIN_TOKEN.length >= 24 ? crypto.createHash('sha256').update(process.env.ADMIN_TOKEN).digest() : null;
+  const isAdmin = req => !!ADMIN && crypto.timingSafeEqual(crypto.createHash('sha256').update(String(req.headers['x-admin-token']||'')).digest(), ADMIN);
   const APP_URL = (process.env.APP_URL || 'http://localhost:'+(process.env.PORT||3000)).replace(/\/+$/,'');
   const HOUR = 36e5;
   const validEmail = e => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e) && e.length<=254;
@@ -45,15 +58,22 @@ function createServer(dbFile = process.env.DB_FILE || path.join(__dirname,'trade
   };
   const sendVerify = (u, email=u.email) => mailer.send(email, 'Confirm your TradeQuest email',
     `Confirm this email address for your TradeQuest account by opening this link within 24 hours:\n${APP_URL}/#verify/${issue(u.id,'verify',24*HOUR,email)}\n\nIf you did not ask for this, you can ignore this message.`);
-  /* Sign-in attempts per address, kept in the database so a restart does not reset the limit: 20 in 10 minutes. */
+  /* Rate limits, kept in the database so a restart does not reset them. Each kind of attempt has its own key and
+     limit within a 10-minute window, so a class signing up from one address is not blocked by one shared count:
+       ip:<address>      every login attempt from an address        100
+       fail:<email>      failed logins for one email                 10  (a guesser can lock that email for up to 10 minutes)
+       signup:<address>  new accounts from an address                30
+       reset:<address>   password-reset requests and confirmations   10
+       acct:<user id>    password-checked account changes            10
+       feedback:<user>   feedback and bug reports                     5
+       cerr:<user>       browser error reports                       20
+       admin:<address>   admin requests with a wrong token           20 */
   db.exec('CREATE TABLE IF NOT EXISTS attempts(key TEXT NOT NULL, t INTEGER NOT NULL); CREATE INDEX IF NOT EXISTS attempts_key ON attempts(key, t);');
-  const WINDOW = 600000, MAX_TRIES = 20;
-  const limited = key => {
-    const now = Date.now();
-    db.prepare('DELETE FROM attempts WHERE t<=?').run(now-WINDOW);
-    db.prepare('INSERT INTO attempts VALUES(?,?)').run(String(key), now);
-    return db.prepare('SELECT COUNT(*) n FROM attempts WHERE key=?').get(String(key)).n > MAX_TRIES;
-  };
+  const WINDOW = 600000, LIMITS = {ip:100, fail:10, signup:30, reset:10, acct:10, feedback:5, cerr:20, admin:20};
+  const count = key => db.prepare('SELECT COUNT(*) n FROM attempts WHERE key=? AND t>?').get(String(key), Date.now()-WINDOW).n;
+  const note = key => { const now = Date.now(); db.prepare('DELETE FROM attempts WHERE t<=?').run(now-WINDOW); db.prepare('INSERT INTO attempts VALUES(?,?)').run(String(key), now); };
+  /* Records one attempt and says whether the limit for that kind is now exceeded. */
+  const limited = (kind, id) => { const key = kind+':'+id; note(key); return count(key) > LIMITS[kind]; };
   /* Behind a reverse proxy (TRUST_PROXY=1), the client address is the last X-Forwarded-For entry, the one the proxy added.
      Without it the header is ignored, because anyone can send it. */
   const TRUST_PROXY = process.env.TRUST_PROXY==='1';
@@ -65,19 +85,33 @@ function createServer(dbFile = process.env.DB_FILE || path.join(__dirname,'trade
   const baseHeaders = req => ({'X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer',
     'Permissions-Policy':'camera=(), microphone=(), geolocation=(), payment=()','Cross-Origin-Opener-Policy':'same-origin',
     ...(PROD||isHttps(req) ? {'Strict-Transport-Security':'max-age=31536000; includeSubDomains'} : {})});
-  const files = {'/':['index.html','text/html'], '/app.js':['app.js','text/javascript'], '/theme.js':['theme.js','text/javascript'], '/charts.js':['charts.js','text/javascript'], '/lessons.js':['lessons.js','text/javascript'], '/styles.css':['styles.css','text/css'],
+  const files = {'/admin':['admin.html','text/html'], '/admin.js':['admin.js','text/javascript'], '/':['index.html','text/html'], '/app.js':['app.js','text/javascript'], '/theme.js':['theme.js','text/javascript'], '/charts.js':['charts.js','text/javascript'], '/lessons.js':['lessons.js','text/javascript'], '/pages.js':['pages.js','text/javascript'], '/styles.css':['styles.css','text/css'],
     ...Object.fromEntries(fs.readdirSync(path.join(__dirname,'fonts')).filter(f=>f.endsWith('.woff2')).map(f=>['/fonts/'+f,['fonts/'+f,'font/woff2']]))};
 
-  return http.createServer(async (req,res) => {
-    const cookie = cookieFor(req);
-    const send = (code, body, headers={}) => { res.writeHead(code,{...baseHeaders(req),'Content-Type':'application/json','Cache-Control':'no-store',"Content-Security-Policy":"default-src 'none'; frame-ancestors 'none'",...headers}); res.end(JSON.stringify(body)); };
+  /* Server errors are kept for the admin view: time, route, request id and the error message. No request data. */
+  const logError = (route, rid, e, source='server') => { const msg = String(e?.message||e).slice(0,300);
+    try { db.prepare('INSERT INTO errors(t,route,rid,msg,source) VALUES(?,?,?,?,?)').run(Date.now(), String(route).slice(0,60), rid, msg, source); db.prepare('DELETE FROM errors WHERE id <= (SELECT MAX(id) FROM errors) - 1000').run(); } catch {}
+    logLine('error', source==='server' ? 'request failed' : 'client error', {rid, route, err:msg, ...(source==='server' && e?.stack ? {stack:String(e.stack).split('\n').slice(0,6).join(' | ')} : {})}); };
+  /* Text files are read and gzipped once, then served from memory. Fonts are already compressed. */
+  const fileCache = new Map();
+  const fileBody = f => { if (!fileCache.has(f) || !PROD) { const raw = fs.readFileSync(path.join(__dirname,f)); fileCache.set(f, {raw, gz: f.endsWith('.woff2') ? null : zlib.gzipSync(raw)}); } return fileCache.get(f); };
+  const gzipOK = req => /\bgzip\b/.test(String(req.headers['accept-encoding']||''));
+
+  const server = http.createServer(async (req,res) => {
+    const cookie = cookieFor(req), rid = crypto.randomBytes(6).toString('hex'), started = Date.now();
+    res.setHeader('X-Request-Id', rid);
+    const send = (code, body, headers={}) => {
+      let out = Buffer.from(JSON.stringify(body)); const extra = {};
+      if (out.length > 1024 && gzipOK(req)) { out = zlib.gzipSync(out); extra['Content-Encoding'] = 'gzip'; }
+      res.writeHead(code,{...baseHeaders(req),'Content-Type':'application/json','Cache-Control':'no-store',"Content-Security-Policy":"default-src 'none'; frame-ancestors 'none'",'Vary':'Accept-Encoding',...extra,...headers}); res.end(out); };
+    res.on('finish', () => { if (res.statusCode>=500 || Date.now()-started>2000) logLine(res.statusCode>=500?'error':'warn', 'slow or failed request', {rid, method:req.method, route:req.url.split('?')[0].slice(0,60), status:res.statusCode, ms:Date.now()-started}); });
     try {
       const url = req.url.split('?')[0];
       if (req.method==='GET' && Object.hasOwn(files,url)) {
-        const [f,type] = files[url], font = type==='font/woff2';
-        res.writeHead(200,{...baseHeaders(req),'Content-Type':font?type:type+'; charset=utf-8', 'Cache-Control':font?'public, max-age=31536000, immutable':'no-cache',
+        const [f,type] = files[url], font = type==='font/woff2', {raw, gz} = fileBody(f), zip = gz && gzipOK(req);
+        res.writeHead(200,{...baseHeaders(req),'Content-Type':font?type:type+'; charset=utf-8', 'Cache-Control':font?'public, max-age=31536000, immutable':f.startsWith('admin')?'no-store':'no-cache', 'Vary':'Accept-Encoding', ...(f.startsWith('admin')?{'X-Robots-Tag':'noindex, nofollow'}:{}), ...(zip?{'Content-Encoding':'gzip'}:{}),
           'Content-Security-Policy':"default-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"});
-        return res.end(fs.readFileSync(path.join(__dirname,f)));
+        return res.end(zip ? gz : raw);
       }
       /* Health check for a load balancer or uptime monitor: the process is up and the database answers. */
       if (req.method==='GET' && url==='/health') {
@@ -90,6 +124,19 @@ function createServer(dbFile = process.env.DB_FILE || path.join(__dirname,'trade
       let body; try { body = JSON.parse(raw||'{}'); } catch { return send(400,{error:'Bad request.'}); }
       if (!body || typeof body!=='object') return send(400,{error:'Bad request.'});
       const name = url.slice(5), now = Date.now();
+      if (name.startsWith('admin/')) {
+        if (!ADMIN) return send(404,{error:'Not found.'});
+        if (!isAdmin(req)) { limited('admin', clientIp(req)); return send(count('admin:'+clientIp(req)) > LIMITS.admin ? 429 : 403, {error:'Admin token required.'}); }
+        if (name==='admin/summary') return send(200,{result:AN.summary(db, now)});
+        /* Feedback for review: the account is shown by number only, never by email. */
+        if (name==='admin/feedback') return send(200,{result:{feedback: db.prepare(`SELECT f.id, f.t, f.kind, f.text, f.screen, f.ref, f.rating, f.status, f.user_id AS account, u.is_test AS test
+          FROM feedback f JOIN users u ON u.id=f.user_id ORDER BY f.id DESC LIMIT 200`).all()}});
+        if (name==='admin/feedbackStatus') {
+          if (!['new','seen','fixed','wontfix'].includes(body.status) || !Number.isInteger(body.id)) return send(400,{error:'Bad request.'});
+          db.prepare('UPDATE feedback SET status=? WHERE id=?').run(body.status, body.id); return send(200,{result:{ok:true}});
+        }
+        return send(404,{error:'Not found.'});
+      }
       body.k = TQ.canon(body.k);
       const cookies = Object.fromEntries((req.headers.cookie||'').split(';').map(c=>c.trim().split('=')));
 
@@ -105,7 +152,7 @@ function createServer(dbFile = process.env.DB_FILE || path.join(__dirname,'trade
       };
       if (name==='resetRequest') {
         /* Same answer whether or not the email has an account, so the form cannot be used to find accounts. */
-        if (limited(clientIp(req))) return send(429,{error:'Too many tries. Wait a few minutes.'});
+        if (limited('reset', clientIp(req))) return send(429,{error:'Too many tries. Wait a few minutes.'});
         if (!mailer.available) return send(503,{error:'Password reset by email is not available yet. Contact support for help.'});
         const u = db.prepare('SELECT * FROM users WHERE email=?').get(String(body.email||'').trim().toLowerCase());
         if (u) mailer.send(u.email, 'Reset your TradeQuest password',
@@ -113,7 +160,7 @@ function createServer(dbFile = process.env.DB_FILE || path.join(__dirname,'trade
         return send(200,{result:{sent:true}});
       }
       if (name==='resetConfirm') {
-        if (limited(clientIp(req))) return send(429,{error:'Too many tries. Wait a few minutes.'});
+        if (limited('reset', clientIp(req))) return send(429,{error:'Too many tries. Wait a few minutes.'});
         const pw = String(body.password||'');
         if (!validPw(pw)) return send(400,{error:'Use a password of at least 10 characters.'});
         const row = redeem(body.token,'reset');
@@ -122,7 +169,7 @@ function createServer(dbFile = process.env.DB_FILE || path.join(__dirname,'trade
         db.prepare('UPDATE users SET salt=?, hash=? WHERE id=?').run(salt,hash,row.user_id);
         db.prepare('DELETE FROM sessions WHERE user_id=?').run(row.user_id); // every old session ends
         const u = db.prepare('SELECT * FROM users WHERE id=?').get(row.user_id);
-        return login(u.id, TQ.migrate(JSON.parse(u.state)));
+        return await login(u.id, TQ.migrate(JSON.parse(u.state)));
       }
       if (name==='verifyConfirm') {
         const row = redeem(body.token,'verify');
@@ -135,14 +182,16 @@ function createServer(dbFile = process.env.DB_FILE || path.join(__dirname,'trade
         return send(200,{result:{verified:true}});
       }
       if (name==='signup' || name==='login') {
-        if (limited(clientIp(req))) return send(429,{error:'Too many tries. Wait a few minutes.'});
-        const email = String(body.email||'').trim().toLowerCase(), pw = String(body.password||'');
+        const email = String(body.email||'').trim().toLowerCase(), pw = String(body.password||''), ip = clientIp(req);
         if (name==='login') {
+          if (limited('ip', ip) || count('fail:'+email) >= LIMITS.fail) return send(429,{error:'Too many tries. Wait a few minutes.'});
           const u = db.prepare('SELECT * FROM users WHERE email=?').get(email);
           const hash = await scrypt(pw, u ? u.salt : 'none', 64);
-          if (!u || !crypto.timingSafeEqual(hash,u.hash)) return send(401,{error:'Email or password is incorrect.'});
-          return login(u.id, TQ.migrate(JSON.parse(u.state)));
+          if (!u || !crypto.timingSafeEqual(hash,u.hash)) { note('fail:'+email); return send(401,{error:'Email or password is incorrect.'}); }
+          seen(u.id, 'active', now);
+          return await login(u.id, TQ.migrate(JSON.parse(u.state)));
         }
+        if (limited('signup', ip)) return send(429,{error:'Too many new accounts from this network. Wait a few minutes.'});
         const years = TQ.age(String(body.birth||''), now);
         if (years===null) return send(400,{error:'Enter your date of birth.'});
         // Under 13: store nothing about the child, and remember the answer in this browser for a day.
@@ -154,16 +203,39 @@ function createServer(dbFile = process.env.DB_FILE || path.join(__dirname,'trade
         const birth = String(body.birth), adultOn = years>=18 ? '' : (Number(birth.slice(0,4))+18)+birth.slice(4,10);
         let id; try { id = db.prepare('INSERT INTO users(email,salt,hash,adult_on,state,created) VALUES(?,?,?,?,?,?)').run(email,salt,hash,adultOn,JSON.stringify(state),now).lastInsertRowid; }
         catch { return send(409,{error:'That email already has an account. Log in instead.'}); }
-        sendVerify({id, email});
-        return login(id,state);
+        sendVerify({id, email}); seen(id, 'signup', now); seen(id, 'active', now);
+        return await login(id,state);
       }
 
       const session = () => cookies.tq && db.prepare('SELECT u.* FROM users u JOIN sessions s ON s.user_id=u.id WHERE s.token=? AND s.expires>?').get(sha(cookies.tq), now);
-      if (!session()) return send(401,{error:'Please log in.'});
+      const me = session();
+      if (!me) return send(401,{error:'Please log in.'});
+      seen(me.id, 'active', now);
+      if (name==='track') {
+        /* Screens and features the browser reports. Only names on the list are kept; anything else is ignored. */
+        if (AN.CLIENT_EVENTS.includes(body.event)) seen(me.id, body.event, now);
+        return send(200,{result:{ok:true}});
+      }
+      if (name==='feedback') {
+        const kind = ['feedback','bug','idea'].includes(body.kind) ? body.kind : null, text = String(body.text||'').trim();
+        if (!kind) return send(400,{error:'Choose feedback, a bug or an idea.'});
+        if (text.length < 3) return send(400,{error:'Write a few words, then send.'});
+        if (text.length > 2000) return send(400,{error:'Keep it under 2,000 characters.'});
+        if (limited('feedback', me.id)) return send(429,{error:'Thanks! You have sent a lot just now. Try again in a few minutes.'});
+        const str = v => typeof v==='string' ? v : '', screen = /^[a-z]{1,20}$/.test(str(body.screen)) ? body.screen : null, ref = /^[0-9a-f]{12}$/.test(str(body.ref)) ? body.ref : null;
+        const rating = Number.isInteger(body.rating) && body.rating>=1 && body.rating<=5 ? body.rating : null;
+        db.prepare('INSERT INTO feedback(user_id,t,kind,text,screen,ref,rating) VALUES(?,?,?,?,?,?,?)').run(me.id, now, kind, text, screen, ref, rating);
+        return send(200,{result:{sent:true}});
+      }
+      if (name==='clientError') {
+        /* A browser error: the message and the screen name only (never the full address, which can hold a reset link). */
+        if (!limited('cerr', me.id)) logError(typeof body.screen==='string' && /^[a-z]{1,20}$/.test(body.screen) ? '#'+body.screen : '#', 'client', String(body.msg||'unknown').replace(/[0-9a-f]{32,}/g,'[token]').slice(0,300), 'client');
+        return send(200,{result:{ok:true}});
+      }
       /* Account changes that need the current password. Wrong guesses count toward the same limit as logins. */
       if (['delete','changePassword','changeEmail'].includes(name)) {
-        if (limited(clientIp(req))) return send(429,{error:'Too many tries. Wait a few minutes.'});
         const u = session();
+        if (limited('acct', u.id)) return send(429,{error:'Too many tries. Wait a few minutes.'});
         if (!await checkPw(u, name==='changePassword' ? body.current : body.password)) return send(403,{error:'Your current password is not correct.'});
         if (name==='delete') { db.prepare('DELETE FROM users WHERE id=?').run(u.id); return send(200,{},{'Set-Cookie':cookie('tq','',0)}); }
         if (name==='changePassword') {
@@ -198,7 +270,8 @@ function createServer(dbFile = process.env.DB_FILE || path.join(__dirname,'trade
         const u = session();
         const trades = db.prepare(`SELECT ${tradeCols} FROM trades WHERE user_id=? ORDER BY id`).all(u.id);
         return send(200,{result:{exported:new Date(now).toISOString(), account:{email:u.email, verified:!!u.verified, created:u.created?new Date(u.created).toISOString():null, adultOn:u.adult_on||null},
-          progress:TQ.migrate(JSON.parse(u.state)), trades}});
+          progress:TQ.migrate(JSON.parse(u.state)), trades, feedback:db.prepare('SELECT t, kind, text, screen, rating, status FROM feedback WHERE user_id=? ORDER BY id').all(u.id),
+          activityDays:db.prepare('SELECT day, name FROM seen WHERE user_id=? ORDER BY day').all(u.id)}});
       }
       // No payment provider yet. Only a verified provider webhook may ever write state.sub.
       if (name==='checkout') return send(501,{error:'Payments are not available yet. You have not been charged.'});
@@ -262,9 +335,27 @@ function createServer(dbFile = process.env.DB_FILE || path.join(__dirname,'trade
         if (x) addTrade.run(user.id, x.round, x.t, x.k, x.side, x.qty, x.price, x.total, x.realized, x.cash);
         db.exec('COMMIT');
       } catch (e) { db.exec('ROLLBACK'); throw e; }
+      if (Object.hasOwn(AN.SERVER_EVENTS, name)) seen(user.id, AN.SERVER_EVENTS[name], now);
+      /* The app sends a check one answer at a time; the last answer carries the result as result.final. */
+      const quiz = name==='quizSubmit' ? result : name==='quizAnswer' ? result?.final : null;
+      if (quiz && name==='quizAnswer') seen(user.id, 'quiz_submit', now);
+      if (quiz?.passed) seen(user.id, 'lesson_pass', now);
       send(200,{result, view:viewOf(state,quotes,user.id)});
-    } catch (e) { console.error(e); if (!res.headersSent) send(500,{error:'Something went wrong. Try again.'}); }
+    } catch (e) { logError(req.url.split('?')[0], rid, e); if (!res.headersSent) send(500,{error:`Something went wrong. Try again. (Reference ${rid})`}); }
   });
+  server.db = db;
+  server.on('close', () => { try { db.close(); } catch {} });
+  return server;
 }
-module.exports = {createServer};
-if (require.main===module) { const port = process.env.PORT||3000; createServer().listen(port, ()=>console.log('TradeQuest on http://localhost:'+port)); }
+module.exports = {createServer, logLine};
+if (require.main===module) {
+  /* In production the database must live on storage that survives deploys, so its path has to be given explicitly. */
+  if (process.env.NODE_ENV==='production' && !process.env.DB_FILE) { logLine('error', 'DB_FILE must be set in production to a file on a persistent volume. Refusing to start.'); process.exit(1); }
+  const port = process.env.PORT||3000, dbFile = process.env.DB_FILE || path.join(__dirname,'tradequest.db');
+  const server = createServer(dbFile).listen(port, ()=>logLine('info', 'TradeQuest started', {url:'http://localhost:'+port, db:dbFile, market:process.env.MARKET_PROVIDER||'sim', production:process.env.NODE_ENV==='production'}));
+  /* Graceful shutdown: stop taking new connections, let requests in flight finish, close the database, then exit. */
+  const stop = sig => { logLine('info', 'shutting down', {signal:sig}); server.close(() => process.exit(0)); server.closeIdleConnections?.(); setTimeout(() => process.exit(1), 10000).unref(); };
+  /* Last line of defence: a stray rejected promise is logged instead of taking every learner's session down. */
+  process.on('unhandledRejection', e => logLine('error', 'unhandled rejection', {err:String(e?.message||e).slice(0,300)}));
+  process.on('SIGTERM', () => stop('SIGTERM')); process.on('SIGINT', () => stop('SIGINT'));
+}

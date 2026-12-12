@@ -132,7 +132,7 @@ if (CAT) {
     COMPANIES.push({k, n, sec, p, h, about, fictional:false, real:true, legal, themes, listing:'Nasdaq', listedAsOf:CAT.LISTED, sim:CAT.SIM_SECTOR[sec]}); }); }
 const canon = k => typeof k==='string' && Object.hasOwn(OLD_TICKERS,k) ? OLD_TICKERS[k] : k;
 
-const DAY = 864e5, PASS = 8, GOAL = 3;
+const DAY = 864e5, PASS = 8, GOAL = 3, DRILL_XP_DAILY = 10;
 const QUIZ_N = 5, QUIZ_PASS = 4, EXAM_N = 20, EXAM_PASS = 15;
 /* A check drawn before the switch to 5 questions keeps its own size; its pass mark is the old 3 in 4 (8 → 6). */
 const quizRule = p => ({size:p.ids.length, pass:p.ids.length===QUIZ_N ? QUIZ_PASS : Math.ceil(p.ids.length*3/4)});
@@ -464,7 +464,7 @@ const ACHIEVEMENTS = [
 const RANKS = ['Investment Student','Junior Research Analyst','Equity Research Analyst','Portfolio Analyst','Senior Investment Analyst','Investment Strategist'];
 function career(s) {
   const lessons=s.done.length, exams=realExams(s).length, level = lessons>=10 && exams>=2 ? 1 : 0;
-  return {ranks:RANKS, level, next: level===0 ? `Pass 10 lesson quizzes (${Math.min(lessons,10)}/10) and 2 unit exams (${Math.min(exams,2)}/2).` : 'Higher ranks need Analyst Desk research, which is not built yet.'};
+  return {ranks:RANKS, level, next: level===0 ? `Pass 10 lesson quizzes (${Math.min(lessons,10)}/10) and 2 unit exams (${Math.min(exams,2)}/2).` : 'More ranks will open in a future update.'};
 }
 
 let COMPANY_VIEW = null;
@@ -477,7 +477,7 @@ function view(s, now, tz) {
     missions:missions(s,day), weekly:weekly(s,day), motd:motd(s,day), career:career(s), streak:streakView(s.streak||{count:0}, day),
     /* The skip test cannot be taken now every lesson is written, so its badge shows only to those who earned it. */
     achievements:ACHIEVEMENTS.filter(([id,,test]) => id!=='testout' || id in s.earned || test(s)).map(([id,name,test,prog]) => { const done = id in s.earned || test(s); return {id, name, done, date:s.earned[id]||null, progress:!done && prog ? prog(s).map((x,k)=>k?x:Math.min(x, prog(s)[1])) : null}; }),
-    drillKinds:Object.entries(DRILLS).map(([k,v])=>[k,v.title,!!v.prem]), price:PREMIUM_PRICE,
+    drillXpDaily:DRILL_XP_DAILY, drillKinds:Object.entries(DRILLS).map(([k,v])=>[k,v.title,!!v.prem]), price:PREMIUM_PRICE,
     written:Object.keys(LESSONS).map(Number), examUnits:Object.keys(EXAMS).map(Number),
     lessonTitles:Object.fromEntries(Object.values(CUR.units).map(u=>[u.unit,u.lessons.map(l=>l.title)])),
     /* Knowledge checks started and not finished, with how many questions are answered: {lesson: answered}. */
@@ -600,8 +600,11 @@ function change(s, name, a, ctx, day) {
     if (text==='' || !Number.isFinite(Number(text))) return err('Enter a number.');
     const {kind, answer, how} = s.drill, correct = Math.abs(Number(text)-answer) < 0.05;
     s.drill = null;
-    if (correct) { s.drills++; s.xp+=5; log(s,day,d=>d.drills[kind]=(d.drills[kind]||0)+1,'drills'); }
-    return {correct, how};
+    /* Drills earn XP for the first DRILL_XP_DAILY correct answers each day; more answers still count as practice
+       (missions, achievements, the daily goal) but give no XP, so drills cannot be repeated for unlimited XP or capital. */
+    const earns = correct && drillTotal(today(s,day)) < DRILL_XP_DAILY;
+    if (correct) { s.drills++; if (earns) s.xp+=5; log(s,day,d=>d.drills[kind]=(d.drills[kind]||0)+1,'drills'); }
+    return {correct, how, xpLimited: correct && !earns};
   }
   if (name==='claimMission') {
     const m = missions(s,day).find(x=>x.id===a.id);
@@ -702,6 +705,7 @@ function change(s, name, a, ctx, day) {
     const p = {...(s.prefs||{})};
     if ('theme' in a) { if (!['dark','light','system'].includes(a.theme)) return err('Unknown appearance.'); p.theme = a.theme; }
     if ('achOpen' in a) p.achOpen = !!a.achOpen;
+    if ('onboarded' in a) p.onboarded = !!a.onboarded;
     s.prefs = p; return {prefs:p};
   }
   const c = COMPANIES.find(x=>x.k===canon(a.k));
@@ -765,6 +769,6 @@ function perfTimes(range, now, startT) {
   if (times[0]>from) times.unshift(from);
   return times;
 }
-const TQ = {anchorLevel, curriculum, CAPITAL, LEGACY_CASH, capitalTiers, capitalTotal, grantCapital, roundCapital, missions, weekly, weekKey, motd, MISSION_XP, WEEKLY_XP, FEATURES, PREVIEW_DAYS, PREMIUM_PRICE, lessonSteps, level, unitsDone, ACHIEVEMENTS, MAP, fresh, migrate, CV, PUBLISHED_IN, TIPS, extendStreak, streakView, REST, canon, performance, perfTimes, PERF_RANGES, START_CASH, MAX_QTY, view, act, age, entitlement, frontier, career, Q, COMPANIES, DRILLS, DAY, LESSONS, EXAMS, QUIZ_N, QUIZ_PASS, EXAM_N, EXAM_PASS};
+const TQ = {DRILL_XP_DAILY, anchorLevel, curriculum, CAPITAL, LEGACY_CASH, capitalTiers, capitalTotal, grantCapital, roundCapital, missions, weekly, weekKey, motd, MISSION_XP, WEEKLY_XP, FEATURES, PREVIEW_DAYS, PREMIUM_PRICE, lessonSteps, level, unitsDone, ACHIEVEMENTS, MAP, fresh, migrate, CV, PUBLISHED_IN, TIPS, extendStreak, streakView, REST, canon, performance, perfTimes, PERF_RANGES, START_CASH, MAX_QTY, view, act, age, entitlement, frontier, career, Q, COMPANIES, DRILLS, DAY, LESSONS, EXAMS, QUIZ_N, QUIZ_PASS, EXAM_N, EXAM_PASS};
 if (typeof module!=='undefined') module.exports = TQ; else root.TQ = TQ;
 })(this);

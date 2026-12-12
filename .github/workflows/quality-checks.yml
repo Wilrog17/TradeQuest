@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - curriculum-infrastructure
+      - 'claude/**'
   pull_request:
     branches:
       - main
