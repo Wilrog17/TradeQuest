@@ -127,3 +127,8 @@ Changes, each committed and pushed to `claude/markets-curriculum-milestone`:
   - Inventory: `docs/SENSITIVE_DATA_INVENTORY.md`.
 - **No new high-risk issue was found.** This was an engineering self-review: no external security assessment or penetration test has taken place.
 - **Devices:** the real-device iPhone and iPad checklist is written (`docs/DEVICE_TEST_CHECKLIST.md`) but has not been carried out.
+- **CI flake found and fixed:**
+  - The browser job failed twice (runs for commits 5684f8b and 49ba40c) on the journey assertion "the price moved between the trades".
+  - Cause: the test sold 3 simulated hours after buying, and the calm practice share FARM.TQ was on the same cent at that offset in about 6% of start times (369 of 6,236 sampled over a week).
+  - Fix: the test now picks the first whole-hour offset from 3 h where the simulated price differs by at least 5 cents. The assertion itself is unchanged.
+  - The live-price suite was checked the same way: no flat 40-second window in 6,236 samples.
