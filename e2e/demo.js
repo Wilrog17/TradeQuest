@@ -24,7 +24,14 @@ const ok = m => console.log('  ok  ' + m);
     await new Promise(r => srv.listen(0, r)); B = `http://localhost:${srv.address().port}/`;
   }
   console.log('Demo e2e against ' + (process.env.BASE_URL ? B : 'a local demo server'));
-  const b = await chromium.launch(); const problems = [];
+  /* A free Render service sleeps after 15 idle minutes and takes about a minute to wake: wait up to 3 minutes. */
+  if (process.env.BASE_URL) {
+    const until = Date.now() + 180000; let up = false;
+    while (!up && Date.now() < until) { try { up = (await fetch(B + 'health', {signal: AbortSignal.timeout(20000)})).status === 200; } catch {} if (!up) await new Promise(r => setTimeout(r, 5000)); }
+    assert.ok(up, B + 'health did not answer within 3 minutes');
+  }
+  /* Behind an HTTPS proxy (as in a locked-down CI or cloud shell), the browser must use it too. TLS stays verified. */
+  const b = await chromium.launch(process.env.BASE_URL && B.startsWith('https:') && process.env.HTTPS_PROXY ? {proxy: {server: process.env.HTTPS_PROXY, bypass: 'localhost,127.0.0.1'}} : {}); const problems = [];
   const watch = (p, tag) => { p.on('pageerror', e => problems.push(`${tag}: ${e.message}`)); p.on('console', m => m.type() === 'error' && !/401/.test(m.text()) && problems.push(`${tag}: ${m.text()}`)); };
   const axe = async (p, where) => {
     await p.waitForTimeout(400); if (!(await p.evaluate(() => !!window.axe))) await p.addScriptTag({content: AXE});
@@ -97,9 +104,15 @@ const ok = m => console.log('  ok  ' + m);
     assert.ok(logged.length <= 2 && logged.every(m => /status of (403|400)/.test(m)), 'only the two deliberate refusals were logged: ' + logged.join(' | '));
     ok('sign-up refused in the demo; bad input and unknown routes return clear errors');
 
-    /* A stale session (as after a restart or the time limit) goes back to "Start the demo". */
+    /* The sandbox disappears mid-visit (as when the free server restarts): the next action explains it and offers a
+       new sandbox, with no mention of logging in. Removing the sandbox through the API works locally and live. */
+    await p2.goto(B + '#home'); await p2.waitForSelector('[data-a=continue]');
+    assert.equal(await p2.evaluate(async () => (await fetch('/api/delete', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}'})).status), 200);
+    await p2.click('[data-a=continue] >> nth=0'); await p2.waitForSelector('[data-a=demoStart]');
+    const resetText = await p2.locator('main').innerText();
+    assert.match(resetText, /sandbox was reset/); assert.doesNotMatch(resetText, /log in/i);
     await ctx2.clearCookies(); await p2.goto(B); await p2.waitForSelector('[data-a=demoStart]');
-    ok('a lost session returns to the Start the demo screen');
+    ok('a sandbox lost mid-visit says it was reset and offers a new one; a fresh visit starts at Start the demo');
 
     /* Ending the demo deletes the sandbox. */
     await p.goto(B + '#profile'); await p.click('text=End demo and delete sandbox'); await p.waitForSelector('[data-a=demoStart]');

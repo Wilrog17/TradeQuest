@@ -11,9 +11,11 @@ services:
     name: tradequest-demo
     runtime: node
     plan: free
-    # The reviewed development branch, not main. Deploys only after GitHub's CI checks pass on a commit.
+    # The reviewed development branch, not main. No automatic deploys: the owner deploys a chosen, CI-green commit
+    # by hand (Manual Deploy), so a push to the branch never changes the public site on its own. Every deploy also
+    # starts with an empty database, which resets every visitor's sandbox.
     branch: claude/markets-curriculum-milestone
-    autoDeployTrigger: checksPass
+    autoDeployTrigger: "off"
     # The app has no runtime dependencies; this installs nothing but checks the lockfile is intact.
     buildCommand: npm ci --omit=dev --ignore-scripts --no-audit --no-fund
     startCommand: node server.js

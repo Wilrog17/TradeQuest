@@ -11,6 +11,7 @@ async function api(name, body={}) {
 let V=null, msg='', msgKind='info', page=null, authMode='signup', drill=null;
 /* Public portfolio demo (the server's DEMO_MODE): {demoHours} when on, otherwise null. */
 let DEMO=null;
+const DEMO_RESET='Your demo sandbox was reset. The free server restarts when it has been idle, and sandboxes last a limited time. Start a new one below.';
 /* Markets and portfolio state that lives only in this tab. */
 let mq='', lq='', msec='all', order=null, chartRange='1M', chartType='candle', showMA=false, marketFilter='all', perfRange='1M', tradeLimit=20, resetAsk=false;
 const RANGES=['1D','1W','1M','3M','6M','1Y','ALL'], PERF_RANGES=['1W','1M','3M','1Y'];
@@ -222,7 +223,7 @@ async function fetchSlot(key) {
   if (e && (e.loading || Date.now()-e.at < ttlOf(key))) return;
   store[key] = {...e, loading:true};
   const req = request(key), many = Array.isArray(req[0]), rs = await Promise.all((many ? req : [req]).map(([name, body]) => api(name, body)));
-  if (rs.some(r => r.status===401)) { V=null; page=null; render(); return; }
+  if (rs.some(r => r.status===401)) { V=null; page=null; if (DEMO) { msg=DEMO_RESET; msgKind='info'; } render(); return; }
   /* A price chart needs its candles; its trade and news markers are extras that never block it. */
   const r = many ? (rs[0].error ? rs[0] : {result:{...rs[0].result, trades:rs[1].result?.trades||[], news:rs[2]?.result?.news||[]}}) : rs[0];
   store[key] = {at:Date.now(), value: r.error ? (e?.value ?? {error:r.error}) : r.result};
@@ -374,15 +375,15 @@ const faq = () => `<div class="card faq">${FAQ().map(([q,a])=>`<details><summary
 /* Account settings on the Profile page. One panel opens at a time. */
 let acctOpen=null;
 /* Public demo: one button opens a private sandbox, and a bar on every screen says what the demo is. */
-const demoForm = () => `<h2 class="lp-form-h">Try the live demo</h2>${note()}<div class="card form demo-start"><p>One click opens <b>your own private sandbox</b>, with a few lessons already passed and a small simulated portfolio to explore.</p><ul class="mut sm-note"><li>No email, password or personal details asked.</li><li>Everything is simulated: no real money, prices or brokerage.</li><li>Other visitors cannot see or change your sandbox. It is deleted after ${DEMO.demoHours} hours.</li></ul><button class="btn" data-a="demoStart">Start the demo</button></div>`;
+const demoForm = () => `<h2 class="lp-form-h">Try the live demo</h2>${note()}<div class="card form demo-start"><p>One click opens <b>your own private sandbox</b>, with a few lessons already passed and a small simulated portfolio to explore.</p><ul class="mut sm-note"><li>No email, password or personal details asked.</li><li>Everything is simulated: no real money, prices or brokerage.</li><li>Other visitors cannot see or change your sandbox.</li><li>It is temporary: it resets whenever the free server restarts (for example after about 15 minutes with no visitors) and is deleted after ${DEMO.demoHours} hours at most.</li></ul><button class="btn" data-a="demoStart">Start the demo</button></div>`;
 function demoBar() {
   if (!DEMO || document.querySelector('.demo-bar')) return;
   const bar=document.createElement('div'); bar.className='demo-bar'; bar.setAttribute('role','note');
-  bar.innerHTML=`<b>Portfolio demo</b><span>Simulated money and prices</span><span>No real trading or brokerage</span><span>Sandboxes are deleted after ${DEMO.demoHours} hours</span>`;
+  bar.innerHTML=`<b>Portfolio demo</b><span>Simulated money and prices</span><span>No real trading or brokerage</span><span>Sandboxes are temporary (${DEMO.demoHours} hours at most)</span>`;
   document.body.insertBefore(bar, document.querySelector('.app'));
 }
 function accountView() {
-  if (V.me?.demo) return `<div class="card"><div class="row sp"><div><b>Demo sandbox</b><div class="mut">Private to this browser. No email or password. Deleted automatically after ${V.me.demoHours} hours.</div></div><span class="badge sim">DEMO</span></div></div>
+  if (V.me?.demo) return `<div class="card"><div class="row sp"><div><b>Demo sandbox</b><div class="mut">Private to this browser. No email or password. It resets if the free server restarts, and is deleted after ${V.me.demoHours} hours at most.</div></div><span class="badge sim">DEMO</span></div></div>
   <div class="card acct"><button class="acct-h" data-a="acct" data-v="tips" aria-expanded="${acctOpen==='tips'}">Market tips</button>${acctOpen==='tips'?`<p class="mut">You have hidden ${plural((V.tips||[]).length,'tip')}.</p><button class="btn alt" data-a="tipsReset" ${(V.tips||[]).length?'':'disabled'}>Show all tips again</button>`:''}</div>
   <div class="card acct"><button class="acct-h" data-a="acct" data-v="data" aria-expanded="${acctOpen==='data'}">Download this sandbox’s data</button>${acctOpen==='data'?'<p class="mut">A JSON file with the sandbox’s learning progress and simulated trade history.</p><button class="btn alt" data-a="export">Download</button>':''}</div>
   <div class="row"><button class="foot" data-a="logout">End demo and delete sandbox</button><a class="foot" href="#plans">Plans</a></div>`;
@@ -685,6 +686,8 @@ async function call(name, body) {
   const cap=r.result?.reward?.capital; if (cap) celebrate([{name:`+${money(cap.amount)} simulated capital unlocked`, label:`Level ${cap.levels.at(-1)} reward · not earnings`}]);
   if (r.status===401 && name!=='login') { V=null; page=null; }
   msg=r.error||''; if (r.error) msgKind='err';
+  /* In the public demo there is no login: a lost session means the sandbox was reset (server restart or time limit). */
+  if (r.status===401 && DEMO) { msg=DEMO_RESET; msgKind='info'; }
   return r.error ? null : r.result||{};
 }
 /* A lesson and its knowledge check live in the address (#learn/lesson/12, #learn/check/12), so a refresh,

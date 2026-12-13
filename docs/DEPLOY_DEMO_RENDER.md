@@ -117,14 +117,14 @@ Sources:
 
 Two points were not confirmed in those sources:
 - whether Render needs a payment card for a free web service;
-- whether `autoDeployTrigger: checksPass` behaves as described for this repository.
+- the exact behaviour of `autoDeployTrigger: "off"` and Blueprint sync. Check after creating the service that **Auto-Deploy** shows Off.
 
 ## 3. Demo mode (what visitors get)
 
 Set by `DEMO_MODE=1`. With it unset (the default), the app behaves exactly as before; the tests check this.
 
 - **Labels.**
-  - A bar on every screen reads: "Portfolio demo · Simulated money and prices · No real trading or brokerage · Sandboxes are deleted after 24 hours".
+  - A bar on every screen reads: "Portfolio demo · Simulated money and prices · No real trading or brokerage · Sandboxes are temporary (24 hours at most)". The start card says a sandbox also resets whenever the free server restarts, for example after about 15 minutes with no visitors.
   - The existing SIMULATED badges and notes on prices, the portfolio and capital remain.
   - Payments stay off (`checkout` answers "not available").
 - **One-click sandbox.**
@@ -150,14 +150,14 @@ Set by `DEMO_MODE=1`. With it unset (the default), the app behaves exactly as be
   - Real accounts are never touched; a test checks this.
   - At most `DEMO_MAX_SANDBOXES` sandboxes can exist at once.
   - At most 20 new sandboxes per network address per 10 minutes.
-- **Stale sessions.** After a restart, sleep or cleanup, an old cookie gets "please log in", and the page returns to "Start the demo".
+- **Stale sessions.** After a restart, sleep, deploy or cleanup, the sandbox is gone. The visitor's next action shows "Your demo sandbox was reset… Start a new one below" on the start screen. It never mentions logging in, which doesn't exist in the demo. `e2e/demo.js` tests this mid-visit.
 - **Off on the demo:** the admin dashboard (no `ADMIN_TOKEN`), email, payments and live market data.
 
 ## 4. Configuration in the repository
 
 | File | Purpose |
 |---|---|
-| `render.yaml` | Render Blueprint: one free web service on branch `claude/markets-curriculum-milestone`, deploys after CI checks pass, `npm ci --omit=dev`, `node server.js`, health check `/health`, demo environment variables. No secrets. |
+| `render.yaml` | Render Blueprint: one free web service on branch `claude/markets-curriculum-milestone`, **automatic deploys off** (you deploy a chosen commit by hand), `npm ci --omit=dev`, `node server.js`, health check `/health`, demo environment variables. No secrets. |
 | `.node-version` | Node 22 (the server needs 22.13 or newer for `node:sqlite`). |
 | `demo.js` | Builds a sandbox's demonstration data through the app's own rules. |
 | `server.js` | Demo mode: `config`, `demoStart`, the cleanup timer and the demo rules above. Additive column `users.demo` (default 0; existing rows are kept). |
@@ -193,18 +193,24 @@ Nothing has been deployed. These steps are yours.
      BASE_URL=https://<your address> node e2e/demo.js
      ```
      On Windows PowerShell, use `$env:BASE_URL="https://<your address>"; node e2e/demo.js`.
-   - **Or send Claude the address.** This session's network blocks `onrender.com`, so Claude will ask to allow that one host (you'll see an approval prompt), then run the same test.
+   - **Or send Claude the address.** This session's network blocks `onrender.com`, so Claude will ask to allow that exact host (you'll see an approval prompt), then run the same test. The test's browser and requests use this session's HTTPS proxy with certificate checks on. This was tried against an allowed HTTPS host, not against Render.
 
    **Only when this passes is the deployment complete.**
 
-**Later deploys:** each push to the branch deploys automatically once its GitHub CI checks pass (`autoDeployTrigger: checksPass`). To deploy only by hand, set Auto-Deploy to Off in the service's settings.
+**Later deploys are manual, on purpose.**
+- `render.yaml` sets `autoDeployTrigger: "off"`, so a push to the branch never changes the public site by itself. A deploy also resets every visitor's sandbox, because each one starts with an empty database.
+- To update:
+  1. Pick a commit whose GitHub Actions run is green.
+  2. On the service page, choose **Manual Deploy**, then **Deploy a specific commit** (or **Deploy latest commit** if the latest is green).
+  3. Run step 7 again.
+- **Blueprint sync:** Render can also re-apply `render.yaml` when it changes on the branch. If the Blueprint's page shows an auto-sync setting, turn it off too, so configuration changes only go live when you choose. The exact name and location of this setting weren't verified here.
 
 **Custom domain (optional):** add it under the service's **Settings**, then **Custom Domains**. Free-plan support for custom domains was not verified here.
 
 ## 6. Rollback
 
-- **Fastest:** in the service's **Events** (or **Deploys**) list, pick the last good deploy and choose **Rollback**. Then turn auto-deploy off until the branch is fixed, or the next push redeploys the broken code.
-- **Through GitHub:** `git revert` the bad commit on the branch and push. Render deploys the revert once CI passes.
+- **Fastest:** in the service's **Events** (or **Deploys**) list, pick the last good deploy and choose **Rollback**. Automatic deploys are off, so nothing replaces it until you deploy again.
+- **Through GitHub:** `git revert` the bad commit on the branch, push, wait for CI to pass, then **Manual Deploy** that commit.
 - **Take the demo offline:** choose **Suspend** in the service settings. Resume brings it back.
 - **Turn demo mode off:** don't do this on Render's free plan. Without demo mode, real sign-up opens, and accounts would be lost on the next restart. Suspend the service instead.
 
@@ -227,6 +233,13 @@ Sandboxes are temporary by design, so a rollback loses nothing important. The de
 | Security and access | Separate sandboxes; HttpOnly, Secure, SameSite cookies through an HTTPS proxy; HSTS; CSP; admin off (404); no source, `.env`, database or config files served (`deploy.test.js`) | Passes |
 | Accessibility | axe WCAG 2.0/2.1 A and AA on the demo landing, home and portfolio at three widths | No violations (automated only; not a professional review) |
 | **Live URL** | `BASE_URL=… node e2e/demo.js` | **Not run: not deployed yet** |
+
+### Not yet verified (needs the live service)
+
+- **The per-network sandbox limit depends on Render's proxy.** The limit allows 20 new sandboxes per network address per 10 minutes, and it reads the visitor's address from the last `X-Forwarded-For` entry (`TRUST_PROXY=1`). If Render's last entry turns out to be Render's own proxy rather than the visitor, the limit becomes site-wide: a burst of more than 20 new visitors in 10 minutes would get "Too many demo sandboxes" (429) until the window passes. The live test can't tell these apart.
+  - **How to check after deploying:** start the demo from two different networks, for example Wi-Fi and phone data, about 20 times in total within 10 minutes. If the second network is refused, tell Claude, and the limit will be keyed differently.
+- **Whether a payment card is needed** for Render's free web service.
+- **The cold-start time** on this service, and whether the first visitor after a sleep sees an error or just waits. `e2e/demo.js` waits up to 3 minutes for `/health` before it starts.
 
 ## 8. What this is not
 

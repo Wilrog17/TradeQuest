@@ -11,7 +11,7 @@ const field = name => (yaml.match(new RegExp(`^\\s+(?:- )?${name}: (.+)$`, 'm'))
 test('render.yaml: one free web service on the reviewed branch, with a health check and the demo settings', () => {
   assert.equal(field('type'), 'web'); assert.equal(field('plan'), 'free'); assert.equal(field('runtime'), 'node');
   assert.ok(field('branch') && field('branch') !== 'main', 'deploys the development branch, never main');
-  assert.equal(field('autoDeployTrigger'), 'checksPass', 'deploys only commits whose CI checks pass');
+  assert.equal(field('autoDeployTrigger'), '"off"', 'no automatic deploys: the owner deploys by hand');
   assert.equal(field('healthCheckPath'), '/health');
   assert.equal(field('startCommand'), 'node server.js');
   assert.deepEqual({NODE_ENV: envVars.NODE_ENV, DEMO_MODE: envVars.DEMO_MODE, TRUST_PROXY: envVars.TRUST_PROXY, MARKET_PROVIDER: envVars.MARKET_PROVIDER},
