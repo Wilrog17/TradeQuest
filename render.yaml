@@ -1,0 +1,42 @@
+# Render Blueprint for the public portfolio demo of TradeQuest (one free web service).
+# Full guide, costs and limits: docs/DEPLOY_DEMO_RENDER.md
+#
+# What this runs: the existing Node server, unchanged, in DEMO_MODE. Every visitor gets a private, temporary sandbox.
+# The free plan has no persistent disk, so the SQLite file is deliberately temporary: it holds only disposable demo
+# sandboxes, which are lost when the service restarts, redeploys or sleeps. Never use this for real accounts.
+#
+# No secrets are needed or stored here. ADMIN_TOKEN is deliberately left unset, so the admin dashboard is off.
+services:
+  - type: web
+    name: tradequest-demo
+    runtime: node
+    plan: free
+    # The reviewed development branch, not main. Deploys only after GitHub's CI checks pass on a commit.
+    branch: claude/markets-curriculum-milestone
+    autoDeployTrigger: checksPass
+    # The app has no runtime dependencies; this installs nothing but checks the lockfile is intact.
+    buildCommand: npm ci --omit=dev --ignore-scripts --no-audit --no-fund
+    startCommand: node server.js
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DEMO_MODE
+        value: "1"
+      # Hours before a sandbox is deleted (it is also lost whenever the free service restarts or sleeps).
+      - key: DEMO_TTL_HOURS
+        value: "24"
+      # Upper bound on live sandboxes, so the free instance cannot run out of disk or memory.
+      - key: DEMO_MAX_SANDBOXES
+        value: "2000"
+      # Temporary on the free plan by design (see above). Required in production, or the server refuses to start.
+      - key: DB_FILE
+        value: /tmp/tradequest-demo.db
+      # Render's proxy terminates HTTPS and sets X-Forwarded-For / X-Forwarded-Proto.
+      - key: TRUST_PROXY
+        value: "1"
+      - key: MARKET_PROVIDER
+        value: sim
+      # Node 22 is also pinned in .node-version; the environment variable takes precedence on Render.
+      - key: NODE_VERSION
+        value: "22"

@@ -34,6 +34,7 @@ No analytics or monitoring SDK is loaded, and no third party receives data. No e
 | Under-13 cookie | `tq_age` browser cookie | people refused at signup | 1 day | — | Value `1` only. |
 | Server logs | host log stream (stdout) | anyone | the host's log retention | no | One JSON line per event, with request id, route, status and duration. They never contain request bodies, emails, passwords or tokens. The host itself may record IP addresses in its own access logs: check the host's terms. |
 | Backups and snapshots | `BACKUP_DIR` (14 copies); Render daily snapshots (7 days, if Render is used) | everyone | as long as each copy | **no: deleted accounts remain until the copy rotates out** | Must be disclosed. Retention is an owner decision; see the privacy draft. |
+| Public demo sandboxes (`DEMO_MODE=1` only) | `users` with `demo=1`, plus their trades, sessions and feedback | demo visitors | `DEMO_TTL_HOURS` (default 24), or until the free host restarts | yes (cascade) | No personal details: a random `demo-…@demo.invalid` address, a random unusable password hash, no date of birth. Feedback free text can still hold whatever a visitor types. See `docs/DEPLOY_DEMO_RENDER.md`. |
 | Theme (local) | browser `localStorage` (`tq-theme`) | every visitor | until cleared | — | Not sent anywhere except saved on the account. |
 
 ## Access

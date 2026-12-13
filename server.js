@@ -5,6 +5,7 @@ const TQ = require('./core');
 const AN = require('./analytics');
 const {createMarket} = require('./market');
 const {createMailer} = require('./mailer');
+const {seedDemo} = require('./demo');
 const scrypt = promisify(crypto.scrypt);
 const WEEK = 7*TQ.DAY;
 /* Structured logs: one JSON object per line on stdout or stderr. Never pass request bodies, emails, passwords or tokens. */
@@ -29,6 +30,8 @@ function createServer(dbFile = process.env.DB_FILE || path.join(__dirname,'trade
   if (!cols.includes('created')) db.exec('ALTER TABLE users ADD COLUMN created INTEGER');
   /* Beta analytics tables and the test-account flag (see analytics.js). Additive only: existing rows are kept. */
   AN.schema(db);
+  /* Public demo sandboxes (DEMO_MODE=1) are marked, so only they are ever cleaned up. Additive, default 0. */
+  if (!db.prepare('PRAGMA table_info(users)').all().some(c=>c.name==='demo')) db.exec('ALTER TABLE users ADD COLUMN demo INTEGER NOT NULL DEFAULT 0');
   const markSeen = db.prepare('INSERT OR IGNORE INTO seen(user_id, day, name) VALUES(?,?,?)');
   const seen = (userId, name, t=Date.now()) => { try { markSeen.run(userId, AN.day(t), name); } catch {} };
   /* The admin dashboard is off unless ADMIN_TOKEN is set. The token is compared in constant time and only ever sent
@@ -37,6 +40,18 @@ function createServer(dbFile = process.env.DB_FILE || path.join(__dirname,'trade
   const isAdmin = req => !!ADMIN && crypto.timingSafeEqual(crypto.createHash('sha256').update(String(req.headers['x-admin-token']||'')).digest(), ADMIN);
   const APP_URL = (process.env.APP_URL || 'http://localhost:'+(process.env.PORT||3000)).replace(/\/+$/,'');
   const HOUR = 36e5;
+  /* Public portfolio demo. Off unless DEMO_MODE=1. Each visitor gets a private sandbox account with demonstration
+     data (see demo.js), with no email, password or date of birth asked. Sandboxes are deleted after DEMO_TTL_HOURS
+     (default 24), together with their trades, sessions and feedback (ON DELETE CASCADE); real accounts are never touched.
+     Email-and-password accounts are turned off while it is on, so the demo collects no personal details. */
+  const DEMO = process.env.DEMO_MODE==='1';
+  const DEMO_HOURS = Math.min(168, Math.max(1, Number(process.env.DEMO_TTL_HOURS)||24));
+  const DEMO_MAX = Math.max(1, Math.floor(Number(process.env.DEMO_MAX_SANDBOXES)||2000));
+  const DEMO_OFF = ['signup','login','resetRequest','resetConfirm','verifyConfirm','verifyRequest','changeEmail','changePassword'];
+  const purgeDemo = () => db.prepare('DELETE FROM users WHERE demo=1 AND created<=?').run(Date.now()-DEMO_HOURS*HOUR).changes;
+  if (DEMO) purgeDemo();
+  const demoTimer = DEMO ? setInterval(() => { try { purgeDemo(); } catch {} }, HOUR) : null;
+  demoTimer?.unref();
   const validEmail = e => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e) && e.length<=254;
   const validPw = p => p.length>=10 && p.length<=200;
   const checkPw = async (u, pw) => crypto.timingSafeEqual(await scrypt(String(pw||''), u.salt, 64), u.hash);
@@ -67,9 +82,10 @@ function createServer(dbFile = process.env.DB_FILE || path.join(__dirname,'trade
        acct:<user id>    password-checked account changes            10
        feedback:<user>   feedback and bug reports                     5
        cerr:<user>       browser error reports                       20
-       admin:<address>   admin requests with a wrong token           20 */
+       admin:<address>   admin requests with a wrong token           20
+       demo:<address>    new demo sandboxes (DEMO_MODE only)         20 */
   db.exec('CREATE TABLE IF NOT EXISTS attempts(key TEXT NOT NULL, t INTEGER NOT NULL); CREATE INDEX IF NOT EXISTS attempts_key ON attempts(key, t);');
-  const WINDOW = 600000, LIMITS = {ip:100, fail:10, signup:30, reset:10, acct:10, feedback:5, cerr:20, admin:20};
+  const WINDOW = 600000, LIMITS = {ip:100, fail:10, signup:30, reset:10, acct:10, feedback:5, cerr:20, admin:20, demo:20};
   /* Rows older than the window are never needed: clear them at start too, so a quiet server does not keep addresses or emails. */
   db.prepare('DELETE FROM attempts WHERE t<=?').run(Date.now()-WINDOW);
   const count = key => db.prepare('SELECT COUNT(*) n FROM attempts WHERE key=? AND t>?').get(String(key), Date.now()-WINDOW).n;
@@ -143,7 +159,7 @@ function createServer(dbFile = process.env.DB_FILE || path.join(__dirname,'trade
       const cookies = Object.fromEntries((req.headers.cookie||'').split(';').map(c=>c.trim().split('=')));
 
       const symbols = TQ.COMPANIES.map(c=>c.k);
-      const meOf = id => { const u = db.prepare('SELECT email, verified FROM users WHERE id=?').get(id); return u ? {email:u.email, verified:!!u.verified, mail:mailer.available} : null; };
+      const meOf = id => { const u = db.prepare('SELECT email, verified, demo FROM users WHERE id=?').get(id); return u ? {email:u.email, verified:!!u.verified, mail:mailer.available, ...(u.demo?{demo:true, demoHours:DEMO_HOURS}:{})} : null; };
       const viewOf = (state, quotes, id) => ({...TQ.view(state,now,body.tz), quotes, me: id ? meOf(id) : undefined});
       const login = async (id, state) => {
         const quotes = await market.quotes(symbols);
@@ -152,6 +168,27 @@ function createServer(dbFile = process.env.DB_FILE || path.join(__dirname,'trade
         db.prepare('INSERT INTO sessions VALUES(?,?,?)').run(sha(token), id, now+WEEK);
         send(200,{view:viewOf(state,quotes,id)},{'Set-Cookie':cookie('tq',token,WEEK/1000)});
       };
+      /* What the page needs to know before anyone signs in. */
+      if (name==='config') return send(200,{result:{demo:DEMO, ...(DEMO?{demoHours:DEMO_HOURS}:{})}});
+      if (name==='demoStart') {
+        if (!DEMO) return send(404,{error:'Not found.'});
+        if (limited('demo', clientIp(req))) return send(429,{error:'Too many demo sandboxes from this network. Wait a few minutes.'});
+        purgeDemo();
+        if (db.prepare('SELECT COUNT(*) n FROM users WHERE demo=1').get().n >= DEMO_MAX) return send(503,{error:'The demo is busy right now. Please try again later.'});
+        const quotes = await market.quotes(symbols), current = k => { const q = quotes.find(x=>x.symbol===k); return q && !q.error && !q.stale ? q.price : null; };
+        const {state, trades} = seedDemo(now, {priceAt: market.priceAt ? (k,t)=>market.priceAt(k,t) : null, current});
+        /* No usable password: the hash is random bytes that no password produces, and login is off in demo mode anyway.
+           is_test keeps sandboxes out of the beta analytics. */
+        const email = `demo-${crypto.randomBytes(9).toString('hex')}@demo.invalid`;
+        let id; db.exec('BEGIN');
+        try {
+          id = db.prepare("INSERT INTO users(email,salt,hash,adult_on,state,created,demo,is_test) VALUES(?,?,?,'',?,?,1,1)").run(email, crypto.randomBytes(16), crypto.randomBytes(64), JSON.stringify(state), now).lastInsertRowid;
+          for (const x of trades) addTrade.run(id, x.round, x.t, x.k, x.side, x.qty, x.price, x.total, x.realized, x.cash);
+          db.exec('COMMIT');
+        } catch (e) { db.exec('ROLLBACK'); throw e; }
+        return await login(id, state);
+      }
+      if (DEMO && DEMO_OFF.includes(name)) return send(403,{error:'Email-and-password accounts are turned off in this public demo. Use “Start the demo” for a private sandbox instead.'});
       if (name==='resetRequest') {
         /* Same answer whether or not the email has an account, so the form cannot be used to find accounts. */
         if (limited('reset', clientIp(req))) return send(429,{error:'Too many tries. Wait a few minutes.'});
@@ -237,6 +274,8 @@ function createServer(dbFile = process.env.DB_FILE || path.join(__dirname,'trade
       /* Account changes that need the current password. Wrong guesses count toward the same limit as logins. */
       if (['delete','changePassword','changeEmail'].includes(name)) {
         const u = session();
+        /* A demo sandbox has no password; its owner is whoever holds the session, so ending it needs no password. */
+        if (name==='delete' && u.demo) { db.prepare('DELETE FROM users WHERE id=?').run(u.id); return send(200,{},{'Set-Cookie':cookie('tq','',0)}); }
         if (limited('acct', u.id)) return send(429,{error:'Too many tries. Wait a few minutes.'});
         if (!await checkPw(u, name==='changePassword' ? body.current : body.password)) return send(403,{error:'Your current password is not correct.'});
         if (name==='delete') { db.prepare('DELETE FROM users WHERE id=?').run(u.id); return send(200,{},{'Set-Cookie':cookie('tq','',0)}); }
@@ -258,7 +297,9 @@ function createServer(dbFile = process.env.DB_FILE || path.join(__dirname,'trade
         return send(200,{result:{changed:email}});
       }
       if (name==='logout') {
-        db.prepare('DELETE FROM sessions WHERE token=?').run(sha(cookies.tq));
+        /* Leaving a demo sandbox deletes it: without a password nobody could return to it. */
+        if (me.demo) db.prepare('DELETE FROM users WHERE id=?').run(me.id);
+        else db.prepare('DELETE FROM sessions WHERE token=?').run(sha(cookies.tq));
         return send(200,{},{'Set-Cookie':cookie('tq','',0)});
       }
       if (name==='verifyRequest') {
@@ -346,7 +387,7 @@ function createServer(dbFile = process.env.DB_FILE || path.join(__dirname,'trade
     } catch (e) { logError(req.url.split('?')[0], rid, e); if (!res.headersSent) send(500,{error:`Something went wrong. Try again. (Reference ${rid})`}); }
   });
   server.db = db;
-  server.on('close', () => { try { db.close(); } catch {} });
+  server.on('close', () => { if (demoTimer) clearInterval(demoTimer); try { db.close(); } catch {} });
   return server;
 }
 module.exports = {createServer, logLine};
@@ -357,7 +398,7 @@ if (require.main===module) {
   /* HOST=127.0.0.1 keeps the app reachable only through a reverse proxy on the same machine (needed with TRUST_PROXY=1,
      or anyone reaching the port directly could forge X-Forwarded-For). Unset: every interface, as before. */
   const host = process.env.HOST || undefined;
-  const server = createServer(dbFile).listen(port, host, ()=>logLine('info', 'TradeQuest started', {url:'http://'+(host||'localhost')+':'+port, host:host||'all interfaces', db:dbFile, market:process.env.MARKET_PROVIDER||'sim', production:process.env.NODE_ENV==='production'}));
+  const server = createServer(dbFile).listen(port, host, ()=>logLine('info', 'TradeQuest started', {url:'http://'+(host||'localhost')+':'+port, host:host||'all interfaces', db:dbFile, market:process.env.MARKET_PROVIDER||'sim', demo:process.env.DEMO_MODE==='1', production:process.env.NODE_ENV==='production'}));
   /* Graceful shutdown: stop taking new connections, let requests in flight finish, close the database, then exit. */
   const stop = sig => { logLine('info', 'shutting down', {signal:sig}); server.close(() => { try { server.db.close(); } catch {} process.exit(0); }); server.closeIdleConnections?.(); setTimeout(() => process.exit(1), 10000).unref(); };
   /* Last line of defence: a stray rejected promise is logged instead of taking every learner's session down. */

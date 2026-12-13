@@ -7,7 +7,8 @@ async function finishActivities(p) {
   const sec = p.locator('.lstep:not([hidden])');
   /* Quick checks: the right option is marked in the page for the two-try flow. */
   for (const box of await sec.locator('[data-check]:not([data-done])').all()) await box.locator('[data-ok="1"]').click();
-  for (const item of await sec.locator('.item[data-ans]:not([data-done])').all()) { const a = await item.getAttribute('data-ans'); await item.locator(`[data-i="${a}"]`).click(); }
+  /* Re-read the list after each answer: answering can redraw the screen, so a list taken once can go stale. */
+  for (let n = 0, items = sec.locator('.item[data-ans]:not([data-done])'); n < 50 && await items.count(); n++) { const item = items.first(), a = await item.getAttribute('data-ans'); await item.locator(`[data-i="${a}"]`).click(); await p.waitForTimeout(50); }
   for (const box of await sec.locator('[data-act="match"]:not([data-done])').all())
     for (const t of await box.locator('.mt').all()) { const k = await t.getAttribute('data-k'); await t.click(); await box.locator(`.md[data-k="${k}"]`).click(); }
   for (const box of await sec.locator('[data-act="order"]:not([data-done])').all())

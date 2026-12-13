@@ -720,3 +720,10 @@ main:focus{outline:none}main h1[tabindex]:focus{outline:none}main h1[tabindex]:f
 .fb-kind input{width:18px;height:18px;min-height:0;accent-color:var(--em)}
 @media(max-width:760px){.lp-hero,.lp-grid{grid-template-columns:minmax(0,1fr)}.lp-hero{gap:16px}}
 @media print{.app-foot,.legal-links{display:none!important}}
+/* Public portfolio demo (DEMO_MODE): a plain bar above everything that says what the demo is. */
+.demo-bar{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;padding:8px 14px;font-size:13px;line-height:1.4;color:var(--fg);background:var(--panel);border-bottom:1px solid var(--line);text-align:center}
+.demo-bar b{color:var(--em)}
+.demo-bar span::before{content:"·";margin-right:14px;color:var(--mut)}
+.demo-bar span:first-of-type::before{content:none}
+@media (max-width:560px){.demo-bar span::before{content:none}.demo-bar{flex-direction:column;gap:2px}}
+.demo-start ul{padding-left:18px;margin:4px 0 14px}

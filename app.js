@@ -9,6 +9,8 @@ async function api(name, body={}) {
   } catch { return {error:'Cannot reach TradeQuest. Check your connection.'}; }
 }
 let V=null, msg='', msgKind='info', page=null, authMode='signup', drill=null;
+/* Public portfolio demo (the server's DEMO_MODE): {demoHours} when on, otherwise null. */
+let DEMO=null;
 /* Markets and portfolio state that lives only in this tab. */
 let mq='', lq='', msec='all', order=null, chartRange='1M', chartType='candle', showMA=false, marketFilter='all', perfRange='1M', tradeLimit=20, resetAsk=false;
 const RANGES=['1D','1W','1M','3M','6M','1Y','ALL'], PERF_RANGES=['1W','1M','3M','1Y'];
@@ -371,7 +373,19 @@ const FAQ = () => [
 const faq = () => `<div class="card faq">${FAQ().map(([q,a])=>`<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>`;
 /* Account settings on the Profile page. One panel opens at a time. */
 let acctOpen=null;
+/* Public demo: one button opens a private sandbox, and a bar on every screen says what the demo is. */
+const demoForm = () => `<h2 class="lp-form-h">Try the live demo</h2>${note()}<div class="card form demo-start"><p>One click opens <b>your own private sandbox</b>, with a few lessons already passed and a small simulated portfolio to explore.</p><ul class="mut sm-note"><li>No email, password or personal details asked.</li><li>Everything is simulated: no real money, prices or brokerage.</li><li>Other visitors cannot see or change your sandbox. It is deleted after ${DEMO.demoHours} hours.</li></ul><button class="btn" data-a="demoStart">Start the demo</button></div>`;
+function demoBar() {
+  if (!DEMO || document.querySelector('.demo-bar')) return;
+  const bar=document.createElement('div'); bar.className='demo-bar'; bar.setAttribute('role','note');
+  bar.innerHTML=`<b>Portfolio demo</b><span>Simulated money and prices</span><span>No real trading or brokerage</span><span>Sandboxes are deleted after ${DEMO.demoHours} hours</span>`;
+  document.body.insertBefore(bar, document.querySelector('.app'));
+}
 function accountView() {
+  if (V.me?.demo) return `<div class="card"><div class="row sp"><div><b>Demo sandbox</b><div class="mut">Private to this browser. No email or password. Deleted automatically after ${V.me.demoHours} hours.</div></div><span class="badge sim">DEMO</span></div></div>
+  <div class="card acct"><button class="acct-h" data-a="acct" data-v="tips" aria-expanded="${acctOpen==='tips'}">Market tips</button>${acctOpen==='tips'?`<p class="mut">You have hidden ${plural((V.tips||[]).length,'tip')}.</p><button class="btn alt" data-a="tipsReset" ${(V.tips||[]).length?'':'disabled'}>Show all tips again</button>`:''}</div>
+  <div class="card acct"><button class="acct-h" data-a="acct" data-v="data" aria-expanded="${acctOpen==='data'}">Download this sandbox’s data</button>${acctOpen==='data'?'<p class="mut">A JSON file with the sandbox’s learning progress and simulated trade history.</p><button class="btn alt" data-a="export">Download</button>':''}</div>
+  <div class="row"><button class="foot" data-a="logout">End demo and delete sandbox</button><a class="foot" href="#plans">Plans</a></div>`;
   const me=V.me||{}, panel=(k,title,body)=>`<div class="card acct"><button class="acct-h" data-a="acct" data-v="${k}" aria-expanded="${acctOpen===k}">${title}</button>${acctOpen===k?body:''}</div>`;
   const pw=(id,label='Current password',ac='current-password')=>`<label for="${id}">${label}</label>${pwInput(id, ac)}`;
   return `<div class="card"><div class="row sp"><div><b>${esc(me.email||'')}</b><div class="mut">${me.verified?'Email confirmed.':'Email not confirmed yet.'}</div></div>
@@ -619,6 +633,7 @@ function render() {
     if (h0==='reset' && tok) { m.innerHTML=`<div class="brand">TradeQuest</div><h1>Choose a new password</h1>${note()}<form class="card form" id="resetForm"><label for="newpw">New password</label>${pwInput('newpw', 'new-password', 'minlength="10"')}<p class="mut">At least 10 characters. Signing in elsewhere ends when you save it.</p><button class="btn">Save new password</button></form>`; return; }
     if (authMode==='forgot') { m.innerHTML=`<div class="brand">TradeQuest</div><h1>Reset your password</h1>${note()}<form class="card form" id="forgotForm"><label>Email<br><input id="email" type="email" required autocomplete="email"></label><button class="btn">Send reset link</button></form><button class="foot" data-a="authMode" data-v="login">Back to log in</button>`; return; }
     if (window.TQPages?.keys.includes(h0)) { m.innerHTML=TQPages.page(h0, false); return; }
+    if (DEMO) { m.innerHTML=TQPages.landing(demoForm()); return; }
     const form=`<h2 class="lp-form-h">${up?'Create your free account':'Log in'}</h2>${note()}<form class="card form" id="auth"><label>Email<br><input id="email" type="email" required autocomplete="email"></label><label for="pw">Password</label>${pwInput('pw', up?'new-password':'current-password')}${up?'<label>Date of birth<br><input id="birth" type="date" required></label>':''}${up?'<p class="mut sm-note">By signing up you agree to the <a href="#terms">terms</a> and <a href="#privacy">privacy notice</a>. Under 18? Ask a parent or guardian first.</p>':''}<button class="btn">${up?'Sign up':'Log in'}</button></form><div class="row"><button class="foot" data-a="switch">${up?'I already have an account':'Create an account'}</button>${up||local?'':'<button class="foot" data-a="authMode" data-v="forgot">Forgot password?</button>'}</div>`;
     m.innerHTML=TQPages.landing(form);
     return;
@@ -833,7 +848,8 @@ document.addEventListener('click', async e => {
   else if (a==='resetAsk') resetAsk=true;
   else if (a==='resetCancel') resetAsk=false;
   else if (a==='portfolioReset') { resetAsk=false; if (await call(a)) { say(`Your simulated portfolio was reset to ${money(V.capital.total)}.`); forget('t:'); forget('p:'); forget('pc:'); forget('ta:'); } }
-  else if (a==='logout') { if (await call(a)) { V=null; page=null; authMode='login'; } }
+  else if (a==='logout') { const demo=V?.me?.demo; if (await call(a)) { V=null; page=null; authMode='login'; if (demo) say('Your demo sandbox was deleted. Start a new one any time.','ok'); } }
+  else if (a==='demoStart') { if (await call(a)) { page=null; setHash('#home'); scrollTo(0,0); } }
   else await call(a, {k:v});
   render();
 });
@@ -903,7 +919,8 @@ async function verifyFromLink() {
   const s=await api('state'); if (s.view) V=s.view;
 }
 addEventListener('hashchange', async () => { if (hashParts()[0]==='verify') { await verifyFromLink(); render(); } });
-(async () => { await verifyFromLink(); const r=await api('state'); if (r.view) { V=r.view; await fromHash(); } render(); })();
+(async () => { if (!local) { const c=await api('config'); DEMO=c.result?.demo ? c.result : null; demoBar(); }
+  await verifyFromLink(); const r=await api('state'); if (r.view) { V=r.view; await fromHash(); } render(); })();
 
 /* Browser errors are reported (signed in only) with the message and the screen name, never the address, which can
    hold a one-time reset link. At most 5 per visit. */
